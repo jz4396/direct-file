@@ -1,0 +1,156 @@
+[
+  {
+    "profile": "profile5AmtAnd8959",
+    "residence": "fl",
+    "facts": "golden-print/profile5AmtAnd8959.json"
+  },
+  {
+    "profile": "profile7PaFullYear",
+    "residence": "pa",
+    "facts": "golden-print/profile7PaFullYear.json"
+  },
+  {
+    "profile": "profile7PaToFlPartYear",
+    "residence": "paPartYear",
+    "facts": "golden-print/profile7PaToFlPartYear.json"
+  },
+  {
+    "profile": "profileADividendsNiit",
+    "residence": "fl",
+    "facts": "golden-print/profileADividendsNiit.json"
+  },
+  {
+    "profile": "profileADividendsNiitMfj",
+    "residence": "fl",
+    "facts": "golden-print/profileADividendsNiitMfj.json"
+  },
+  {
+    "profile": "profileADividendsNiitMfs",
+    "residence": "fl",
+    "facts": "golden-print/profileADividendsNiitMfs.json"
+  },
+  {
+    "profile": "profileBFloridaOnly",
+    "residence": "fl",
+    "facts": "golden-print/profileBFloridaOnly.json"
+  },
+  {
+    "profile": "profileBFloridaStateWithholding",
+    "residence": "fl",
+    "facts": "golden-print/profileBFloridaStateWithholding.json"
+  },
+  {
+    "profile": "profileCPaToFlAmtNiit",
+    "residence": "paPartYear",
+    "facts": "golden-print/profileCPaToFlAmtNiit.json"
+  },
+  {
+    "profile": "profileDHohItemizerChild",
+    "residence": "fl",
+    "facts": "golden-print/profileDHohItemizerChild.json"
+  },
+  {
+    "profile": "profileEPaToFlAmtDividends",
+    "residence": "paPartYear",
+    "facts": "golden-print/profileEPaToFlAmtDividends.json"
+  },
+  {
+    "profile": "profileFPaAmtScheduleC",
+    "residence": "pa",
+    "facts": "golden-print/profileFPaAmtScheduleC.json",
+    "expect": "refused",
+    "knockout": "/flowKnockoutPaScheduleC"
+  },
+  {
+    "profile": "profileGMfjTwoChildren",
+    "residence": "fl",
+    "facts": "submission-blocking/golden-profileG-complete.json"
+  },
+  {
+    "profile": "profileHPaRentalDividends",
+    "residence": "pa",
+    "facts": "submission-blocking/golden-profileH-complete.json"
+  },
+  {
+    "profile": "profileIMfjAmtPhaseout",
+    "residence": "fl",
+    "facts": "golden-print/profileIMfjAmtPhaseout.json"
+  },
+  {
+    "profile": "profileJFlDividendsRental",
+    "residence": "fl",
+    "facts": "golden-print/profileJFlDividendsRental.json"
+  },
+  {
+    "profile": "profileKFlSingleScheduleC",
+    "residence": "fl",
+    "facts": "golden-print/profileKFlSingleScheduleC.json"
+  },
+  {
+    "profile": "profileLFlSinglePabInterest",
+    "residence": "fl",
+    "facts": "golden-print/profileLFlSinglePabInterest.json"
+  },
+  {
+    "profile": "profileMPaScheduleC",
+    "residence": "pa",
+    "facts": "submission-blocking/golden-profileM-complete.json"
+  },
+  {
+    "profile": "profileNPaSingleAmt8959",
+    "residence": "pa",
+    "facts": "submission-blocking/golden-profileN-complete.json"
+  },
+  {
+    "profile": "profileOFlQdcgK1",
+    "residence": "fl",
+    "facts": "golden-print/profileOFlQdcgK1.json",
+    "expect": "refused",
+    "knockout": "/flowKnockoutScheduleEPartII"
+  },
+  {
+    "profile": "profileQPaMfjTwoChildren",
+    "residence": "pa",
+    "facts": "submission-blocking/golden-profileQ-complete.json"
+  },
+  {
+    "profile": "profileRFlHohItemizerAmt",
+    "residence": "fl",
+    "facts": "submission-blocking/golden-profileR-complete.json"
+  },
+  {
+    "profile": "profileSFlMfjStandardAmt",
+    "residence": "fl",
+    "facts": "submission-blocking/golden-profileS-complete.json"
+  },
+  {
+    "profile": "profileTFlMfjSpouseScheduleC",
+    "residence": "fl",
+    "facts": "submission-blocking/golden-profileT-complete.json"
+  },
+  {
+    "profile": "profileUFlSingleAmtPartIii",
+    "residence": "fl",
+    "facts": "submission-blocking/golden-profileU-complete.json"
+  },
+  {
+    "profile": "profileVPaToFlWages",
+    "residence": "paPartYear",
+    "facts": "submission-blocking/golden-profileV-complete.json"
+  },
+  {
+    "profile": "profileXPaMfj8959",
+    "residence": "pa",
+    "facts": "submission-blocking/golden-profileX-complete.json"
+  },
+  {
+    "profile": "profileYFlMfsPabAmt",
+    "residence": "fl",
+    "facts": "submission-blocking/golden-profileY-complete.json"
+  },
+  {
+    "profile": "profileZPaMfsAmtPhaseout",
+    "residence": "pa",
+    "facts": "submission-blocking/golden-profileZ-complete.json"
+  }
+]
