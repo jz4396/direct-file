@@ -44,8 +44,8 @@
     (income /ordinaryDividends), line 3a = total box 1b plus Schedule K-1 qualified dividends, minus nominee
     qualified dividends (income /qualifiedDividends; the QDCG worksheet and the Schedule D Tax Worksheet read that
     reduced line 3a, scheduleD3 /qdcgLine2 and /schDTaxWsLine2), line 25b
-    includes total box 4 (taxCalculations /form1099Withholding), Schedule 3 line 1 = box 7 under the
-    904(j) election (/dividendForeignTaxCredit, schedule3 /sched3Line1). Box 2a (#86b): Form 1040 line 7a
+    includes total box 4 (taxCalculations /form1099Withholding), Schedule 3 line 1 = the combined 1099-DIV box 7
+    and 1099-INT box 6 under the 904(j) election (/dividendForeignTaxCredit, schedule3 /sched3Line1). Box 2a (#86b): Form 1040 line 7a
     with the line 7b "Schedule D not required" box under line 7a Exception 1 (/capitalGainDistributionsWithoutScheduleD,
     income /capitalGainsOrLosses), otherwise Schedule D line 13 (scheduleD2 /scheduleDLine13); either way it reaches
     QDCG worksheet line 3 (scheduleD3 /qdcgLine3). On a full-year PA-40, box 2a is that filer's PA Schedule B line 10
@@ -3090,6 +3090,7 @@
         Schedule 3 Line 1, Exception 2: "The total of your foreign taxes wasn't more than $300 (not more than $600 if
         married filing jointly)." Statutory, not indexed.</Description>
       <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
       <Derived>
         <Switch>
           <Case>
@@ -3112,22 +3113,40 @@
       </Derived>
     </Fact>
 
+    <Fact path="/totalElectionForeignTaxPaid">
+      <Name>Foreign tax on 1099-DIV box 7 and 1099-INT box 6</Name>
+      <Description>Sum of 1099-DIV box 7 (/totalDividendForeignTaxPaid) and 1099-INT box 6 (interest
+        /totalInterestForeignTaxPaid). The 26 U.S.C. 904(j) dollar limit applies to this combined total. Form 1040
+        instr. (2026) draft https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf (SHA-256
+        d25f70df6575fd1347d9b220a2a8e70d7c49bf20b8428179456d9ecce5219f3f) PDF p. 119, Schedule 3 Line 1, Exception 2:
+        "The total of your foreign taxes wasn't more than $300 (not more than $600 if married filing jointly)." Not
+        rounded here; /dividendForeignTaxCredit rounds it once.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Dependency path="/totalDividendForeignTaxPaid" />
+          <Dependency module="interest" path="/totalInterestForeignTaxPaid" />
+        </Add>
+      </Derived>
+    </Fact>
+
     <Fact path="/dividendForeignTaxCredit">
       <Name>Foreign tax credit without Form 1116 (Schedule 3 line 1)</Name>
-      <Description>Form 1040 instr. (2025) https://www.irs.gov/pub/irs-pdf/i1040gi.pdf p. 115, Schedule 3 Line 1: "Do
-        you meet all five requirements just listed? Yes. Enter on line 1 the smaller of (a) your total foreign taxes, or
-        (b) the total of the amounts on Form 1040 or 1040-SR, line 16, and Schedule 2, line 1a." (a) is total 1099-DIV
-        box 7 in whole dollars (1099-INT box 6 stops the return, interest /flowKnockoutHasForeignTaxPaid, so box 7 is
-        the only foreign tax). (b) is scheduleD3 /tentativeTaxFromTaxableIncome (line 16) plus the excess advance
-        premium tax credit repayment (schedule2 /schedule2Line1z; it is the only Schedule 2 Part I line 1 item in scope,
-        so line 1a and line 1z are the same amount). 26 U.S.C. 901(a), 904(j)
-        (https://www.law.cornell.edu/uscode/text/26/904). Every case that does not meet 904(j) stops the return
-        (/flowKnockoutDividendForeignTaxPaid).</Description>
+      <Description>Form 1040 instr. (2026) draft https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf (SHA-256
+        d25f70df6575fd1347d9b220a2a8e70d7c49bf20b8428179456d9ecce5219f3f) PDF p. 119, Schedule 3 Line 1: "Do you meet
+        all five requirements just listed? Yes. Enter on line 1 the smaller of (a) your total foreign taxes, or (b) the
+        total of the amounts on Form 1040 or 1040-SR, line 16, and Schedule 2, line 1a." (a) is the combined 1099-DIV
+        box 7 and 1099-INT box 6 (/totalElectionForeignTaxPaid) rounded once, half up, to whole dollars. (b) is
+        scheduleD3 /tentativeTaxFromTaxableIncome (line 16) plus the excess advance premium tax credit repayment
+        (schedule2 /schedule2Line1z; it is the only Schedule 2 Part I line 1 item in scope, so line 1a and line 1z are
+        the same amount). 26 U.S.C. 901(a), 904(j) (https://www.law.cornell.edu/uscode/text/26/904). A 1099-DIV box 7
+        that does not meet 904(j) stops the return (/flowKnockoutDividendForeignTaxPaid). A 1099-INT box 6 that does
+        not meet it stops the return (interest /flowKnockoutHasForeignTaxPaid).</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <LesserOf>
           <Round>
-            <Dependency path="/totalDividendForeignTaxPaid" />
+            <Dependency path="/totalElectionForeignTaxPaid" />
           </Round>
           <Add>
             <Dependency module="scheduleD3" path="/tentativeTaxFromTaxableIncome" />
@@ -3144,12 +3163,16 @@
         income for the taxable year from sources without the United States consists of qualified passive income, (B) the
         amount of the creditable foreign taxes paid or accrued by the individual during the taxable year does not exceed
         $300 ($600 in the case of a joint return), and (C) such individual elects to have this subsection apply". Form
-        1040 instr. (2025) https://www.irs.gov/pub/irs-pdf/i1040gi.pdf p. 115, Schedule 3 Line 1: "No. See Form 1116 to
-        find out if you can take the credit". Form 1116 is not supported, so the return stops when (1) any 1099-DIV with
-        box 7 is answered no to the requirements (/dividendReports/*/foreignTaxElectionRequirementsMet), or (2) total
-        box 7 is more than /dividendForeignTaxElectionLimit, or (3) there is box 7 tax and Form 6251 line 7 is more than
+        1040 instr. (2026) draft https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf (SHA-256
+        d25f70df6575fd1347d9b220a2a8e70d7c49bf20b8428179456d9ecce5219f3f) PDF p. 119, Schedule 3 Line 1: "No. See Form
+        1116 to find out if you can take the credit and, if you can, if you have to file Form 1116." Form 1116 is not
+        supported. The return stops when (1) any 1099-DIV with box 7 is answered no to the requirements
+        (/dividendReports/*/foreignTaxElectionRequirementsMet), or (2) total box 7 is more than $0 and the combined
+        box 7 and 1099-INT box 6 total (/totalElectionForeignTaxPaid) is more than /dividendForeignTaxElectionLimit,
+        or (3) total box 7 is more than $0 and that combined total is more than $0 and Form 6251 line 7 is more than
         $0: the AMT foreign tax credit (Form 6251 line 8) is not computed, and Form 6251 (2026) draft line 10 subtracts
-        Schedule 3 line 1.</Description>
+        Schedule 3 line 1. Box 6 tax with no box 7 tax does not use this stop (interest
+        /flowKnockoutHasForeignTaxPaid).</Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
       <Derived>
@@ -3173,18 +3196,36 @@
                     <Int>0</Int>
                   </Right>
                 </GreaterThan>
-                <GreaterThan>
-                  <Left>
-                    <Dependency path="/totalDividendForeignTaxPaid" />
-                  </Left>
-                  <Right>
-                    <Dependency path="/dividendForeignTaxElectionLimit" />
-                  </Right>
-                </GreaterThan>
                 <All>
                   <GreaterThan>
                     <Left>
                       <Dependency path="/totalDividendForeignTaxPaid" />
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </GreaterThan>
+                  <GreaterThan>
+                    <Left>
+                      <Dependency path="/totalElectionForeignTaxPaid" />
+                    </Left>
+                    <Right>
+                      <Dependency path="/dividendForeignTaxElectionLimit" />
+                    </Right>
+                  </GreaterThan>
+                </All>
+                <All>
+                  <GreaterThan>
+                    <Left>
+                      <Dependency path="/totalDividendForeignTaxPaid" />
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </GreaterThan>
+                  <GreaterThan>
+                    <Left>
+                      <Dependency path="/totalElectionForeignTaxPaid" />
                     </Left>
                     <Right>
                       <Dollar>0</Dollar>

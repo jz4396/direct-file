@@ -143,6 +143,8 @@ class PrintRefusingKnockoutsTest {
     static final String DIVIDEND_REIT_HOLDING_PERIOD_KNOCKOUT = "/flowKnockoutSection199ADividendsHoldingPeriod";
     /** 26 U.S.C. 904(j): box 7 that needs Form 1116. */
     static final String DIVIDEND_FOREIGN_TAX_KNOCKOUT = "/flowKnockoutDividendForeignTaxPaid";
+    /** 26 U.S.C. 904(j): 1099-INT box 6 that needs Form 1116, including a negative box 6. */
+    static final String INTEREST_FOREIGN_TAX_KNOCKOUT = "/flowKnockoutHasForeignTaxPaid";
     /**
      * Nominee dividends that are not the Schedule B subtraction: another box, an amount over box 1a or box 1b, a
      * subtraction that leaves box 1b above box 1a, a computed state return, or subtotal rows that do not fit. A
@@ -377,6 +379,7 @@ class PrintRefusingKnockoutsTest {
                 DIVIDEND_HOLDING_PERIOD_KNOCKOUT, // box 1b that is not qualified
                 DIVIDEND_REIT_HOLDING_PERIOD_KNOCKOUT, // box 5 that is not a qualified REIT dividend
                 DIVIDEND_FOREIGN_TAX_KNOCKOUT, // box 7 that needs Form 1116
+                INTEREST_FOREIGN_TAX_KNOCKOUT, // 1099-INT box 6 that needs Form 1116
                 DIVIDEND_NOMINEE_KNOCKOUT, // nominee dividends
                 DIVIDEND_INCONSISTENT_KNOCKOUT, // box 1b, 2e, 5, or 6 larger than box 1a, or box 2b, 2d, or 2f larger than box 2a
                 COLLECTIBLES_28_RATE_GAIN_NETTING_KNOCKOUT, // box 2d with a line 7 loss or a line 14 carryover
@@ -404,9 +407,10 @@ class PrintRefusingKnockoutsTest {
         // Schedule E continuation sheets replace the four-row and two-row stops with the 20-row and 10-row
         // stops. 151 minus 2 plus 2 is 151.
         // #93 slice 10 adds the fifteen Wisconsin stops. 151 plus 15 is 166.
-        // #93 slice 11 adds the sixteen New Jersey stops. 166 plus 16 is 182.
+        // 1099-INT box 6 that needs Form 1116 is /flowKnockoutHasForeignTaxPaid. 166 plus 1 is 167.
+        // #93 slice 11 adds the sixteen New Jersey stops. 167 plus 16 is 183.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(182, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(183, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
@@ -1496,6 +1500,7 @@ class PrintRefusingKnockoutsTest {
             DIVIDEND_HOLDING_PERIOD_KNOCKOUT,
             DIVIDEND_REIT_HOLDING_PERIOD_KNOCKOUT,
             DIVIDEND_FOREIGN_TAX_KNOCKOUT,
+            INTEREST_FOREIGN_TAX_KNOCKOUT,
             DIVIDEND_NOMINEE_KNOCKOUT,
             DIVIDEND_INCONSISTENT_KNOCKOUT,
             COLLECTIBLES_28_RATE_GAIN_NETTING_KNOCKOUT,

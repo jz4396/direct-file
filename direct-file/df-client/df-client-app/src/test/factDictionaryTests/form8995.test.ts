@@ -113,12 +113,14 @@ describe(`Form 8995 simplified QBI deduction (TY2026)`, () => {
       `/form8995Line14`,
       `/form8995Line17`,
       `/taxableIncome`,
+      `/scheduleEK1Box20ZQbiTotal`,
     ];
     const g = fg({ ...noW2, ...scheduleC(business(biz1, 60000, 10000), [biz1]) });
     // SE tax round(46,175 x 12.4%) + round(46,175 x 2.9%) = 5,726 + 1,339 = 7,065; half 3,532.50 → 3,533.
     expect(val(g, `/selfEmploymentTax`)).toBe(`7065.00`);
     expect(val(g, `/deductibleSelfEmploymentTax`)).toBe(`3533.00`);
     expect(val(g, `/agi`)).toBe(`46467.00`);
+    expect(val(g, `/scheduleEK1Box20ZQbiTotal`)).toBe(`0.00`);
     expect(val(g, `/form8995Line2`)).toBe(`46467.00`);
     expect(val(g, `/form8995Line1iQbi`)).toBe(`46467.00`);
     expect(val(g, `/form8995Line18Pdf`)).toBe(`0.00`);

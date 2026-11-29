@@ -16,3 +16,20 @@ Golden X uses the fixed test passphrase `correct horse battery staple` (`PASSPHR
 ## Do not edit these files
 
 `importSaveFile` rejects a fact path this build's dictionary does not have. If a later change renames or removes a path that is stored here, that test fails. The fix is a reviewed save-state migration. Do not edit a fixture to make the test pass. Editing the fixture would hide the break for someone who saved a return at this build.
+
+## Contracts
+
+Writable-dictionary contracts. Test-only. Each file is the sorted JSON `npx vite-node src/saveState/writableContract.ts --write <file>` wrote at one main commit, after `npm run generate-fact-dictionary`. No taxpayer data: dictionary paths and enum option values only.
+
+| File                       | Save version | Generated at                               | Paths |
+| -------------------------- | ------------ | ------------------------------------------ | ----- |
+| `writableContract.v3.json` | 3            | `3ff304f67f94cb6e1655f0d4b9d338b30b0475de` | 998   |
+| `writableContract.v2.json` | 2            | `077152a1c71845e4c2603c3b491f8df6b5522286` | 993   |
+
+`generatedAt` is the full main SHA (`git rev-parse HEAD`). The path count includes `/meta/migrationsApplied`. The rest are every writable fact that commit's dictionary loads: 997 at v3, 992 at v2. A regex over `<Writable>` tags can come out 2 lower (995 and 990). Every one of those facts has a persister mapping, so the builder did not drop any.
+
+`writableContract.v2.json` was generated at `077152a1`, the last main before save-state v3, with this builder copied into a worktree after `npm run generate-fact-dictionary`.
+
+### Do not edit these files
+
+`writableContract.test.ts` compares each contract to this build's dictionary. A renamed path, a retyped path, or an enum option that disappeared fails that test unless a save-state migration lists the path. Do not edit a contract to make the test pass. Editing the contract would hide the break for someone who saved a return at that build.

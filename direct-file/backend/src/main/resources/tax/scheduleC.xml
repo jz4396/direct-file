@@ -678,8 +678,9 @@
         8959, and Form 8995 combine both spouses. Still stopped: more than one business owned by the secondary
         filer, and any secondary-filer business on a return that is not married filing jointly (that net is not
         reported on a Schedule SE). A qualified joint venture that is not the supported one-each election,
-        and a community-property state, stop on the facts below. A Schedule C loss with the CDCC, and a
-        joint return claiming the CDCC, stay on /flowKnockoutScheduleCEarnedIncomeCredits. The CTC/ACTC
+        and a community-property state, stop on the facts below. A loss on either filer's own Schedule C
+        with the CDCC stays on /flowKnockoutScheduleCEarnedIncomeCredits. A profit on each filer's
+        Schedule C does not stop a joint return there. The CTC/ACTC
         and a childless EITC use the signed Schedule C loss and do not stop there.
       </Description>
       <BlockSubmissionOnTrue />
@@ -1470,10 +1471,12 @@
     </Fact>
 
     <Fact path="/flowKnockoutScheduleCEarnedIncomeCredits">
-      <Name>Knockout: Schedule C loss with the CDCC, or a joint CDCC</Name>
+      <Name>Knockout: Schedule C loss with the CDCC</Name>
       <Description>
-        #84. The CDCC (income /primaryFilerEarnedIncomeForCdccBase) adds
-        /scheduleCNetProfitForEarnedIncome, which is floored at $0. The ACTC
+        #84. Form 2441 line 4 (income /primaryFilerEarnedIncomeForCdccBase) adds
+        /scheduleCPrimaryFilerNetProfitForEarnedIncome, and line 5 adds
+        /scheduleCSecondaryFilerNetProfitForEarnedIncome. Each is that filer's own
+        Schedule C net, floored at $0. The ACTC
         (income /earnedIncomeWithAllCombatPay, Schedule 8812 line 18a) and the EITC
         (eitc /eitcEarnedIncomeWithoutCombatPay) add /scheduleCNetProfitOrLossForEitc,
         the same net without that floor. 2026 draft Instructions for Schedule 8812
@@ -1494,18 +1497,18 @@
         7.65%, maximum $664; phaseout starts at $10,860 single / $18,140 MFJ and is
         complete at $19,540 / $26,820).
         Still stopped:
-        - A Schedule C net loss when the CDCC applies (cdcc /cdccQualified). The 2026
-        draft Instructions for Form 2441, PDF p. 5, say "You must reduce your earned
-        income by any loss from self-employment." The CDCC earned-income fact is still
-        floored at $0, so the return stops. A loss does not stop the CTC/ACTC. A
-        childless EITC does not stop on the loss.
-        - A joint return with
-        any Schedule C result and the CDCC:
-        Form 2441 lines 4 and 5 need each spouse's
-        Schedule SE line 3 and Schedule 1
-        line 15 share ("If filing jointly, figure your and your spouse's earned
-        income separately"). Schedule SE is figured per spouse, and this earned-income
-        amount still adds the two filers together, so the joint CDCC case stays stopped.
+        - Either filer's own Schedule C net loss when the CDCC applies (cdcc /cdccQualified),
+        or when the filer answered yes to qualifying expenses
+        (cdcc /writableCdccHasQualifyingExpenses). The expenses question is included because
+        the floor can make that filer's Form 2441 line 4 or line 5 $0, so the credit is $0
+        and /cdccQualified is false, while the loss is still not subtracted from the other
+        spouse's earned income. An unanswered expenses question is not a yes. The test is
+        /scheduleCPrimaryFilerNetProfitOrLoss or /scheduleCSecondaryFilerNetProfitOrLoss,
+        not the combined net, because the floor is per filer. A primary profit and a spouse
+        loss still stops. The 2026 draft Instructions for Form 2441, PDF p. 5, say "You must
+        reduce your earned income by any loss from self-employment." Each filer's CDCC
+        earned-income amount is still floored at $0, so the return stops. A loss does not
+        stop the CTC/ACTC. A childless EITC does not stop on the loss.
         Stopped elsewhere: more than one spouse-owned business, a spouse business off a
         joint return
         (/flowKnockoutScheduleCSpouseBusiness), a qualified joint venture that does not meet the
@@ -1523,42 +1526,42 @@
         credit stops on /flowKnockoutScheduleSENonfarmOptionalMethodCredits, which is not part of
         /scheduleCSectionIsComplete. Line 4b is not added to this earned-income amount. Complete
         and false when
-        there is no Schedule C, when the Schedule C
-        result is a
-        profit on a
-        return that isn't a joint return claiming the
-        CDCC, or when the result is a loss and the CDCC does not apply.
+        there is no Schedule C, when each filer's Schedule C
+        result is zero or a profit, or when a filer's result is a loss and the CDCC does not apply
+        (the credit is not received and qualifying expenses are not yes).
       </Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
       <Derived>
-        <Any>
-          <All>
+        <All>
+          <Any>
             <LessThan>
               <Left>
-                <Dependency path="/scheduleCNetProfitOrLoss" />
+                <Dependency path="/scheduleCPrimaryFilerNetProfitOrLoss" />
               </Left>
               <Right>
                 <Dollar>0</Dollar>
               </Right>
             </LessThan>
+            <LessThan>
+              <Left>
+                <Dependency path="/scheduleCSecondaryFilerNetProfitOrLoss" />
+              </Left>
+              <Right>
+                <Dollar>0</Dollar>
+              </Right>
+            </LessThan>
+          </Any>
+          <Any>
             <Dependency module="cdcc" path="/cdccQualified" />
-          </All>
-          <All>
-            <Not>
-              <Equal>
-                <Left>
-                  <Dependency path="/scheduleCNetProfitOrLoss" />
-                </Left>
-                <Right>
-                  <Dollar>0</Dollar>
-                </Right>
-              </Equal>
-            </Not>
-            <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
-            <Dependency module="cdcc" path="/cdccQualified" />
-          </All>
-        </Any>
+            <All>
+              <IsComplete>
+                <Dependency module="cdcc" path="/writableCdccHasQualifyingExpenses" />
+              </IsComplete>
+              <Dependency module="cdcc" path="/writableCdccHasQualifyingExpenses" />
+            </All>
+          </Any>
+        </All>
       </Derived>
     </Fact>
 
@@ -8409,13 +8412,71 @@
       </Derived>
     </Fact>
 
+    <Fact path="/scheduleCPrimaryFilerNetProfitForEarnedIncome">
+      <Name>Primary filer's Schedule C net profit included in earned income</Name>
+      <Description>
+        The primary filer's floored earned income from self-employment. Schedule C net profit minus that
+        filer's notary net profit minus that filer's Schedule SE line 13, and not below $0. Form 2441 line 4
+        uses this amount (income /primaryFilerEarnedIncomeForCdccBase). 2026 draft Instructions for Form
+        2441, PDF p. 5, lines 4 and 5: "If filing jointly, figure your and your spouse's earned income
+        separately. Enter your earned income on line 4 and your spouse's earned income on line 5." Item 2:
+        "The amount shown on Schedule SE (Form 1040), line 3, minus any deduction you claim on Schedule 1
+        (Form 1040), line 15." 26 U.S.C. 21(d)(1)(B) and 21(e)(1) (the 32(c)(2) definition). The nonfarm
+        optional method's line 4b is not added.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/scheduleCPrimaryFilerNetProfitOrLoss" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/scheduleCPrimaryFilerNotaryNetProfit" />
+              <Dependency module="scheduleSE" path="/primaryFilerDeductibleSelfEmploymentTax" />
+            </Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleCSecondaryFilerNetProfitForEarnedIncome">
+      <Name>Secondary filer's Schedule C net profit included in earned income</Name>
+      <Description>
+        The secondary filer's floored earned income from self-employment. That filer's Schedule C net profit
+        minus that filer's notary net profit minus that filer's Schedule SE line 13
+        (scheduleSE /secondaryFilerDeductibleSelfEmploymentTax), and not below $0. Form 2441 line 5 uses this
+        amount (income /secondaryFilerEarnedIncomeForCdccBase). 2026 draft Instructions for Form 2441, PDF
+        p. 5, lines 4 and 5. $0 when that filer has no Schedule C. The nonfarm optional method's line 4b is
+        not added.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend>
+              <Dependency path="/scheduleCSecondaryFilerNetProfitOrLoss" />
+            </Minuend>
+            <Subtrahends>
+              <Dependency path="/scheduleCSecondaryFilerNotaryNetProfit" />
+              <Dependency module="scheduleSE" path="/secondaryFilerDeductibleSelfEmploymentTax" />
+            </Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
     <Fact path="/scheduleCNetProfitForEarnedIncome">
       <Name>Schedule C net profit included in earned income</Name>
       <Description>
-        Earned income from self-employment for the EITC, CDCC and ACTC, each filer's own amount added
-        together. For each filer it is that filer's Schedule C net profit minus that filer's notary net
-        profit minus that filer's deductible part of SE tax (that filer's Schedule SE line 13), floored at
-        $0. 26 U.S.C. 32(c)(2)(A)(ii) (https://www.law.cornell.edu/uscode/text/26/32#c_2_A): earned income
+        Earned income from self-employment, each filer's own floored amount added together:
+        /scheduleCPrimaryFilerNetProfitForEarnedIncome plus
+        /scheduleCSecondaryFilerNetProfitForEarnedIncome. For each filer it is that filer's Schedule C net
+        profit minus that filer's notary net profit minus that filer's deductible part of SE tax (that
+        filer's Schedule SE line 13), floored at $0. 26 U.S.C. 32(c)(2)(A)(ii)
+        (https://www.law.cornell.edu/uscode/text/26/32#c_2_A): earned income
         includes "net earnings from self-employment ... (within the meaning of section 1402(a)) ...
         determined with regard to the deduction allowed to the taxpayer by section 164(f)". 26 U.S.C.
         1402(c)(1) (https://www.law.cornell.edu/uscode/text/26/1402#c_1) excludes the functions of a public
@@ -8426,42 +8487,21 @@
         earnings under $400) line 2b is Schedule C line 31; the notary net profit is still removed, because
         32(c)(2)(A)(ii) uses 1402(a). 2026 draft Instructions for Form 2441, PDF p. 5, lines 4 and 5: "2.
         The amount shown on Schedule SE (Form 1040), line 3, minus any deduction you claim on Schedule 1
-        (Form 1040), line 15." The nonfarm optional method skips line 3 and puts the elected amount on line
-        4b. That line 4b amount is not added here. With no notary, this is still Schedule C line 31 minus
-        the deductible part of self-employment tax. An election that applies together with the earned
-        income credit, the additional child tax credit, or the child and dependent care credit stops the
-        return (scheduleSE /flowKnockoutScheduleSENonfarmOptionalMethodCredits). Floored at $0. The
-        CDCC still uses this amount, and a loss still stops the return when the CDCC applies
-        (/flowKnockoutScheduleCEarnedIncomeCredits). The EITC and Schedule 8812 line 18a use
-        /scheduleCNetProfitOrLossForEitc, which is this amount without the floor.
+        (Form 1040), line 15." The CDCC does not add the two filers onto one line. Line 4 uses the primary
+        filer's amount and line 5 uses the spouse's. The nonfarm optional method skips line 3 and puts the
+        elected amount on line 4b. That line 4b amount is not added here. With no notary, this is still
+        Schedule C line 31 minus the deductible part of self-employment tax. An election that applies
+        together with the earned income credit, the additional child tax credit, or the child and dependent
+        care credit stops the return (scheduleSE /flowKnockoutScheduleSENonfarmOptionalMethodCredits).
+        Floored at $0 for each filer. A loss on either filer's own Schedule C still stops the return when
+        the CDCC applies (/flowKnockoutScheduleCEarnedIncomeCredits). The EITC and Schedule 8812 line 18a
+        use /scheduleCNetProfitOrLossForEitc, which is this amount without the floor.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Add>
-          <GreaterOf>
-            <Subtract>
-              <Minuend>
-                <Dependency path="/scheduleCPrimaryFilerNetProfitOrLoss" />
-              </Minuend>
-              <Subtrahends>
-                <Dependency path="/scheduleCPrimaryFilerNotaryNetProfit" />
-                <Dependency module="scheduleSE" path="/primaryFilerDeductibleSelfEmploymentTax" />
-              </Subtrahends>
-            </Subtract>
-            <Dollar>0</Dollar>
-          </GreaterOf>
-          <GreaterOf>
-            <Subtract>
-              <Minuend>
-                <Dependency path="/scheduleCSecondaryFilerNetProfitOrLoss" />
-              </Minuend>
-              <Subtrahends>
-                <Dependency path="/scheduleCSecondaryFilerNotaryNetProfit" />
-                <Dependency module="scheduleSE" path="/secondaryFilerDeductibleSelfEmploymentTax" />
-              </Subtrahends>
-            </Subtract>
-            <Dollar>0</Dollar>
-          </GreaterOf>
+          <Dependency path="/scheduleCPrimaryFilerNetProfitForEarnedIncome" />
+          <Dependency path="/scheduleCSecondaryFilerNetProfitForEarnedIncome" />
         </Add>
       </Derived>
     </Fact>
@@ -8480,9 +8520,11 @@
         Schedule SE line 3 less line 13, and line 4b says "Combine lines 1e, 2c, 3, and 4a." A loss
         reduces earned income. With a loss there is no self-employment tax, so line 1e equals the
         Schedule SE line 3 loss. 2026 draft Instructions for Schedule 8812, PDF p. 9, Earned Income
-        Worksheet, line 2b, uses this signed Schedule C net. The CDCC keeps the floored
-        /scheduleCNetProfitForEarnedIncome. A loss still stops the return when the CDCC applies
-        (/flowKnockoutScheduleCEarnedIncomeCredits). It does not stop the CTC/ACTC.
+        Worksheet, line 2b, uses this signed Schedule C net. The CDCC keeps each filer's floored amount
+        (/scheduleCPrimaryFilerNetProfitForEarnedIncome and
+        /scheduleCSecondaryFilerNetProfitForEarnedIncome). A loss on either filer's own Schedule C still
+        stops the return when the CDCC applies (/flowKnockoutScheduleCEarnedIncomeCredits). It does not
+        stop the CTC/ACTC.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>

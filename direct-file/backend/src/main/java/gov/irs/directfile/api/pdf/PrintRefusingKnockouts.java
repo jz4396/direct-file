@@ -546,10 +546,16 @@ public final class PrintRefusingKnockouts {
             // obligation. 26 U.S.C. 199A(b)(1)(B). A qualified amount is Form 8995 line 6. The per-share split is
             // not collected, so a "no" is not left on line 6.
             "/flowKnockoutSection199ADividendsHoldingPeriod",
-            // Box 7 foreign tax that does not meet the 26 U.S.C. 904(j) election. Form 1040 instr. (2025) p. 115,
-            // Schedule 3 Line 1: "No. See Form 1116 to find out if you can take the credit". Form 1116 is not
-            // computed. The election itself (at or under $300, or $600 on a joint return) still prints.
+            // Box 7 foreign tax that does not meet the 26 U.S.C. 904(j) election. Form 1040 instr. (2026) draft
+            // PDF p. 119, Schedule 3 Line 1: "No. See Form 1116 to find out if you can take the credit and, if you
+            // can, if you have to file Form 1116." Form 1116 is not computed. The $300/$600 limit is the combined
+            // box 7 and 1099-INT box 6 total. A return with no box 7 does not use this stop.
             "/flowKnockoutDividendForeignTaxPaid",
+            // Box 6 foreign tax that does not meet the same 26 U.S.C. 904(j) election. Form 1040 instr. (2026) draft
+            // PDF p. 119, Schedule 3 Line 1. Form 1099-INT (Rev. January 2024) PDF p. 5, Box 6. The return stops when
+            // the election is no, the combined box 6 and box 7 total is over $300 ($600 on a joint return), Form 6251
+            // line 7 is more than $0, or any box 6 is negative. The import gate is /interestForeignTaxReported.
+            "/flowKnockoutHasForeignTaxPaid",
             // Nominee dividends that are not the Schedule B line 5 subtraction. Ordinary and qualified nominee
             // dividends print ("Nominee Distribution") and are removed from lines 3b and 3a. The return still stops
             // when a nominee share includes another box, an amount is over box 1a or box 1b, the subtraction leaves

@@ -27,10 +27,13 @@
   partnership's line 28 column (k) with nonnegative box 1. It is not Form 8995 line 1 (26 U.S.C.
   199A(c)(4)(B)) and not Form 8960 line 4a (26 U.S.C. 1411(c)(6)). Schedule SE is unchanged: box 14 code A
   already includes it. Box 4b (guaranteed payments for capital) stays a stop. Box 4c must equal 4a plus 4b;
-  a mismatch is a validation, not a stop. Form 1065 box 20 code Z stays a stop. Form 1120-S box 17
-  code V is Form 8995 line 1 when the statement is one domestic trade, the QBI equals nonnegative
-  box 1, and the statement's REIT dividends and PTP income are zero. Any other code V statement
-  stays a stop.
+  a mismatch is a validation, not a stop. Form 1065 box 20 code Z is Form 8995 line 1 when the
+  statement is one domestic trade, box 4a is zero, the QBI equals nonnegative box 1, the statement's
+  REIT dividends and PTP income are zero, and box 14 code A is either zero or the owner's whole
+  Schedule SE line 2. Column (c) then subtracts that owner's Schedule SE line 13. Any other code Z
+  statement stays a stop. Form 1120-S box 17 code V is Form 8995 line 1 when the statement is one
+  domestic trade, the QBI equals nonnegative box 1, and the statement's REIT dividends and PTP income
+  are zero. Any other code V statement stays a stop.
 
   Part III supported path (every estate or trust on line 33): domestic beneficiary, not a foreign trust,
   no Form 8082 inconsistent treatment. Schedule K-1 (Form 1041) box 6 is at least zero and the filer
@@ -346,8 +349,9 @@
         (https://www.law.cornell.edu/uscode/text/26/662).
         A yes is the gate for Part II. The supported path (ordinary nonpassive box 1, and nonfarm Form 1065
         box 14 code A on Schedule SE line 2) is computed on line 32. A loss, passive activity, foreign
-        partnership, PTP, column (e) or (f), any amount other than box 1 and box 14 code A, a QBI statement
-        (box 20 code Z or box 17 code V), or line 27 stops the return. Part III is computed only on its
+        partnership, PTP, column (e) or (f), any amount other than box 1 and box 14 code A, an unsupported
+        QBI statement (box 20 code Z or box 17 code V), or line 27 stops the return. A supported code Z or
+        code V statement is Form 8995 line 1. Part III is computed only on its
         supported path.
         A residual interest in a REMIC is not this question. Schedule Q (Form
         1066) is
@@ -1915,9 +1919,10 @@
       <Description>
         26 U.S.C. 199A(c) (https://www.law.cornell.edu/uscode/text/26/199A) qualified business income from a
         partnership or S corporation is reported on a statement: Schedule K-1 (Form 1065) box 20 code Z, or
-        Schedule K-1 (Form 1120-S) box 17 code V. Box 20 code Z stops the return. Box 17 code V continues
-        to the statement questions and is Form 8995 line 1 only on /form1120SBox17VSupported. Blank or
-        zero leaves nothing to enter.
+        Schedule K-1 (Form 1120-S) box 17 code V. Box 20 code Z continues to the statement questions and is
+        Form 8995 line 1 only on /form1065Box20ZSupported. Box 17 code V continues to the statement
+        questions and is Form 8995 line 1 only on /form1120SBox17VSupported. Blank or zero leaves nothing
+        to enter.
       </Description>
       <Writable>
         <Boolean />
@@ -1928,10 +1933,11 @@
     <Fact path="/scheduleEK1s/*/employerIdentificationNumber">
       <Name>S corporation employer identification number</Name>
       <Description>
-        Form 8995 line 1 column (b) and Schedule E line 28 column (d). 2025 Instructions for Form 8995
-        (https://www.irs.gov/pub/irs-pdf/i8995.pdf, SHA-256 875843baead68f6f), PDF p. 4, Line 1: "Enter on
-        line 1(b) the employer identification number (EIN)." Asked only when this Schedule K-1 (Form 1120-S)
-        has box 17 code V. A partnership is not asked, and an unanswered EIN stays blank on Schedule E.
+        Form 8995 line 1 column (b) and Schedule E line 28 column (d). 2026 draft Instructions for Form 8995
+        (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created Nov 24 2026, SHA-256 08734962e67437d7),
+        PDF p. 5, Line 1: "Enter on line 1(b) the employer identification number (EIN)." Asked when this
+        Schedule K-1 (Form 1120-S) has box 17 code V, and when this Schedule K-1 (Form 1065) has box 20
+        code Z. An unanswered EIN stays blank on Schedule E.
       </Description>
       <Writable>
         <EIN />
@@ -2168,14 +2174,617 @@
       </Derived>
     </Fact>
 
+    <Fact path="/scheduleEK1s/*/form1065Box20ZQbi">
+      <Name>Form 1065 box 20 code Z qualified business income</Name>
+      <Description>
+        Partner's Instructions for Schedule K-1 (Form 1065) (2025)
+        (https://www.irs.gov/pub/irs-pdf/i1065sk1.pdf, SHA-256 659063e0aaa36e44). No 2026 draft of that
+        instruction is posted (irs-dft/i1065sk1--dft.pdf, SHA-256 93c8d8cc71fecf82, is still the 2025
+        edition); re-pin when the 2026 version posts. PDF p. 29, Box 20, Code Z: "Section 199A information.
+        Generally, you may be allowed a deduction of up to 20% of your net qualified business income (QBI)
+        plus 20% of your qualified REIT dividends, also known as section 199A dividends, and qualified PTP
+        income from your partnership. The partnership will provide the information you need to figure your
+        deduction." The amount on the statement for the one trade or business. It is Form 8995 line 1
+        column (c) only on /form1065Box20ZSupported, and then only after the owner's deductible part of
+        self-employment tax. A negative amount, or an amount that does not equal box 1, stops the return.
+        It is not a validation. 26 U.S.C. 199A(c)(1) (https://www.law.cornell.edu/uscode/text/26/199A).
+      </Description>
+      <Writable>
+        <Dollar />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/form1065Box20ZMoreThanOneTrade">
+      <Name>Box 20 code Z statement lists more than one trade or business</Name>
+      <Description>
+        2026 draft Instructions for Form 8995 (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created
+        Nov 24 2026, SHA-256 08734962e67437d7), PDF p. 5, Line 1, describe one trade or business, or an
+        aggregation, on each line 1 row. More than one trade or business on this statement is not one row.
+        A yes stops the return. Treas. Reg. 1.199A-4 aggregation is the next question.
+      </Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/form1065Box20ZAggregationElection">
+      <Name>Box 20 code Z aggregation election</Name>
+      <Description>
+        Treas. Reg. 1.199A-4. 2026 draft Instructions for Form 8995
+        (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created Nov 24 2026, SHA-256 08734962e67437d7),
+        PDF p. 5, Line 1: an aggregation is reported as the aggregation group and leaves line 1(b) blank,
+        and Schedule B (Form 8995-A) must be attached. That schedule is not produced, so a yes stops the
+        return.
+      </Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/form1065Box20ZQualifiedReitDividends">
+      <Name>Box 20 code Z qualified REIT dividends</Name>
+      <Description>
+        Qualified REIT dividends on the section 199A statement. Partner's Instructions for Schedule K-1
+        (Form 1065) (2025), PDF p. 29, Code Z, include them in the section 199A information. Form 8995
+        line 6 on this return is Form 1099-DIV box 5 only, so a nonzero statement amount stops the return.
+        Enter 0 when the statement line is blank or zero.
+      </Description>
+      <Writable>
+        <Dollar />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/form1065Box20ZQualifiedPtpIncome">
+      <Name>Box 20 code Z qualified PTP income</Name>
+      <Description>
+        Qualified publicly traded partnership income on the section 199A statement. A PTP stops the return
+        (scheduleE /flowKnockoutScheduleEPartIIForeignOrPtp), and Form 8995 line 6 does not take this
+        amount. A nonzero statement amount stops the return. Enter 0 when the statement line is blank or
+        zero.
+      </Description>
+      <Writable>
+        <Dollar />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/asksBox20Z">
+      <Name>This Schedule K-1 asks the Form 1065 box 20 code Z questions</Name>
+      <Description>
+        True only for a partnership whose box 20 code Z statement question is yes. An S corporation, and a
+        partnership with no statement, is complete false, so those returns do not ask the statement facts.
+      </Description>
+      <Derived>
+        <All>
+          <Dependency path="../isPartnership" />
+          <Dependency path="../hasQbiStatement" />
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/ownerSeNetProfit">
+      <Name>Owner's Schedule SE line 2</Name>
+      <Description>
+        The owner's whole Schedule SE line 2. scheduleSE /primaryFilerSeNetProfit, or
+        /secondaryFilerSeNetProfit when a joint return's /scheduleEK1s/*/owner is the secondary filer.
+        A return that is not a joint return uses the primary filer and does not read the owner. 2026 draft
+        Schedule SE (https://www.irs.gov/pub/irs-dft/f1040sse--dft.pdf, SHA-256 a59fa5dcf2f0a8a5), PDF p. 2,
+        line 2: "Net profit or (loss) from Schedule C, line 31; and Schedule K-1 (Form 1065), box 14, code A
+        (other than farming)". On a joint return an unanswered owner leaves this incomplete.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+              </Not>
+            </When>
+            <Then>
+              <Dependency module="scheduleSE" path="/primaryFilerSeNetProfit" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="../owner" />
+                </Left>
+                <Right>
+                  <Enum optionsPath="/scheduleEK1OwnerOptions">primary</Enum>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Dependency module="scheduleSE" path="/primaryFilerSeNetProfit" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="../owner" />
+                </Left>
+                <Right>
+                  <Enum optionsPath="/scheduleEK1OwnerOptions">secondary</Enum>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Dependency module="scheduleSE" path="/secondaryFilerSeNetProfit" />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/ownerDeductibleSelfEmploymentTax">
+      <Name>Owner's Schedule SE line 13</Name>
+      <Description>
+        The owner's deductible part of self-employment tax. scheduleSE
+        /primaryFilerDeductibleSelfEmploymentTax, or /secondaryFilerDeductibleSelfEmploymentTax when a joint
+        return's /scheduleEK1s/*/owner is the secondary filer. A return that is not a joint return uses the
+        primary filer and does not read the owner. 2026 draft Schedule SE, PDF p. 2, line 13. 26 U.S.C.
+        164(f). On a joint return an unanswered owner leaves this incomplete.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+              </Not>
+            </When>
+            <Then>
+              <Dependency module="scheduleSE" path="/primaryFilerDeductibleSelfEmploymentTax" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="../owner" />
+                </Left>
+                <Right>
+                  <Enum optionsPath="/scheduleEK1OwnerOptions">primary</Enum>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Dependency module="scheduleSE" path="/primaryFilerDeductibleSelfEmploymentTax" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="../owner" />
+                </Left>
+                <Right>
+                  <Enum optionsPath="/scheduleEK1OwnerOptions">secondary</Enum>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <Dependency module="scheduleSE" path="/secondaryFilerDeductibleSelfEmploymentTax" />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/form1065Box20ZSeTiesOut">
+      <Name>Box 14 code A is the owner's whole Schedule SE line 2, or is zero</Name>
+      <Description>
+        True when /box14CodeAOnScheduleSE is $0, or when that amount equals box 1 and equals the owner's
+        whole Schedule SE line 2 (/ownerSeNetProfit). The second branch is the case with no Schedule C and
+        no other box 14 code A, so the whole of that owner's Schedule SE line 13 belongs to this row.
+        Treas. Reg. 1.199A-3(b)(1)(vi) (https://www.law.cornell.edu/cfr/text/26/1.199A-3): the deductible
+        portion of the tax on self-employment income under section 164(f) is attributable to a trade or
+        business "to the extent that the individual's gross income from the trade or business is taken into
+        account in calculating the allowable deduction, on a proportionate basis." Splitting line 13 across
+        trades is not computed. Incomplete while box 14 code A or the owner's line 2 is unanswered.
+        Complete false when every amount is answered and neither branch holds.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Dependency path="../box14CodeAOnScheduleSE" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Equal>
+                  <Left>
+                    <Dependency path="../box14CodeAOnScheduleSE" />
+                  </Left>
+                  <Right>
+                    <Dependency path="../box1" />
+                  </Right>
+                </Equal>
+                <Equal>
+                  <Left>
+                    <Dependency path="../box14CodeAOnScheduleSE" />
+                  </Left>
+                  <Right>
+                    <Dependency path="../ownerSeNetProfit" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../box14CodeAOnScheduleSE" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box1" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../ownerSeNetProfit" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/form1065Box20ZSupported">
+      <Name>Form 1065 box 20 code Z is a supported Form 8995 row</Name>
+      <Description>
+        Complete true only for a domestic partnership, not a PTP and not a trading business, with material
+        participation, box 1 at least zero, box 4a at zero, one trade or business, no aggregation election,
+        statement QBI at least zero and equal to box 1, qualified REIT dividends and qualified PTP income of
+        zero, an EIN, and /form1065Box20ZSeTiesOut. 26 U.S.C. 199A(a), (b)(2), (c)(1), (c)(4)(B), (e)(2),
+        and (f)(1)(A) (https://www.law.cornell.edu/uscode/text/26/199A). 2026 draft Instructions for Form
+        8995 (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created Nov 24 2026, SHA-256
+        08734962e67437d7), PDF p. 2, Who Can Take the Deduction: taxable income before the deduction at or
+        below the threshold on /qbiThresholdAmount. PDF p. 4: qualified business income does not include
+        "Amounts received as guaranteed payments." PDF p. 5, Line 1: column (b) is the EIN and column (c)
+        is the net QBI or (loss). SSTB status is not asked under the threshold. Complete false for an S
+        corporation, for no statement, or when every statement question is answered and a condition fails.
+        Incomplete while a statement question is unanswered, so the return does not treat the statement as
+        absent.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../isPartnership" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../hasQbiStatement" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="../materiallyParticipates" />
+                <Not>
+                  <Dependency path="../isForeignPartnership" />
+                </Not>
+                <Not>
+                  <Dependency path="../isPubliclyTradedPartnership" />
+                </Not>
+                <Not>
+                  <Dependency path="../isTradingBusiness" />
+                </Not>
+                <GreaterThanOrEqual>
+                  <Left>
+                    <Dependency path="../box1" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThanOrEqual>
+                <Equal>
+                  <Left>
+                    <Dependency path="../form1065Box4a" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </Equal>
+                <Not>
+                  <Dependency path="../form1065Box20ZMoreThanOneTrade" />
+                </Not>
+                <Not>
+                  <Dependency path="../form1065Box20ZAggregationElection" />
+                </Not>
+                <GreaterThanOrEqual>
+                  <Left>
+                    <Dependency path="../form1065Box20ZQbi" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThanOrEqual>
+                <Equal>
+                  <Left>
+                    <Dependency path="../form1065Box20ZQbi" />
+                  </Left>
+                  <Right>
+                    <Dependency path="../box1" />
+                  </Right>
+                </Equal>
+                <Equal>
+                  <Left>
+                    <Dependency path="../form1065Box20ZQualifiedReitDividends" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </Equal>
+                <Equal>
+                  <Left>
+                    <Dependency path="../form1065Box20ZQualifiedPtpIncome" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </Equal>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+                <Dependency path="../form1065Box20ZSeTiesOut" />
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQbi" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZMoreThanOneTrade" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZAggregationElection" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQualifiedReitDividends" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQualifiedPtpIncome" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../materiallyParticipates" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box1" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isForeignPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isPubliclyTradedPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isTradingBusiness" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box4a" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZSeTiesOut" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/box20ZQbiForForm8995">
+      <Name>Box 20 code Z qualified business income on Form 8995 line 1 column (c)</Name>
+      <Description>
+        Statement QBI minus the owner's Schedule SE line 13 when box 14 code A is on Schedule SE, otherwise
+        the statement QBI, rounded to whole dollars (26 U.S.C. 6102(a)). 2026 draft Instructions for Form
+        8995 (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created Nov 24 2026, SHA-256
+        08734962e67437d7), PDF p. 4: "To figure the total amount of QBI, you must consider all items that
+        are attributable to the trade or business. This includes, but isn't limited to, unreimbursed
+        partnership expenses, business interest expense, deductible part of self-employment tax,
+        self-employment health insurance deduction, and contributions to qualified retirement plans."
+        Treas. Reg. 1.199A-3(b)(1)(vi). PDF p. 5, Line 1: "Enter on line 1(c) the net QBI or (loss) for the
+        trade, business, or aggregation reported in the corresponding row." $0 when this is not a
+        partnership, there is no statement, or the statement questions are complete and the path is not
+        supported. Incomplete while a statement question is unanswered, so line 1(c) is not filed as zero.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../isPartnership" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../hasQbiStatement" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="../form1065Box20ZSupported" />
+            </When>
+            <Then>
+              <Switch>
+                <Case>
+                  <When>
+                    <Equal>
+                      <Left>
+                        <Dependency path="../box14CodeAOnScheduleSE" />
+                      </Left>
+                      <Right>
+                        <Dollar>0</Dollar>
+                      </Right>
+                    </Equal>
+                  </When>
+                  <Then>
+                    <Round>
+                      <Dependency path="../form1065Box20ZQbi" />
+                    </Round>
+                  </Then>
+                </Case>
+                <Case>
+                  <When>
+                    <True />
+                  </When>
+                  <Then>
+                    <Round>
+                      <Subtract>
+                        <Minuend>
+                          <Dependency path="../form1065Box20ZQbi" />
+                        </Minuend>
+                        <Subtrahends>
+                          <Dependency path="../ownerDeductibleSelfEmploymentTax" />
+                        </Subtrahends>
+                      </Subtract>
+                    </Round>
+                  </Then>
+                </Case>
+              </Switch>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQbi" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZMoreThanOneTrade" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZAggregationElection" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQualifiedReitDividends" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQualifiedPtpIncome" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../materiallyParticipates" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box1" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isForeignPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isPubliclyTradedPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isTradingBusiness" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box4a" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZSeTiesOut" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/k1QbiForForm8995">
+      <Name>Schedule K-1 qualified business income on Form 8995 line 1 column (c)</Name>
+      <Description>
+        /box17VQbiForForm8995 or /box20ZQbiForForm8995. An S corporation's box 20 amount is $0 and a
+        partnership's box 17 amount is $0. Incomplete while either statement is unfinished.
+      </Description>
+      <Derived>
+        <Add>
+          <Dependency path="../box17VQbiForForm8995" />
+          <Dependency path="../box20ZQbiForForm8995" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/qbiStatementOnForm8995">
+      <Name>This Schedule K-1 is a Form 8995 line 1 row</Name>
+      <Description>
+        Form 1120-S box 17 code V on /form1120SBox17VSupported, or Form 1065 box 20 code Z on
+        /form1065Box20ZSupported. Incomplete while that entity's statement is unfinished.
+      </Description>
+      <Derived>
+        <Any>
+          <Dependency path="../form1120SBox17VSupported" />
+          <Dependency path="../form1065Box20ZSupported" />
+        </Any>
+      </Derived>
+    </Fact>
+
+
     <Fact path="/scheduleEK1s/*/qbiStatementStops">
       <Name>This section 199A statement stops the return</Name>
       <Description>
-        Complete false when there is no statement, and when Form 1120-S box 17 code V is the supported path.
-        Complete true for Form 1065 box 20 code Z without reading the S corporation statement facts, and for
-        a box 17 code V statement whose questions are all answered and which is not the supported path.
-        Incomplete while a box 17 code V question is unanswered. A mismatch or a negative QBI is this stop,
-        not a validation.
+        Complete false when there is no statement, when Form 1120-S box 17 code V is the supported path, and
+        when Form 1065 box 20 code Z is the supported path. Complete true when that entity's statement
+        questions are all answered and the path is not supported. Incomplete while a box 17 code V or box 20
+        code Z question is unanswered. A mismatch or a negative QBI is this stop, not a validation.
       </Description>
       <Derived>
         <Switch>
@@ -2191,16 +2800,6 @@
           </Case>
           <Case>
             <When>
-              <Not>
-                <Dependency path="../isSCorporation" />
-              </Not>
-            </When>
-            <Then>
-              <True />
-            </Then>
-          </Case>
-          <Case>
-            <When>
               <Dependency path="../form1120SBox17VSupported" />
             </When>
             <Then>
@@ -2209,7 +2808,16 @@
           </Case>
           <Case>
             <When>
+              <Dependency path="../form1065Box20ZSupported" />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
                 <All>
+                  <Dependency path="../isSCorporation" />
                   <IsComplete>
                     <Dependency path="../form1120SBox17VQbi" />
                   </IsComplete>
@@ -2244,6 +2852,55 @@
                     <Dependency path="../isTradingBusiness" />
                   </IsComplete>
                 </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="../isPartnership" />
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQbi" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZMoreThanOneTrade" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZAggregationElection" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQualifiedReitDividends" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQualifiedPtpIncome" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../materiallyParticipates" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box1" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isForeignPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isPubliclyTradedPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isTradingBusiness" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box4a" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZSeTiesOut" />
+                </IsComplete>
+              </All>
             </When>
             <Then>
               <True />
@@ -3678,7 +4335,7 @@
       <Name>This K-1 is in the supported Part II slice</Name>
       <Description>
         Domestic partnership or S corporation, column (c) unchecked, not a PTP, not a trading business, box 1
-        at least zero, box 14 code A on the supported Schedule SE path, no section 199A statement unless Form 1120-S box 17 code V is supported, no K-1
+        at least zero, box 14 code A on the supported Schedule SE path, no section 199A statement unless Form 1120-S box 17 code V or Form 1065 box 20 code Z is supported, no K-1
         amount other than box 1, Form 1065 box 4a, box 14 code A, the interest and dividend boxes, and the
         net capital gain boxes, net capital gain at least zero, no foreign-source long-term capital gain, no
         previously taxed earnings and profits, no clean renewable energy bond interest in Form 1065 box 5,
@@ -3713,6 +4370,7 @@
               <Dependency path="../hasQbiStatement" />
             </Not>
             <Dependency path="../form1120SBox17VSupported" />
+            <Dependency path="../form1065Box20ZSupported" />
           </Any>
           <Not>
             <Dependency path="../hasOtherK1Amount" />
@@ -3858,12 +4516,10 @@
           </IsComplete>
           <Any>
             <Not>
-              <Dependency path="../isSCorporation" />
-            </Not>
-            <Not>
               <Dependency path="../hasQbiStatement" />
             </Not>
             <All>
+              <Dependency path="../isSCorporation" />
               <IsComplete>
                 <Dependency path="../form1120SBox17VQbi" />
               </IsComplete>
@@ -3878,6 +4534,27 @@
               </IsComplete>
               <IsComplete>
                 <Dependency path="../form1120SBox17VQualifiedPtpIncome" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../employerIdentificationNumber" />
+              </IsComplete>
+            </All>
+            <All>
+              <Dependency path="../isPartnership" />
+              <IsComplete>
+                <Dependency path="../form1065Box20ZQbi" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../form1065Box20ZMoreThanOneTrade" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../form1065Box20ZAggregationElection" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../form1065Box20ZQualifiedReitDividends" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../form1065Box20ZQualifiedPtpIncome" />
               </IsComplete>
               <IsComplete>
                 <Dependency path="../employerIdentificationNumber" />
@@ -4511,6 +5188,20 @@
       </Derived>
     </Fact>
 
+    <Fact path="/scheduleEK1sWithSupportedQbiStatement">
+      <Name>Schedule K-1 rows on Form 8995 line 1</Name>
+      <Description>
+        /scheduleEK1s filtered to /qbiStatementOnForm8995. That is a supported Form 1120-S box 17 code V
+        statement or a supported Form 1065 box 20 code Z statement. Incomplete while a statement question
+        on a listed K-1 is unanswered. Order is the /scheduleEK1s order.
+      </Description>
+      <Derived>
+        <Filter path="/scheduleEK1s">
+          <Dependency path="qbiStatementOnForm8995" />
+        </Filter>
+      </Derived>
+    </Fact>
+
     <Fact path="/scheduleEK1Box17VQbiTotal">
       <Name>Form 8995 line 2 amount from Form 1120-S box 17 code V</Name>
       <Description>
@@ -4572,6 +5263,88 @@
               <Round>
                 <CollectionSum>
                   <Dependency path="/scheduleEK1s/*/box17VQbiForForm8995" />
+                </CollectionSum>
+              </Round>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/scheduleEK1s" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+
+    <Fact path="/scheduleEK1Box20ZQbiTotal">
+      <Name>Form 8995 line 2 amount from Form 1065 box 20 code Z</Name>
+      <Description>
+        Sum of /scheduleEK1s/*/box20ZQbiForForm8995, rounded to the dollar (26 U.S.C. 6102(a)). $0 when
+        Part II is unanswered or no, or the K-1 list is unset or empty, so a Schedule C return does not go
+        incomplete. Incomplete when a listed statement amount is still unanswered, so line 2 is not filed
+        as zero. 2026 draft Instructions for Form 8995
+        (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created Nov 24 2026, SHA-256 08734962e67437d7),
+        PDF p. 5, Line 1.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEHasPartIIIncome" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/scheduleEHasPartIIIncome" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEK1s" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/scheduleEK1s" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Round>
+                <CollectionSum>
+                  <Dependency path="/scheduleEK1s/*/box20ZQbiForForm8995" />
                 </CollectionSum>
               </Round>
             </Then>
@@ -4752,18 +5525,183 @@
       </Derived>
     </Fact>
 
-    <Fact path="/scheduleEAsksQbiLimits">
-      <Name>Ask the Form 8995 limit questions for a section 162 rental or box 17 code V</Name>
+    <Fact path="/scheduleEHasBox20ZStatement">
+      <Name>A Schedule K-1 asks the Form 1065 box 20 code Z questions</Name>
       <Description>
-        /scheduleETradeOrBusinessAnsweredYes or /scheduleEHasBox17VStatement. The prior-year carryforward
-        and cooperative-patron questions are asked for either. An unanswered rental question is complete
-        false on the rental fact, so a Schedule C return does not go incomplete.
+        Complete true when any K-1 has /asksBox20Z. Complete false when Part II is unanswered or no, the
+        list is unset, or every K-1 has answered and none asks the statement. Incomplete while that
+        question is unanswered on a listed K-1. IsComplete of /scheduleEK1s/*/asksBox20Z is a list; Count
+        counts the complete items.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEHasPartIIIncome" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/scheduleEHasPartIIIncome" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEK1s" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Count>
+                    <Dependency path="/scheduleEK1s/*/asksBox20Z" />
+                  </Count>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left>
+                  <Count>
+                    <IsComplete>
+                      <Dependency path="/scheduleEK1s/*/asksBox20Z" />
+                    </IsComplete>
+                  </Count>
+                </Left>
+                <Right>
+                  <CollectionSize>
+                    <Dependency path="/scheduleEK1s" />
+                  </CollectionSize>
+                </Right>
+              </Equal>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEHasSupportedQbiStatement">
+      <Name>A supported section 199A K-1 statement is on Form 8995</Name>
+      <Description>
+        Complete true when /scheduleEK1sWithSupportedQbiStatement has at least one K-1. Complete false when
+        Part II is unanswered or no, the K-1 list is unset, or the supported filter is complete and empty.
+        Incomplete while a box 17 code V or box 20 code Z statement is not finished, so Form 8995 is not
+        filed as if the statement were absent.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEHasPartIIIncome" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/scheduleEHasPartIIIncome" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEK1s" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/scheduleEK1sWithSupportedQbiStatement" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/scheduleEK1sWithSupportedQbiStatement" />
+              </IsComplete>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEAsksQbiLimits">
+      <Name>Ask the Form 8995 limit questions for a section 162 rental or a K-1 section 199A statement</Name>
+      <Description>
+        /scheduleETradeOrBusinessAnsweredYes, /scheduleEHasBox17VStatement, or /scheduleEHasBox20ZStatement.
+        The prior-year carryforward and cooperative-patron questions are asked for any of them. An
+        unanswered rental question is complete false on the rental fact, so a Schedule C return does not go
+        incomplete.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Any>
           <Dependency path="/scheduleETradeOrBusinessAnsweredYes" />
           <Dependency path="/scheduleEHasBox17VStatement" />
+          <Dependency path="/scheduleEHasBox20ZStatement" />
         </Any>
       </Derived>
     </Fact>
@@ -4771,10 +5709,11 @@
     <Fact path="/flowKnockoutScheduleEPartIIQbiCode">
       <Name>Knockout: Schedule K-1 section 199A statement</Name>
       <Description>
-        Form 1065 box 20 code Z stops the return. Form 1120-S box 17 code V stops the return except on
+        Form 1065 box 20 code Z stops the return except on /scheduleEK1s/*/form1065Box20ZSupported, which is
+        a Form 8995 line 1 row. Form 1120-S box 17 code V stops the return except on
         /scheduleEK1s/*/form1120SBox17VSupported, which is a Form 8995 line 1 row. Cites on
         /scheduleEK1s/*/hasQbiStatement. Complete false when /scheduleEHasPartIIIncome is false or every
-        statement is on that path. Incomplete while a box 17 code V question is unanswered.
+        statement is on that path. Incomplete while a box 17 code V or box 20 code Z question is unanswered.
       </Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
@@ -8165,10 +9104,13 @@
         26 U.S.C. 959(a).
 
         Qualified business income. A blank box 20 code Z or box 17 code V leaves Form 8995 lines 6-9 at
-        zero. Box 20 code Z stops the return. Box 17 code V is Form 8995 line 1 column (c) when
-        /form1120SBox17VSupported is true, and Schedule E line 28 column (k) stays box 1. Any other code V
-        statement stops the return. Form 1065 box 4a is column (k) and is not Form 8995 line 1. 26 U.S.C.
-        199A(c)(4)(B). Box 4b stops the return. Box 4c must equal box 4a plus box 4b; a mismatch is not a
+        zero. Box 20 code Z is Form 8995 line 1 column (c) when /form1065Box20ZSupported is true. Column (c)
+        is the statement QBI minus that owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
+        Schedule E line 28 column (k) stays box 1. Any other code Z statement stops the return. Box 17 code V
+        is Form 8995 line 1 column (c) when /form1120SBox17VSupported is true, and Schedule E line 28 column
+        (k) stays box 1. Any other code V statement stops the return. Form 1065 box 4a is column (k) and is
+        not Form 8995 line 1. 26 U.S.C. 199A(c)(4)(B). A code Z statement with box 4a greater than zero stops
+        the return. Box 4b stops the return. Box 4c must equal box 4a plus box 4b; a mismatch is not a
         stop. Box 4a greater than box 14 code A stops the return.
       </Description>
       <BlockSubmissionOnTrue />

@@ -75,12 +75,12 @@
       "kind": "draft",
       "sha256": "97a6b5b3df449310dbfb1f9574edb06dd2009f1b04d86261bb1c88fc087c9e01"
     },
-    "i1040gi-2025": {
-      "title": "Instructions for Form 1040 (2025)",
-      "url": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+    "i1040gi-dft": {
+      "title": "Instructions for Form 1040 (2026), draft",
+      "url": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
       "medium": "pdf",
-      "kind": "priorYear",
-      "sha256": "482e9c487c608f1bbeaceef35bc3c0933e8b35443cfff447e4279d590468364a"
+      "kind": "draft",
+      "sha256": "d25f70df6575fd1347d9b220a2a8e70d7c49bf20b8428179456d9ecce5219f3f"
     },
     "f6251-dft": {
       "title": "Form 6251 (2026), draft",
@@ -110,12 +110,12 @@
       "kind": "draft",
       "sha256": "8f663b2ca3dd052537a4d8aea4ae9aada0606b0f7dc7711fa8948489ef870d2f"
     },
-    "i8960-2025": {
-      "title": "2025 Instructions for Form 8960",
-      "url": "https://www.irs.gov/pub/irs-pdf/i8960.pdf",
+    "i8960-dft": {
+      "title": "Instructions for Form 8960 (2026), draft",
+      "url": "https://www.irs.gov/pub/irs-dft/i8960--dft.pdf",
       "medium": "pdf",
-      "kind": "priorYear",
-      "sha256": "b10fbb23ff4a053db197285497a00914c558e3ae0cdf5c956b7c0c7867376428"
+      "kind": "draft",
+      "sha256": "e0af7d344185a3dc0d50975261ab7cb3e7e0777d12c00cb2a91a83c61220cf40"
     },
     "f1040sb-dft": {
       "title": "Schedule B (Form 1040) (2026), draft",
@@ -2000,13 +2000,13 @@
           "quote": "the term “threshold amount” means— (1) in the case of a taxpayer making a joint return under section 6013 or a surviving spouse (as defined in section 2(a)), $250,000, (2) in the case of a married taxpayer (as defined in section 7703) filing a separate return, ½ of the dollar amount determined under paragraph (1), and (3) in any other case, $200,000."
         },
         {
-          "source": "i8960-2025",
-          "page": 2,
+          "source": "i8960-dft",
+          "page": 3,
           "quote": "The applicable threshold amount is based on your filing status. • Married filing jointly or Qualifying surviving spouse is $250,000. • Married filing separately is $125,000. • Single or Head of household is $200,000."
         }
       ],
       "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: i8960-2025 (priorYear). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
+        "reason": "Every form or instruction cite is draft or priorYear: i8960-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
         "repinFrom": "2026 Instructions for Form 8960",
         "tracking": "#91"
       }
@@ -2789,14 +2789,14 @@
           "quote": "(A) except as otherwise provided in this paragraph, $34,000, (B) $44,000 in the case of a joint return"
         },
         {
-          "source": "i1040gi-2025",
+          "source": "i1040gi-dft",
           "section": "Social Security Benefits Worksheet, line 10",
-          "page": 32,
-          "quote": "Enter $12,000 if married filing jointly; $9,000 if single, head of household, qualifying surviving spouse, or married filing separately and you lived apart from your spouse for all of 2025"
+          "page": 36,
+          "quote": "Enter $12,000 if married filing jointly; $9,000 if single, head of household, qualifying surviving spouse, or married filing separately and you lived apart from your spouse for all of 2026"
         }
       ],
       "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: i1040gi-2025 (priorYear). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
+        "reason": "Every form or instruction cite is draft or priorYear: i1040gi-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
         "repinFrom": "2026 Instructions for Form 1040",
         "tracking": "#91"
       }
@@ -7201,22 +7201,22 @@
       "values": [
         "Dollar:5"
       ],
-      "note": "Administrative $5 married-filing-separately threshold (Chart A). Stays tagged 2024 until the 2026 Form 1040 instructions are published and re-checked.",
+      "note": "Administrative $5 married-filing-separately threshold (Chart A). Stays tagged 2024 until the final 2026 Form 1040 instructions are published and re-checked.",
       "tracking": "#91",
       "cite": [
         {
-          "source": "i1040gi-2025",
-          "page": 9,
-          "quote": "If you didn’t live with your spouse at the end of 2025 (or on the date your spouse died) and your gross income was at least $5, you must file a return regardless of your age."
+          "source": "i1040gi-dft",
+          "page": 13,
+          "quote": "If you didn’t live with your spouse at the end of 2026 (or on the date your spouse died) and your gross income was at least $5, you must file a return regardless of your age."
         },
         {
-          "source": "i1040gi-2025",
-          "page": 9,
+          "source": "i1040gi-dft",
+          "page": 13,
           "quote": "Married filing separately any age $5"
         }
       ],
       "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: i1040gi-2025 (priorYear).",
+        "reason": "Every form or instruction cite is draft or priorYear: i1040gi-dft (draft).",
         "repinFrom": "2026 Instructions for Form 1040",
         "tracking": "#91"
       }

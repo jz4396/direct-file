@@ -523,7 +523,15 @@ describe(`Schedule E Part II ordinary income (#85)`, () => {
     [
       `box 20 code Z`,
       `/flowKnockoutScheduleEPartIIQbiCode`,
-      { [`/scheduleEK1s/#${partnershipId}/hasQbiStatement`]: createBooleanWrapper(true) },
+      {
+        [`/scheduleEK1s/#${partnershipId}/hasQbiStatement`]: createBooleanWrapper(true),
+        [`/scheduleEK1s/#${partnershipId}/employerIdentificationNumber`]: createEinWrapper(`12`, `3456789`),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZQbi`]: createDollarWrapper(`11000`),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZMoreThanOneTrade`]: createBooleanWrapper(false),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZAggregationElection`]: createBooleanWrapper(false),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZQualifiedReitDividends`]: createDollarWrapper(`0`),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZQualifiedPtpIncome`]: createDollarWrapper(`0`),
+      },
     ],
     [
       `S corporation distribution`,
@@ -3154,14 +3162,22 @@ describe(`Schedule K-1 (Form 1120-S) box 17 code V on Form 8995`, () => {
     expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
   });
 
-  it(`still stops Form 1065 box 20 code Z without the S corporation statement facts`, ({ task }) => {
+  it(`still stops Form 1065 box 20 code Z when statement QBI does not equal box 1`, ({ task }) => {
     task.meta.testedFactPaths = [`/scheduleEK1s/*/qbiStatementStops`, `/flowKnockoutScheduleEPartIIQbiCode`];
+    // Box 1 is $0. A complete statement with QBI $1 is not the supported path, so the stop stays true.
     const g = fg(
       oneK1(`P`, {
         [`/scheduleEK1s/#${partnershipId}/hasQbiStatement`]: createBooleanWrapper(true),
+        [`/scheduleEK1s/#${partnershipId}/employerIdentificationNumber`]: createEinWrapper(`12`, `3456789`),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZQbi`]: createDollarWrapper(`1`),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZMoreThanOneTrade`]: createBooleanWrapper(false),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZAggregationElection`]: createBooleanWrapper(false),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZQualifiedReitDividends`]: createDollarWrapper(`0`),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZQualifiedPtpIncome`]: createDollarWrapper(`0`),
       })
     );
     expect(get(g, `/scheduleEK1s/#${partnershipId}/form1120SBox17VSupported`).get).toBe(false);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/form1065Box20ZSupported`).get).toBe(false);
     expect(get(g, `/scheduleEK1s/#${partnershipId}/qbiStatementStops`).get).toBe(true);
     expect(get(g, `/scheduleEK1s/#${partnershipId}/isComplete`).get).toBe(true);
     expect(get(g, `/flowKnockoutScheduleEPartIIQbiCode`).get).toBe(true);

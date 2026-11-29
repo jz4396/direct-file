@@ -25,14 +25,17 @@
   secondary-filer business, a business owned by the spouse on a return that is not married filing jointly, a
   qualified joint venture that does not meet those conditions, and a community-property state still stop submission
   (scheduleC /flowKnockoutScheduleCSpouseBusiness and the two stops next to it). More than five trades or businesses,
-  counting Schedule C, these rentals, and supported box 17 code V
+  counting Schedule C, these rentals, and supported box 17 code V and box 20 code Z
   rows together, stops the print (/flowKnockoutForm8995MoreThanFiveBusinesses): the instructions require a statement this
   package does not attach. Taxable income before the deduction at or below the threshold, no prior-year loss
   carryforward, not a cooperative patron. Line 6 is the sum of box 5 (no PTP income). A REIT dividend that fails the
   45-day holding period stops (dividends /flowKnockoutSection199ADividendsHoldingPeriod). Every other source of 199A
   income stays a stop with BlockSubmissionOnTrue: a PTP (scheduleE /flowKnockoutScheduleEPartIIForeignOrPtp) and a
-  Form 1065 box 20 code Z statement (scheduleE /flowKnockoutScheduleEPartIIQbiCode). A supported Form 1120-S
-  box 17 code V statement is a line 1 row. Statement REIT dividends and PTP income must be zero. A Rev. Proc. 2019-38 safe harbor, an
+  Form 1065 box 20 code Z statement that is not on scheduleE /scheduleEK1s/*/form1065Box20ZSupported
+  (scheduleE /flowKnockoutScheduleEPartIIQbiCode). A supported Form 1120-S box 17 code V statement is a
+  line 1 row. A supported Form 1065 box 20 code Z statement is a line 1 row, and column (c) subtracts that
+  partner's Schedule SE line 13 when box 14 code A is on Schedule SE. Statement REIT dividends and PTP
+  income must be zero. A Rev. Proc. 2019-38 safe harbor, an
   aggregation, a suspended passive loss, or section 162 amounts above the Schedule E Part I totals stay a stop
   (scheduleE /flowKnockoutScheduleETradeOrBusinessQbi). Line 7 stays $0.
 
@@ -127,7 +130,8 @@
       <Description>
         True when /form8995HasScheduleCQbi is true, the filer answered yes to a section 162 Schedule E
         rental (/scheduleETradeOrBusinessAnsweredYes), or a Schedule K-1 (Form 1120-S) box 17 code V
-        statement is supported (scheduleE /scheduleEHasSupportedBox17VQbi). 26 U.S.C. 199A(c)(1). An
+        statement is supported (scheduleE /scheduleEHasSupportedQbiStatement, box 17 code V or box 20 code Z).
+        26 U.S.C. 199A(c)(1). An
         unanswered rental question is complete false on that fact, and Part II unanswered or no is complete
         false on the K-1 fact, so a Schedule C return does not go incomplete because Schedule E has not
         been reached.
@@ -137,7 +141,7 @@
         <Any>
           <Dependency path="/form8995HasScheduleCQbi" />
           <Dependency module="scheduleE" path="/scheduleETradeOrBusinessAnsweredYes" />
-          <Dependency module="scheduleE" path="/scheduleEHasSupportedBox17VQbi" />
+          <Dependency module="scheduleE" path="/scheduleEHasSupportedQbiStatement" />
         </Any>
       </Derived>
     </Fact>
@@ -252,8 +256,10 @@
         A section 162 rental's line 1(c) is scheduleE /scheduleETradeOrBusinessQbi and is not reduced by
         self-employment tax (26 U.S.C. 1402(a)(1)). A supported Form 1120-S box 17 code V row is
         scheduleE /scheduleEK1Box17VQbiTotal. An S corporation shareholder has no self-employment tax on
-        box 1, so Treas. Reg. 1.199A-3(b)(1)(vi) does not reduce it. Line 2 adds both amounts to the
-        Schedule C component.
+        box 1, so Treas. Reg. 1.199A-3(b)(1)(vi) does not reduce it. A supported Form 1065 box 20 code Z
+        row is scheduleE /scheduleEK1Box20ZQbiTotal. That amount is the statement QBI minus the owner's
+        Schedule SE line 13 when box 14 code A is on Schedule SE. Treas. Reg. 1.199A-3(b)(1)(vi). Line 2
+        adds these amounts to the Schedule C component.
         When Schedule SE line 2 also includes Form 1065 box 14 code A, the deductible part has to be split
         between the Schedule C trade and the partnership. That split is not computed, so the return stops
         (/flowKnockoutScheduleCQbiAndK1Box14CodeA). A rental alone does not fire that stop. Schedule 1
@@ -265,6 +271,7 @@
             <Dependency path="/form8995ScheduleCComponent" />
             <Dependency module="scheduleE" path="/scheduleETradeOrBusinessQbi" />
             <Dependency module="scheduleE" path="/scheduleEK1Box17VQbiTotal" />
+            <Dependency module="scheduleE" path="/scheduleEK1Box20ZQbiTotal" />
           </Add>
         </Round>
       </Derived>
@@ -359,7 +366,9 @@
         (dividends /totalSection199ADividends), rounded to whole dollars (26 U.S.C. 6102(a)). No PTP income is
         included: a PTP stops the return (scheduleE /flowKnockoutScheduleEPartIIForeignOrPtp). A supported
         box 17 code V statement has zero qualified REIT dividends and zero qualified PTP income, so it adds
-        nothing here. Form 1065 box 20 code Z still stops the return. A box 5 amount that is not a qualified
+        nothing here. An unsupported Form 1065 box 20 code Z statement still stops the return. A supported
+        code Z statement has zero qualified REIT dividends and zero qualified PTP income, so it adds nothing
+        here. A box 5 amount that is not a qualified
         REIT dividend stops (dividends /flowKnockoutSection199ADividendsHoldingPeriod) rather than being omitted.
       </Description>
       <Derived>
@@ -3790,10 +3799,10 @@
 
 
     <Fact path="/form8995K1Count">
-      <Name>Count of supported Form 1120-S box 17 code V rows on Form 8995</Name>
+      <Name>Count of supported Schedule K-1 rows on Form 8995</Name>
       <Description>
         0 when Part II is unanswered or no, or the K-1 list is unset. Otherwise the size of
-        scheduleE /scheduleEK1sWithBox17V. Incomplete while a statement is unfinished.
+        scheduleE /scheduleEK1sWithSupportedQbiStatement. Incomplete while a statement is unfinished.
       </Description>
       <Derived>
         <Switch>
@@ -3837,7 +3846,7 @@
             </When>
             <Then>
               <CollectionSize>
-                <Dependency module="scheduleE" path="/scheduleEK1sWithBox17V" />
+                <Dependency module="scheduleE" path="/scheduleEK1sWithSupportedQbiStatement" />
               </CollectionSize>
             </Then>
           </Case>
@@ -3848,14 +3857,14 @@
     <Fact path="/form8995K1Row0">
       <Name>Form 8995 line 1 Schedule K-1 at row index 0</Name>
       <Description>
-        scheduleE /scheduleEK1sWithBox17V at index 0 minus /form8995ScheduleCCount minus
+        scheduleE /scheduleEK1sWithSupportedQbiStatement at index 0 minus /form8995ScheduleCCount minus
         /form8995ScheduleECount. Schedule C and section 162 rentals occupy the earlier rows. Out of range
         is incomplete.
       </Description>
       <Derived>
         <IndexOf>
           <Collection>
-            <Dependency module="scheduleE" path="/scheduleEK1sWithBox17V" />
+            <Dependency module="scheduleE" path="/scheduleEK1sWithSupportedQbiStatement" />
           </Collection>
           <Index>
             <Subtract>
@@ -3877,14 +3886,14 @@
     <Fact path="/form8995K1Row1">
       <Name>Form 8995 line 1 Schedule K-1 at row index 1</Name>
       <Description>
-        scheduleE /scheduleEK1sWithBox17V at index 1 minus /form8995ScheduleCCount minus
+        scheduleE /scheduleEK1sWithSupportedQbiStatement at index 1 minus /form8995ScheduleCCount minus
         /form8995ScheduleECount. Schedule C and section 162 rentals occupy the earlier rows. Out of range
         is incomplete.
       </Description>
       <Derived>
         <IndexOf>
           <Collection>
-            <Dependency module="scheduleE" path="/scheduleEK1sWithBox17V" />
+            <Dependency module="scheduleE" path="/scheduleEK1sWithSupportedQbiStatement" />
           </Collection>
           <Index>
             <Subtract>
@@ -3906,14 +3915,14 @@
     <Fact path="/form8995K1Row2">
       <Name>Form 8995 line 1 Schedule K-1 at row index 2</Name>
       <Description>
-        scheduleE /scheduleEK1sWithBox17V at index 2 minus /form8995ScheduleCCount minus
+        scheduleE /scheduleEK1sWithSupportedQbiStatement at index 2 minus /form8995ScheduleCCount minus
         /form8995ScheduleECount. Schedule C and section 162 rentals occupy the earlier rows. Out of range
         is incomplete.
       </Description>
       <Derived>
         <IndexOf>
           <Collection>
-            <Dependency module="scheduleE" path="/scheduleEK1sWithBox17V" />
+            <Dependency module="scheduleE" path="/scheduleEK1sWithSupportedQbiStatement" />
           </Collection>
           <Index>
             <Subtract>
@@ -3935,14 +3944,14 @@
     <Fact path="/form8995K1Row3">
       <Name>Form 8995 line 1 Schedule K-1 at row index 3</Name>
       <Description>
-        scheduleE /scheduleEK1sWithBox17V at index 3 minus /form8995ScheduleCCount minus
+        scheduleE /scheduleEK1sWithSupportedQbiStatement at index 3 minus /form8995ScheduleCCount minus
         /form8995ScheduleECount. Schedule C and section 162 rentals occupy the earlier rows. Out of range
         is incomplete.
       </Description>
       <Derived>
         <IndexOf>
           <Collection>
-            <Dependency module="scheduleE" path="/scheduleEK1sWithBox17V" />
+            <Dependency module="scheduleE" path="/scheduleEK1sWithSupportedQbiStatement" />
           </Collection>
           <Index>
             <Subtract>
@@ -3964,14 +3973,14 @@
     <Fact path="/form8995K1Row4">
       <Name>Form 8995 line 1 Schedule K-1 at row index 4</Name>
       <Description>
-        scheduleE /scheduleEK1sWithBox17V at index 4 minus /form8995ScheduleCCount minus
+        scheduleE /scheduleEK1sWithSupportedQbiStatement at index 4 minus /form8995ScheduleCCount minus
         /form8995ScheduleECount. Schedule C and section 162 rentals occupy the earlier rows. Out of range
         is incomplete.
       </Description>
       <Derived>
         <IndexOf>
           <Collection>
-            <Dependency module="scheduleE" path="/scheduleEK1sWithBox17V" />
+            <Dependency module="scheduleE" path="/scheduleEK1sWithSupportedQbiStatement" />
           </Collection>
           <Index>
             <Subtract>
@@ -4141,8 +4150,10 @@
         for Form 8995 draft, PDF p. 4: the total QBI "includes, but isn't limited to, ... deductible part of
         self-employment tax". A Schedule C row is that business's net profit or loss minus
         /form8995Business0SeShare. A section 162 rental row is the property's net income or loss and is not
-        reduced by self-employment tax (26 U.S.C. 1402(a)(1)). A box 17 code V row is the statement's
-        qualified business income. Across the rows that exist, column (c) sums to line 2.
+        reduced by self-employment tax (26 U.S.C. 1402(a)(1)). A supported Schedule K-1 row is
+        /k1QbiForForm8995. Box 17 code V is the statement amount. Box 20 code Z is the statement amount
+        minus the owner's Schedule SE line 13 when box 14 code A is on Schedule SE. Across the rows that
+        exist, column (c) sums to line 2.
       </Description>
       <Derived>
         <Switch>
@@ -4202,7 +4213,7 @@
               </GreaterThan>
             </When>
             <Then>
-              <Dependency path="/form8995K1Row0/box17VQbiForForm8995" />
+              <Dependency path="/form8995K1Row0/k1QbiForForm8995" />
             </Then>
           </Case>
         </Switch>
@@ -4358,7 +4369,7 @@
         Form 8995 (2026) draft line 1(ii) column (c): qualified business income or (loss). 2026 Instructions
         for Form 8995 draft, PDF p. 4: the total QBI "includes, but isn't limited to, ... deductible part of
         self-employment tax". This row's Schedule C net profit or loss minus /form8995Business1SeShare. Across the
-        rows that exist, column (c) sums to line 2. A box 17 code V row is the statement's qualified business income.
+        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
       </Description>
       <Derived>
         <Switch>
@@ -4418,7 +4429,7 @@
               </GreaterThan>
             </When>
             <Then>
-              <Dependency path="/form8995K1Row1/box17VQbiForForm8995" />
+              <Dependency path="/form8995K1Row1/k1QbiForForm8995" />
             </Then>
           </Case>
         </Switch>
@@ -4574,7 +4585,7 @@
         Form 8995 (2026) draft line 1(iii) column (c): qualified business income or (loss). 2026 Instructions
         for Form 8995 draft, PDF p. 4: the total QBI "includes, but isn't limited to, ... deductible part of
         self-employment tax". This row's Schedule C net profit or loss minus /form8995Business2SeShare. Across the
-        rows that exist, column (c) sums to line 2. A box 17 code V row is the statement's qualified business income.
+        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
       </Description>
       <Derived>
         <Switch>
@@ -4634,7 +4645,7 @@
               </GreaterThan>
             </When>
             <Then>
-              <Dependency path="/form8995K1Row2/box17VQbiForForm8995" />
+              <Dependency path="/form8995K1Row2/k1QbiForForm8995" />
             </Then>
           </Case>
         </Switch>
@@ -4790,7 +4801,7 @@
         Form 8995 (2026) draft line 1(iv) column (c): qualified business income or (loss). 2026 Instructions
         for Form 8995 draft, PDF p. 4: the total QBI "includes, but isn't limited to, ... deductible part of
         self-employment tax". This row's Schedule C net profit or loss minus /form8995Business3SeShare. Across the
-        rows that exist, column (c) sums to line 2. A box 17 code V row is the statement's qualified business income.
+        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
       </Description>
       <Derived>
         <Switch>
@@ -4850,7 +4861,7 @@
               </GreaterThan>
             </When>
             <Then>
-              <Dependency path="/form8995K1Row3/box17VQbiForForm8995" />
+              <Dependency path="/form8995K1Row3/k1QbiForForm8995" />
             </Then>
           </Case>
         </Switch>
@@ -5006,7 +5017,7 @@
         Form 8995 (2026) draft line 1(v) column (c): qualified business income or (loss). 2026 Instructions
         for Form 8995 draft, PDF p. 4: the total QBI "includes, but isn't limited to, ... deductible part of
         self-employment tax". This row's Schedule C net profit or loss minus /form8995Business4SeShare. Across the
-        rows that exist, column (c) sums to line 2. A box 17 code V row is the statement's qualified business income.
+        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
       </Description>
       <Derived>
         <Switch>
@@ -5066,7 +5077,7 @@
               </GreaterThan>
             </When>
             <Then>
-              <Dependency path="/form8995K1Row4/box17VQbiForForm8995" />
+              <Dependency path="/form8995K1Row4/k1QbiForForm8995" />
             </Then>
           </Case>
         </Switch>
@@ -5127,6 +5138,7 @@
       <Description>
         The return has Schedule C qualified business income or loss, a section 162 Schedule E rental (a loss still
         files Form 8995 to report the line 18 carryforward), a supported Form 1120-S box 17 code V statement,
+        a supported Form 1065 box 20 code Z statement,
         or 1099-DIV box 5 is more than $0. 2026 Instructions
         for Form 8995 draft, PDF p. 5, Line 4: there is no deduction for a qualified business net loss "unless you
         have qualified REIT dividends or qualified PTP income". 26 U.S.C. 199A(b)(1)(B). Box 5 with no Schedule C
@@ -5184,7 +5196,7 @@
         include it, including in a loss year (26 U.S.C. 199A(c)(2)). There is still no MeF mapping, so submitting
         line 13b would leave Form 8995 off the electronic return. True whenever /form8995Required is true; complete
         false when it is not required (no Schedule C qualified business income, no section 162 rental, no
-        supported box 17 code V statement, and no 1099-DIV box 5, including when those questions are
+        supported box 17 code V or box 20 code Z statement, and no 1099-DIV box 5, including when those questions are
         answered no or not yet answered).
       </Description>
       <BlockSubmissionOnTrue />
@@ -5201,7 +5213,7 @@
         businesses, attach a statement with the name and taxpayer identification number of the trade(s) or
         business(es) and include the income and loss from those trade(s) or business(es) in the total for line 2."
         This package does not attach that statement. Column (c) is split only across lines 1(i) through 1(v), so a
-        sixth trade or business would be omitted while line 2 still included it. Schedule C businesses, section 162 rentals, and supported box 17 code V rows are counted
+        sixth trade or business would be omitted while line 2 still included it. Schedule C businesses, section 162 rentals, and supported box 17 code V and box 20 code Z rows are counted
         together. True when /form8995HasQbi is true and that count is more than
         five. Complete false when Form 8995 is not required, a list is not finished (that count is 0), or the
         finished lists together have five or fewer.

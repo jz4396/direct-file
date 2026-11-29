@@ -300,6 +300,17 @@ export const ScheduleEIncomeSubcategory = (
             <Dollar path='/scheduleEK1s/*/form1120SBox17VQualifiedPtpIncome' />
             <SaveAndOrContinueButton />
           </Screen>
+          <Screen route='schedule-e-k1-box-20z' condition='/scheduleEK1s/*/asksBox20Z'>
+            <Heading i18nKey='/heading/income/schedule-e/k1-box-20z' />
+            <InfoDisplay i18nKey='/info/income/schedule-e/k1-box-20z' />
+            <Ein path='/scheduleEK1s/*/employerIdentificationNumber' />
+            <Dollar path='/scheduleEK1s/*/form1065Box20ZQbi' />
+            <Boolean path='/scheduleEK1s/*/form1065Box20ZMoreThanOneTrade' />
+            <Boolean path='/scheduleEK1s/*/form1065Box20ZAggregationElection' />
+            <Dollar path='/scheduleEK1s/*/form1065Box20ZQualifiedReitDividends' />
+            <Dollar path='/scheduleEK1s/*/form1065Box20ZQualifiedPtpIncome' />
+            <SaveAndOrContinueButton />
+          </Screen>
           <Screen route='schedule-e-k1-columns'>
             <Heading i18nKey='/heading/income/schedule-e/k1-columns' />
             <InfoDisplay i18nKey='/info/income/schedule-e/k1-columns' />
