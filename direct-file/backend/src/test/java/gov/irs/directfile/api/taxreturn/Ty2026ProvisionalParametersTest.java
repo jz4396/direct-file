@@ -1,9 +1,11 @@
 package gov.irs.directfile.api.taxreturn;
 
 import java.io.InputStream;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -24,7 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code priorYear} must have {@code provisional}. A statute or Rev. Proc. cite alone counts as final.
  * {@code provisional} on a fact that already has a final form or instruction cite is stale. Every source
  * needs {@code kind} ({@code final}, {@code draft}, {@code priorYear}, {@code statute}, or {@code revProc}).
- * The success test prints the re-pin checklist.
+ * An irs.gov {@code draft} source lives under {@code /pub/irs-dft/} and has a 64-hex sha256. An irs.gov
+ * {@code priorYear} source lives under {@code /pub/irs-pdf/}. The success test prints the re-pin checklist.
  *
  * <p>Mirrors df-client-app {@code src/fact-dictionary/yearConfig/provisional.ts}. A form or instruction cite
  * is {@code draft}, {@code priorYear}, or {@code final} when the title is a form, instructions, schedule, or
@@ -34,6 +37,8 @@ class Ty2026ProvisionalParametersTest {
 
     private static final Pattern FORM_TITLE =
             Pattern.compile("\\b(form|instructions|schedule|booklet)\\b", Pattern.CASE_INSENSITIVE);
+
+    private static final Pattern SHA256_HEX = Pattern.compile("^[0-9a-fA-F]{64}$");
 
     private static final Set<String> KINDS = Set.of("final", "draft", "priorYear", "statute", "revProc");
 
@@ -112,6 +117,35 @@ class Ty2026ProvisionalParametersTest {
         find((ObjectNode) root, "parameters", "/form6251RateOffset").set("provisional", flag);
         assertEquals(
                 List.of("/form6251RateOffset: provisional needs reason, repinFrom, and tracking"), findings(root));
+    }
+
+    @Test
+    void shippedIrsSourcesUseThePublicationPathForTheirKind() throws Exception {
+        assertEquals(List.of(), irsSourceUrlFindings(load()));
+    }
+
+    @Test
+    void draftIrsSourceUnderTheFinalPathFails() throws Exception {
+        JsonNode root = load();
+        ((ObjectNode) root.get("sources").get("f6251-dft")).put("url", "https://www.irs.gov/pub/irs-pdf/f6251.pdf");
+        assertEquals(List.of("f6251-dft: draft irs.gov source is not under /pub/irs-dft/"), irsSourceUrlFindings(root));
+    }
+
+    @Test
+    void draftIrsSourceWithoutAHashFails() throws Exception {
+        JsonNode root = load();
+        ((ObjectNode) root.get("sources").get("f6251-dft")).remove("sha256");
+        assertEquals(List.of("f6251-dft: draft irs.gov source needs a 64-hex sha256"), irsSourceUrlFindings(root));
+    }
+
+    @Test
+    void priorYearIrsSourceUnderTheDraftPathFails() throws Exception {
+        JsonNode root = load();
+        ObjectNode source = (ObjectNode) root.get("sources").get("f6251-dft");
+        source.put("kind", "priorYear");
+        source.put("url", "https://www.irs.gov/pub/irs-dft/f6251--dft.pdf");
+        assertEquals(
+                List.of("f6251-dft: priorYear irs.gov source is not under /pub/irs-pdf/"), irsSourceUrlFindings(root));
     }
 
     private JsonNode load() throws Exception {
@@ -224,6 +258,52 @@ class Ty2026ProvisionalParametersTest {
     private static boolean nonBlank(JsonNode node, String field) {
         JsonNode value = node.get(field);
         return value != null && value.isTextual() && !value.asText().trim().isEmpty();
+    }
+
+    /**
+     * irs.gov draft sources are under {@code /pub/irs-dft/} with a 64-hex sha256. irs.gov prior-year sources are
+     * under {@code /pub/irs-pdf/}. {@code www.irs.gov} counts as irs.gov. Other hosts are not checked.
+     */
+    private static List<String> irsSourceUrlFindings(JsonNode root) {
+        List<String> errors = new ArrayList<>();
+        root.get("sources").fieldNames().forEachRemaining(id -> {
+            JsonNode source = root.get("sources").get(id);
+            String kind = kindOf(source);
+            if (!"draft".equals(kind) && !"priorYear".equals(kind)) {
+                return;
+            }
+            URI uri;
+            try {
+                uri = URI.create(source.path("url").asText(""));
+            } catch (IllegalArgumentException ex) {
+                return;
+            }
+            String host = uri.getHost();
+            if (host == null || !isIrsHost(host)) {
+                return;
+            }
+            String path = uri.getPath() == null ? "" : uri.getPath();
+            if ("draft".equals(kind)) {
+                if (!path.startsWith("/pub/irs-dft/")) {
+                    errors.add(id + ": draft irs.gov source is not under /pub/irs-dft/");
+                }
+                String hash = source.hasNonNull("sha256") && source.get("sha256").isTextual()
+                        ? source.get("sha256").asText()
+                        : "";
+                if (!SHA256_HEX.matcher(hash).matches()) {
+                    errors.add(id + ": draft irs.gov source needs a 64-hex sha256");
+                }
+            } else if (!path.startsWith("/pub/irs-pdf/")) {
+                errors.add(id + ": priorYear irs.gov source is not under /pub/irs-pdf/");
+            }
+        });
+        return errors;
+    }
+
+    /** irs.gov and its subdomains. The shipped sources use www.irs.gov. */
+    private static boolean isIrsHost(String host) {
+        String lower = host.toLowerCase(Locale.ROOT);
+        return lower.equals("irs.gov") || lower.endsWith(".irs.gov");
     }
 
     private static String kindOf(JsonNode source) {

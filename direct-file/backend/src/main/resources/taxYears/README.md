@@ -61,6 +61,10 @@ boolean `enabled` fails backend startup and the client's registry loader; there 
 
 ## Re-pin a draft or prior-year source
 
+When the IRS posts a 2026 draft for a `priorYear` federal source, move the cites to a new `*-dft`
+source by hand and recheck every quote and page. `provisional` stays. The helper is for the final
+re-pin.
+
 When a final form or instructions replace a `draft` or `priorYear` source, re-pin that one source
 offline. The helper does not download the file and does not compute the hash. Hash the final
 document locally, then from `df-client/df-client-app` run:
