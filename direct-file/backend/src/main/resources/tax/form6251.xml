@@ -994,9 +994,9 @@
     <Fact path="/form6251Line9">
       <Name>Form 6251 line 9 tentative minimum tax</Name>
       <Description>#77: Form 6251 (2026) draft, https://www.irs.gov/pub/irs-dft/f6251--dft.pdf p. 1, line 9: "Tentative
-        minimum tax. Subtract line 8 from line 7." Line 8 (AMT foreign tax credit) is $0: 1099-INT foreign tax knocks
-        out (interest /flowKnockoutHasForeignTaxPaid), and 1099-DIV foreign tax knocks out whenever line 7 is more than
-        $0 (dividends /flowKnockoutDividendForeignTaxPaid).</Description>
+        minimum tax. Subtract line 8 from line 7." Line 8 (AMT foreign tax credit) is $0: 1099-INT box 6 and 1099-DIV
+        box 7 both stop when line 7 is more than $0 (interest /flowKnockoutHasForeignTaxPaid, dividends
+        /flowKnockoutDividendForeignTaxPaid). Line 8 is not computed.</Description>
       <ExportZero />
       <Derived>
         <Dependency path="/form6251Line7" />

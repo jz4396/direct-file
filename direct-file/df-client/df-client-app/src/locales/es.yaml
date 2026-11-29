@@ -20867,7 +20867,7 @@ headings:
     Direct File aún no admite las casillas 10 a 13 del Formulario 1099-INT (descuento de mercado y prima de bonos).
   /heading/knockout/forms-missing/1099-int-box-9-exceeds-box-8: La casilla 9 no puede ser mayor que la casilla 8
   /heading/knockout/forms-missing/1099-int-box-6-ko: >-
-    Direct File no permite los formularios requeridos para declarar los impuestos pagados en el extranjero.
+    Esta herramienta aún no admite impuestos extranjeros que requieren el Formulario 1116
   /heading/knockout/digital-assets: >-
     Direct File aún no permite los formularios requeridos para declarar activos digitales.
   /heading/knockout/forms-missing/generic-doesnt-have-tax-forms:

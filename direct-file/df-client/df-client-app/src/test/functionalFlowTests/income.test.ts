@@ -950,7 +950,7 @@ describe(`The \`income\` subcategory`, () => {
           });
 
           describe(`Knocks out the filer`, () => {
-            it(`for having a foreign tax paid amount`, ({ task }) => {
+            it(`asks the Form 1116 election when box 6 is more than $0`, ({ task }) => {
               const { factGraph } = setupFactGraph({
                 ...baseIncomeData,
                 [`/interestReports/#${interestReportId}/has1099`]: createBooleanWrapper(has1099),
@@ -968,8 +968,31 @@ describe(`The \`income\` subcategory`, () => {
                   createDollarWrapper(`1`),
               });
               expect(givenFacts(factGraph).atPath(`${path}/1099-int-add-box-6`, interestReportId, task)).toRouteNextTo(
-                `${path}/1099-int-box-6-knockout`
+                `${path}/1099-int-box-6-election?%2FinterestReports=${interestReportId}`
               );
+            });
+
+            it(`stops when box 6 foreign tax does not meet the Form 1116 exception`, ({ task }) => {
+              const { factGraph } = setupFactGraph({
+                ...baseIncomeData,
+                [`/interestReports/#${interestReportId}/has1099`]: createBooleanWrapper(has1099),
+                [`/interestReports/#${interestReportId}/${has1099 ? `writable1099Amount` : `no1099Amount`}`]:
+                  createDollarWrapper(`100`),
+                [`/interestReports/#${interestReportId}/${
+                  has1099 ? `writableEarlyWithdrawlPenaltyAmount` : `no1099Amount`
+                }`]: createDollarWrapper(`0`),
+                [`/interestReports/#${interestReportId}/${
+                  has1099 ? `writableInterestOnGovernmentBonds` : `no1099Amount`
+                }`]: createDollarWrapper(`10`),
+                [`/interestReports/#${interestReportId}/${has1099 ? `writableTaxWithheld` : `no1099Amount`}`]:
+                  createDollarWrapper(`0`),
+                [`/interestReports/#${interestReportId}/${has1099 ? `writableForeignTaxPaid` : `no1099Amount`}`]:
+                  createDollarWrapper(`1`),
+                [`/interestReports/#${interestReportId}/foreignTaxElectionRequirementsMet`]: createBooleanWrapper(false),
+              });
+              expect(
+                givenFacts(factGraph).atPath(`${path}/1099-int-box-6-election`, interestReportId, task)
+              ).toRouteNextTo(`${path}/1099-int-box-6-knockout`);
             });
 
             it(`box 8 tax-exempt interest continues to boxes 9-14`, ({ task }) => {

@@ -29,8 +29,9 @@
 #       box 8, or a box 13 larger than box 12, stops the return. Line 2j is /form6251Line2j: Schedule K-1 (Form 1041)
 #       box 12 code A. Beneficiary's Instructions for Schedule K-1 (Form 1041) (2025) PDF p. 3. Codes B through I stop
 #       the return (scheduleE /flowKnockoutScheduleEPartIIIBox12CodesBThroughI).
-#   8   AMT foreign tax credit: 1099-INT foreign tax /flowKnockoutHasForeignTaxPaid; 1099-DIV foreign tax
-#       /flowKnockoutDividendForeignTaxPaid whenever line 7 > $0 (always true when this form prints).
+#   8   AMT foreign tax credit: 1099-INT box 6 and 1099-DIV box 7 both stop when line 7 > $0
+#       (interest /flowKnockoutHasForeignTaxPaid, dividends /flowKnockoutDividendForeignTaxPaid).
+#       Line 8 is not computed. Line 7 > $0 is always true when this form prints.
 #   14  Schedule D line 19 from a source other than Form 1099-DIV box 2b still stops
 #       (/flowKnockoutUnrecaptured1250Gain). Box 2b is /form6251Line14. Lines 35-37 print only when line 14 is
 #       more than zero (Irs6251PdfForm).
