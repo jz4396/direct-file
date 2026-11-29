@@ -82,6 +82,25 @@ function writableTypes(): Map<string, string> {
   return expectedTypes;
 }
 
+/** Read-only view of the maps `assertFactsMatchDictionary` checks. */
+export interface WritableDictionaryMaps {
+  readonly facts: ReadonlyMap<string, string>;
+  readonly enumOptionsPathByFact: ReadonlyMap<string, string>;
+  readonly enumValuesByOptionsPath: ReadonlyMap<string, ReadonlySet<string>>;
+}
+
+/**
+ * The maps `assertFactsMatchDictionary` checks. The same maps, so a contract built from them cannot drift from
+ * import validation. Copy a map before changing it.
+ */
+export function writableDictionaryMaps(): WritableDictionaryMaps {
+  const facts = writableTypes();
+  if (!enumOptionsPathByFact || !enumValuesByOptionsPath) {
+    throw new Error(`writable dictionary maps were not built`);
+  }
+  return { facts, enumOptionsPathByFact, enumValuesByOptionsPath };
+}
+
 /**
  * Collection item ids are UUIDs (fact-graph Collection / CollectionItem hold `java.util.UUID`). Checked here so a
  * damaged file fails as `invalid-facts` rather than as a hydration error later. Lowercase only: `java.util.UUID`
