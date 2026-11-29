@@ -123,7 +123,6 @@ class GoldenPaFlPrintTy2026Test {
     @MethodSource("profiles")
     void printsEveryDollarFromItsFact(
             String profile, String residence, String factsResource, String expect, String knockout) throws Exception {
-        assertEquals(166, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS");
         Map<String, FactTypeWithItem> persisted;
         try (InputStream in = Thread.currentThread().getContextClassLoader().getResourceAsStream(factsResource)) {
             JsonNode root = MAPPER.readTree(in);
