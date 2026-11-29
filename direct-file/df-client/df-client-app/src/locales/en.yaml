@@ -2663,7 +2663,7 @@ headings:
     Direct File doesn’t yet support the amount of income you received.
   /heading/knockout/social-security-wages-secondary-filer:
     Direct File doesn’t yet support the amount of income {{/secondaryFiler/firstName}} received.
-  /heading/knockout/forms-missing/1099-int-box-6-ko: Direct File doesn’t yet support reporting foreign tax paid.
+  /heading/knockout/forms-missing/1099-int-box-6-ko: This tool doesn’t yet support foreign tax that needs Form 1116
   /heading/knockout/forms-missing/1099-int-box-9-13-ko:
     Direct File doesn’t yet support boxes 10 through 13 of Form 1099-INT (market discount and bond premium).
   /heading/knockout/forms-missing/1099-int-box-9-exceeds-box-8: Box 9 cannot be more than box 8
