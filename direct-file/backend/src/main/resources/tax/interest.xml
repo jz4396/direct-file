@@ -415,6 +415,15 @@
               <Dependency path="../payer/tin" />
             </IsComplete>
           </Any>
+          <Any>
+            <!-- Box 6 of $0 does not ask the Form 1116 election. -->
+            <Not>
+              <Dependency path="../hasForeignTaxPaid" />
+            </Not>
+            <IsComplete>
+              <Dependency path="../foreignTaxElectionRequirementsMet" />
+            </IsComplete>
+          </Any>
         </All>
       </Derived>
     </Fact>
@@ -1931,9 +1940,100 @@
       </Derived>
     </Fact>
 
-    <Fact path="/flowKnockoutHasForeignTaxPaid">
-      <Name>Flow Has Foreign Tax Paid</Name>
-      <Description>Knocks out the filer if they have value in Box 6 - Foreign Tax Paid.</Description>
+    <Fact path="/interestReports/*/hasForeignTaxPaid">
+      <Name>Box 6 is more than $0</Name>
+      <Description>Asks the Form 1116 election only when this form's box 6 is more than $0. Form 1099-INT
+        (Rev. January 2024) https://www.irs.gov/pub/irs-dft/f1099int--dft.pdf (SHA-256
+        bfea6f3606a39e06d04b64619d2e8464ff34f0b18e1892df9511a963ff7f46e3) PDF p. 5, Box 6.</Description>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Dependency path="../foreignTaxPaid" />
+          </Left>
+          <Right>
+            <Dollar>0</Dollar>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/interestReports/*/foreignTaxElectionRequirementsMet">
+      <Name>Foreign tax qualifies for the credit without Form 1116</Name>
+      <Description>Asked when box 6 is more than $0. Yes means all five requirements in Form 1040 instr. (2026) draft
+        https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf (SHA-256
+        d25f70df6575fd1347d9b220a2a8e70d7c49bf20b8428179456d9ecce5219f3f) PDF p. 119, Schedule 3 Line 1, Exception, apply
+        ("1. All of your foreign source gross income was qualified passive income (which includes most interest and
+        dividends) and all of that income and the foreign tax paid on it were reported to you on Form 1099-INT, Form
+        1099-DIV, Schedule K-1 (Form 1041), or Schedule K-3 (or substitute statement)."; "3. You held the stock or bonds
+        on which the dividends or interest were paid for at least 16 days and weren’t obligated to pay these amounts to
+        someone else."; "4. You aren’t filing Form 4563 or excluding income from sources within Puerto Rico."; "5. All
+        of your foreign taxes were: a. Legally owed and not eligible for a refund or reduced tax rate under a tax
+        treaty, and b. Paid to countries that are recognized by the United States and don’t support terrorism.");
+        requirement 2, the dollar limit, is computed (dividends /dividendForeignTaxElectionLimit) on the combined
+        1099-INT box 6 and 1099-DIV box 7. 26 U.S.C. 904(j)(2) (https://www.law.cornell.edu/uscode/text/26/904). Form
+        1099-INT (Rev. January 2024) https://www.irs.gov/pub/irs-dft/f1099int--dft.pdf (SHA-256
+        bfea6f3606a39e06d04b64619d2e8464ff34f0b18e1892df9511a963ff7f46e3) PDF p. 5, Box 6. No stops the return (Form
+        1116).</Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/interestReports/*/foreignTaxElectionNotMet">
+      <Name>Box 6 foreign tax that doesn't qualify for the credit without Form 1116</Name>
+      <Derived>
+        <All>
+          <Dependency path="../hasForeignTaxPaid" />
+          <IsComplete>
+            <Dependency path="../foreignTaxElectionRequirementsMet" />
+          </IsComplete>
+          <Not>
+            <Dependency path="../foreignTaxElectionRequirementsMet" />
+          </Not>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/totalInterestForeignTaxPaid">
+      <Name>Total foreign tax paid on 1099-INT (box 6)</Name>
+      <Description>Sum of 1099-INT box 6. Combined with 1099-DIV box 7 in dividends /totalElectionForeignTaxPaid.
+        Form 1099-INT (Rev. January 2024) https://www.irs.gov/pub/irs-dft/f1099int--dft.pdf (SHA-256
+        bfea6f3606a39e06d04b64619d2e8464ff34f0b18e1892df9511a963ff7f46e3) PDF p. 5, Box 6. An incomplete interest
+        collection is $0; /flowIncomplete still requires the interest section to be done.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/interestReports" />
+              </IsComplete>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/interestReports/*/foreignTaxPaid" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/interestForeignTaxReported">
+      <Name>Any 1099-INT box 6 is not $0</Name>
+      <Description>The import gate. Any 1099-INT box 6 that is not $0, including a negative amount. This is the
+        expression /flowKnockoutHasForeignTaxPaid used before box 6 could qualify for the 26 U.S.C. 904(j) election.
+        imported /knockoutInterestIncome still uses it, so an imported box 6 that is not $0 still stops at import.
+        Form 1099-INT (Rev. January 2024) https://www.irs.gov/pub/irs-dft/f1099int--dft.pdf (SHA-256
+        bfea6f3606a39e06d04b64619d2e8464ff34f0b18e1892df9511a963ff7f46e3) PDF p. 5, Box 6.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <GreaterThan>
@@ -1953,6 +2053,111 @@
             <Int>0</Int>
           </Right>
         </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutHasForeignTaxPaid">
+      <Name>Knockout: 1099-INT box 6 foreign tax that needs Form 1116</Name>
+      <Description>Box 6 is claimed on Schedule 3 line 1 without Form 1116 only under the same 26 U.S.C. 904(j)
+        election as 1099-DIV box 7 (https://www.law.cornell.edu/uscode/text/26/904). Form 1040 instr. (2026) draft
+        https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf (SHA-256
+        d25f70df6575fd1347d9b220a2a8e70d7c49bf20b8428179456d9ecce5219f3f) PDF p. 119, Schedule 3 Line 1: "No. See Form
+        1116 to find out if you can take the credit and, if you can, if you have to file Form 1116." The return stops
+        when (a) any 1099-INT with box 6 more than $0 answers the requirements no
+        (/interestReports/*/foreignTaxElectionRequirementsMet), or (b) total box 6 is more than $0 and the combined
+        box 6 and box 7 total (dividends /totalElectionForeignTaxPaid) is more than
+        /dividendForeignTaxElectionLimit, or (c) total box 6 is more than $0 and Form 6251 line 7 is more than $0
+        (the AMT foreign tax credit, Form 6251 line 8, is not computed), or (d) any box 6 is less than $0. The writable
+        has no minimum, so a negative box 6 is still stored and stops here. A blank box 6 is $0 and does not ask the
+        election. Form 1099-INT (Rev. January 2024) https://www.irs.gov/pub/irs-dft/f1099int--dft.pdf (SHA-256
+        bfea6f3606a39e06d04b64619d2e8464ff34f0b18e1892df9511a963ff7f46e3) PDF p. 5, Box 6.</Description>
+      <BlockSubmissionOnTrue />
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/interestReports" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Any>
+                <GreaterThan>
+                  <Left>
+                    <Count>
+                      <Dependency path="/interestReports/*/foreignTaxElectionNotMet" />
+                    </Count>
+                  </Left>
+                  <Right>
+                    <Int>0</Int>
+                  </Right>
+                </GreaterThan>
+                <All>
+                  <GreaterThan>
+                    <Left>
+                      <Dependency path="/totalInterestForeignTaxPaid" />
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </GreaterThan>
+                  <GreaterThan>
+                    <Left>
+                      <Dependency module="dividends" path="/totalElectionForeignTaxPaid" />
+                    </Left>
+                    <Right>
+                      <Dependency module="dividends" path="/dividendForeignTaxElectionLimit" />
+                    </Right>
+                  </GreaterThan>
+                </All>
+                <All>
+                  <GreaterThan>
+                    <Left>
+                      <Dependency path="/totalInterestForeignTaxPaid" />
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </GreaterThan>
+                  <GreaterThan>
+                    <Left>
+                      <Dependency module="form6251" path="/form6251Line7" />
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </GreaterThan>
+                </All>
+                <GreaterThan>
+                  <Left>
+                    <Count>
+                      <LessThan>
+                        <Left>
+                          <Dependency path="/interestReports/*/foreignTaxPaid" />
+                        </Left>
+                        <Right>
+                          <Dollar>0</Dollar>
+                        </Right>
+                      </LessThan>
+                    </Count>
+                  </Left>
+                  <Right>
+                    <Int>0</Int>
+                  </Right>
+                </GreaterThan>
+              </Any>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
       </Derived>
     </Fact>
 

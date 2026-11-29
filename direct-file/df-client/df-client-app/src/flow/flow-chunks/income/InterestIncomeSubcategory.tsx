@@ -455,6 +455,12 @@ export const InterestIncomeSubcategory = (
             <DFModal i18nKey='/info/income/interest/skip-box-7' batches={[`schedule-b-0`]} />
             <SaveAndOrContinueButton />
           </Screen>
+          <Screen route='1099-int-box-6-election' condition='/interestReports/*/hasForeignTaxPaid'>
+            <Heading i18nKey='/heading/income/interest/box-6-election' />
+            <InfoDisplay i18nKey='/info/income/interest/box-6-election' />
+            <Boolean path='/interestReports/*/foreignTaxElectionRequirementsMet' />
+            <SaveAndOrContinueButton />
+          </Screen>
           <Screen route='1099-int-box-6-knockout' condition='/flowKnockoutHasForeignTaxPaid' isKnockout={true}>
             <IconDisplay name='ErrorOutline' size={9} isCentered />
             <Heading i18nKey='/heading/knockout/forms-missing/1099-int-box-6-ko' batches={[`schedule-b-0`]} />
