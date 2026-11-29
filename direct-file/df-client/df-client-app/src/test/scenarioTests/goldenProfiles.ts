@@ -41,7 +41,10 @@
 // apply), and profile Y
 // (Golden Y: full-year Florida resident, married filing separately, under 65, no dependents, standard deduction,
 // one W-2, and Form 1099-INT boxes 8 and 9 so Form 6251 line 2g produces alternative minimum tax, with Form 8959
-// at the $125,000 married-filing-separately threshold).
+// at the $125,000 married-filing-separately threshold), and profile Z
+// (Golden Z: full-year Pennsylvania resident, married filing separately, under 65, no dependents, standard deduction,
+// one W-2 and Form 1099-DIV boxes 1a and 1b, so the MFS AMT exemption phases out and Form 6251 Part III produces
+// alternative minimum tax, with Form 8960 and Form 8959 at the married-filing-separately thresholds).
 // Every name, SSN, address, EIN and payer
 // in this file is made up. SSNs use the 900-999 area (never issued by SSA), with group numbers outside the ITIN
 // ranges, or group 00 (never issued by SSA either), so no fixture can match a real person. The expected figures are
@@ -106,6 +109,8 @@ export const GOLDEN_SSN_ALLOWLIST: readonly string[] = [
   `444-00-2020`,
   `444-00-2021`,
   `444-00-2022`,
+  `444-00-2023`,
+  `444-00-2024`,
 ];
 
 export const isGoldenTestTin = (tin: string) => GOLDEN_SSN_PATTERN.test(tin) || GOLDEN_SSN_ALLOWLIST.includes(tin);
@@ -1897,6 +1902,117 @@ export const profileYFlMfsPabAmt = {
   ...taxExemptInterest(profileYInterestId, `Example Gulf Bond`, 60000, 60000),
 };
 
+/**
+ * Profile Z (Golden Z, #135): full-year Pennsylvania resident, married filing separately, under 65, not blind, no
+ * dependents, standard deduction. The spouse files a separate return and does not itemize. One W-2 and one Form
+ * 1099-DIV. AMTI is inside the married-filing-separately exemption phaseout, so Form 6251 Part III produces
+ * alternative minimum tax. Form 8960 and Form 8959 both apply at the $125,000 married-filing-separately thresholds.
+ *
+ * W-2, Example Allegheny Payroll LLC: boxes 1, 3, 5, and 16 $150,000; box 2 $115,000; box 4 $9,300; box 6 $2,175;
+ * box 15 PA; box 17 $4,605. Box 4 is 6.2% × 150,000 = 9,300. 26 U.S.C. 3101(a). The wage is under the OASDI wage
+ * base. Box 6 is 1.45% × 150,000 = 2,175. 26 U.S.C. 3101(b)(1). No 0.9% in box 6, because this employer paid under
+ * $200,000. 26 U.S.C. 3102(f)(1). Box 17 is 3.07% × 150,000 = 4,605. 72 P.S. §7302(a). The nonstandard/corrected
+ * answer is `neither` on /w2NonstandardCorrectedOptions. Box 2 is extra withholding (Form W-4 Step 4(c)).
+ * 26 U.S.C. 6654(g)(1) treats withholding as paid ratably, so Form 2210 is not filed.
+ *
+ * Form 1099-DIV, Example Dividend Fund: box 1a $400,000; box 1b $398,750. No other boxes, so there is no box 2a and
+ * no Schedule D. /paHasExemptObligationDividends is no, so PA Schedule B lines 2 through 10 are $0 and the schedule
+ * is not filed. PA-40 IN (2025) p. 15, LINE 3, and p. 32.
+ *
+ * SSNs are 444-00-2023 and 444-00-2024, group 00, the next pair after Golden Y. Group 00 is never assigned by SSA.
+ * Fixed ids in the 13500000-0000-4000-8000-0000000029xx range. School code 22275. Address 123 Example St, Harrisburg,
+ * PA 17101.
+ *
+ * Federal, Rev. Proc. 2025-32. Line 1a and line 1z are $150,000. Line 3a is $398,750. Line 3b is $400,000. Lines 9
+ * and 11 are $550,000. Line 12e is the single-or-MFS standard deduction $16,100 (§4.14(1), PDF p. 18). Line 15 is
+ * 550,000 − 16,100 = 533,900.
+ *
+ * Line 16, Qualified Dividends and Capital Gain Tax Worksheet (2025 Form 1040 instructions p. 38). MFS breakpoints
+ * are $49,450 and $306,850 (§4.03, PDF p. 13). Line 1 is 533,900. Lines 2 and 4 are 398,750. Line 5 is 135,150.
+ * Lines 6, 7, and 8 are 49,450. Line 9 is 0. Lines 10 and 12 are 398,750. Lines 13 and 14 are 306,850. Line 15 is
+ * 135,150. Lines 16 and 17 are 171,700. Line 18 is 15% × 171,700 = 25,755. Line 19 is 171,700. Line 20 is 227,050.
+ * Line 21 is 20% × 227,050 = 45,410. Line 22 is the tax on 135,150: Table 4, over $105,700 but not over $201,775,
+ * 17,966 + 24% × (135,150 − 105,700) = 17,966 + 7,068 = 25,034. Line 23 is 25,755 + 45,410 + 25,034 = 96,199. Line
+ * 24 is the regular tax on 533,900: Table 4, over $384,350, 103,291.75 + 37% × (533,900 − 384,350) = 103,291.75 +
+ * 55,333.50 = 158,625.25 before rounding. 26 U.S.C. 6102(a) and 26 CFR 301.6102-1(a) disregard a fractional part
+ * under half a dollar, so /qdcgLine24 stores $158,625. Line 25, and Form 1040 line 16, are the smaller amount, $96,199.
+ *
+ * Form 6251 (2026 draft). Line 1a and line 2a are the $16,100 standard deduction. Line 1b is $533,900. Line 2g is $0.
+ * Line 4 AMTI is $550,000. The reduction is 50% × (550,000 − 500,000) = 25,000. 26 U.S.C. 55(d)(2),
+ * 55(d)(4)(A)(ii)(IV). Line 5 is 70,100 − 25,000 = 45,100. Line 6 and line 12 are 504,900. Lines 13, 15, and 16 are
+ * 398,750. Line 14 is $0. Line 17 is 106,150, which is not over the $122,250 MFS 28% breakpoint, so line 18 is
+ * 26% × 106,150 = 27,599. Line 19 is 49,450. Line 20 is QDCG line 5, 135,150. Lines 21 and 23 are $0. Lines 22 and
+ * 24 are 398,750. Line 25 is 306,850. Lines 27 and 28 are 135,150. Lines 29, 30, and 32 are 171,700. Line 31 is
+ * 15% × 171,700 = 25,755. Line 33 is 227,050. Line 34 is 20% × 227,050 = 45,410. Line 35 is 504,900. Lines 36 and
+ * 37 are $0. Line 38 is 27,599 + 25,755 + 45,410 = 98,764. Line 39 is 28% × 504,900 − 2,445 = 138,927. Lines 40, 7,
+ * and 9 are the smaller amount, $98,764. Line 10 is the regular tax $96,199. Line 11 is 98,764 − 96,199 = 2,565.
+ * AMTI $550,000 is not over the $640,200 MFS add-back stop, so /flowKnockoutAmtMfsAddBack is complete and false.
+ *
+ * Form 8959. Lines 1 and 4 are $150,000. Line 5 is the $125,000 threshold. 26 U.S.C. 3101(b)(2). Line 6 is 25,000.
+ * Line 7 and line 12 are 25,000 × 0.9% = $225. Line 18 is $0. Line 19 and line 21 are $2,175. Line 24 is $0.
+ *
+ * Form 8960. Line 2 is $400,000. Lines 8 and 12 are $400,000. Line 13 MAGI is $550,000. Line 14 is $125,000.
+ * 26 U.S.C. 1411(b). Line 15 is 425,000. Line 16 is 400,000. Line 17 is 400,000 × 3.8% = $15,200. No Schedule C,
+ * Schedule E, or Schedule A, so /flowKnockoutForm8960Unsupported is false.
+ *
+ * Form 1040 line 18 and line 22 are $98,764. Schedule 2 line 21 is 225 + 15,200 = 15,425. Line 24 total tax is
+ * 114,189. Line 25a and line 33 are $115,000. The refund is 115,000 − 114,189 = 811.
+ *
+ * PA-40, full-year resident, residency oval R, filing status oval M ("3"). PA-40 IN (2025) p. 7. Line 1a and line 1c
+ * are $150,000. Line 2 is $0. Line 3 is $400,000. Lines 9 and 11 are $550,000. Line 12 is 550,000 × 307/10000 =
+ * $16,885.00. 72 P.S. §7302(a). Line 13 is $4,605. Lines 15 and 18 are the estimated installment payments, $12,400.
+ * PA-40 IN (2025) p. 21, LINE 15. Line 24 is 4,605 + 12,400 = 17,005. Line 26 is $0. Line 29, and line 30 the refund,
+ * are 17,005 − 16,885 = $120.00. /paSpCouldQualify is false, so /flowKnockoutPaSpUnsupported is complete and false.
+ * PA-40 Schedule SP's includeWhen key is /stateReturnPaFiled, so that key is true on this return. The credit on line
+ * 21 is $0. PA-40 C is includeForEach /scheduleCBusinesses, and there is no business.
+ */
+const arden: Person = { first: `Arden`, last: `Example`, ssn: [`444`, `00`, `2023`], dob: `1985-06-09` };
+const shay: Person = { first: `Shay`, last: `Example`, ssn: [`444`, `00`, `2024`], dob: `1987-03-22` };
+export const profileZDividendId = `13500000-0000-4000-8000-000000002902`;
+export const profileZW2: W2 = {
+  id: `13500000-0000-4000-8000-000000002901`,
+  employer: `Example Allegheny Payroll LLC`,
+  ein: [`00`, `0002901`],
+  box1: 150000,
+  box2: 115000,
+  box3: 150000,
+  // 6.2% × 150,000 = 9,300. 26 U.S.C. 3101(a). Under the wage base.
+  box4: 9300,
+  box5: 150000,
+  // 1.45% × 150,000 = 2,175. 26 U.S.C. 3101(b)(1). No 0.9% (this employer paid under $200,000, 26 U.S.C. 3102(f)(1)).
+  box6: 2175,
+  // PA-40 line 1a is box 16. Box 17 is PA-40 line 13. 150,000 × 3.07% = 4,605. 72 P.S. §7302(a).
+  box16: 150000,
+  box17: 4605,
+  filerId: primaryFilerId,
+  tin: arden.ssn,
+};
+export const profileZPaMfsAmtPhaseout = {
+  ...single(arden, { street: `123 Example St`, city: `Harrisburg`, zip: `17101`, state: `PA` }),
+  ...mfsFilerData,
+  ...spouse(shay),
+  [`/filers/#${primaryFilerId}/dateOfBirth`]: createDayWrapper(arden.dob),
+  [`/filers/#${spouseId}/canBeClaimed`]: createBooleanWrapper(false),
+  // The spouse files a separate return, does not itemize, has an SSN, is under 65, and has no gross income.
+  '/MFSLivingSpouseFilingReturn': createBooleanWrapper(true),
+  '/MFSSpouseFilingReturn': createBooleanWrapper(true),
+  '/MFSSpouseHasNRTIN': createBooleanWrapper(false),
+  '/spouseItemizes': createBooleanWrapper(false),
+  '/MFSSpouse65OrOlder': createBooleanWrapper(false),
+  '/MFSSpouseHasGrossIncome': createBooleanWrapper(false),
+  '/filerResidenceAndIncomeState': createEnumWrapper(`pa`, `/scopedStateOptions`),
+  '/paSchoolDistrictCode': createStringWrapper(`22275`),
+  '/paHasSpNontaxableIncome': createBooleanWrapper(false),
+  '/paHasExemptObligationDividends': createBooleanWrapper(false),
+  '/paHasEstimatedInstallmentPayments': createBooleanWrapper(true),
+  '/paEstimatedInstallmentPayments': createDollarWrapper(`12400`),
+  '/spouseLivesInTPState': createEnumWrapper(`sameState`, `/spouseScopedStateOptions`),
+  '/spouseReceivedAlaskaPfd': createBooleanWrapper(false),
+  '/spouseIncomeFormsInScopedState': createEnumWrapper(`noForms`, `/primaryFilerW2And1099IntStateOptions`),
+  ...w2s(arden.ssn, profileZW2),
+  ...qualifiedDividends(profileZDividendId, `Example Dividend Fund`, 400000, 398750),
+};
+
 export const goldenProfiles = {
   profileADividendsNiit,
   profileADividendsNiitMfj,
@@ -1929,4 +2045,5 @@ export const goldenProfiles = {
   profileWAzMfjW2,
   profileXPaMfj8959,
   profileYFlMfsPabAmt,
+  profileZPaMfsAmtPhaseout,
 };
