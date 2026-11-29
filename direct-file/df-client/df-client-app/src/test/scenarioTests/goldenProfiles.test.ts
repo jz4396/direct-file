@@ -39,7 +39,10 @@
 // 8959 at the joint threshold with no employer withholding, and an AMT check that does not apply), and profile Y
 // (Golden Y: full-year Florida resident, married filing separately, under 65, no dependents, standard deduction,
 // one W-2, and Form 1099-INT boxes 8 and 9 so Form 6251 line 2g produces alternative minimum tax, with Form 8959
-// at the $125,000 married-filing-separately threshold).
+// at the $125,000 married-filing-separately threshold), and profile Z
+// (Golden Z: full-year Pennsylvania resident, married filing separately, under 65, no dependents, standard deduction,
+// one W-2 and Form 1099-DIV boxes 1a and 1b, so the MFS AMT exemption phases out and Form 6251 Part III produces
+// alternative minimum tax, with Form 8960 and Form 8959 at the married-filing-separately thresholds).
 // The fixtures are in goldenProfiles.ts.
 // Every expected figure below was worked by hand from the cited source, line by line.
 //
@@ -148,7 +151,7 @@
 // [EITC] Rev. Proc. 2025-32 p. 15 §4.06(1): "Completed Phaseout Amount (All other filing statuses)" with no qualifying
 //      children "$19,540". IRC §32(m), https://www.law.cornell.edu/uscode/text/26/32: "a taxpayer identification
 //      number means a social security number issued to an individual by the Social Security Administration". The
-//      fixture SSNs other than profiles C, D, F, G, Q, R, S, T, U, V, W, X, and Y are in the 900 area, which SSA never issues; the app reads them
+//      fixture SSNs other than profiles C, D, F, G, Q, R, S, T, U, V, W, X, Y, and Z are in the 900 area, which SSA never issues; the app reads them
 //      as neither an SSN nor (with these group numbers) an ITIN, so EITC is $0 on those profiles. Profile H uses
 //      900-46-1009 (group 46, outside the ITIN ranges). Profile J uses 900-49-1012 (group 49, outside the ITIN
 //      ranges; an ITIN group is 50-65, 70-88, 90-92, or 94-99). Profile M uses 900-40-1014 (group 40, outside
@@ -166,7 +169,8 @@
 //      the next pair after Golden V. Profile W has no child. Profile X uses 444-00-2019 and 444-00-2020, also
 //      group 00, the next pair after Golden W. The cite names those SSNs. Profile X has no child. Profile Y uses
 //      444-00-2021 and 444-00-2022, also group 00, the next pair after Golden X. The cite names those SSNs. Profile Y
-//      has no child. Every
+//      has no child. Profile Z uses 444-00-2023 and 444-00-2024, also group 00, the next pair after Golden Y. The
+//      cite names those SSNs. Profile Z has no child. Every
 //      childless profile's AGI is above $19,540, so EITC is $0 on each. Profile D's AGI is above the one-child
 //      "Completed Phaseout Amount (All other filing statuses)" of "$51,593" ([RP] p. 15 §4.06(1)), and profile F's AGI
 //      is above that amount too, so EITC is $0 on both. Profile G is under the two-child joint completed phaseout and
@@ -294,6 +298,9 @@ import {
   profileYFlMfsPabAmt,
   profileYInterestId,
   profileYW2,
+  profileZDividendId,
+  profileZPaMfsAmtPhaseout,
+  profileZW2,
   form8949Sale,
 } from './goldenProfiles.js';
 
@@ -372,7 +379,8 @@ describe(`golden end-to-end scenario (synthetic data): fixtures`, () => {
         name.startsWith(`profileV`) ||
         name.startsWith(`profileW`) ||
         name.startsWith(`profileX`) ||
-        name.startsWith(`profileY`);
+        name.startsWith(`profileY`) ||
+        name.startsWith(`profileZ`);
       const hasChild =
         name.startsWith(`profileD`) ||
         name.startsWith(`profileF`) ||
@@ -6044,6 +6052,376 @@ describe(`golden end-to-end scenario (synthetic data): profile Y, Golden Y, full
         path.resolve(
           __dirname,
           `../../../../../backend/src/test/resources/submission-blocking/golden-profileY-complete.json`
+        ),
+        `utf8`
+      )
+    ).facts;
+    expect(exported).toEqual(JSON.parse(g.toJSON()));
+  });
+
+  it(`nothing stops the return`, () => {
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
+    expectNotStopped(g);
+  });
+});
+
+describe(`golden end-to-end scenario (synthetic data): profile Z, Golden Z, full-year PA, MFS, AMT exemption phaseout`, () => {
+  // Arden Example, born 1985-06-09, and Shay Example, born 1987-03-22. Married filing separately, both under 65, not
+  //   blind. No dependents. The spouse files a separate return and does not itemize. Full-year Pennsylvania. Address
+  //   123 Example St, Harrisburg, PA 17101. School code 22275. Standard deduction. SSNs are the cite's 444-00-2023 and
+  //   444-00-2024, group 00 [SSA], the next pair after Golden Y. A 9xx area is not an SSN (Tin.isSSN). There is no child.
+  // One W-2, Example Allegheny Payroll LLC. Boxes 1, 3, 5, and 16 $150,000. Box 2 $115,000 (extra withholding, Form
+  //   W-4 Step 4(c); 26 U.S.C. 6654(g)(1) treats it as paid ratably). Box 4 is 6.2% × 150,000 = 9,300 (26 U.S.C.
+  //   3101(a); under the wage base). Box 6 is 1.45% × 150,000 = 2,175 [3101 (b)(1)]. This employer paid under
+  //   $200,000, so box 6 has no 0.9% [3102 (f)(1)]. Box 15 is PA. Box 17 is 3.07% × 150,000 = 4,605 [TRC]. The
+  //   nonstandard/corrected choice is neither, on /w2NonstandardCorrectedOptions.
+  // Form 1099-DIV, Example Dividend Fund. Box 1a $400,000. Box 1b $398,750. No other boxes, so there is no box 2a and
+  //   no Schedule D. Ordinary dividends are over $1,500, so federal Schedule B is required. /paHasExemptObligationDividends
+  //   is no, so PA Schedule B lines 2 through 10 are $0 and PA Schedule B is not filed. [PA] p. 15, LINE 3; p. 32.
+  // Form 1040: line 1a and line 1z $150,000. Line 3a $398,750. Line 3b $400,000. Lines 9 and 11 $550,000. Line 12e is
+  //   the single-or-MFS standard deduction $16,100 (/singleOrMFSStandardDeduction). Rev. Proc. 2025-32 §4.14(1), PDF
+  //   p. 18. Line 15 is 550,000 − 16,100 = 533,900.
+  // Line 16, QDCG worksheet [GI p. 38]. MFS breakpoints $49,450 and $306,850 [RP p. 13 §4.03]. 1) 533,900  2) 398,750
+  //   3) 0  4) 398,750  5) 135,150  6) 49,450  7) 49,450  8) 49,450  9) 0  10) 398,750  11) 0  12) 398,750
+  //   13) 306,850  14) 306,850  15) 135,150  16) 171,700  17) 171,700  18) 15% = 25,755  19) 171,700  20) 227,050
+  //   21) 20% = 45,410  22) tax on 135,150 [RP p. 11 Table 4]: 17,966 + 24% × (135,150 − 105,700) = 17,966 + 7,068 =
+  //   25,034  23) 25,755 + 45,410 + 25,034 = 96,199
+  //   24) regular tax on 533,900 [RP p. 12 Table 4, over $384,350]: 103,291.75 + 37% × (533,900 − 384,350) =
+  //   103,291.75 + 55,333.50 = 158,625.25 before rounding. 26 CFR 301.6102-1(a) disregards a fractional part under
+  //   half a dollar, so /qdcgLine24 is $158,625. 25) the smaller amount, and Form 1040 line 16, is $96,199.
+  // Form 6251 [6251] [55]. Line 1a and line 2a are the $16,100 standard deduction. Line 1b is $533,900. Line 2g is $0.
+  //   Line 4 AMTI is $550,000. The reduction is 50% × (550,000 − 500,000) = 25,000. 26 U.S.C. 55(d)(2) and
+  //   55(d)(4)(A)(ii)(IV). Line 5 is 70,100 − 25,000 = 45,100 [RP p. 16–17 §4.10]. Lines 6 and 12 are 504,900.
+  //   Lines 13, 15, and 16 are 398,750. Line 14 is $0, so lines 36 and 37 are $0. Line 17 is 106,150, not over the
+  //   $122,250 MFS breakpoint, so line 18 is 26% × 106,150 = 27,599. Line 19 is 49,450. Line 20 is QDCG line 5,
+  //   135,150. Lines 21 and 23 are $0. Lines 22 and 24 are 398,750. Line 25 is 306,850. Lines 27 and 28 are 135,150.
+  //   Lines 29, 30, and 32 are 171,700. Line 31 is 15% × 171,700 = 25,755. Line 33 is 227,050. Line 34 is
+  //   20% × 227,050 = 45,410. Line 35 is 504,900. Line 38 is 27,599 + 25,755 + 45,410 = 98,764. Line 39 is
+  //   28% × 504,900 − 2,445 = 138,927. Lines 40, 7, and 9 are $98,764. Line 10 is $96,199. Line 11 is
+  //   98,764 − 96,199 = 2,565. That is /amt and Schedule 2 line 2. AMTI $550,000 is not over the $640,200 MFS
+  //   add-back stop, so /flowKnockoutAmtMfsAddBack is complete and false. Part III applies because line 3a is set.
+  // Form 8959 [3101]. Lines 1 and 4 are $150,000. The threshold is $125,000. Line 6 is 25,000. Line 7 and line 12 are
+  //   25,000 × 0.9% = $225. Line 18 is $0. Lines 19 and 21 are $2,175. Line 24 is $0.
+  // Form 8960 [1411] [8960]. Line 2 is $400,000. Lines 8 and 12 are $400,000. Line 13 is $550,000. Line 14 is
+  //   $125,000. Line 15 is 425,000. Line 16 is 400,000. Line 17 is 400,000 × 3.8% = $15,200. No Schedule C, Schedule
+  //   E, or Schedule A, so the unsupported-allocation stop does not apply.
+  // Form 1040 line 18 and line 22 are 96,199 + 2,565 = 98,764. Schedule 2 line 21 is 225 + 15,200 = 15,425. Line 24
+  //   is 114,189. Line 25a and line 33 are $115,000. The refund is 115,000 − 114,189 = 811. Withholding exceeds the
+  //   tax, and the difference is under $1,000, so Form 2210 is not filed. 26 U.S.C. 6654(e)(1), 6654(g)(1).
+  // PA-40, full-year resident, residency oval R, filing status oval M ("3") [PA p. 7]. Lines 1a and 1c $150,000.
+  //   Line 2 $0. Line 3 $400,000 [PA p. 15]. Lines 9 and 11 $550,000. Line 12 is 550,000 × 307/10000 = $16,885.00
+  //   [TRC]; [PA] p. 21, LINE 12. Line 13 is $4,605. Lines 15 and 18 are $12,400 [PA p. 21, LINE 15]. Line 24 is
+  //   4,605 + 12,400 = 17,005. Line 26 is $0. Line 29, and line 30 the refund, are $120.00. /paSpCouldQualify is
+  //   false, so /flowKnockoutPaSpUnsupported is complete and false. PA40SP's includeWhen key is /stateReturnPaFiled
+  //   (pdf/2026/PA40SP/en/configuration.yml), so that key is true on every PA-40. The credit is still $0 and the
+  //   schedule does not apply. PA40C has includeForEach /scheduleCBusinesses and no includeWhen; the collection is empty.
+  const g = graph(profileZPaMfsAmtPhaseout);
+
+  it(`Form 1040 taxes $533,900 of wages and dividends at $96,199`, () => {
+    expect(get(g, `/filingStatus`).get.toString()).toBe(`marriedFilingSeparately`);
+    expect(get(g, `/isMarried`).get).toBe(true);
+    expect(get(g, `/isFilingStatusMFJ`).get).toBe(false);
+    expect(get(g, `/spouseItemizes`).get).toBe(false);
+    expect(get(g, `/spouseItemizesKnockout`).complete).toBe(true);
+    expect(get(g, `/spouseItemizesKnockout`).get).toBe(false);
+    expect(get(g, `/itemizesDeductions`).get).toBe(false);
+    expect(get(g, `/wantsStandardDeduction`).get).toBe(true);
+    expect(get(g, `/primaryFiler/tin/isSSN`).get).toBe(true);
+    expect(get(g, `/secondaryFiler/tin/isSSN`).get).toBe(true);
+    expect(get(g, `/primaryFiler/age65OrOlder`).get).toBe(false);
+    expect(get(g, `/secondaryFiler/age65OrOlder`).get).toBe(false);
+    expect(get(g, `/requiresScheduleB`).get).toBe(true);
+    expect(get(g, `/requiresScheduleD`).get).toBe(false);
+    const dividendPath = `/dividendReports/#${profileZDividendId}`;
+    expect(get(g, `${dividendPath}/payer`).get.toString()).toBe(`Example Dividend Fund`);
+    const taxable = Number(get(g, `/taxableIncome`).get.toString());
+    expect(taxable).toBe(533900);
+    // [RP] §4.01 Table 4 on QDCG line 5. 17,966 + 24% × (135,150 − 105,700) = 25,034 exactly.
+    expect(17966 * 100 + (135150 - 105700) * 24).toBe(2503400);
+    expectDollars(g, {
+      '/wages': `150000.00`,
+      '/qualifiedDividends': `398750.00`,
+      '/ordinaryDividends': `400000.00`,
+      [`${dividendPath}/ordinaryDividends`]: `400000.00`,
+      [`${dividendPath}/qualifiedDividends`]: `398750.00`,
+      '/totalIncome': `550000.00`,
+      '/agi': `550000.00`,
+      '/singleOrMFSStandardDeduction': `16100.00`,
+      '/standardDeduction': `16100.00`,
+      '/standardOrItemizedDeductions': `16100.00`,
+      '/taxableIncome': `533900.00`,
+      '/roundedTaxableIncome': `533900.00`,
+      '/qdcgLine1': `533900.00`,
+      '/qdcgLine2': `398750.00`,
+      '/qdcgLine3': `0.00`,
+      '/qdcgLine4': `398750.00`,
+      '/qdcgLine5': `135150.00`,
+      '/qdcgLine6': `49450.00`,
+      '/qdcgLine7': `49450.00`,
+      '/qdcgLine8': `49450.00`,
+      '/qdcgLine9': `0.00`,
+      '/qdcgLine10': `398750.00`,
+      '/qdcgLine12': `398750.00`,
+      '/qdcgLine13': `306850.00`,
+      '/qdcgLine14': `306850.00`,
+      '/qdcgLine15': `135150.00`,
+      '/qdcgLine16': `171700.00`,
+      '/qdcgLine17': `171700.00`,
+      '/qdcgLine18': `25755.00`,
+      '/qdcgLine19': `171700.00`,
+      '/qdcgLine20': `227050.00`,
+      '/qdcgLine21': `45410.00`,
+      '/qdcgLine22': `25034.00`,
+      '/qdcgLine23': `96199.00`,
+      // Cite line 24 is 158,625.25 before rounding. The fact stores the whole-dollar amount.
+      '/qdcgLine24': `158625.00`,
+      '/qdcgLine25': `96199.00`,
+      '/tentativeTaxFromTaxableIncome': `96199.00`,
+      [`/formW2s/#${profileZW2.id}/oasdiWages`]: `150000.00`,
+      [`/formW2s/#${profileZW2.id}/oasdiWithholding`]: `9300.00`,
+      [`/formW2s/#${profileZW2.id}/medicareWages`]: `150000.00`,
+      [`/formW2s/#${profileZW2.id}/medicareWithholding`]: `2175.00`,
+      [`/formW2s/#${profileZW2.id}/stateWages`]: `150000.00`,
+      [`/formW2s/#${profileZW2.id}/stateWithholding`]: `4605.00`,
+    });
+  });
+
+  it(`Form 6251 Part III alternative minimum tax is $2,565 after the MFS exemption phaseout`, () => {
+    expect(get(g, `/hasAmtPreferenceItems`).get).toBe(false);
+    expect(get(g, `/flowKnockoutAmtPreferenceItems`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutAmtPreferenceItems`).get).toBe(false);
+    expect(get(g, `/flowKnockoutAmtPreferenceItemsUnanswered`).get).toBe(false);
+    expect(get(g, `/flowKnockoutAmtMfsAddBack`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutAmtMfsAddBack`).get).toBe(false);
+    expect(get(g, `/form6251UsesPartIII`).get).toBe(true);
+    expect(get(g, `/form6251Required`).get).toBe(true);
+    expect(get(g, pdfIncludeWhen(`IRS6251`) as string).get).toBe(true);
+    const line4 = Number(get(g, `/form6251Line4`).get.toString());
+    expect(line4).toBe(550000);
+    // 50% × (550,000 − 500,000) = 25,000. 26 U.S.C. 55(d)(4)(A)(ii)(IV).
+    expect(((line4 - 500000) * 50) / 100).toBe(25000);
+    const line17 = Number(get(g, `/form6251Line17`).get.toString());
+    expect(line17).toBe(106150);
+    expect(line17).toBeLessThanOrEqual(122250);
+    // 26% × 106,150 = 27,599 exactly.
+    expect(line17 * 26).toBe(2759900);
+    expectDollars(g, {
+      '/form6251ExemptionAmount': `70100.00`,
+      '/form6251PhaseoutThreshold': `500000.00`,
+      '/form6251RateBreakpoint': `122250.00`,
+      '/form6251RateOffset': `2445.00`,
+      '/form6251ExemptionReduction': `25000.00`,
+      '/form6251Line1a': `16100.00`,
+      '/form6251Line1b': `533900.00`,
+      '/form6251Line2a': `16100.00`,
+      '/form6251Line2g': `0.00`,
+      '/form6251Line4': `550000.00`,
+      '/form6251Line5': `45100.00`,
+      '/form6251Line6': `504900.00`,
+      '/form6251Line7': `98764.00`,
+      '/form6251Line9': `98764.00`,
+      '/form6251Line10': `96199.00`,
+      '/form6251Line12': `504900.00`,
+      '/form6251Line13': `398750.00`,
+      '/form6251Line14': `0.00`,
+      '/form6251Line15': `398750.00`,
+      '/form6251Line16': `398750.00`,
+      '/form6251Line17': `106150.00`,
+      '/form6251Line18': `27599.00`,
+      '/form6251Line19': `49450.00`,
+      '/form6251Line20': `135150.00`,
+      '/form6251Line21': `0.00`,
+      '/form6251Line22': `398750.00`,
+      '/form6251Line23': `0.00`,
+      '/form6251Line24': `398750.00`,
+      '/form6251Line25': `306850.00`,
+      '/form6251Line27': `135150.00`,
+      '/form6251Line28': `135150.00`,
+      '/form6251Line29': `171700.00`,
+      '/form6251Line30': `171700.00`,
+      '/form6251Line31': `25755.00`,
+      '/form6251Line32': `171700.00`,
+      '/form6251Line33': `227050.00`,
+      '/form6251Line34': `45410.00`,
+      '/form6251Line35': `504900.00`,
+      '/form6251Line36': `0.00`,
+      '/form6251Line37': `0.00`,
+      '/form6251Line38': `98764.00`,
+      '/form6251Line39': `138927.00`,
+      '/form6251Line40': `98764.00`,
+      '/amt': `2565.00`,
+      '/schedule2Line1z': `0.00`,
+      '/schedule2Line2': `2565.00`,
+    });
+  });
+
+  it(`Form 8959 is $225 and Form 8960 is $15,200 at the MFS thresholds`, () => {
+    expect(get(g, `/requiresForm8959`).get).toBe(true);
+    expect(get(g, `/requiresForm8960`).get).toBe(true);
+    expect(get(g, `/flowKnockoutForm8959Unsupported`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutForm8959Unsupported`).get).toBe(false);
+    expect(get(g, `/flowKnockoutForm8960Unsupported`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutForm8960Unsupported`).get).toBe(false);
+    const excess = Number(get(g, `/form8959Line6`).get.toString());
+    // 0.9% × 25,000 = 225 exactly. 26 U.S.C. 3101(b)(2).
+    expect(excess).toBe(25000);
+    expect(excess * 9).toBe(225000);
+    const nii = Number(get(g, `/form8960Line16`).get.toString());
+    // 3.8% × 400,000 = 15,200 exactly. 26 U.S.C. 1411(a)(1).
+    expect(nii).toBe(400000);
+    expect(nii * 38).toBe(15200000);
+    expectDollars(g, {
+      '/form8959Line1': `150000.00`,
+      '/form8959Line4': `150000.00`,
+      '/form8959Threshold': `125000.00`,
+      '/form8959Line6': `25000.00`,
+      '/form8959Line7': `225.00`,
+      '/form8959Line12': `225.00`,
+      '/form8959Line18': `0.00`,
+      '/line11AdditionalMedicareTax': `0.00`,
+      '/line17bAdditionalMedicareTax': `225.00`,
+      '/form8959Line19': `2175.00`,
+      '/form8959Line21': `2175.00`,
+      '/form8959Line24': `0.00`,
+      '/form8960Line2': `400000.00`,
+      '/form8960Line8': `400000.00`,
+      '/form8960Line12': `400000.00`,
+      '/form8960Line13': `550000.00`,
+      '/form8960Line14': `125000.00`,
+      '/form8960Line15': `425000.00`,
+      '/form8960Line16': `400000.00`,
+      '/form8960Line17': `15200.00`,
+      '/schedule2Line6NetInvestmentIncomeTax': `15200.00`,
+    });
+  });
+
+  it(`total tax is $114,189, withholding is $115,000, and the refund is $811`, () => {
+    expect(get(g, `/requiresSchedule2`).get).toBe(true);
+    expect(get(g, `/hasScheduleCBusinesses`).get).toBe(false);
+    expect(get(g, `/totalCtc`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/earnedIncomeCredit`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/form2210AskPartII`).get).toBe(false);
+    expect(get(g, `/flowKnockoutForm2210`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutForm2210`).get).toBe(false);
+    expect(get(g, `/needsToFileForm8962`).get).toBe(false);
+    expect(get(g, `/dueRefund`).get).toBe(true);
+    expectDollars(g, {
+      '/totalTentativeTax': `98764.00`,
+      '/nonRefundableCredits': `0.00`,
+      '/taxLessNonRefundableCredits': `98764.00`,
+      '/line21OfSchedule2': `15425.00`,
+      '/totalTax': `114189.00`,
+      '/formW2Withholding': `115000.00`,
+      '/totalWithholding': `115000.00`,
+      '/totalPayments': `115000.00`,
+      '/overpayment': `811.00`,
+      '/balanceDue': `0.00`,
+    });
+  });
+
+  it(`PA-40 line 12 is $16,885.00 and the refund is $120.00`, () => {
+    expect(get(g, `/stateReturnPaFiled`).get).toBe(true);
+    expect(get(g, `/stateReturnIsPa`).get).toBe(true);
+    expect(get(g, `/stateReturnIsPaPartYear`).get).toBe(false);
+    expect(get(g, `/paResidencyStatusPartYear`).get).toBe(false);
+    expect(get(g, `/paSchoolCode`).get).toBe(`22275`);
+    expect(get(g, `/paHasExemptObligationDividends`).get).toBe(false);
+    expect(get(g, `/paSpCouldQualify`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaSpUnsupported`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutPaSpUnsupported`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaUnsupportedIncome`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutPaUnsupportedIncome`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaDividends`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutPaDividends`).get).toBe(false);
+    expect(get(g, `/paScheduleBSupported`).get).toBe(false);
+    const line11 = Number(get(g, `/paLine11`).get.toString());
+    expect(line11).toBe(550000);
+    // 72 P.S. §7302(a); [PA] p. 21, LINE 12. 550,000 × 307/10000 = 16,885.00 exactly.
+    expect((line11 * 307) / 10000).toBe(16885);
+    expectDollars(g, {
+      '/paLine1a': `150000.00`,
+      '/paLine1c': `150000.00`,
+      '/paLine2': `0.00`,
+      '/paLine3': `400000.00`,
+      '/paLine9': `550000.00`,
+      '/paLine10': `0.00`,
+      '/paLine11': `550000.00`,
+      '/paLine12': `16885.00`,
+      '/paLine13': `4605.00`,
+      '/paLine15': `12400.00`,
+      '/paLine18': `12400.00`,
+      '/paLine21': `0.00`,
+      '/paLine24': `17005.00`,
+      '/paLine26': `0.00`,
+      '/paLine29': `120.00`,
+      '/stateTaxLiability': `16885.00`,
+      '/stateRefund': `120.00`,
+      '/stateAmountOwed': `0.00`,
+    });
+  });
+
+  it(`Form 1040, Schedule B, Schedule 2, Form 6251, Form 8959, Form 8960, and the PA-40 print`, () => {
+    const choice = JSON.parse(g.toJSON())[`/formW2s/#${profileZW2.id}/nonstandardOrCorrectedChoice`] as {
+      item: { value: string[]; enumOptionsPath: string };
+    };
+    expect(choice.item.value).toEqual([`neither`]);
+    expect(choice.item.enumOptionsPath).toBe(`/w2NonstandardCorrectedOptions`);
+    for (const form of [`IRS1040`, `IRS1040SB`, `IRS1040S2`, `IRS6251`, `IRS8959`, `IRS8960`, `PA40`]) {
+      expect(get(g, pdfIncludeWhen(form) as string).get, form).toBe(true);
+    }
+    // PA40SP includeWhen is /stateReturnPaFiled, which is true. The cite says the schedule is not in the package.
+    // The credit is $0 (/paLine21, /paSpCouldQualify false), so the schedule does not apply. The key itself is true.
+    expect(pdfIncludeWhen(`PA40SP`)).toBe(`/stateReturnPaFiled`);
+    expect(get(g, `/stateReturnPaFiled`).get).toBe(true);
+    expect(get(g, `/paLine21`).get.toString()).toBe(`0.00`);
+    for (const form of [`IRS1040SA`, `IRS1040SD`, `IRS1040S1`, `PA40B`]) {
+      const included = get(g, pdfIncludeWhen(form) as string);
+      expect(included.complete && included.get === true, form).toBe(false);
+    }
+    // PA40C is includeForEach /scheduleCBusinesses. There is no business, so no page.
+    expect(pdfIncludeWhen(`PA40C`)).toBeUndefined();
+    expect(get(g, `/hasScheduleCBusinesses`).get).toBe(false);
+  });
+
+  it(`guard row Z-lo: AMTI of $500,000 keeps the full exemption and alternative minimum tax is $0`, () => {
+    // Box 1a $350,000 and box 1b $348,750. AGI is 150,000 + 350,000 = 500,000. Taxable income is 483,900. AMTI is
+    //   exactly the $500,000 MFS phaseout start [RP p. 17 §4.10], so the reduction is $0 and line 5 is the full
+    //   $70,100. Line 6 is 429,900. Part III line 17 is 81,150. Line 18 is 26% × 81,150 = 21,099. Line 31 is
+    //   15% × 171,700 = 25,755. Line 34 is 20% × 177,050 = 35,410. Line 38 and line 7 are
+    //   21,099 + 25,755 + 35,410 = 82,264. QDCG line 23, and Form 1040 line 16, is
+    //   25,755 + 35,410 + 25,034 = 86,199. Line 7 is under line 10, so /amt is $0.
+    const lo = graph({
+      ...profileZPaMfsAmtPhaseout,
+      [`/dividendReports/#${profileZDividendId}/ordinaryDividends`]: createDollarWrapper(`350000`),
+      [`/dividendReports/#${profileZDividendId}/writableQualifiedDividends`]: createDollarWrapper(`348750`),
+    });
+    expect(get(lo, `/form6251Line4`).get.toString()).toBe(`500000.00`);
+    expect(get(lo, `/form6251UsesPartIII`).get).toBe(true);
+    expect(get(lo, `/flowKnockoutAmtMfsAddBack`).complete).toBe(true);
+    expect(get(lo, `/flowKnockoutAmtMfsAddBack`).get).toBe(false);
+    expect(get(lo, `/flowIsKnockedOut`).get).toBe(false);
+    expectDollars(lo, {
+      '/ordinaryDividends': `350000.00`,
+      '/qualifiedDividends': `348750.00`,
+      '/agi': `500000.00`,
+      '/taxableIncome': `483900.00`,
+      '/form6251ExemptionReduction': `0.00`,
+      '/form6251Line5': `70100.00`,
+      '/form6251Line6': `429900.00`,
+      '/form6251Line7': `82264.00`,
+      '/form6251Line10': `86199.00`,
+      '/tentativeTaxFromTaxableIncome': `86199.00`,
+      '/amt': `0.00`,
+      '/schedule2Line2': `0.00`,
+    });
+  });
+
+  it(`golden-profileZ-complete.json is the persisted profileZPaMfsAmtPhaseout return`, () => {
+    const exported = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          __dirname,
+          `../../../../../backend/src/test/resources/submission-blocking/golden-profileZ-complete.json`
         ),
         `utf8`
       )
