@@ -13,11 +13,51 @@ import {
 
 /**
  * TY2026 parameters cited only through a draft or a prior-year form stay flagged until a final
- * form is pinned. Statute and Rev. Proc. cites alone count as final. Mirrors
- * Ty2026ProvisionalParametersTest.
+ * form is pinned. Statute and Rev. Proc. cites alone count as final. An irs.gov draft lives under
+ * /pub/irs-dft/ and has a 64-hex sha256. An irs.gov prior-year source lives under /pub/irs-pdf/.
+ * Mirrors Ty2026ProvisionalParametersTest.
  */
 const config = loadTaxYearConfig(loadTaxYearRegistry().currentTaxYear);
 const clone = (c: TaxYearConfig): TaxYearConfig => JSON.parse(JSON.stringify(c));
+
+const SHA256_HEX = /^[0-9a-fA-F]{64}$/;
+
+/** irs.gov includes subdomains. The shipped sources use www.irs.gov. */
+function isIrsHost(host: string): boolean {
+  const lower = host.toLowerCase();
+  return lower === `irs.gov` || lower.endsWith(`.irs.gov`);
+}
+
+/** Publication-path failures for irs.gov draft and priorYear sources, in source order. */
+function irsSourceUrlFindings(yearConfig: TaxYearConfig): string[] {
+  const findings: string[] = [];
+  for (const [id, source] of Object.entries(yearConfig.sources)) {
+    if (source.kind !== `draft` && source.kind !== `priorYear`) {
+      continue;
+    }
+    let url: URL;
+    try {
+      url = new URL(source.url);
+    } catch {
+      continue;
+    }
+    if (!isIrsHost(url.hostname)) {
+      continue;
+    }
+    if (source.kind === `draft`) {
+      if (!url.pathname.startsWith(`/pub/irs-dft/`)) {
+        findings.push(`${id}: draft irs.gov source is not under /pub/irs-dft/`);
+      }
+      if (!SHA256_HEX.test(source.sha256 ?? ``)) {
+        findings.push(`${id}: draft irs.gov source needs a 64-hex sha256`);
+      }
+    } else if (!url.pathname.startsWith(`/pub/irs-pdf/`)) {
+      findings.push(`${id}: priorYear irs.gov source is not under /pub/irs-pdf/`);
+    }
+  }
+  return findings;
+}
+
 const fact = (c: TaxYearConfig, path: string) => {
   const parameter = c.parameters.find((p) => p.fact === path);
   if (!parameter) {
@@ -51,9 +91,9 @@ describe(`provisional TY2026 parameters`, () => {
       `/azTaxRate`,
       `/ncStandardDeductionHoh`,
       `/form6251RateOffset`,
-      // i1040gi-2025 is on this parameter. /MFSFilingThresholdAmount is pendingReview, below.
+      // i1040gi-dft is on this parameter. /MFSFilingThresholdAmount is pendingReview, below.
       `/socialSecurityBenefitsWkshtLine10`,
-      // The spec's examples did not name i8960-2025. The guard requires the flag.
+      // The spec's examples did not name i8960-dft. The guard requires the flag.
       `/netInvestmentIncomeThresholdForMfs`,
       // Draft Schedule SE plus the final SSA notice. The notice is not a form cite.
       `/seOptionalMethodMaximumIncome`,
@@ -97,5 +137,29 @@ describe(`provisional TY2026 parameters`, () => {
     expect(provisionalFindings(edited)).toEqual([
       `/form6251RateOffset: provisional needs reason, repinFrom, and tracking`,
     ]);
+  });
+
+  it(`accepts irs.gov draft and priorYear publication urls on the shipped file`, () => {
+    expect(irsSourceUrlFindings(config)).toEqual([]);
+  });
+
+  it(`fails when a draft irs.gov source is under /pub/irs-pdf/`, () => {
+    const edited = clone(config);
+    edited.sources[`f6251-dft`].url = `https://www.irs.gov/pub/irs-pdf/f6251.pdf`;
+    expect(irsSourceUrlFindings(edited)).toEqual([`f6251-dft: draft irs.gov source is not under /pub/irs-dft/`]);
+  });
+
+  it(`fails when a draft irs.gov source has no sha256`, () => {
+    const edited = clone(config);
+    delete edited.sources[`f6251-dft`].sha256;
+    expect(irsSourceUrlFindings(edited)).toEqual([`f6251-dft: draft irs.gov source needs a 64-hex sha256`]);
+  });
+
+  it(`fails when a priorYear irs.gov source is under /pub/irs-dft/`, () => {
+    const edited = clone(config);
+    const source = edited.sources[`f6251-dft`];
+    source.kind = `priorYear`;
+    source.url = `https://www.irs.gov/pub/irs-dft/f6251--dft.pdf`;
+    expect(irsSourceUrlFindings(edited)).toEqual([`f6251-dft: priorYear irs.gov source is not under /pub/irs-pdf/`]);
   });
 });
