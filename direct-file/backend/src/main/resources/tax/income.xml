@@ -1931,11 +1931,10 @@
 
     <Fact path="/primaryFilerEarnedIncomeForCdccBase">
       <Name>Primary filer earned income for the CDCC, before combat pay and dependent care benefits</Name>
-      <Description>#117: the primary filer's line 1 earned income (/primaryFilerEmployerIncomeSubtotalBase) plus net
-        earnings from self-employment (scheduleC /scheduleCNetProfitForEarnedIncome). That amount adds each filer's
-        own Schedule C. One spouse-owned business is allowed on a joint return. A joint return that claims the CDCC
-        still stops (scheduleC /flowKnockoutScheduleCEarnedIncomeCredits), because Form 2441 lines 4 and 5 are not
-        entered separately.
+      <Description>#117: the primary filer's line 1 earned income (/primaryFilerEmployerIncomeSubtotalBase) plus that
+        filer's own net earnings from self-employment (scheduleC /scheduleCPrimaryFilerNetProfitForEarnedIncome).
+        The spouse's amount is /secondaryFilerEarnedIncomeForCdccBase. One spouse-owned business is allowed on a
+        joint return. Form 2441 line 4 is this filer's amount and line 5 is the spouse's.
         26 U.S.C. 21(d)(1) (https://www.law.cornell.edu/uscode/text/26/21#d_1): expenses can't exceed "(A) in the case
         of
         a taxpayer who is not married at the close of such year, such individual's earned income for such year, or (B)
@@ -1945,14 +1944,32 @@
         7fdecfe193df435542bb452ba108bee011bef7032fda8abe972d6fbd5de233e7), PDF p. 5, lines 4 and 5: "If filing jointly,
         figure your and your spouse’s earned income separately." and "2. The amount shown on Schedule SE (Form 1040),
         line 3, minus any deduction you claim on Schedule 1 (Form 1040), line 15." and "Caution: You must reduce your
-        earned income by any loss from self-employment." A Schedule C loss is not modeled and stops the return when the
-        credit could apply, and a joint return with a Schedule C stops it too because Form 2441 lines 4 and 5 are
-        still one combined amount (scheduleC /flowKnockoutScheduleCEarnedIncomeCredits).</Description>
+        earned income by any loss from self-employment." A loss on either filer's own Schedule C still stops the
+        return when the credit applies (scheduleC /flowKnockoutScheduleCEarnedIncomeCredits), because this amount is
+        floored at $0.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Add>
           <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
-          <Dependency module="scheduleC" path="/scheduleCNetProfitForEarnedIncome" />
+          <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitForEarnedIncome" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerEarnedIncomeForCdccBase">
+      <Name>Secondary filer earned income for the CDCC, before combat pay and dependent care benefits</Name>
+      <Description>
+        The spouse's Form 2441 line 5 earned income before combat pay and dependent care benefits:
+        /secondaryFilerEmployerIncomeSubtotalBase plus scheduleC /scheduleCSecondaryFilerNetProfitForEarnedIncome.
+        2026 draft Instructions for Form 2441, PDF p. 5, lines 4 and 5: figure each spouse's earned income
+        separately. Item 2 is that spouse's Schedule SE line 3 minus that spouse's Schedule 1 line 15. $0 when the
+        return is not a joint return, because the secondary Schedule C and wage facts are $0.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+          <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitForEarnedIncome" />
         </Add>
       </Derived>
     </Fact>
@@ -1973,7 +1990,7 @@
 
       <Derived>
         <Add>
-          <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+          <Dependency path="/secondaryFilerEarnedIncomeForCdccBase" />
           <Dependency path="/cdccSecondaryFilerCombatPayForCredits" />
         </Add>
       </Derived>
@@ -2357,7 +2374,7 @@
             <Dependency path="/primaryFilerEarnedIncomeForCdccBase" />
             <Dependency path="/cdccPrimaryFilerCombatPayForBenefits" />
             <!-- OUT OF SCOPE: earned income calculations when student/disabled -->
-            <!-- #117: Schedule SE line 3 minus Schedule 1 line 15 is in /primaryFilerEarnedIncomeForCdccBase -->
+            <!-- #84: the primary filer's Schedule SE line 3 minus that filer's Schedule 1 line 15 is in /primaryFilerEarnedIncomeForCdccBase -->
             <!--
             OUT OF SCOPE: earned income calculations when student/disabled
             <Dependency path="/primaryFilerIncomeForMonthsDisabledOrInSchool" />
@@ -2379,11 +2396,10 @@
       <Derived>
         <Round>
           <Add>
-            <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+            <Dependency path="/secondaryFilerEarnedIncomeForCdccBase" />
             <Dependency path="/cdccSecondaryFilerCombatPayForBenefits" />
             <!-- OUT OF SCOPE: earned income calculations when student/disabled -->
-            <!-- OUT OF SCOPE: earned income from Schedule SE (Form 1040) -->
-            <!-- OUT OF SCOPE: earned income from Schedule C (Form 1040) -->
+            <!-- #84: the spouse's Schedule SE line 3 minus that filer's Schedule 1 line 15 is in /secondaryFilerEarnedIncomeForCdccBase -->
           <!--
             OUT OF SCOPE: earned income calculations when student/disabled
             <Dependency path="/secondaryFilerIncomeForMonthsDisabledOrInSchool" />

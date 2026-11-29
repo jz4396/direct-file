@@ -171,7 +171,7 @@
                   <Dependency module="filers" path="/secondaryFiler/isStudentOrDisabled" />
                   <GreaterThan>
                     <Left>
-                      <Dependency module="income" path="/secondaryFilerEmployerIncomeSubtotalBase" />
+                      <Dependency module="income" path="/secondaryFilerEarnedIncomeForCdccBase" />
                     </Left>
                     <Right>
                       <Dollar> 0 </Dollar>
@@ -615,7 +615,7 @@
           <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
           <LessThan>
             <Left>
-              <Dependency module="income" path="/secondaryFilerEmployerIncomeSubtotalBase" />
+              <Dependency module="income" path="/secondaryFilerEarnedIncomeForCdccBase" />
             </Left>
             <Right>
               <Dependency path="/cdccMaximumExclusion" />

@@ -10,8 +10,10 @@
 // either return. Rev. Proc. 2025-32: CTC $2,200, ACTC $1,700, refundability threshold $2,500, 15%. No qualifying
 // child: earned income amount $8,680, 7.65%, maximum $664; phaseout starts at $10,860 single / $18,140 MFJ and is
 // complete at $19,540 / $26,820. Worksheet B line 4b uses the $50-row midpoint. 2026 draft Instructions for
-// Schedule 8812, PDF p. 9: if the Earned Income Worksheet line 3 is zero or less, line 18a is -0-. A loss still
-// stops when the CDCC (Form 2441) applies, and a joint return claiming the CDCC still stops. Test SSNs are group 00.
+// Schedule 8812, PDF p. 9: if the Earned Income Worksheet line 3 is zero or less, line 18a is -0-. A loss on
+// either filer's own Schedule C still stops when the CDCC (Form 2441) applies. A joint return with a profit on
+// each filer's Schedule C does not. Form 2441 line 10 is the Credit Limit Worksheet amount, Form 1040 line 18,
+// which is the tax on line 15 after the Form 8995 qualified business income deduction. Test SSNs are group 00.
 import { describe, it, expect } from 'vitest';
 import { ConcretePath } from '@irs/js-factgraph-scala';
 import {
@@ -39,7 +41,9 @@ import { profile5AmtAnd8959 } from '../scenarioTests/goldenProfiles.js';
 
 const KO = `/flowKnockoutScheduleCEarnedIncomeCredits`;
 const businessId = `e1170000-0000-4000-8000-000000000001`;
+const business2Id = `e1170000-0000-4000-8000-000000000006`;
 const childId = `e1170000-0000-4000-8000-000000000002`;
+const child2Id = `e1170000-0000-4000-8000-000000000007`;
 const providerId = `e1170000-0000-4000-8000-000000000003`;
 const interestId = `e1170000-0000-4000-8000-000000000004`;
 
@@ -116,6 +120,57 @@ const careFor = (amount: number) => ({
   [`/cdccCareProviders/#${providerId}/writableAmountPaidForCare`]: createDollarWrapper(`${amount}`),
   '/cdccCareProviders': createCollectionWrapper([providerId]),
   '/cdccCareProvidersIsDone': createBooleanWrapper(true),
+});
+
+/** Two qualifying children, ages 8 and 10, with care expenses that add up to the amount paid. */
+const careForTwo = (first: number, second: number) => ({
+  '/familyAndHousehold': createCollectionWrapper([childId, child2Id]),
+  ...makeChildData(childId, `2018-01-01`),
+  ...makeChildData(child2Id, `2016-01-01`),
+  [`/familyAndHousehold/#${child2Id}/tin`]: createTinWrapper({ area: `444`, group: `00`, serial: `4445` }),
+  [`/familyAndHousehold/#${child2Id}/firstName`]: createStringWrapper(`Second`),
+  '/flowKnockoutHouseholdEmployee': createBooleanWrapper(false),
+  '/hasCdccCarryoverAmountFromPriorTaxYear': createBooleanWrapper(false),
+  '/writableCdccHasQualifyingExpenses': createBooleanWrapper(true),
+  [`/familyAndHousehold/#${childId}/cdccHasDependentCareExpenses`]: createBooleanWrapper(true),
+  [`/familyAndHousehold/#${childId}/cdccHadExpensesPaidToQualifyingProvider`]: createBooleanWrapper(true),
+  [`/familyAndHousehold/#${childId}/writableCdccQualifyingExpenseAmount`]: createDollarWrapper(`${first}`),
+  [`/familyAndHousehold/#${child2Id}/cdccHasDependentCareExpenses`]: createBooleanWrapper(true),
+  [`/familyAndHousehold/#${child2Id}/cdccHadExpensesPaidToQualifyingProvider`]: createBooleanWrapper(true),
+  [`/familyAndHousehold/#${child2Id}/writableCdccQualifyingExpenseAmount`]: createDollarWrapper(`${second}`),
+  '/writableHasCdccForfeitedCredits': createBooleanWrapper(false),
+  '/cdccHasCreditForPriorYearExpenses': createBooleanWrapper(false),
+  ...makeCareProviderData(providerId),
+  [`/cdccCareProviders/#${providerId}/writableAmountPaidForCare`]: createDollarWrapper(`${first + second}`),
+  '/cdccCareProviders': createCollectionWrapper([providerId]),
+  '/cdccCareProvidersIsDone': createBooleanWrapper(true),
+});
+
+const jointReturn = {
+  ...single,
+  ...mfjFilerData,
+  [`/filers/#${spouseId}/canBeClaimed`]: createBooleanWrapper(false),
+  '/livedTogetherAllYearWithSpouse': createBooleanWrapper(true),
+  '/hasMfjSpouseEarnedIncome': createBooleanWrapper(true),
+};
+
+const scheduleCOwned = (id: string, gross: number, expenses: number, owner: string) => ({
+  [`/scheduleCBusinesses/#${id}/filer`]: createCollectionItemWrapper(owner),
+  [`/scheduleCBusinesses/#${id}/businessName`]: createStringWrapper(`Sample Services`),
+  [`/scheduleCBusinesses/#${id}/writableGrossReceipts`]: createDollarWrapper(`${gross}`),
+  [`/scheduleCBusinesses/#${id}/writableTotalExpenses`]: createDollarWrapper(`${expenses}`),
+  [`/scheduleCBusinesses/#${id}/materiallyParticipates`]: createBooleanWrapper(true),
+});
+
+/** One primary-owned business and one spouse-owned business. */
+const twoScheduleC = (primaryGross: number, primaryExpenses: number, spouseGross: number, spouseExpenses: number) => ({
+  '/hadSelfEmploymentIncome': createBooleanWrapper(true),
+  '/qbiHasPriorYearLossCarryforward': createBooleanWrapper(false),
+  '/qbiIsCooperativePatron': createBooleanWrapper(false),
+  '/scheduleCBusinesses': createCollectionWrapper([businessId, business2Id]),
+  ...scheduleCOwned(businessId, primaryGross, primaryExpenses, primaryFilerId),
+  ...scheduleCOwned(business2Id, spouseGross, spouseExpenses, spouseId),
+  '/scheduleCBusinessesIsDone': createBooleanWrapper(true),
 });
 
 const w2Id = `e1170000-0000-4000-8000-000000000011`;
@@ -514,23 +569,203 @@ describe(`Schedule C earned income for the EITC and CDCC (#117)`, () => {
     expect(get(KO).get).toBe(false);
   });
 
-  it(`CDCC on a joint return with a Schedule C still knocks out until Schedule SE is per spouse`, ({ task }) => {
-    task.meta.testedFactPaths = [KO];
-    const { get } = graph({
-      ...single,
-      ...mfjFilerData,
-      [`/filers/#${spouseId}/canBeClaimed`]: createBooleanWrapper(false),
-      [`/filers/#${spouseId}/isUsCitizenFullYear`]: createBooleanWrapper(true),
-      '/livedTogetherAllYearWithSpouse': createBooleanWrapper(true),
-      '/hasMfjSpouseEarnedIncome': createBooleanWrapper(true),
-      [`/filers/#${primaryFilerId}/isStudent`]: createBooleanWrapper(false),
-      [`/filers/#${spouseId}/isStudent`]: createBooleanWrapper(false),
+  it(`MFJ CDCC: primary Schedule C $20,000 and spouse W-2 $30,000, line 4 is the primary net`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/primaryFilerSeReportedLine4a`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/cdccQualifyingExpenses`,
+      `/cdccLowerOfEarnedIncomeAndExpenses`,
+      `/cdccCareExpensesDecimalAmount`,
+      `/cdccTentativeExpenseAmount`,
+      `/qualifiedBusinessIncomeDeduction`,
+      `/taxableIncome`,
+      `/cdccCreditLimit`,
+      `/cdccTotalCredit`,
+      KO,
+    ];
+    // Primary Schedule SE. 20,000 x 0.9235 = 18,470. round(18,470 x 0.124) = 2,290.
+    // round(18,470 x 0.029) = 536. Line 12 = 2,826. Line 13 = 1,413.
+    // Line 4 = 20,000 - 1,413 = 18,587. Line 5 is the spouse's W-2, $30,000.
+    // AGI = 30,000 + 20,000 + 40,000 - 1,413 = 88,587. Line 8 is 0.35. Line 9a = 1,050.
+    // QBI = 20,000 - 1,413 = 18,587; 20% rounds to 3,717. Line 15 = 88,587 - 32,200 - 3,717 = 52,670.
+    // Tax Table midpoint 52,675. 2,480 + 12% of 27,875 = 5,825. That is Form 1040 line 18 and Form 2441 line 10.
+    // Line 11 is the smaller of 1,050 and 5,825.
+    const { get, str } = graph({
+      ...jointReturn,
       ...makeW2Data(30000, `e1170000-0000-4000-8000-000000000005`, spouseId),
       ...interest40k,
       ...careFor(3000),
       ...scheduleC(20000, 0),
     });
+    expect(str(`/primaryFilerSeReportedLine4a`)).toBe(`18470.00`);
+    expect(str(`/primaryFilerSeSocialSecurityTax`)).toBe(`2290.00`);
+    expect(str(`/primaryFilerSeMedicareTax`)).toBe(`536.00`);
+    expect(str(`/primaryFilerSelfEmploymentTax`)).toBe(`2826.00`);
+    expect(str(`/primaryFilerDeductibleSelfEmploymentTax`)).toBe(`1413.00`);
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`18587.00`);
+    expect(str(`/cdccEarnedIncomeLine5`)).toBe(`30000.00`);
+    expect(str(`/cdccQualifyingExpenses`)).toBe(`3000.00`);
+    expect(str(`/cdccLowerOfEarnedIncomeAndExpenses`)).toBe(`3000.00`);
+    expect(str(`/agi`)).toBe(`88587.00`);
+    expect(str(`/cdccCareExpensesDecimalAmount`)).toBe(`0.35`);
+    expect(str(`/cdccTentativeExpenseAmount`)).toBe(`1050.00`);
+    expect(str(`/qualifiedBusinessIncomeDeduction`)).toBe(`3717.00`);
+    expect(str(`/taxableIncome`)).toBe(`52670.00`);
+    expect(str(`/cdccCreditLimit`)).toBe(`5825.00`);
+    expect(str(`/cdccTotalCredit`)).toBe(`1050.00`);
     expect(get(`/cdccQualified`).get).toBe(true);
-    expect(get(KO).get).toBe(true);
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(false);
+  });
+
+  it(`MFJ CDCC: spouse Schedule C is the only spouse earned income, and line 5 limits the credit`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/secondaryFilerSeReportedLine4a`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/cdccLowerOfEarnedIncomeAndExpenses`,
+      `/maybeEligibleForCdccBase`,
+      `/qualifiedBusinessIncomeDeduction`,
+      `/taxableIncome`,
+      `/cdccCreditLimit`,
+      `/cdccTotalCredit`,
+      KO,
+    ];
+    // Spouse Schedule SE. round(2,500 x 0.9235) = 2,309. Line 12 = 353. Line 13 = round(176.50) = 177.
+    // Line 4 stays the primary W-2, $40,000. Line 5 = 2,500 - 177 = 2,323. Line 6 is 2,323.
+    // AGI = 40,000 + 2,500 - 177 = 42,323. Line 8 is 0.36. Line 9a = round(2,323 x 0.36) = 836.
+    // QBI = 2,323 x 20% = 464.60, rounded 465. Line 15 = 42,323 - 32,200 - 465 = 9,658.
+    // Midpoint 9,675. Tax is round(967.50) = 968. Line 11 stays 836.
+    const { get, str } = graph({
+      ...jointReturn,
+      ...makeW2Data(40000, w2Id),
+      ...careFor(5000),
+      ...scheduleC(2500, 0, spouseId),
+    });
+    expect(str(`/secondaryFilerSeReportedLine4a`)).toBe(`2309.00`);
+    expect(str(`/secondaryFilerSelfEmploymentTax`)).toBe(`353.00`);
+    expect(str(`/secondaryFilerDeductibleSelfEmploymentTax`)).toBe(`177.00`);
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`40000.00`);
+    expect(str(`/cdccEarnedIncomeLine5`)).toBe(`2323.00`);
+    expect(str(`/cdccLowerOfEarnedIncomeAndExpenses`)).toBe(`2323.00`);
+    expect(str(`/agi`)).toBe(`42323.00`);
+    expect(str(`/cdccCareExpensesDecimalAmount`)).toBe(`0.36`);
+    expect(str(`/cdccTentativeExpenseAmount`)).toBe(`836.00`);
+    expect(str(`/qualifiedBusinessIncomeDeduction`)).toBe(`465.00`);
+    expect(str(`/taxableIncome`)).toBe(`9658.00`);
+    expect(str(`/cdccCreditLimit`)).toBe(`968.00`);
+    expect(str(`/cdccTotalCredit`)).toBe(`836.00`);
+    expect(get(`/maybeEligibleForCdccBase`).get).toBe(true);
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(false);
+  });
+
+  it(`MFJ CDCC: primary Schedule C limits line 4, and the credit limit binds for two qualifying persons`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      `/primaryFilerSeReportedLine4a`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/cdccQualifyingExpenses`,
+      `/cdccLowerOfEarnedIncomeAndExpenses`,
+      `/cdccTentativeExpenseAmount`,
+      `/qualifiedBusinessIncomeDeduction`,
+      `/taxableIncome`,
+      `/cdccCreditLimit`,
+      `/cdccTotalCredit`,
+      KO,
+    ];
+    // Primary Schedule SE. round(5,200 x 0.9235) = 4,802. Line 10 = 595. Line 11 = 139. Line 12 = 734.
+    // Line 13 = 367. Line 4 = 5,200 - 367 = 4,833. Line 5 is the spouse's W-2, $45,000.
+    // Two qualifying persons, so line 3 is $6,000 and line 6 is 4,833.
+    // AGI = 45,000 + 5,200 - 367 = 49,833. Line 8 is 0.35. Line 9a = round(4,833 x 0.35) = 1,692.
+    // QBI = 4,833 x 20% = 966.60, rounded 967. Line 15 = 49,833 - 32,200 - 967 = 16,666.
+    // Midpoint 16,675. Tax is round(1,667.50) = 1,668. Line 11 is that limit, not line 9a.
+    const { get, str } = graph({
+      ...jointReturn,
+      ...makeW2Data(45000, w2Id, spouseId),
+      ...careForTwo(4000, 4000),
+      ...scheduleC(5200, 0),
+    });
+    expect(str(`/primaryFilerSeReportedLine4a`)).toBe(`4802.00`);
+    expect(str(`/primaryFilerSeSocialSecurityTax`)).toBe(`595.00`);
+    expect(str(`/primaryFilerSeMedicareTax`)).toBe(`139.00`);
+    expect(str(`/primaryFilerSelfEmploymentTax`)).toBe(`734.00`);
+    expect(str(`/primaryFilerDeductibleSelfEmploymentTax`)).toBe(`367.00`);
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`4833.00`);
+    expect(str(`/cdccEarnedIncomeLine5`)).toBe(`45000.00`);
+    expect(str(`/cdccQualifyingExpenses`)).toBe(`6000.00`);
+    expect(str(`/cdccLowerOfEarnedIncomeAndExpenses`)).toBe(`4833.00`);
+    expect(str(`/agi`)).toBe(`49833.00`);
+    expect(str(`/cdccCareExpensesDecimalAmount`)).toBe(`0.35`);
+    expect(str(`/cdccTentativeExpenseAmount`)).toBe(`1692.00`);
+    expect(str(`/qualifiedBusinessIncomeDeduction`)).toBe(`967.00`);
+    expect(str(`/taxableIncome`)).toBe(`16666.00`);
+    expect(str(`/cdccCreditLimit`)).toBe(`1668.00`);
+    expect(str(`/cdccTotalCredit`)).toBe(`1668.00`);
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(false);
+  });
+
+  it(`a loss on the spouse's own Schedule C stops the CDCC, including when the combined net is a profit`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [KO, `/cdccQualified`, `/scheduleCNetProfitOrLoss`];
+    const spouseLoss = graph({
+      ...jointReturn,
+      ...makeW2Data(40000, w2Id),
+      ...careFor(3000),
+      ...scheduleC(0, 2000, spouseId),
+    });
+    // The spouse's only earned income is the loss, so line 5 is $0 and the credit is $0.
+    // /cdccQualified is false. The knockout still stops because qualifying expenses are yes
+    // and the loss is floored rather than subtracted.
+    expect(spouseLoss.str(`/scheduleCSecondaryFilerNetProfitOrLoss`)).toBe(`-2000.00`);
+    expect(spouseLoss.str(`/cdccEarnedIncomeLine5`)).toBe(`0.00`);
+    expect(spouseLoss.get(`/cdccQualified`).get).toBe(false);
+    expect(spouseLoss.get(KO).complete).toBe(true);
+    expect(spouseLoss.get(KO).get).toBe(true);
+
+    const combinedProfit = graph({
+      ...jointReturn,
+      ...careFor(3000),
+      ...twoScheduleC(10000, 0, 0, 2000),
+    });
+    expect(combinedProfit.str(`/scheduleCPrimaryFilerNetProfitOrLoss`)).toBe(`10000.00`);
+    expect(combinedProfit.str(`/scheduleCSecondaryFilerNetProfitOrLoss`)).toBe(`-2000.00`);
+    expect(combinedProfit.str(`/scheduleCNetProfitOrLoss`)).toBe(`8000.00`);
+    expect(combinedProfit.str(`/cdccEarnedIncomeLine5`)).toBe(`0.00`);
+    expect(combinedProfit.get(`/cdccQualified`).get).toBe(false);
+    expect(combinedProfit.get(KO).complete).toBe(true);
+    expect(combinedProfit.get(KO).get).toBe(true);
+  });
+
+  it(`an election of the nonfarm optional method that applies still stops the CDCC on a joint return`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutScheduleSENonfarmOptionalMethodCredits`,
+      `/primaryFilerNonfarmOptionalMethodApplies`,
+    ];
+    // Gross $9,000 and expenses $3,500. Line 31 is $5,500, under $8,186 and under 72.189% of line 7.
+    // Two-thirds of $9,000 is $6,000, which is line 4b. 2026 draft Schedule SE, lines 16, 17, and 4b.
+    const { get } = graph({
+      ...jointReturn,
+      ...careFor(3000),
+      ...scheduleC(9000, 3500),
+      '/hadFarmSelfEmploymentIncome': createBooleanWrapper(false),
+      '/hadChurchEmployeeIncome': createBooleanWrapper(false),
+      '/usesSeOptionalMethod': createBooleanWrapper(true),
+      '/hasMinisterOrSeExemption': createBooleanWrapper(false),
+      '/hasNotarySeExclusion': createBooleanWrapper(false),
+      '/hadForm8919Wages': createBooleanWrapper(false),
+      '/hadAtLeast400NetEarningsInTwoOfPriorThreeYears': createBooleanWrapper(true),
+      '/nonfarmOptionalMethodUsedFewerThanFivePriorYears': createBooleanWrapper(true),
+    });
+    expect(get(`/primaryFilerNonfarmOptionalMethodApplies`).get).toBe(true);
+    expect(get(`/flowKnockoutScheduleSENonfarmOptionalMethodCredits`).complete).toBe(true);
+    expect(get(`/flowKnockoutScheduleSENonfarmOptionalMethodCredits`).get).toBe(true);
   });
 });
