@@ -182,6 +182,14 @@ const EXCEPTIONS: Record<string, Exception> = {
     kind: `structural`,
     reason: `half-up guard for the page 44 worksheet. Refs #93.`,
   },
+  '/njTimes100': {
+    kind: `structural`,
+    reason: `one hundred times the exact NJ-1040 tax, so the half-up guard can compare cents. Refs #93.`,
+  },
+  '/njRoundedTax': {
+    kind: `structural`,
+    reason: `half-up guard for the NJ-1040 tax table and rate schedule. Refs #93.`,
+  },
 };
 for (const field of [
   `writablePtcAnnualPremium`,

@@ -205,7 +205,8 @@ class Ty2026PdfPackageTest {
             Map.entry("ID40", "Idaho Form 40; these scenarios are not Idaho residents"),
             Map.entry("KS40", "Kansas Form K-40; these scenarios are not Kansas residents"),
             Map.entry("NMPIT1", "New Mexico Form PIT-1; these scenarios are not New Mexico residents"),
-            Map.entry("WI1", "Wisconsin Form 1; these scenarios are not Wisconsin residents"));
+            Map.entry("WI1", "Wisconsin Form 1; these scenarios are not Wisconsin residents"),
+            Map.entry("NJ1", "New Jersey NJ-1040; these scenarios are not New Jersey residents"));
 
     static final ObjectMapper MAPPER = new ObjectMapper();
     static FactGraphService factGraphService;

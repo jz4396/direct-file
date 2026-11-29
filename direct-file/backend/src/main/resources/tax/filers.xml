@@ -2490,10 +2490,10 @@
 
     <Fact path="/livedInNj">
       <Name>The filer(s) lives in New Jersey</Name>
-      <Description>We support a special set of Box 14 codes for New Jersey, so we need to condition
-        the flow on whether
-        the
-        filer(s) lived there in the tax year</Description>
+      <Description>#93 slice 11: /filerResidenceAndIncomeState is New Jersey. N.J.S.A. 54A:2-1 imposes the
+        individual income tax. Wired into stateReturn /stateReturnIsNj, /stateReturnComputed, and the state
+        Switches the way a computed return is wired. New Jersey is already in /scopedStateOptions. We also
+        support a special set of Box 14 codes for New Jersey. NJ-1040 has no local return.</Description>
       <Export downstreamFacts="true" />
 
       <Derived>

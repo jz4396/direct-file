@@ -327,6 +327,22 @@ class PrintRefusingKnockoutsTest {
                 "/flowKnockoutWiTaxPaidOtherState",
                 "/flowKnockoutWiUnderpaymentInterest",
                 "/flowKnockoutWiMarriedCoupleAdjustments",
+                "/flowKnockoutNjPartYearOrNonresident",
+                "/flowKnockoutNjFilingStatus",
+                "/flowKnockoutNjW2NotNewJersey",
+                "/flowKnockoutNjOtherStateOrLocal",
+                "/flowKnockoutNjOtherFederalIncome",
+                "/flowKnockoutNjDependents",
+                "/flowKnockoutNjAgeBlindVeteranOrDisabled",
+                "/flowKnockoutNjClaimedAsDependent",
+                "/flowKnockoutNjDeductions",
+                "/flowKnockoutNjPropertyTax",
+                "/flowKnockoutNjHealthCoverage",
+                "/flowKnockoutNjEarnedIncomeCredit",
+                "/flowKnockoutNjExcessPayroll",
+                "/flowKnockoutNjUseTax",
+                "/flowKnockoutNjUnderpaymentInterest",
+                "/flowKnockoutNjCredits",
                 FORM_2210_KNOCKOUT)); // Form 2210 Part II box B, C, D, A or E
         expected.addAll(PTC_KNOCKOUTS); // Form 8962 unresolved, or a case the draft does not compute
         expected.addAll(List.of(
@@ -388,8 +404,9 @@ class PrintRefusingKnockoutsTest {
         // Schedule E continuation sheets replace the four-row and two-row stops with the 20-row and 10-row
         // stops. 151 minus 2 plus 2 is 151.
         // #93 slice 10 adds the fifteen Wisconsin stops. 151 plus 15 is 166.
+        // #93 slice 11 adds the sixteen New Jersey stops. 166 plus 16 is 182.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(166, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(182, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
@@ -1003,6 +1020,19 @@ class PrintRefusingKnockoutsTest {
                     }
                 }
             }
+            // #93 slice 11: a New Jersey resident return refuses while a New Jersey stop is unanswered or true.
+            Result<Object> njReturn = graph.get("/stateReturnIsNj");
+            if (njReturn.complete() && Boolean.TRUE.equals(njReturn.get())) {
+                for (String path : PrintRefusingKnockouts.FACT_PATHS) {
+                    if (!path.startsWith("/flowKnockoutNj")) {
+                        continue;
+                    }
+                    Result<Object> knock = graph.get(path);
+                    if (!(knock.complete() && Boolean.FALSE.equals(knock.get()))) {
+                        expected.add(path);
+                    }
+                }
+            }
             // #93 slice 7: an Idaho resident return refuses the same way.
             Result<Object> idReturn = graph.get("/stateReturnIsId");
             if (idReturn.complete() && Boolean.TRUE.equals(idReturn.get())) {
@@ -1075,6 +1105,8 @@ class PrintRefusingKnockoutsTest {
         // previously printed now refuse, because a Form 1 stop is true or a Form 1 question is unanswered.
         // 139 minus 29 is 110. The in-scope full-year W-2 scenarios that answer those questions still print.
         // #93 slice 7 adds the Idaho stops. No packaged scenario is an Idaho resident, so 110 is unchanged.
+        // #93 slice 11: nj-box-14.json is a New Jersey resident, and its New Jersey stops are true or unanswered.
+        // It already refused before this slice (it has a Form 1095-A), so the count of scenarios that print stays 110.
         assertEquals(110, printed, "scenarios that print");
     }
 

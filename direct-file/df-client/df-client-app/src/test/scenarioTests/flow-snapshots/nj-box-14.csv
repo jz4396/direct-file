@@ -69,6 +69,7 @@ Subcategory: /flow/income/schedule-e
 /flow/income/schedule-e/schedule-e-estate-name
 /flow/income/schedule-e/schedule-e-estate-scope
 /flow/income/schedule-e/schedule-e-estate-interest-dividends
+/flow/income/schedule-e/schedule-e-estate-capital-gains
 /flow/income/schedule-e/schedule-e-estate-boxes
 /flow/income/schedule-e/schedule-e-estate-box12
 /flow/income/schedule-e/schedule-e-estate-other
@@ -153,6 +154,18 @@ Subcategory: /flow/your-taxes/estimated-taxes-paid
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-intro
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-y-n
 Subcategory: /flow/your-taxes/amount
+/flow/your-taxes/amount/nj-residency
+/flow/your-taxes/amount/nj-civil-union
+/flow/your-taxes/amount/nj-w2-knockout
+/flow/your-taxes/amount/nj-veteran
+/flow/your-taxes/amount/nj-age-knockout
+/flow/your-taxes/amount/nj-deductions
+/flow/your-taxes/amount/nj-property
+/flow/your-taxes/amount/nj-coverage
+/flow/your-taxes/amount/nj-use-tax
+/flow/your-taxes/amount/nj-other-state
+/flow/your-taxes/amount/nj-credits
+/flow/your-taxes/amount/nj-county
 /flow/your-taxes/amount/tax-amount-intro
 /flow/your-taxes/amount/tax-amount-number
 /flow/your-taxes/amount/tax-amount-explanation

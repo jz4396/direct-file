@@ -1,0 +1,127 @@
+# Cadenas del formulario NJ-1040 de Nueva Jersey (#93, parte 11). El archivo se combina en locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    nj-1040: Declaración de Nueva Jersey
+dataviews:
+  /flow/your-taxes/amount:
+    /njResidencyStatus: Dónde vivió para su declaración de Nueva Jersey
+    /njHasCivilUnion: Unión civil o pareja doméstica
+    /njIsVeteranOrDisabled: Veterano o persona con discapacidad
+    /njHasDeductions: Deducciones de Nueva Jersey
+    /njHasPropertyTax: Impuesto sobre la propiedad de Nueva Jersey
+    /njLackedCoverage: Cobertura de salud
+    /njHasUseTax: Impuesto de uso de Nueva Jersey
+    /njHasUnmodeledCredits: Créditos de Nueva Jersey
+    /njHasTaxPaidOtherState: Impuesto pagado a otro estado
+    /njCountyCode: Código de condado y municipio
+fields:
+  /njResidencyOptions:
+    fullYear: Viví en Nueva Jersey todo el año
+    partYear: Viví en Nueva Jersey parte del año
+    nonresident: No viví en Nueva Jersey
+headings:
+  /heading/your-taxes/amount/nj-residency: ¿Cuál de estas opciones describe su declaración de Nueva Jersey?
+  /heading/your-taxes/amount/nj-civil-union: ¿Estuvo en una unión civil o en una pareja doméstica registrada de Nueva Jersey?
+  /heading/your-taxes/amount/nj-veteran: ¿Es usted veterano o tiene una discapacidad total y permanente?
+  /heading/your-taxes/amount/nj-deductions: ¿Tiene una deducción de Nueva Jersey que esta herramienta no calcula?
+  /heading/your-taxes/amount/nj-property: ¿Pagó impuesto sobre la propiedad de su vivienda principal en Nueva Jersey?
+  /heading/your-taxes/amount/nj-coverage: ¿Alguien de su hogar fiscal estuvo sin cobertura de salud?
+  /heading/your-taxes/amount/nj-use-tax: ¿Debe impuesto de uso de Nueva Jersey?
+  /heading/your-taxes/amount/nj-other-state: ¿Pagó impuesto sobre la renta a otro estado o a una localidad?
+  /heading/your-taxes/amount/nj-credits: ¿Reclama un crédito de Nueva Jersey que esta herramienta no calcula?
+  /heading/your-taxes/amount/nj-county: ¿Cuál es su código de condado y municipio de Nueva Jersey?
+  /heading/knockout/nj-part-year: Esta herramienta todavía no admite una declaración de residente parcial o de no residente de Nueva Jersey
+  /heading/knockout/nj-filing-status: Esta herramienta todavía no admite este estado civil en una declaración de Nueva Jersey
+  /heading/knockout/nj-w2: Esta herramienta todavía no admite este W-2 en una declaración de Nueva Jersey
+  /heading/knockout/nj-other-state: Esta herramienta todavía no admite el impuesto pagado a otro estado o un impuesto local
+  /heading/knockout/nj-other-income: Esta herramienta todavía no admite declaraciones de Nueva Jersey con ingresos distintos de los salarios del W-2
+  /heading/knockout/nj-dependents: Esta herramienta todavía no admite dependientes en una declaración de Nueva Jersey
+  /heading/knockout/nj-age: Esta herramienta todavía no admite esta exención en una declaración de Nueva Jersey
+  /heading/knockout/nj-claimed: Esta herramienta todavía no admite una declaración de Nueva Jersey de alguien que puede ser reclamado como dependiente
+  /heading/knockout/nj-deductions: Esta herramienta todavía no admite estas deducciones de Nueva Jersey
+  /heading/knockout/nj-property: Esta herramienta todavía no admite la deducción o el crédito del impuesto sobre la propiedad de Nueva Jersey
+  /heading/knockout/nj-coverage: Esta herramienta todavía no admite el pago de responsabilidad compartida de Nueva Jersey
+  /heading/knockout/nj-eitc: Esta herramienta todavía no admite el crédito por ingreso del trabajo de Nueva Jersey
+  /heading/knockout/nj-excess: Esta herramienta todavía no admite la retención de nómina de Nueva Jersey que excede el límite
+  /heading/knockout/nj-use-tax: Esta herramienta todavía no admite el impuesto de uso de Nueva Jersey
+  /heading/knockout/nj-underpayment: Esta herramienta todavía no admite los intereses por pago insuficiente de Nueva Jersey
+  /heading/knockout/nj-credits: Esta herramienta todavía no admite estos créditos de Nueva Jersey
+info:
+  /info/your-taxes/amount/nj-residency:
+    body:
+      Un año completo significa que usted, y su cónyuge si presentan una declaración conjunta, vivieron en Nueva Jersey todo el año. Los residentes parciales y los no residentes usan otra declaración.
+  /info/your-taxes/amount/nj-civil-union:
+    body:
+      Responda sí si el último día del año era parte de una unión civil de Nueva Jersey o de una pareja doméstica registrada.
+  /info/your-taxes/amount/nj-veteran:
+    body:
+      Responda sí si usted, o su cónyuge si presentan una declaración conjunta, es un veterano con baja honorable o tiene una discapacidad total y permanente. La edad de 65 años y la ceguera ya están en su declaración.
+  /info/your-taxes/amount/nj-deductions:
+    body:
+      Responda sí si tiene una deducción médica, de pensión alimenticia, de conservación, de zona de empresas de salud, de donación de órganos, de NJBEST, de NJCLASS o de matrícula de Nueva Jersey.
+  /info/your-taxes/amount/nj-property:
+    body:
+      Responda sí si pagó impuesto sobre la propiedad de su vivienda principal en Nueva Jersey, ya sea directamente o como parte de su alquiler.
+  /info/your-taxes/amount/nj-coverage:
+    body:
+      Responda sí si usted o alguien de su hogar fiscal no tuvo cobertura esencial mínima de salud durante algún mes, o no la tiene ahora.
+  /info/your-taxes/amount/nj-use-tax:
+    body:
+      Responda sí si debe impuesto de uso por compras en las que el vendedor no cobró el impuesto sobre las ventas de Nueva Jersey. Responda no si no debe impuesto de uso.
+  /info/your-taxes/amount/nj-other-state:
+    body:
+      Responda sí si pagó impuesto sobre la renta a otro estado o a una localidad. Un monto local en la casilla 18, 19 o 20 de un W-2 está incluido.
+  /info/your-taxes/amount/nj-credits:
+    body:
+      Responda sí si reclama el crédito de taller protegido, el crédito de consejería para familias Gold Star, el crédito del empleador de un donante de órganos, el crédito de cuidador de un guerrero herido o el crédito por cuidado de hijos y dependientes.
+  /info/your-taxes/amount/nj-county:
+    body:
+      Escriba el código de cuatro dígitos del condado y del municipio donde vivió el último día del año. El código se imprime en su declaración y no cambia su impuesto.
+  /info/knockout/nj-part-year:
+    alertText: Una declaración de residente parcial o de no residente de Nueva Jersey todavía no está disponible
+    body: No hay un formulario de residente parcial. Los ingresos del tiempo en que no fue residente todo el año no se calculan.
+  /info/knockout/nj-filing-status:
+    alertText: Este estado civil todavía no está disponible en una declaración de Nueva Jersey
+    body: Esta herramienta prepara una declaración para personas solteras y para una declaración conjunta cuando ambos cónyuges vivieron en Nueva Jersey todo el año.
+  /info/knockout/nj-w2:
+    alertText: Este W-2 no está disponible en una declaración de Nueva Jersey
+    body: Cada W-2 necesita Nueva Jersey en la casilla 15, y la casilla 16 cuando la casilla 1 tiene salarios.
+  /info/knockout/nj-other-state:
+    alertText: El impuesto pagado a otro estado o un impuesto local no está disponible
+    body: El crédito por impuestos pagados a otra jurisdicción no se calcula.
+  /info/knockout/nj-other-income:
+    alertText: Esta declaración de Nueva Jersey solo puede incluir salarios del W-2
+    body: Los intereses, el Seguro Social, una venta, la jubilación, un negocio, un alquiler y los activos digitales no están disponibles.
+  /info/knockout/nj-dependents:
+    alertText: Los dependientes no están disponibles en esta declaración de Nueva Jersey
+    body: Las exenciones por dependientes y el crédito por cuidado de hijos y dependientes no se calculan.
+  /info/knockout/nj-age:
+    alertText: Esta exención no está disponible en una declaración de Nueva Jersey
+    body: Las exenciones por edad de 65 años, ceguera, discapacidad y veterano con baja honorable no se calculan.
+  /info/knockout/nj-claimed:
+    alertText: Ser reclamado como dependiente no está disponible en esta declaración de Nueva Jersey
+    body: La exención es distinta cuando usted, o su cónyuge, puede ser reclamado como dependiente.
+  /info/knockout/nj-deductions:
+    alertText: Estas deducciones de Nueva Jersey no están disponibles
+    body: Las deducciones médicas, de pensión alimenticia, de conservación, de zona de empresas de salud, de donación de órganos, de NJBEST, de NJCLASS y de matrícula no se calculan.
+  /info/knockout/nj-property:
+    alertText: La deducción o el crédito del impuesto sobre la propiedad de Nueva Jersey no está disponible
+    body: El impuesto sobre la propiedad de su vivienda principal, pagado directamente o por medio del alquiler, no se calcula cuando sus ingresos superan el límite para presentar.
+  /info/knockout/nj-coverage:
+    alertText: El pago de responsabilidad compartida no está disponible
+    body: La hoja de trabajo de cobertura de salud no se calcula.
+  /info/knockout/nj-eitc:
+    alertText: El crédito por ingreso del trabajo de Nueva Jersey no está disponible
+    body: Ese crédito es el 40 por ciento del crédito federal por ingreso del trabajo, y no se calcula.
+  /info/knockout/nj-excess:
+    alertText: La retención de nómina de Nueva Jersey que excede el límite no está disponible
+    body: La retención de desempleo, discapacidad y licencia familiar por encima de la base salarial no se calcula.
+  /info/knockout/nj-use-tax:
+    alertText: El impuesto de uso de Nueva Jersey no está disponible
+    body: El impuesto de uso no se calcula. Una declaración sin impuesto de uso anota cero.
+  /info/knockout/nj-underpayment:
+    alertText: Los intereses por pago insuficiente de Nueva Jersey no están disponibles
+    body: Los intereses sobre un pago insuficiente del impuesto estimado no se calculan.
+  /info/knockout/nj-credits:
+    alertText: Estos créditos de Nueva Jersey no están disponibles
+    body: Los créditos de taller protegido, de consejería para familias Gold Star, del empleador de un donante de órganos, de cuidador de un guerrero herido y por cuidado de hijos y dependientes no se calculan.

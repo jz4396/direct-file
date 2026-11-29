@@ -13,7 +13,12 @@
 # download with AcroForm fields added, so this hash is not the untouched download
 # (70a37142468c02661f871cb53030a86fa3666492bfb94a09ea8fa801f2a08e03). The 2026 Wisconsin Form 1 is not
 # posted, so the 2025 Form 1 stands in and the file keeps 2025 in its name. That PDF is already fillable,
-# so the committed file is the untouched download. Format: <sha256>  <path relative to pdf/2026>  <source URL>. Rechecked against the
+# so the committed file is the untouched download. The 2026 New Jersey NJ-1040 is not posted, so the 2025
+# NJ-1040 stands in and the file keeps 2025 in its name. The published PDF's amount boxes are per digit.
+# The committed file adds whole-line fields over the lines this return fills, and the digital-asset
+# radio's option list is 0 and 1 (the vendor file listed 1a twice, which PDFBox would not select).
+# This hash is not the untouched download
+# (3d15ad99f3ced62a38eb53c25bd53830a0b9e3927abcb75030ef06ec4c7eb6a3). Format: <sha256>  <path relative to pdf/2026>  <source URL>. Rechecked against the
 # committed files by StateInterimPdfHashManifestTest. When the 2026 form is published (#124), download it, hash it,
 # re-verify the field map in that template's configuration.yml, and replace the row.
 # #124 swap: then run Ty2026TemplateSwapHarnessTest with -Dty2026.templates.write=true; it fails on any mapped field
@@ -32,3 +37,4 @@ cf8c6d0b819f90fa56993f0647895e7e4000e36e42607c36a6a89d9170d82a5b  PA40SP/en/2025
 dfff7caae33d2527ae9655f562a3469835556cc6ec6ab40297641caf10379fdb  KS40/en/2025_k-40.pdf  https://ksrevenue.gov/pdf/k-4025.pdf
 d3e8250468622d6e6debb0ae271af35f464c4996b1ace36a97df72cbb8dc16f4  NMPIT1/en/2025_pit-1.pdf  https://realfile.tax.newmexico.gov/2025pit-1.pdf
 a9b0d9b75bcb55ec0e20984c28872a893765fea66e0f1edd9a7c47b60ceae14e  WI1/en/2025_form-1.pdf  https://www.revenue.wi.gov/TaxForms2025/2025-Form1f.pdf
+d7706c7902a60755575b9cb369962537011a01683be04ca19ec184a65eaa29d0  NJ1/en/2025_nj-1040.pdf  https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040.pdf

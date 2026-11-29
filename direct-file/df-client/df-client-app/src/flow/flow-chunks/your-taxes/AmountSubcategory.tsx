@@ -1130,6 +1130,165 @@ export const AmountSubcategory = (
         <KnockoutButton i18nKey='button.knockout' />
       </Screen>
     </SubSubcategory>
+    {/* #93 slice 11: full-year New Jersey resident, W-2 wages only. No local return. */}
+    <SubSubcategory route='nj-1040'>
+      <Screen route='nj-residency' condition='/stateReturnIsNj'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-residency' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-residency' />
+        <Enum path='/njResidencyStatus' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='nj-part-year-knockout' condition='/flowKnockoutNjPartYearOrNonresident' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-part-year' />
+        <DFAlert i18nKey='/info/knockout/nj-part-year' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-civil-union' condition='/njShowCivilUnionQuestion'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-civil-union' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-civil-union' />
+        <Boolean path='/njHasCivilUnion' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='nj-filing-status-knockout' condition='/flowKnockoutNjFilingStatus' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-filing-status' />
+        <DFAlert i18nKey='/info/knockout/nj-filing-status' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-w2-knockout' condition='/flowKnockoutNjW2NotNewJersey' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-w2' />
+        <DFAlert i18nKey='/info/knockout/nj-w2' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-other-income-knockout' condition='/flowKnockoutNjOtherFederalIncome' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-other-income' />
+        <DFAlert i18nKey='/info/knockout/nj-other-income' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-dependents-knockout' condition='/flowKnockoutNjDependents' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-dependents' />
+        <DFAlert i18nKey='/info/knockout/nj-dependents' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-veteran' condition='/stateReturnIsNj'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-veteran' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-veteran' />
+        <Boolean path='/njIsVeteranOrDisabled' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='nj-age-knockout' condition='/flowKnockoutNjAgeBlindVeteranOrDisabled' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-age' />
+        <DFAlert i18nKey='/info/knockout/nj-age' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-claimed-knockout' condition='/flowKnockoutNjClaimedAsDependent' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-claimed' />
+        <DFAlert i18nKey='/info/knockout/nj-claimed' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-deductions' condition='/stateReturnIsNj'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-deductions' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-deductions' />
+        <Boolean path='/njHasDeductions' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='nj-deductions-knockout' condition='/flowKnockoutNjDeductions' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-deductions' />
+        <DFAlert i18nKey='/info/knockout/nj-deductions' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-property' condition='/stateReturnIsNj'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-property' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-property' />
+        <Boolean path='/njHasPropertyTax' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='nj-property-knockout' condition='/flowKnockoutNjPropertyTax' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-property' />
+        <DFAlert i18nKey='/info/knockout/nj-property' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-coverage' condition='/stateReturnIsNj'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-coverage' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-coverage' />
+        <Boolean path='/njLackedCoverage' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='nj-coverage-knockout' condition='/flowKnockoutNjHealthCoverage' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-coverage' />
+        <DFAlert i18nKey='/info/knockout/nj-coverage' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-eitc-knockout' condition='/flowKnockoutNjEarnedIncomeCredit' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-eitc' />
+        <DFAlert i18nKey='/info/knockout/nj-eitc' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-excess-knockout' condition='/flowKnockoutNjExcessPayroll' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-excess' />
+        <DFAlert i18nKey='/info/knockout/nj-excess' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-use-tax' condition='/stateReturnIsNj'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-use-tax' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-use-tax' />
+        <Boolean path='/njHasUseTax' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='nj-use-tax-knockout' condition='/flowKnockoutNjUseTax' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-use-tax' />
+        <DFAlert i18nKey='/info/knockout/nj-use-tax' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-other-state' condition='/stateReturnIsNj'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-other-state' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-other-state' />
+        <Boolean path='/njHasTaxPaidOtherState' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='nj-other-state-knockout' condition='/flowKnockoutNjOtherStateOrLocal' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-other-state' />
+        <DFAlert i18nKey='/info/knockout/nj-other-state' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-underpayment-knockout' condition='/flowKnockoutNjUnderpaymentInterest' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-underpayment' />
+        <DFAlert i18nKey='/info/knockout/nj-underpayment' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-credits' condition='/stateReturnIsNj'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-credits' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-credits' />
+        <Boolean path='/njHasUnmodeledCredits' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='nj-credits-knockout' condition='/flowKnockoutNjCredits' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/nj-credits' />
+        <DFAlert i18nKey='/info/knockout/nj-credits' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='nj-county' condition='/stateReturnIsNj'>
+        <Heading i18nKey='/heading/your-taxes/amount/nj-county' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/nj-county' />
+        <GenericString path='/njCountyCode' />
+        <SaveAndOrContinueButton />
+      </Screen>
+    </SubSubcategory>
     {/* #77 Form 6251 cases this tool doesn't compute */}
     <Screen route='amt-mfs-add-back-knockout' condition='/flowKnockoutAmtMfsAddBack' isKnockout={true}>
       <IconDisplay name='ErrorOutline' size={9} isCentered />
