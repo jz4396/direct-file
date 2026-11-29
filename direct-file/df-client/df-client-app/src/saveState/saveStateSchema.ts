@@ -54,6 +54,14 @@ const OLD_DATE_ACQUIRED_KIND =
   /^\/form8949Transactions\/#([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/dateAcquiredIsVariousOrInherited$/;
 
 /**
+ * Abstract paths a migration removes, keyed by the save version that migration upgrades from.
+ * v2 to v3 drops the column (b) Boolean. `migrateForm8949DateAcquired` keeps the regex above.
+ */
+export const MIGRATED_ABSTRACT_PATHS: Record<number, readonly string[]> = {
+  2: [`/form8949Transactions/*/dateAcquiredIsVariousOrInherited`],
+};
+
+/**
  * v2 to v3. false becomes column (b) `date`. true is dropped so column (b) stays unanswered.
  * Any other stored shape is left in place and fails dictionary validation.
  */

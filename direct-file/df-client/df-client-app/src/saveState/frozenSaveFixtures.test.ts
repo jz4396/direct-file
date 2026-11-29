@@ -142,7 +142,12 @@ describe(`frozen save files from main 8b8084f9`, () => {
 
   it(`holds the Golden T plaintext export and the Golden X encrypted export`, () => {
     const names = fs.readdirSync(FIXTURE_DIR).filter((name) => name.endsWith(`.json`));
-    expect(names.sort()).toEqual([`golden-t.json`, `golden-x.encrypted.json`]);
+    expect(names.sort()).toEqual([
+      `golden-t.json`,
+      `golden-x.encrypted.json`,
+      `writableContract.v2.json`,
+      `writableContract.v3.json`,
+    ]);
   });
 
   it.each(Object.entries(FIXTURES))(
