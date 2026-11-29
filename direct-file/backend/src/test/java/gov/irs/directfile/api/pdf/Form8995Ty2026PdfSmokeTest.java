@@ -635,4 +635,170 @@ class Form8995Ty2026PdfSmokeTest {
             amount(f1040, "Page2[0].f2_05[0]", 8000, "Form 1040 line 13b");
         }
     }
+
+    /**
+     * Single, Florida, W-2 $60,000, withholding $12,000. One general partnership, material participation, box 1
+     * $40,000, box 4a $0, box 14 code A $40,000, box 20 code Z QBI $40,000. Schedule SE line 4a is $36,940, line 12
+     * is $5,652, and line 13 is $2,826. Form 8995 line 1(c) is $37,174. Line 5 and line 15 are $7,435. Taxable income
+     * $73,639. Tax $10,910. Total tax $16,562. Balance due $4,562. 26 U.S.C. 199A(c)(1). Treas. Reg.
+     * 1.199A-3(b)(1)(vi). Submission stays blocked.
+     */
+    @Test
+    void form1065Box20CodeZPrintsOnForm8995Line1() throws Exception {
+        String id = ScheduleBAndETy2026PdfSmokeTest.K1;
+        String w2 = ScheduleBAndETy2026PdfSmokeTest.W2;
+        Map<String, String> facts = ScheduleBAndETy2026PdfSmokeTest.partI();
+        facts.put("/formW2s/#" + w2 + "/writableWages", dollar("60000.00"));
+        facts.put("/formW2s/#" + w2 + "/writableOasdiWages", dollar("60000.00"));
+        facts.put("/formW2s/#" + w2 + "/writableMedicareWages", dollar("60000.00"));
+        facts.put("/formW2s/#" + w2 + "/writableFederalWithholding", dollar("12000.00"));
+        facts.put("/hadScheduleEIncome", bool(false));
+        facts.put("/scheduleEWritableRents", dollar("0.00"));
+        facts.put("/scheduleEWritableRoyalties", dollar("0.00"));
+        facts.put("/scheduleEWritableExpenses", dollar("0.00"));
+        facts.put("/filerResidenceAndIncomeState", enumValue("fl", "/scopedStateOptions"));
+        facts.put("/hadSelfEmploymentIncome", bool(false));
+        facts.put("/hadFarmSelfEmploymentIncome", bool(false));
+        facts.put("/hadChurchEmployeeIncome", bool(false));
+        facts.put("/hadSecondaryFilerChurchEmployeeIncome", bool(false));
+        facts.put("/usesSeOptionalMethod", bool(false));
+        facts.put("/hasMinisterOrSeExemption", bool(false));
+        facts.put("/hasNotarySeExclusion", bool(false));
+        facts.put("/hadForm8919Wages", bool(false));
+        ScheduleBAndETy2026PdfSmokeTest.partIIGate(facts);
+        facts.put("/scheduleEK1s", collection(id));
+        ScheduleBAndETy2026PdfSmokeTest.k1(facts, id, "Northwind Partners", "P", "40000.00");
+        String p = "/scheduleEK1s/#" + id + "/";
+        facts.put(p + "box14CodeA", dollar("40000.00"));
+        facts.put(p + "hasQbiStatement", bool(true));
+        facts.put(p + "employerIdentificationNumber", ScheduleCTy2026PdfSmokeTest.ein("12", "3456789"));
+        facts.put(p + "form1065Box20ZQbi", dollar("40000.00"));
+        facts.put(p + "form1065Box20ZMoreThanOneTrade", bool(false));
+        facts.put(p + "form1065Box20ZAggregationElection", bool(false));
+        facts.put(p + "form1065Box20ZQualifiedReitDividends", dollar("0.00"));
+        facts.put(p + "form1065Box20ZQualifiedPtpIncome", dollar("0.00"));
+        facts.put("/qbiHasPriorYearLossCarryforward", bool(false));
+        facts.put("/qbiIsCooperativePatron", bool(false));
+
+        Graph graph = CreditFormsTy2026PdfSmokeTest.factGraphService()
+                .getGraph(PrintRefusingKnockoutsTest.smoke(facts));
+        assertEquals("40000.00", dollars(graph, "/scheduleEPartIILine28AColumnK"));
+        assertEquals("40000.00", dollars(graph, "/scheduleEPartIILine32"));
+        assertEquals("40000.00", dollars(graph, "/scheduleELine41"));
+        assertEquals("36940.00", dollars(graph, "/primaryFilerSeReportedLine4a"));
+        assertEquals("4581.00", dollars(graph, "/primaryFilerSeSocialSecurityTax"));
+        assertEquals("1071.00", dollars(graph, "/primaryFilerSeMedicareTax"));
+        assertEquals("5652.00", dollars(graph, "/primaryFilerSelfEmploymentTax"));
+        assertEquals("2826.00", dollars(graph, "/primaryFilerDeductibleSelfEmploymentTax"));
+        assertEquals("97174.00", dollars(graph, "/agi"));
+        assertEquals("37174.00", dollars(graph, "/form8995Line1iQbi"));
+        assertEquals("37174.00", dollars(graph, "/form8995Line2"));
+        assertEquals("7435.00", dollars(graph, "/form8995Line5"));
+        assertEquals("81074.00", dollars(graph, "/form8995Line11"));
+        assertEquals("16215.00", dollars(graph, "/form8995Line14"));
+        assertEquals("7435.00", dollars(graph, "/form8995Line15"));
+        assertEquals("7435.00", dollars(graph, "/form8995Line17"));
+        assertEquals("73639.00", dollars(graph, "/taxableIncome"));
+        assertEquals("10910.00", dollars(graph, "/taxOnTaxableIncomeRegularRates"));
+        assertEquals("16562.00", dollars(graph, "/totalTax"));
+        assertEquals("4562.00", dollars(graph, "/balanceDue"));
+        assertEquals(Boolean.FALSE, graph.get("/flowKnockoutScheduleEPartIIQbiCode").get());
+        submissionStillBlocked(graph);
+
+        try (PDDocument doc = Loader.loadPDF(generatePublicPrint(facts))) {
+            Map<String, String> se = fieldsOnPages(doc, ScheduleBAndETy2026PdfSmokeTest.SE_FOOTER);
+            assertTrue(value(se, "f2_6[0]").contains("Northwind Partners"), "line 28 name");
+            assertEquals("P", value(se, "f2_7[0]").trim(), "line 28 column (b)");
+            assertEquals("123456789", value(se, "f2_8[0]").replaceAll("\\D", ""), "line 28 column (d)");
+            amount(se, "f2_22[0]", 40000, "line 28 column (k)");
+            amount(se, "f2_50[0]", 40000, "line 32");
+            amount(se, "f3_4[0]", 40000, "line 41");
+            Map<String, String> sse = fieldsOnPages(doc, ScheduleSETy2026PdfSmokeTest.SE_FOOTER);
+            amount(sse, "Page1[0].f1_7[0]", 36940, "Schedule SE line 4a");
+            amount(sse, "Page1[0].f1_19[0]", 4581, "Schedule SE line 10");
+            amount(sse, "Page1[0].f1_20[0]", 1071, "Schedule SE line 11");
+            amount(sse, "Page1[0].f1_21[0]", 5652, "Schedule SE line 12");
+            amount(sse, "Page1[0].f1_22[0]", 2826, "Schedule SE line 13");
+            Map<String, String> f = fieldsOnPages(doc, FOOTER);
+            assertTrue(value(f, ROW_I + "f1_3[0]").contains("Northwind Partners"), "1(i)(a)");
+            assertEquals("123456789", value(f, ROW_I + "f1_4[0]").replaceAll("\\D", ""), "1(i)(b)");
+            amount(f, ROW_I + "f1_5[0]", 37174, "1(i)(c)");
+            amount(f, "Page1[0].f1_18[0]", 37174, "2");
+            amount(f, "Page1[0].f1_21[0]", 7435, "5");
+            amount(f, "Page1[0].f1_27[0]", 81074, "11");
+            amount(f, "Page1[0].f1_30[0]", 16215, "14");
+            amount(f, "Page1[0].f1_31[0]", 7435, "15");
+            amount(f, "Page1[0].f1_33[0]", 7435, "17");
+            Map<String, String> f1040 = fieldsOnPages(doc, "Form 1040 (2026)");
+            amount(f1040, "Page2[0].f2_05[0]", 7435, "Form 1040 line 13b");
+        }
+    }
+
+    /**
+     * An S corporation box 17 code V row prints before a partnership box 20 code Z row. The S corporation amount is
+     * not reduced. The partnership amount is box 1 minus that partner's Schedule SE line 13.
+     */
+    @Test
+    void form8995PrintsCodeVBeforeCodeZ() throws Exception {
+        String sCorp = ScheduleBAndETy2026PdfSmokeTest.K1;
+        String partnership = "b7e1c2a0-1111-4222-8333-444455556667";
+        String w2 = ScheduleBAndETy2026PdfSmokeTest.W2;
+        Map<String, String> facts = ScheduleBAndETy2026PdfSmokeTest.partI();
+        facts.put("/formW2s/#" + w2 + "/writableWages", dollar("50000.00"));
+        facts.put("/formW2s/#" + w2 + "/writableOasdiWages", dollar("50000.00"));
+        facts.put("/formW2s/#" + w2 + "/writableMedicareWages", dollar("50000.00"));
+        facts.put("/hadScheduleEIncome", bool(false));
+        facts.put("/scheduleEWritableRents", dollar("0.00"));
+        facts.put("/scheduleEWritableRoyalties", dollar("0.00"));
+        facts.put("/scheduleEWritableExpenses", dollar("0.00"));
+        facts.put("/filerResidenceAndIncomeState", enumValue("fl", "/scopedStateOptions"));
+        facts.put("/hadSelfEmploymentIncome", bool(false));
+        facts.put("/hadFarmSelfEmploymentIncome", bool(false));
+        facts.put("/hadChurchEmployeeIncome", bool(false));
+        facts.put("/usesSeOptionalMethod", bool(false));
+        facts.put("/hasMinisterOrSeExemption", bool(false));
+        facts.put("/hasNotarySeExclusion", bool(false));
+        facts.put("/hadForm8919Wages", bool(false));
+        ScheduleBAndETy2026PdfSmokeTest.partIIGate(facts);
+        facts.put("/scheduleEK1s", collection(sCorp, partnership));
+        ScheduleBAndETy2026PdfSmokeTest.k1(facts, sCorp, "Northwind Inc", "S", "20000.00");
+        ScheduleBAndETy2026PdfSmokeTest.k1(facts, partnership, "Northwind Partners", "P", "14000.00");
+        String s = "/scheduleEK1s/#" + sCorp + "/";
+        facts.put(s + "hasQbiStatement", bool(true));
+        facts.put(s + "employerIdentificationNumber", ScheduleCTy2026PdfSmokeTest.ein("98", "7654321"));
+        facts.put(s + "form1120SBox17VQbi", dollar("20000.00"));
+        facts.put(s + "form1120SBox17VMoreThanOneTrade", bool(false));
+        facts.put(s + "form1120SBox17VAggregationElection", bool(false));
+        facts.put(s + "form1120SBox17VQualifiedReitDividends", dollar("0.00"));
+        facts.put(s + "form1120SBox17VQualifiedPtpIncome", dollar("0.00"));
+        String p = "/scheduleEK1s/#" + partnership + "/";
+        facts.put(p + "box14CodeA", dollar("14000.00"));
+        facts.put(p + "hasQbiStatement", bool(true));
+        facts.put(p + "employerIdentificationNumber", ScheduleCTy2026PdfSmokeTest.ein("12", "3456789"));
+        facts.put(p + "form1065Box20ZQbi", dollar("14000.00"));
+        facts.put(p + "form1065Box20ZMoreThanOneTrade", bool(false));
+        facts.put(p + "form1065Box20ZAggregationElection", bool(false));
+        facts.put(p + "form1065Box20ZQualifiedReitDividends", dollar("0.00"));
+        facts.put(p + "form1065Box20ZQualifiedPtpIncome", dollar("0.00"));
+        facts.put("/qbiHasPriorYearLossCarryforward", bool(false));
+        facts.put("/qbiIsCooperativePatron", bool(false));
+
+        Graph graph = CreditFormsTy2026PdfSmokeTest.factGraphService()
+                .getGraph(PrintRefusingKnockoutsTest.smoke(facts));
+        assertEquals("20000.00", dollars(graph, "/form8995Line1iQbi"));
+        assertEquals("13011.00", dollars(graph, "/form8995Line1iiQbi"));
+        assertEquals("33011.00", dollars(graph, "/form8995Line2"));
+        assertEquals("6602.00", dollars(graph, "/form8995Line5"));
+        submissionStillBlocked(graph);
+
+        try (PDDocument doc = Loader.loadPDF(generatePublicPrint(facts))) {
+            Map<String, String> f = fieldsOnPages(doc, FOOTER);
+            assertTrue(value(f, ROW_I + "f1_3[0]").contains("Northwind Inc"), "1(i)(a) S corporation");
+            amount(f, ROW_I + "f1_5[0]", 20000, "1(i)(c)");
+            assertTrue(value(f, ROW_II + "f1_6[0]").contains("Northwind Partners"), "1(ii)(a) partnership");
+            amount(f, ROW_II + "f1_8[0]", 13011, "1(ii)(c)");
+            amount(f, "Page1[0].f1_18[0]", 33011, "2");
+            amount(f, "Page1[0].f1_21[0]", 6602, "5");
+        }
+    }
 }
