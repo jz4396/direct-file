@@ -1,0 +1,127 @@
+# New Jersey NJ-1040 strings (#93 slice 11). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    nj-1040: New Jersey return
+dataviews:
+  /flow/your-taxes/amount:
+    /njResidencyStatus: Where you lived for your New Jersey return
+    /njHasCivilUnion: Civil union or domestic partnership
+    /njIsVeteranOrDisabled: Veteran or disabled
+    /njHasDeductions: New Jersey deductions
+    /njHasPropertyTax: New Jersey property tax
+    /njLackedCoverage: Health coverage
+    /njHasUseTax: New Jersey use tax
+    /njHasUnmodeledCredits: New Jersey credits
+    /njHasTaxPaidOtherState: Tax paid to another state
+    /njCountyCode: County and municipality code
+fields:
+  /njResidencyOptions:
+    fullYear: I lived in New Jersey all year
+    partYear: I lived in New Jersey for part of the year
+    nonresident: I did not live in New Jersey
+headings:
+  /heading/your-taxes/amount/nj-residency: Which of these describes your New Jersey return?
+  /heading/your-taxes/amount/nj-civil-union: Were you in a New Jersey civil union or registered domestic partnership?
+  /heading/your-taxes/amount/nj-veteran: Are you a veteran or totally and permanently disabled?
+  /heading/your-taxes/amount/nj-deductions: Do you have a New Jersey deduction this tool does not calculate?
+  /heading/your-taxes/amount/nj-property: Did you pay property tax on a New Jersey main home?
+  /heading/your-taxes/amount/nj-coverage: Did anyone in your tax household lack health coverage?
+  /heading/your-taxes/amount/nj-use-tax: Do you owe New Jersey use tax?
+  /heading/your-taxes/amount/nj-other-state: Did you pay income tax to another state or locality?
+  /heading/your-taxes/amount/nj-credits: Do you claim a New Jersey credit this tool does not calculate?
+  /heading/your-taxes/amount/nj-county: What is your New Jersey county and municipality code?
+  /heading/knockout/nj-part-year: This tool doesn’t yet support a New Jersey part-year or nonresident return
+  /heading/knockout/nj-filing-status: This tool doesn’t yet support this New Jersey filing status
+  /heading/knockout/nj-w2: This tool doesn’t yet support this W-2 on a New Jersey return
+  /heading/knockout/nj-other-state: This tool doesn’t yet support tax paid to another state or a local tax
+  /heading/knockout/nj-other-income: This tool doesn’t yet support New Jersey returns with income other than W-2 wages
+  /heading/knockout/nj-dependents: This tool doesn’t yet support dependents on a New Jersey return
+  /heading/knockout/nj-age: This tool doesn’t yet support this exemption on a New Jersey return
+  /heading/knockout/nj-claimed: This tool doesn’t yet support a New Jersey return for someone who can be claimed as a dependent
+  /heading/knockout/nj-deductions: This tool doesn’t yet support these New Jersey deductions
+  /heading/knockout/nj-property: This tool doesn’t yet support the New Jersey property tax deduction or credit
+  /heading/knockout/nj-coverage: This tool doesn’t yet support a New Jersey shared responsibility payment
+  /heading/knockout/nj-eitc: This tool doesn’t yet support the New Jersey earned income tax credit
+  /heading/knockout/nj-excess: This tool doesn’t yet support excess New Jersey payroll withholding
+  /heading/knockout/nj-use-tax: This tool doesn’t yet support New Jersey use tax
+  /heading/knockout/nj-underpayment: This tool doesn’t yet support New Jersey underpayment interest
+  /heading/knockout/nj-credits: This tool doesn’t yet support these New Jersey credits
+info:
+  /info/your-taxes/amount/nj-residency:
+    body:
+      A full year means you, and your spouse if you file jointly, lived in New Jersey all year. Part-year residents and nonresidents use a different return.
+  /info/your-taxes/amount/nj-civil-union:
+    body:
+      Answer yes if you were a partner in a New Jersey civil union or a registered domestic partnership on the last day of the year.
+  /info/your-taxes/amount/nj-veteran:
+    body:
+      Answer yes if you, or your spouse if you file jointly, are an honorably discharged veteran or are totally and permanently disabled. Age 65 and blindness are already on your return.
+  /info/your-taxes/amount/nj-deductions:
+    body:
+      Answer yes if you have a medical, alimony, conservation, health enterprise zone, organ donation, NJBEST, NJCLASS, or New Jersey tuition deduction.
+  /info/your-taxes/amount/nj-property:
+    body:
+      Answer yes if you paid property tax on your main home in New Jersey, either directly or as part of your rent.
+  /info/your-taxes/amount/nj-coverage:
+    body:
+      Answer yes if you or anyone in your tax household lacked minimum essential health coverage for any month, or lacks it now.
+  /info/your-taxes/amount/nj-use-tax:
+    body:
+      Answer yes if you owe use tax on purchases where the seller did not collect New Jersey sales tax. Answer no if no use tax is due.
+  /info/your-taxes/amount/nj-other-state:
+    body:
+      Answer yes if you paid income tax to another state or to a locality. A local amount in box 18, 19, or 20 of a W-2 is included.
+  /info/your-taxes/amount/nj-credits:
+    body:
+      Answer yes if you claim the sheltered workshop credit, the Gold Star family counseling credit, the organ donor employer credit, the Wounded Warrior caregiver credit, or the child and dependent care credit.
+  /info/your-taxes/amount/nj-county:
+    body:
+      Enter the four-digit code for the county and municipality where you lived on the last day of the year. The code is printed on your return and does not change your tax.
+  /info/knockout/nj-part-year:
+    alertText: A New Jersey part-year or nonresident return is not supported yet
+    body: There is no part-year resident form. Income for the time you were not a full-year resident is not calculated.
+  /info/knockout/nj-filing-status:
+    alertText: This filing status is not supported on a New Jersey return yet
+    body: This tool prepares a return for single filers and for a joint return when both spouses lived in New Jersey all year.
+  /info/knockout/nj-w2:
+    alertText: This W-2 is not supported on a New Jersey return
+    body: Every W-2 needs New Jersey in box 15, and box 16 when box 1 has wages.
+  /info/knockout/nj-other-state:
+    alertText: Tax paid to another state or a local tax is not supported
+    body: The credit for taxes paid to another jurisdiction is not calculated.
+  /info/knockout/nj-other-income:
+    alertText: This New Jersey return can include W-2 wages only
+    body: Interest, Social Security, a sale, retirement, business, rental, and digital assets are not supported.
+  /info/knockout/nj-dependents:
+    alertText: Dependents are not supported on this New Jersey return
+    body: Dependent exemptions and the child and dependent care credit are not calculated.
+  /info/knockout/nj-age:
+    alertText: This exemption is not supported on a New Jersey return
+    body: The exemptions for age 65, blindness, disability, and an honorably discharged veteran are not calculated.
+  /info/knockout/nj-claimed:
+    alertText: Being claimed as a dependent is not supported on this New Jersey return
+    body: The exemption is different when you, or your spouse, can be claimed as a dependent.
+  /info/knockout/nj-deductions:
+    alertText: These New Jersey deductions are not supported
+    body: Medical, alimony, conservation, health enterprise zone, organ donation, NJBEST, NJCLASS, and tuition deductions are not calculated.
+  /info/knockout/nj-property:
+    alertText: The New Jersey property tax deduction or credit is not supported
+    body: Property tax paid on your main home, directly or through rent, is not calculated when your income is over the filing threshold.
+  /info/knockout/nj-coverage:
+    alertText: A shared responsibility payment is not supported
+    body: The health coverage worksheet is not calculated.
+  /info/knockout/nj-eitc:
+    alertText: The New Jersey earned income tax credit is not supported
+    body: That credit is 40 percent of the federal earned income credit, and it is not calculated.
+  /info/knockout/nj-excess:
+    alertText: Excess New Jersey payroll withholding is not supported
+    body: Unemployment, disability, and family leave withholding over the wage base is not calculated.
+  /info/knockout/nj-use-tax:
+    alertText: New Jersey use tax is not supported
+    body: Use tax is not calculated. A return with no use tax enters zero.
+  /info/knockout/nj-underpayment:
+    alertText: New Jersey underpayment interest is not supported
+    body: Interest on an underpayment of estimated tax is not calculated.
+  /info/knockout/nj-credits:
+    alertText: These New Jersey credits are not supported
+    body: The sheltered workshop, Gold Star family counseling, organ donor employer, Wounded Warrior caregiver, and child and dependent care credits are not calculated.

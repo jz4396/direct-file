@@ -254,6 +254,28 @@ public final class PrintRefusingKnockouts {
             "/flowKnockoutWiTaxPaidOtherState",
             "/flowKnockoutWiUnderpaymentInterest",
             "/flowKnockoutWiMarriedCoupleAdjustments",
+            // #93 slice 11: New Jersey stops. Each is complete false when the return is not an NJ-1040, and
+            // incomplete when the New Jersey question is unanswered, so the PDF is not printed with the unmodeled
+            // line as zero. The tax base is W-2 box 16. Line 42 under $100,000 uses the tax table at the row
+            // midpoint. $100,000 or more uses the tax rate schedule. The joint band over $70,000 and not over
+            // $80,000 subtracts $1,155.00, the tax table amount. N.J.S.A. 54A:2-1 and 54A:2-4. The 2025 NJ-1040
+            // is the interim template until the 2026 form is posted.
+            "/flowKnockoutNjPartYearOrNonresident",
+            "/flowKnockoutNjFilingStatus",
+            "/flowKnockoutNjW2NotNewJersey",
+            "/flowKnockoutNjOtherStateOrLocal",
+            "/flowKnockoutNjOtherFederalIncome",
+            "/flowKnockoutNjDependents",
+            "/flowKnockoutNjAgeBlindVeteranOrDisabled",
+            "/flowKnockoutNjClaimedAsDependent",
+            "/flowKnockoutNjDeductions",
+            "/flowKnockoutNjPropertyTax",
+            "/flowKnockoutNjHealthCoverage",
+            "/flowKnockoutNjEarnedIncomeCredit",
+            "/flowKnockoutNjExcessPayroll",
+            "/flowKnockoutNjUseTax",
+            "/flowKnockoutNjUnderpaymentInterest",
+            "/flowKnockoutNjCredits",
             // Form 2210 Part II box applies: Form 2210 (2026) draft, p. 1, "If box B, C, or D applies, you must figure
             // your penalty and file Form 2210." and "If box A or E applies (but not B, C, or D), file only page 1 of
             // Form 2210." There is no Form 2210 template, so the package would omit it and leave line 38 blank.

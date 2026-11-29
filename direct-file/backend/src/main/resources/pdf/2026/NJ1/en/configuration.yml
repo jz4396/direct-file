@@ -1,0 +1,73 @@
+# #93 slice 11: New Jersey NJ-1040. YEAR-BASED MAPPING: 2025 FORM AS THE INTERIM TAX YEAR 2026 TEMPLATE.
+# The 2026 NJ-1040 is not posted. This 2025 form stands in. The published PDF is fillable digit by digit.
+# Whole-line fields were added over the lines this return fills, so the committed hash is not the untouched
+# download (3d15ad99f3ced62a38eb53c25bd53830a0b9e3927abcb75030ef06ec4c7eb6a3).
+# Preprinted text that still says 2025 is left as printed. Amounts entered are tax year 2026.
+# Source: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2025/1040.pdf
+# Included when /stateReturnIsNj. Stops in njPit refuse the package, so the lines below are the supported entry.
+# Amounts print with .00. Zero prints 0.00. The gubernatorial fund ovals stay blank.
+# Nj1040PdfForm fills the ~nj* pseudo-facts (name, filing status, digital-asset oval, county digits, city).
+includeWhen: /stateReturnIsNj
+otherRequiredFacts:
+  - /isFilingStatusMFJ
+  - /filingStatus
+  - /address
+  - /primaryFiler/firstName
+  - /primaryFiler/lastName
+  - /secondaryFiler/firstName
+  - /secondaryFiler/lastName
+  - /receivedDigitalAssets
+  - /disposedDigitalAssets
+  - /njCountyCode
+  - /njLine6
+  - /njLine13
+  - /njLine15
+  - /njLine27
+  - /njLine29
+  - /njLine30
+  - /njLine38
+  - /njLine39
+  - /njLine42
+  - /njLine43
+  - /njLine45
+  - /njLine50
+  - /njLine51
+  - /njLine54
+  - /njLine55
+  - /njLine66
+  - /njLine67
+  - /njLine68
+  - /njLine79
+  - /njLine80
+form:
+  "Last Name First Name Initial Joint Filers enter first name and middle initial of each Enter spousesCU partners last name ONLY if different": ~njName
+  Group1: ~njStatus
+  Groupda: ~njDigital
+  Domestic: ~njCount
+  "x  1000": /njLine6
+  CM4: ~njC1
+  CM3: ~njC2
+  CM2: ~njC3
+  CM1: ~njC4
+  "CountyMunicipality Code See Table page 50": ~njCity
+  State: ~njState
+  "ZIP Code": ~njZip
+  njL13: /njLine13
+  njL15: /njLine15
+  njL27: /njLine27
+  njL29: /njLine29
+  njL30: /njLine30
+  njL38: /njLine38
+  njL39: /njLine39
+  njL42: /njLine42
+  njL43: /njLine43
+  njL45: /njLine45
+  njL50: /njLine50
+  njL51: /njLine51
+  njL54: /njLine54
+  njL55: /njLine55
+  njL66: /njLine66
+  njL67: /njLine67
+  njL68: /njLine68
+  njL79: /njLine79
+  njL80: /njLine80

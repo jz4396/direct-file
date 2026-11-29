@@ -1,0 +1,1406 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<FactDictionaryModule>
+  <Facts>
+    <!--
+      #93 slice 11: 2026 Form NJ-1040 for a full-year New Jersey resident with W-2 wages only.
+      Spec: https://github.com/jz4396/direct-file/issues/93#issuecomment-7256845336
+      The tax base is W-2 box 16, rounded once on the total, not federal AGI. AGI is read only
+      for the NJEITC stop. Line 43 is zero when line 29 is at or under the filing threshold
+      (N.J.S.A. 54A:2-4). Otherwise line 42 under $100,000 uses the tax table at the row midpoint
+      (at least / but less than, rows $50 wide). Line 42 of $100,000 or more uses the tax rate
+      schedule, rounded once, half up. Dollar times Rational scales to cents half-even before
+      Round half-up. The rounded line subtracts $1 when that result exceeds the exact product by
+      more than 50 cents. An exact half dollar still rounds up.
+      The printed married filing jointly schedule subtracts $1,154.50 between $70,000 and $80,000.
+      That band is only reached through the tax table. The table cells match the schedule at the
+      midpoint with a $1,155.00 subtraction. The schedule path starts at $100,000 and never uses
+      that band, so the one subtraction constant is $1,155.00.
+      Cites are the 2025 form and instructions, provisional until #91 re-pins the 2026 publications.
+      A stop below is BlockSubmissionOnTrue and print-refusing.
+    -->
+
+    <Fact path="/njExemption">
+      <Name>New Jersey personal exemption</Name>
+      <Description>Line 6 exemption for the filer, and for the spouse on a joint return. 2025 Form NJ-1040 instructions, line 6.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>1000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSingleThreshold">
+      <Name>New Jersey single filing threshold</Name>
+      <Description>No tax when gross income is $10,000 or less. 2025 Form NJ-1040 instructions, filing threshold. N.J.S.A. 54A:2-4.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>10000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njMfjThreshold">
+      <Name>New Jersey joint filing threshold</Name>
+      <Description>No tax when gross income is $20,000 or less on a joint return. 2025 Form NJ-1040 instructions, filing threshold. N.J.S.A. 54A:2-4.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>20000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njTableLimit">
+      <Name>New Jersey tax table limit</Name>
+      <Description>Line 42 under $100,000 uses the tax table. $100,000 or more uses the tax rate schedule. 2025 Form NJ-1040 instructions, line 43.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>100000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njTableHalfWidth">
+      <Name>New Jersey tax table midpoint offset</Name>
+      <Description>A tax table row is $50 wide, at least the low amount and less than the high amount. The cell is the schedule at the midpoint, $25 above the start of the row.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>25</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njRate14">
+      <Name>New Jersey 1.4 percent rate</Name>
+      <Description>1.4 percent on taxable income not over $20,000. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>14/1000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/njRate175">
+      <Name>New Jersey 1.75 percent rate</Name>
+      <Description>1.75 percent. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>175/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/njRate245">
+      <Name>New Jersey 2.45 percent rate</Name>
+      <Description>2.45 percent, married filing jointly. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>245/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/njRate35">
+      <Name>New Jersey 3.5 percent rate</Name>
+      <Description>3.5 percent. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>35/1000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/njRate5525">
+      <Name>New Jersey 5.525 percent rate</Name>
+      <Description>5.525 percent. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>5525/100000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/njRate637">
+      <Name>New Jersey 6.37 percent rate</Name>
+      <Description>6.37 percent. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>637/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/njRate897">
+      <Name>New Jersey 8.97 percent rate</Name>
+      <Description>8.97 percent. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>897/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/njRate1075">
+      <Name>New Jersey 10.75 percent rate</Name>
+      <Description>10.75 percent. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>1075/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/njLimit20">
+      <Name>New Jersey first bracket top</Name>
+      <Description>Taxable income not over $20,000 is taxed at 1.4 percent. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>20000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSingleLimit35">
+      <Name>New Jersey single 1.75 percent bracket top</Name>
+      <Description>Single taxable income not over $35,000. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table A.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>35000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSingleLimit40">
+      <Name>New Jersey single 3.5 percent bracket top</Name>
+      <Description>Single taxable income not over $40,000. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table A.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>40000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSingleLimit5525">
+      <Name>New Jersey single 5.525 percent bracket top</Name>
+      <Description>Single taxable income not over $75,000. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table A.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>75000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njLimit500">
+      <Name>New Jersey 6.37 percent bracket top</Name>
+      <Description>Taxable income not over $500,000. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>500000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njLimit1000">
+      <Name>New Jersey 8.97 percent bracket top</Name>
+      <Description>Taxable income not over $1,000,000. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>1000000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njMfjLimit175">
+      <Name>New Jersey joint 1.75 percent bracket top</Name>
+      <Description>Joint taxable income not over $50,000. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>50000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njMfjLimit245">
+      <Name>New Jersey joint 2.45 percent bracket top</Name>
+      <Description>Joint taxable income not over $70,000. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>70000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njMfjLimit35">
+      <Name>New Jersey joint 3.5 percent bracket top</Name>
+      <Description>Joint taxable income not over $80,000. The table uses a $1,155.00 subtraction in this band. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>80000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njMfjLimit5525">
+      <Name>New Jersey joint 5.525 percent bracket top</Name>
+      <Description>Joint taxable income not over $150,000. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>150000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub70">
+      <Name>New Jersey 1.75 percent subtraction</Name>
+      <Description>Subtract $70.00. 2025 Form NJ-1040 instructions, Tax Rate Schedules.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>70.00</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub420">
+      <Name>New Jersey joint 2.45 percent subtraction</Name>
+      <Description>Subtract $420.00. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>420.00</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub68250">
+      <Name>New Jersey single 3.5 percent subtraction</Name>
+      <Description>Subtract $682.50. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table A.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>682.50</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub149250">
+      <Name>New Jersey single 5.525 percent subtraction</Name>
+      <Description>Subtract $1,492.50. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table A.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>1492.50</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub212625">
+      <Name>New Jersey single 6.37 percent subtraction</Name>
+      <Description>Subtract $2,126.25. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table A.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>2126.25</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub1512625">
+      <Name>New Jersey single 8.97 percent subtraction</Name>
+      <Description>Subtract $15,126.25. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table A.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>15126.25</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub3292625">
+      <Name>New Jersey single 10.75 percent subtraction</Name>
+      <Description>Subtract $32,926.25. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table A.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>32926.25</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njTableSub1155">
+      <Name>New Jersey joint tax table 3.5 percent subtraction</Name>
+      <Description>The tax table subtracts $1,155.00 in the married filing jointly band over $70,000 and not over $80,000. The printed schedule says $1,154.50. That band is never used on the schedule path, which starts at $100,000.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>1155.00</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub2775">
+      <Name>New Jersey joint 5.525 percent subtraction</Name>
+      <Description>Subtract $2,775.00. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>2775.00</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub404250">
+      <Name>New Jersey joint 6.37 percent subtraction</Name>
+      <Description>Subtract $4,042.50. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>4042.50</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub1704250">
+      <Name>New Jersey joint 8.97 percent subtraction</Name>
+      <Description>Subtract $17,042.50. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>17042.50</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njSub3484250">
+      <Name>New Jersey joint 10.75 percent subtraction</Name>
+      <Description>Subtract $34,842.50. 2025 Form NJ-1040 instructions, Tax Rate Schedules, Table B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>34842.50</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njUnderpaymentFloor">
+      <Name>New Jersey underpayment interest floor</Name>
+      <Description>Installment interest may be charged when the tax after withholding is more than $400. 2025 Form NJ-1040 instructions, line 52.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>400</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njUnderpaymentRate">
+      <Name>New Jersey underpayment withholding share</Name>
+      <Description>Interest may be charged when withholding is less than 80 percent of the tax. 2025 Form NJ-1040 instructions, line 52.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>80/100</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/njUiWageBase">
+      <Name>New Jersey unemployment wage base</Name>
+      <Description>Excess unemployment, disability, and family leave withholding is not calculated. The stop uses the wage base implied by the $184.02 unemployment maximum, $43,300. 2025 Form NJ-1040 instructions, lines 59 through 61.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>43300</Dollar>
+      </Derived>
+    </Fact>
+
+    <Fact path="/njZero">
+      <Name>Zero</Name>
+      <Description>Zero entered on NJ-1040 lines this return does not use.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dollar>0</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/njResidencyOptions">
+      <Name>New Jersey residency answers</Name>
+      <Description>Full-year resident is the supported NJ-1040. Part-year and nonresident returns stop.</Description>
+      <Derived>
+        <EnumOptions>
+          <String>fullYear</String>
+          <String>partYear</String>
+          <String>nonresident</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+    <Fact path="/njResidencyStatus">
+      <Name>New Jersey residency</Name>
+      <Description>Full year means you, and your spouse if you file jointly, were New Jersey residents all year. Part-year and nonresident stop.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Enum optionsPath="/njResidencyOptions" />
+      </Writable>
+    </Fact>
+    <Fact path="/njHasCivilUnion">
+      <Name>Civil union or registered domestic partnership</Name>
+      <Description>Asked of a single filer. Yes if the filer was a partner in a New Jersey civil union or registered domestic partnership on the last day of the year. That filing status is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/njIsVeteranOrDisabled">
+      <Name>Veteran or totally and permanently disabled</Name>
+      <Description>Yes if you, or your spouse on a joint return, are an honorably discharged veteran or are totally and permanently disabled. Lines 8 and 9 are not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/njHasDeductions">
+      <Name>New Jersey deductions on lines 31 through 37c</Name>
+      <Description>Yes if the return has a medical, alimony, conservation, health enterprise zone, organ donation, NJBEST, NJCLASS, or tuition deduction.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/njHasPropertyTax">
+      <Name>New Jersey property tax paid on the main home</Name>
+      <Description>Yes if property tax was paid on a New Jersey main home, directly or as rent. The deduction or credit is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/njLackedCoverage">
+      <Name>A month without minimum essential coverage</Name>
+      <Description>Yes if anyone in the tax household lacked minimum essential coverage for any month, or lacks it now. Lines 53a through 53c are not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/njHasUseTax">
+      <Name>New Jersey use tax</Name>
+      <Description>Yes if use tax is owed. Line 51 is not calculated. No prints 0.00.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/njHasUnmodeledCredits">
+      <Name>New Jersey credits this tool does not calculate</Name>
+      <Description>Yes if the return claims a credit on lines 46, 47, 48, 62, or 63.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/njHasTaxPaidOtherState">
+      <Name>Income tax paid to another state or locality</Name>
+      <Description>Yes if income tax was paid to another state or locality. The credit on line 44 is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/njCountyCode">
+      <Name>New Jersey county and municipality code</Name>
+      <Description>The four-digit county and municipality code from the instructions table. Printed on the return. It does not change the tax.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <String />
+        <Limit type="MaxLength">
+          <Int>4</Int>
+        </Limit>
+        <Limit type="Match">
+          <String><![CDATA[[0-9]{4}]]></String>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/njFilingThreshold">
+      <Name>Filing threshold for this status</Name>
+      <Description>$20,000 on a joint return and $10,000 for a single filer.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/njMfjThreshold" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/njSingleThreshold" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine6Count">
+      <Name>NJ-1040 line 6 count</Name>
+      <Description>One exemption for a single filer and two on a joint return.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Int>2</Int></Then></Case>
+          <Case><When><True /></When><Then><Int>1</Int></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine6">
+      <Name>NJ-1040 line 6 regular exemptions</Name>
+      <Description>$1,000 times one for a single filer and times two on a joint return. 2025 Form NJ-1040, line 6.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Multiply><Dependency path="/njExemption" /><Dependency path="/njLine6Count" /></Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine13">
+      <Name>NJ-1040 line 13 total exemptions</Name>
+      <Description>Line 6. Lines 7 through 12 are zero. 2025 Form NJ-1040, line 13.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine6" />
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/njStateWages">
+      <Name>This W-2's New Jersey wages</Name>
+      <Description>Unrounded box 16 when box 15 is New Jersey. A blank box 15 or a blank box 16 contributes zero. The total is rounded once.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete><Dependency path="../writableState" /></IsComplete>
+                <Equal>
+                  <Left><Dependency path="../writableState" /></Left>
+                  <Right><Enum optionsPath="/incomeFormStateOptions">sameState</Enum></Right>
+                </Equal>
+                <IsComplete><Dependency path="../writableStateWages" /></IsComplete>
+              </All>
+            </When>
+            <Then><Dependency path="../writableStateWages" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine15">
+      <Name>NJ-1040 line 15 wages</Name>
+      <Description>Box 16 of each New Jersey W-2, summed, then rounded once. 2025 Form NJ-1040, line 15.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round><CollectionSum><Dependency path="/formW2s/*/njStateWages" /></CollectionSum></Round>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine27">
+      <Name>NJ-1040 line 27 total income</Name>
+      <Description>Line 15. Lines 16a through 26 are zero. 2025 Form NJ-1040, line 27.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine15" />
+      </Derived>
+    </Fact>
+    <Fact path="/njLine29">
+      <Name>NJ-1040 line 29 gross income</Name>
+      <Description>Line 27. Lines 28a through 28c are zero. 2025 Form NJ-1040, line 29.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine27" />
+      </Derived>
+    </Fact>
+    <Fact path="/njLine30">
+      <Name>NJ-1040 line 30 exemptions</Name>
+      <Description>Line 13. 2025 Form NJ-1040, line 30.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine13" />
+      </Derived>
+    </Fact>
+    <Fact path="/njLine38">
+      <Name>NJ-1040 line 38 total exemptions and deductions</Name>
+      <Description>Line 30. Lines 31 through 37c are zero. 2025 Form NJ-1040, line 38.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine30" />
+      </Derived>
+    </Fact>
+    <Fact path="/njLine39">
+      <Name>NJ-1040 line 39 taxable income</Name>
+      <Description>Line 29 minus line 38, not below zero. 2025 Form NJ-1040, line 39.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract><Minuend><Dependency path="/njLine29" /></Minuend><Subtrahends><Dependency path="/njLine38" /></Subtrahends></Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine42">
+      <Name>NJ-1040 line 42 taxable income for the tax</Name>
+      <Description>Line 39. Line 40a is blank and line 41 is zero. 2025 Form NJ-1040, line 42.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine39" />
+      </Derived>
+    </Fact>
+    <Fact path="/njUsesTable">
+      <Name>Line 42 uses the tax table</Name>
+      <Description>True when line 42 is less than $100,000. Exactly $100,000 uses the schedule.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <LessThan>
+          <Left><Dependency path="/njLine42" /></Left>
+          <Right><Dependency path="/njTableLimit" /></Right>
+        </LessThan>
+      </Derived>
+    </Fact>
+    <Fact path="/njTaxMidpoint">
+      <Name>Tax table row midpoint</Name>
+      <Description>The start of the $50 row, plus $25. A row is at least the low amount and less than the high amount.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <StepwiseMultiply>
+            <Multiplicand><Dependency path="/njLine42" /></Multiplicand>
+            <Rate><Rational>50/50</Rational></Rate>
+          </StepwiseMultiply>
+          <Dependency path="/njTableHalfWidth" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/njTaxBase">
+      <Name>Amount the rate is applied to</Name>
+      <Description>The row midpoint when line 42 is under $100,000. Line 42 itself at $100,000 or more.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><Dependency path="/njUsesTable" /></When><Then><Dependency path="/njTaxMidpoint" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/njLine42" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njTaxRate">
+      <Name>Rate for this taxable income</Name>
+      <Description>The schedule rate for the tax base and the filing status. The table and the schedule share these brackets.</Description>
+      <Derived>
+        <Switch>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit20" /></Right></LessThanOrEqual></When><Then><Dependency path="/njRate14" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njMfjLimit175" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njRate175" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njMfjLimit245" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njRate245" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njMfjLimit35" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njRate35" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njMfjLimit5525" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njRate5525" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit500" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njRate637" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit1000" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njRate897" /></Then></Case>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/njRate1075" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njSingleLimit35" /></Right></LessThanOrEqual></When><Then><Dependency path="/njRate175" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njSingleLimit40" /></Right></LessThanOrEqual></When><Then><Dependency path="/njRate35" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njSingleLimit5525" /></Right></LessThanOrEqual></When><Then><Dependency path="/njRate5525" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit500" /></Right></LessThanOrEqual></When><Then><Dependency path="/njRate637" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit1000" /></Right></LessThanOrEqual></When><Then><Dependency path="/njRate897" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/njRate1075" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njTaxSub">
+      <Name>Subtraction for this taxable income</Name>
+      <Description>The schedule subtraction for the tax base. The joint band over $70,000 and not over $80,000 uses $1,155.00.</Description>
+      <Derived>
+        <Switch>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit20" /></Right></LessThanOrEqual></When><Then><Dependency path="/njZero" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njMfjLimit175" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njSub70" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njMfjLimit245" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njSub420" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njMfjLimit35" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njTableSub1155" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njMfjLimit5525" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njSub2775" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit500" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njSub404250" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit1000" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/njSub1704250" /></Then></Case>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/njSub3484250" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njSingleLimit35" /></Right></LessThanOrEqual></When><Then><Dependency path="/njSub70" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njSingleLimit40" /></Right></LessThanOrEqual></When><Then><Dependency path="/njSub68250" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njSingleLimit5525" /></Right></LessThanOrEqual></When><Then><Dependency path="/njSub149250" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit500" /></Right></LessThanOrEqual></When><Then><Dependency path="/njSub212625" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/njTaxBase" /></Left><Right><Dependency path="/njLimit1000" /></Right></LessThanOrEqual></When><Then><Dependency path="/njSub1512625" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/njSub3292625" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njTaxRaw">
+      <Name>Tax before the dollar round</Name>
+      <Description>The tax base times the rate, minus the subtraction.</Description>
+      <Derived>
+        <Subtract>
+          <Minuend><Multiply><Dependency path="/njTaxBase" /><Dependency path="/njTaxRate" /></Multiply></Minuend>
+          <Subtrahends><Dependency path="/njTaxSub" /></Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+    <Fact path="/njTaxCentRound">
+      <Name>Tax after the cent-then-dollar round</Name>
+      <Description>Round of the tax base times the rate minus the subtraction.</Description>
+      <Derived>
+        <Round><Dependency path="/njTaxRaw" /></Round>
+      </Derived>
+    </Fact>
+    <Fact path="/njTimes100">
+      <Name>One hundred times the exact tax</Name>
+      <Description>The tax base times one hundred times the rate, minus one hundred times the subtraction.</Description>
+      <Derived>
+        <Subtract>
+          <Minuend><Multiply><Dependency path="/njTaxBase" /><Multiply><Dependency path="/njTaxRate" /><Int>100</Int></Multiply></Multiply></Minuend>
+          <Subtrahends><Multiply><Dependency path="/njTaxSub" /><Int>100</Int></Multiply></Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+    <Fact path="/njRoundedTax">
+      <Name>Tax rounded once</Name>
+      <Description>One half-up round of the table cell or the schedule. Subtract $1 when the cent-then-dollar result exceeds the exact product by more than 50 cents.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Subtract>
+                    <Minuend><Multiply><Dependency path="/njTaxCentRound" /><Int>100</Int></Multiply></Minuend>
+                    <Subtrahends><Dependency path="/njTimes100" /></Subtrahends>
+                  </Subtract>
+                </Left>
+                <Right><Dollar>50</Dollar></Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Subtract>
+                <Minuend><Dependency path="/njTaxCentRound" /></Minuend>
+                <Subtrahends><Dollar>1</Dollar></Subtrahends>
+              </Subtract>
+            </Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/njTaxCentRound" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njBelowThreshold">
+      <Name>Gross income is at or under the filing threshold</Name>
+      <Description>Line 29 is $10,000 or less for a single filer, or $20,000 or less on a joint return. The tax is zero.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <LessThanOrEqual>
+          <Left><Dependency path="/njLine29" /></Left>
+          <Right><Dependency path="/njFilingThreshold" /></Right>
+        </LessThanOrEqual>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine43">
+      <Name>NJ-1040 line 43 tax</Name>
+      <Description>Zero when line 29 is at or under the filing threshold. Otherwise the tax table or the tax rate schedule, rounded once. 2025 Form NJ-1040, line 43.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case><When><Dependency path="/njBelowThreshold" /></When><Then><Dependency path="/njZero" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/njRoundedTax" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine45">
+      <Name>NJ-1040 line 45 balance of tax</Name>
+      <Description>Line 43. Line 44 is zero. 2025 Form NJ-1040, line 45.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine43" />
+      </Derived>
+    </Fact>
+    <Fact path="/njLine50">
+      <Name>NJ-1040 line 50 total tax</Name>
+      <Description>Line 45. Lines 46 through 49 are zero. 2025 Form NJ-1040, line 50.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine45" />
+      </Derived>
+    </Fact>
+    <Fact path="/njLine51">
+      <Name>NJ-1040 line 51 use tax</Name>
+      <Description>0.00. A return with use tax stops, so a printed return enters 0.00. 2025 Form NJ-1040, line 51.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/njLine54">
+      <Name>NJ-1040 line 54 total tax due</Name>
+      <Description>Line 50. Lines 51 through 53c are zero. 2025 Form NJ-1040, line 54.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine50" />
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/njStateWithholding">
+      <Name>This W-2's New Jersey withholding</Name>
+      <Description>Unrounded box 17 when box 15 is New Jersey. A blank box 15 or a blank box 17 contributes zero. The total is rounded once.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete><Dependency path="../writableState" /></IsComplete>
+                <Equal>
+                  <Left><Dependency path="../writableState" /></Left>
+                  <Right><Enum optionsPath="/incomeFormStateOptions">sameState</Enum></Right>
+                </Equal>
+                <IsComplete><Dependency path="../writableStateWithholding" /></IsComplete>
+              </All>
+            </When>
+            <Then><Dependency path="../writableStateWithholding" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine55">
+      <Name>NJ-1040 line 55 New Jersey tax withheld</Name>
+      <Description>Box 17 of each New Jersey W-2, summed, then rounded once. 2025 Form NJ-1040, line 55.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round><CollectionSum><Dependency path="/formW2s/*/njStateWithholding" /></CollectionSum></Round>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine66">
+      <Name>NJ-1040 line 66 total payments and credits</Name>
+      <Description>Line 55. Lines 56 through 65 are zero. 2025 Form NJ-1040, line 66.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine55" />
+      </Derived>
+    </Fact>
+    <Fact path="/njLine67">
+      <Name>NJ-1040 line 67 amount due</Name>
+      <Description>Line 54 minus line 66, not below zero. 2025 Form NJ-1040, line 67.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract><Minuend><Dependency path="/njLine54" /></Minuend><Subtrahends><Dependency path="/njLine66" /></Subtrahends></Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine68">
+      <Name>NJ-1040 line 68 overpayment</Name>
+      <Description>Line 66 minus line 54, not below zero. 2025 Form NJ-1040, line 68.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract><Minuend><Dependency path="/njLine66" /></Minuend><Subtrahends><Dependency path="/njLine54" /></Subtrahends></Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/njLine79">
+      <Name>NJ-1040 line 79 amount you owe</Name>
+      <Description>Line 67. Lines 69 through 78 are zero. 2025 Form NJ-1040, line 79.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine67" />
+      </Derived>
+    </Fact>
+    <Fact path="/njLine80">
+      <Name>NJ-1040 line 80 overpayment to be refunded</Name>
+      <Description>Line 68. Nothing is applied to next year's estimated tax. 2025 Form NJ-1040, line 80.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/njLine68" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/njHasOtherFederalIncome">
+      <Name>Federal income other than W-2 wages, or a digital asset</Name>
+      <Description>Interest, tax-exempt interest, Social Security, a sale or capital gain, 1099-MISC, a 1099-R, Schedule C, Schedule E, or a digital asset received or disposed of.</Description>
+      <Derived>
+        <Any>
+          <All>
+            <IsComplete><Dependency module="income" path="/totalIncome" /></IsComplete>
+            <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+            <NotEqual>
+              <Left><Dependency module="income" path="/totalIncome" /></Left>
+              <Right><Dependency module="formW2s" path="/wages" /></Right>
+            </NotEqual>
+          </All>
+          <GreaterThan><Left><Dependency module="interest" path="/taxExemptInterest" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <GreaterThan><Left><Dependency module="socialSecurity" path="/socialSecurityBenefits" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <Dependency module="scheduleD" path="/soldCapitalAssets" />
+          <Dependency module="form1099Misc" path="/has1099Misc" />
+          <GreaterThan><Left><CollectionSize><Dependency module="form1099Rs" path="/form1099Rs" /></CollectionSize></Left><Right><Int>0</Int></Right></GreaterThan>
+          <Dependency module="scheduleC" path="/hasScheduleCBusinesses" />
+          <Dependency module="scheduleE" path="/hasScheduleEIncome" />
+          <Dependency module="scheduleE" path="/scheduleEHasPartIIIncome" />
+          <Dependency module="income" path="/receivedDigitalAssets" />
+          <Dependency module="income" path="/disposedDigitalAssets" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/njHasDependents">
+      <Name>Dependents or a qualifying person</Name>
+      <Description>Anyone in the household, or a filer who is a qualifying person for the child and dependent care credit. Lines 10 through 12, 14, 64, and 65 are not calculated.</Description>
+      <Derived>
+        <Any>
+          <GreaterThan><Left><CollectionSize><Dependency module="familyAndHousehold" path="/familyAndHousehold" /></CollectionSize></Left><Right><Int>0</Int></Right></GreaterThan>
+          <GreaterThan><Left><Dependency module="filers" path="/cdccQualifyingFilersCount" /></Left><Right><Int>0</Int></Right></GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/njAgeBlindVeteranOrDisabled">
+      <Name>Age 65, blind, a veteran, or disabled</Name>
+      <Description>Primary filer is 65 or older, blind, a veteran, or totally and permanently disabled. On a joint return, either spouse. Lines 7, 8, and 9 are not calculated.</Description>
+      <Derived>
+        <Any>
+          <Dependency path="/njIsVeteranOrDisabled" />
+          <Dependency module="filers" path="/primaryFiler/age65OrOlder" />
+          <Dependency module="filers" path="/primaryFiler/isBlind" />
+          <All>
+            <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            <Any>
+              <Dependency module="filers" path="/secondaryFiler/age65OrOlder" />
+              <Dependency module="filers" path="/secondaryFiler/isBlind" />
+            </Any>
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/njClaimedAsDependent">
+      <Name>Filer can be claimed as a dependent</Name>
+      <Description>The primary filer, or either spouse on a joint return. The spouse is checked only on a joint return.</Description>
+      <Derived>
+        <Any>
+          <Dependency module="filers" path="/primaryFiler/canBeClaimed" />
+          <All>
+            <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            <Dependency module="filers" path="/secondaryFiler/canBeClaimed" />
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/njFilingStatusUnsupported">
+      <Name>Filing status this return does not calculate</Name>
+      <Description>Married filing separately, head of household, or qualifying surviving spouse. A single filer in a civil union or registered domestic partnership also stops. The civil-union question is read only for a single filer.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Any>
+                  <Dependency module="filingStatus" path="/isFilingStatusSingle" />
+                  <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                </Any>
+              </Not>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusSingle" /></When>
+            <Then><Dependency path="/njHasCivilUnion" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njResidencyIsOutOfScope">
+      <Name>New Jersey residency is part-year or nonresident</Name>
+      <Description>True when either filer was a part-year resident or a nonresident. Incomplete until residency is answered.</Description>
+      <Derived>
+        <Any>
+          <Equal>
+            <Left><Dependency path="/njResidencyStatus" /></Left>
+            <Right><Enum optionsPath="/njResidencyOptions">partYear</Enum></Right>
+          </Equal>
+          <Equal>
+            <Left><Dependency path="/njResidencyStatus" /></Left>
+            <Right><Enum optionsPath="/njResidencyOptions">nonresident</Enum></Right>
+          </Equal>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/njBox15Stops">
+      <Name>This W-2 is outside the New Jersey wages this return calculates</Name>
+      <Description>Box 15 is blank or is not New Jersey, or box 1 is more than zero and box 16 is blank.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><IsComplete><Dependency path="../writableState" /></IsComplete></Not></When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left><Dependency path="../writableState" /></Left>
+                <Right><Enum optionsPath="/incomeFormStateOptions">differentState</Enum></Right>
+              </Equal>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <GreaterThan><Left><Dependency path="../wages" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+                <Not><IsComplete><Dependency path="../writableStateWages" /></IsComplete></Not>
+              </All>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/njHasLocalTax">
+      <Name>This W-2 has a local tax entry</Name>
+      <Description>Box 18, box 19, or box 20 is filled in. A blank local box is zero or empty and is not this stop.</Description>
+      <Derived>
+        <Any>
+          <GreaterThan><Left><Dependency path="../localWages" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <GreaterThan><Left><Dependency path="../localWithholding" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <NotEqual>
+            <Left><Dependency path="../locality" /></Left>
+            <Right><String></String></Right>
+          </NotEqual>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/njAnyW2Stops">
+      <Name>Any W-2 is outside the New Jersey wages this return calculates</Name>
+      <Description>Count of W-2s whose box 15 is blank or is not New Jersey, or whose box 1 is more than zero while box 16 is blank. A count keeps this fact a single value.</Description>
+      <Derived>
+        <GreaterThan>
+          <Left><Count><Dependency path="/formW2s/*/njBox15Stops" /></Count></Left>
+          <Right><Int>0</Int></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/njAnyLocalTax">
+      <Name>Any W-2 has a local tax entry</Name>
+      <Description>Count of W-2s with a box 18, 19, or 20 entry. A count keeps this fact a single value.</Description>
+      <Derived>
+        <GreaterThan>
+          <Left><Count><Dependency path="/formW2s/*/njHasLocalTax" /></Count></Left>
+          <Right><Int>0</Int></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/njOtherStateOrLocalTax">
+      <Name>Tax paid to another state or a local entry on a W-2</Name>
+      <Description>Income tax paid to another state or locality, or any W-2 box 18, 19, or 20 entry. Line 44 is not calculated.</Description>
+      <Derived>
+        <Any>
+          <Dependency path="/njHasTaxPaidOtherState" />
+          <Dependency path="/njAnyLocalTax" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/njPropertyTaxStops">
+      <Name>Property tax deduction or credit applies</Name>
+      <Description>Property tax was paid on a New Jersey main home and line 29 is over the filing threshold. Under the threshold, the answer does not stop the return.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency path="/njHasPropertyTax" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/njHasPropertyTax" /></When>
+            <Then>
+              <GreaterThan>
+                <Left><Dependency path="/njLine29" /></Left>
+                <Right><Dependency path="/njFilingThreshold" /></Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njEitcLimit">
+      <Name>Zero-child earned income credit limit for this status</Name>
+      <Description>The completed phaseout for a filer with no qualifying child. Joint returns use the joint limit.</Description>
+      <Derived>
+        <Switch>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency module="eitc" path="/eitcMfjLimitWithZeroChildren" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency module="eitc" path="/eitcSelfLimitWithZeroChildren" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/njNoFilerAge25OrOlder">
+      <Name>No filer is 25 or older for the earned income credit</Name>
+      <Description>The primary filer is not 25 or older. On a joint return, the spouse is not 25 or older either.</Description>
+      <Derived>
+        <Not>
+          <Any>
+            <Dependency module="filers" path="/primaryFiler/age25OrOlderForEitc" />
+            <All>
+              <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+              <Dependency module="filers" path="/secondaryFiler/age25OrOlderForEitc" />
+            </All>
+          </Any>
+        </Not>
+      </Derived>
+    </Fact>
+    <Fact path="/njEitcStops">
+      <Name>New Jersey earned income tax credit may apply</Name>
+      <Description>The federal earned income credit is more than zero, or federal AGI is under the zero-child limit and no filer is 25 or older. Line 58 is not calculated.</Description>
+      <Derived>
+        <Any>
+          <GreaterThan>
+            <Left><Dependency module="eitc" path="/earnedIncomeCredit" /></Left>
+            <Right><Dollar>0</Dollar></Right>
+          </GreaterThan>
+          <All>
+            <LessThan>
+              <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+              <Right><Dependency path="/njEitcLimit" /></Right>
+            </LessThan>
+            <Dependency path="/njNoFilerAge25OrOlder" />
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/njExcessPayrollStops">
+      <Name>Excess unemployment, disability, or family leave withholding</Name>
+      <Description>One filer has two or more W-2s and that filer's Medicare wages are more than $43,300. Lines 59 through 61 are not calculated. The spouse is checked only on a joint return.</Description>
+      <Derived>
+        <Any>
+          <All>
+            <GreaterThanOrEqual>
+              <Left><Dependency module="formW2s" path="/primaryFilerW2sCount" /></Left>
+              <Right><Int>2</Int></Right>
+            </GreaterThanOrEqual>
+            <GreaterThan>
+              <Left><Dependency module="formW2s" path="/primaryFilerMedicareWages" /></Left>
+              <Right><Dependency path="/njUiWageBase" /></Right>
+            </GreaterThan>
+          </All>
+          <All>
+            <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            <GreaterThanOrEqual>
+              <Left><Dependency module="formW2s" path="/secondaryFilerW2sCount" /></Left>
+              <Right><Int>2</Int></Right>
+            </GreaterThanOrEqual>
+            <GreaterThan>
+              <Left><Dependency module="formW2s" path="/secondaryFilerMedicareWages" /></Left>
+              <Right><Dependency path="/njUiWageBase" /></Right>
+            </GreaterThan>
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/njUnderpaymentInterestDue">
+      <Name>Underpayment interest is due</Name>
+      <Description>Line 67 is more than $400 and line 55 is less than 80 percent of line 50. Form NJ-2210 is not built.</Description>
+      <Derived>
+        <All>
+          <GreaterThan>
+            <Left><Dependency path="/njLine67" /></Left>
+            <Right><Dependency path="/njUnderpaymentFloor" /></Right>
+          </GreaterThan>
+          <LessThan>
+            <Left><Dependency path="/njLine55" /></Left>
+            <Right><Multiply><Dependency path="/njLine50" /><Dependency path="/njUnderpaymentRate" /></Multiply></Right>
+          </LessThan>
+        </All>
+      </Derived>
+    </Fact>
+    <Fact path="/njShowCivilUnionQuestion">
+      <Name>Ask the civil union question</Name>
+      <Description>A New Jersey return filed as single. A joint return does not ask this question.</Description>
+      <Derived>
+        <All>
+          <Dependency module="stateReturn" path="/stateReturnIsNj" />
+          <Dependency module="filingStatus" path="/isFilingStatusSingle" />
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutNjPartYearOrNonresident">
+      <Name>Flow knockout: part-year or nonresident</Name>
+      <Description>A part-year resident or a nonresident files NJ-1040NR, which is not calculated. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, part-year residents.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njResidencyIsOutOfScope" /></IsComplete></Not></When><Then><Dependency path="/njResidencyIsOutOfScope" /></Then></Case>
+          <Case><When><Dependency path="/njResidencyIsOutOfScope" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjFilingStatus">
+      <Name>Flow knockout: filing status</Name>
+      <Description>Married filing separately, head of household, qualifying surviving spouse, or a single filer in a civil union or registered domestic partnership. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, lines 1 through 5.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njFilingStatusUnsupported" /></IsComplete></Not></When><Then><Dependency path="/njFilingStatusUnsupported" /></Then></Case>
+          <Case><When><Dependency path="/njFilingStatusUnsupported" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjW2NotNewJersey">
+      <Name>Flow knockout: a W-2 is not New Jersey wages</Name>
+      <Description>A W-2 whose box 15 is blank or is not New Jersey, or whose box 1 is more than zero while box 16 is blank. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, line 15.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njAnyW2Stops" /></IsComplete></Not></When><Then><Dependency path="/njAnyW2Stops" /></Then></Case>
+          <Case><When><Dependency path="/njAnyW2Stops" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjOtherStateOrLocal">
+      <Name>Flow knockout: tax paid to another state or a local W-2 entry</Name>
+      <Description>Income tax paid to another state or locality, or a W-2 box 18, 19, or 20 entry. Line 44 is not calculated. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, line 44.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njOtherStateOrLocalTax" /></IsComplete></Not></When><Then><Dependency path="/njOtherStateOrLocalTax" /></Then></Case>
+          <Case><When><Dependency path="/njOtherStateOrLocalTax" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjOtherFederalIncome">
+      <Name>Flow knockout: income other than W-2 wages</Name>
+      <Description>Federal income other than W-2 wages, or a digital asset received or disposed of. Complete false when this is not a New Jersey return. 2025 Form NJ-1040, digital assets question.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njHasOtherFederalIncome" /></IsComplete></Not></When><Then><Dependency path="/njHasOtherFederalIncome" /></Then></Case>
+          <Case><When><Dependency path="/njHasOtherFederalIncome" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjDependents">
+      <Name>Flow knockout: dependents</Name>
+      <Description>A dependent exemption or a child and dependent care qualifying person. Lines 10 through 12, 14, 64, and 65 are not calculated. Complete false when this is not a New Jersey return. 2025 Form NJ-1040, lines 10 through 12.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njHasDependents" /></IsComplete></Not></When><Then><Dependency path="/njHasDependents" /></Then></Case>
+          <Case><When><Dependency path="/njHasDependents" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjAgeBlindVeteranOrDisabled">
+      <Name>Flow knockout: age 65, blind, a veteran, or disabled</Name>
+      <Description>A filer who is 65 or older, blind, an honorably discharged veteran, or totally and permanently disabled. Lines 7, 8, and 9 are not calculated. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, lines 7, 8, and 9.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njAgeBlindVeteranOrDisabled" /></IsComplete></Not></When><Then><Dependency path="/njAgeBlindVeteranOrDisabled" /></Then></Case>
+          <Case><When><Dependency path="/njAgeBlindVeteranOrDisabled" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjClaimedAsDependent">
+      <Name>Flow knockout: claimed as a dependent</Name>
+      <Description>A filer who can be claimed as a dependent. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, exemptions.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njClaimedAsDependent" /></IsComplete></Not></When><Then><Dependency path="/njClaimedAsDependent" /></Then></Case>
+          <Case><When><Dependency path="/njClaimedAsDependent" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjDeductions">
+      <Name>Flow knockout: deductions</Name>
+      <Description>A deduction on lines 31 through 37c. Complete false when this is not a New Jersey return. 2025 Form NJ-1040, lines 31 through 37c.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njHasDeductions" /></IsComplete></Not></When><Then><Dependency path="/njHasDeductions" /></Then></Case>
+          <Case><When><Dependency path="/njHasDeductions" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjPropertyTax">
+      <Name>Flow knockout: property tax</Name>
+      <Description>Property tax paid on a New Jersey main home when line 29 is over the filing threshold. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, property tax deduction.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njPropertyTaxStops" /></IsComplete></Not></When><Then><Dependency path="/njPropertyTaxStops" /></Then></Case>
+          <Case><When><Dependency path="/njPropertyTaxStops" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjHealthCoverage">
+      <Name>Flow knockout: health coverage</Name>
+      <Description>Someone in the tax household lacked minimum essential coverage. Lines 53a through 53c are not calculated. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, lines 53a through 53c.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njLackedCoverage" /></IsComplete></Not></When><Then><Dependency path="/njLackedCoverage" /></Then></Case>
+          <Case><When><Dependency path="/njLackedCoverage" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjEarnedIncomeCredit">
+      <Name>Flow knockout: New Jersey earned income tax credit</Name>
+      <Description>A federal earned income credit, or federal AGI under the zero-child limit with no filer age 25 or older. Line 58 is not calculated. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, line 58.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njEitcStops" /></IsComplete></Not></When><Then><Dependency path="/njEitcStops" /></Then></Case>
+          <Case><When><Dependency path="/njEitcStops" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjExcessPayroll">
+      <Name>Flow knockout: excess payroll withholding</Name>
+      <Description>Two or more W-2s for one filer whose Medicare wages exceed $43,300. Lines 59 through 61 are not calculated. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, lines 59 through 61.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njExcessPayrollStops" /></IsComplete></Not></When><Then><Dependency path="/njExcessPayrollStops" /></Then></Case>
+          <Case><When><Dependency path="/njExcessPayrollStops" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjUseTax">
+      <Name>Flow knockout: use tax</Name>
+      <Description>Use tax is owed. Line 51 is not calculated. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, line 51.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njHasUseTax" /></IsComplete></Not></When><Then><Dependency path="/njHasUseTax" /></Then></Case>
+          <Case><When><Dependency path="/njHasUseTax" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjUnderpaymentInterest">
+      <Name>Flow knockout: underpayment interest</Name>
+      <Description>Line 67 is more than $400 and withholding is less than 80 percent of line 50. Form NJ-2210 is not built. Complete false when this is not a New Jersey return. 2025 Form NJ-1040 instructions, line 52.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njUnderpaymentInterestDue" /></IsComplete></Not></When><Then><Dependency path="/njUnderpaymentInterestDue" /></Then></Case>
+          <Case><When><Dependency path="/njUnderpaymentInterestDue" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNjCredits">
+      <Name>Flow knockout: credits this tool does not calculate</Name>
+      <Description>A credit on lines 46, 47, 48, 62, or 63. Complete false when this is not a New Jersey return. 2025 Form NJ-1040, lines 46 through 48 and 62 through 63.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsNj" /></Not></When><Then><False /></Then></Case>
+          <Case><When><Not><IsComplete><Dependency path="/njHasUnmodeledCredits" /></IsComplete></Not></When><Then><Dependency path="/njHasUnmodeledCredits" /></Then></Case>
+          <Case><When><Dependency path="/njHasUnmodeledCredits" /></When><Then><True /></Then></Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>
