@@ -38,6 +38,35 @@ given Conversion[Int, Rational] = Rational(_)
 object Rational:
   private val Pattern: Regex = """^(-?\d+)/(-?\d+)$""".r
 
+  private def toIntExact(value: Long): Int =
+    if value < Int.MinValue.toLong || value > Int.MaxValue.toLong then throw new ArithmeticException("integer overflow")
+    else value.toInt
+
+  private def negateExact(value: Long): Long =
+    if value == Long.MinValue then throw new ArithmeticException("integer overflow")
+    else -value
+
+  private def absLong(value: Long): Long =
+    if value < 0 then negateExact(value) else value
+
+  @annotation.tailrec
+  private def gcdLong(a: Long, b: Long): Long =
+    if a == 0 then b else gcdLong(b % a, a)
+
+  /** A simplified rational. Products of `Int` numerators and denominators are computed in `Long`, then reduced, so a
+    * denominator such as `10000 * 500000` cannot wrap. The reduced numerator and denominator must still fit in `Int`;
+    * otherwise this throws.
+    */
+  private def reduced(numerator: Long, denominator: Long): Rational =
+    if denominator == 0 then throw new IllegalArgumentException("denominator cannot be zero")
+    val divisor = gcdLong(absLong(numerator), absLong(denominator))
+    var n = numerator / divisor
+    var d = denominator / divisor
+    if d < 0 then
+      n = negateExact(n)
+      d = negateExact(d)
+    Rational(toIntExact(n), toIntExact(d))
+
   @JSExportTopLevel("RationalFactory")
   def apply(n: Int, d: Int): Rational = d match
     case 0 => throw new IllegalArgumentException("denominator cannot be zero")
@@ -55,26 +84,36 @@ object Rational:
 
   implicit object RationalIsFractional extends Fractional[Rational]:
     def compare(x: Rational, y: Rational): Int =
-      (x.n * y.d).compareTo(y.n * x.d)
+      val left = x.n.toLong * y.d.toLong
+      val right = y.n.toLong * x.d.toLong
+      if left < right then -1 else if left > right then 1 else 0
 
     def fromInt(x: Int): Rational = Rational(x)
 
     def minus(x: Rational, y: Rational): Rational =
-      if (x.d == y.d) Rational(x.n - y.n, x.d)
-      else Rational(x.n * y.d - y.n * x.d, x.d * y.d).simplify
+      if x.d == y.d then Rational(toIntExact(x.n.toLong - y.n.toLong), x.d)
+      else
+        reduced(
+          x.n.toLong * y.d.toLong - y.n.toLong * x.d.toLong,
+          x.d.toLong * y.d.toLong,
+        )
 
-    def negate(x: Rational): Rational = Rational(-x.n, x.d)
+    def negate(x: Rational): Rational = Rational(toIntExact(-(x.n.toLong)), x.d)
 
     def plus(x: Rational, y: Rational): Rational =
-      if (x.d == y.d) Rational(x.n + y.n, x.d)
-      else Rational(x.n * y.d + y.n * x.d, x.d * y.d).simplify
+      if x.d == y.d then Rational(toIntExact(x.n.toLong + y.n.toLong), x.d)
+      else
+        reduced(
+          x.n.toLong * y.d.toLong + y.n.toLong * x.d.toLong,
+          x.d.toLong * y.d.toLong,
+        )
 
     def times(x: Rational, y: Rational): Rational =
-      Rational(x.n * y.n, x.d * y.d).simplify
+      reduced(x.n.toLong * y.n.toLong, x.d.toLong * y.d.toLong)
 
-    def div(x: Rational, y: Rational): Rational = y.n match
-      case 0 => throw new ArithmeticException("divide by zero")
-      case _ => Rational(x.n * y.d, x.d * y.n).simplify
+    def div(x: Rational, y: Rational): Rational =
+      if y.n == 0 then throw new ArithmeticException("divide by zero")
+      else reduced(x.n.toLong * y.d.toLong, x.d.toLong * y.n.toLong)
 
     def parseString(str: String): Option[Rational] =
       Pattern.findFirstMatchIn(str) match
