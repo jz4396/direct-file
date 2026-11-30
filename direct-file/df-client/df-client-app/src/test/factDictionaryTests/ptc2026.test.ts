@@ -169,7 +169,9 @@ describe(`Form 8962 (2026) golden scenarios`, () => {
     [20815, 133, `0.0314`],
     [21910, 140, `0.0357`], // 3.14% + 7 x 1.05% / 17 = 3.5724%
     [23162, 148, `0.0407`], // 3.14% + 15 x 1.05% / 17 = 4.0665%
+    [23475, 150, `0.0419`], // band edge: at least 150% starts at 4.19%
     [27388, 175, `0.0540`], // 4.19% + 25 x 2.41% / 50 = 5.395%, half up
+    [30831, 197, `0.0646`], // 4.19% + 47 x 2.41% / 50 = 6.4554%, half up
     [39125, 250, `0.0844`],
     [43038, 275, `0.0920`], // 8.44% + 25 x 1.52% / 50 = 9.20%
     [46950, 300, `0.0996`],
@@ -434,22 +436,128 @@ describe(`Form 8962 (2026) knockouts`, () => {
     }
   });
 
-  it(`Schedule C net profit with Form 8962 knocks out (self-employed health insurance deduction)`, ({ task }) => {
-    task.meta.testedFactPaths = [`/flowKnockoutPtcSelfEmployedHealthInsurance`];
-    const se = (expenses: number) => ({
-      '/hadSelfEmploymentIncome': createBooleanWrapper(true),
-      '/scheduleCBusinesses': createCollectionWrapper([business]),
-      [`/scheduleCBusinesses/#${business}/filer`]: createCollectionItemWrapper(primaryFilerId),
-      [`/scheduleCBusinesses/#${business}/businessName`]: createStringWrapper(`Design studio`),
-      [`/scheduleCBusinesses/#${business}/writableGrossReceipts`]: createDollarWrapper(`8000`),
-      [`/scheduleCBusinesses/#${business}/writableTotalExpenses`]: createDollarWrapper(`${expenses}`),
-      '/scheduleCBusinessesIsDone': createBooleanWrapper(true),
-    });
-    const g = fg(ptcReturn(31300, 5000, 6000, 4500, se(1000)));
-    expect(val(g, `/scheduleCNetProfitOrLoss`)).toBe(`7000.00`);
+  /**
+   * Schedule C with Form 8962. One primary business. Farm, church, optional method, minister, notary, and Form 8919
+   * are no. QBI carryforward and cooperative are no. materiallyParticipates is yes. `claiming` omitted leaves the
+   * self-employed health insurance deduction question unanswered.
+   */
+  const scheduleC = (gross: number, expenses: number, claiming?: boolean) => ({
+    '/hadSelfEmploymentIncome': createBooleanWrapper(true),
+    '/qbiHasPriorYearLossCarryforward': createBooleanWrapper(false),
+    '/qbiIsCooperativePatron': createBooleanWrapper(false),
+    '/hadFarmSelfEmploymentIncome': createBooleanWrapper(false),
+    '/hadChurchEmployeeIncome': createBooleanWrapper(false),
+    '/usesSeOptionalMethod': createBooleanWrapper(false),
+    '/hasMinisterOrSeExemption': createBooleanWrapper(false),
+    '/hasNotarySeExclusion': createBooleanWrapper(false),
+    '/hadForm8919Wages': createBooleanWrapper(false),
+    '/scheduleCBusinesses': createCollectionWrapper([business]),
+    [`/scheduleCBusinesses/#${business}/filer`]: createCollectionItemWrapper(primaryFilerId),
+    [`/scheduleCBusinesses/#${business}/businessName`]: createStringWrapper(`Design studio`),
+    [`/scheduleCBusinesses/#${business}/writableGrossReceipts`]: createDollarWrapper(`${gross}`),
+    [`/scheduleCBusinesses/#${business}/writableTotalExpenses`]: createDollarWrapper(`${expenses}`),
+    [`/scheduleCBusinesses/#${business}/materiallyParticipates`]: createBooleanWrapper(true),
+    '/scheduleCBusinessesIsDone': createBooleanWrapper(true),
+    ...(claiming === undefined
+      ? {}
+      : {
+          '/writablePtcClaimingSelfEmployedHealthInsuranceDeduction': createBooleanWrapper(claiming),
+        }),
+  });
+
+  it(`Schedule C net profit with Form 8962 computes when the self-employed health insurance deduction is not claimed`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      `/primaryFilerSeNetEarnings`,
+      `/householdIncomeAsPercent`,
+      `/applicableFigure`,
+      `/netPtcAmountWhenNegative`,
+      `/flowKnockoutPtcSelfEmployedHealthInsurance`,
+    ];
+    // W-2 $24,000. Schedule C gross $8,500, expenses $1,000, net $7,500. Deduction answer no.
+    // Line 4a: round(7,500 × 0.9235) = 6,926. Line 10: round(6,926 × 0.124) = 859.
+    // Line 11: round(6,926 × 0.029) = 201. Line 12: 1,060. Line 13: 530.
+    // AGI = household income 24,000 + 7,500 − 530 = 30,970. Line 5 drops the fraction: 197.
+    // Line 7: 4.19% + 47 × 2.41% / 50 = 6.4554%, half up to 0.0646.
+    const g = fg(ptcReturn(24000, 5000, 6000, 4500, scheduleC(8500, 1000, false)));
+    expect(val(g, `/scheduleCNetProfitOrLoss`)).toBe(`7500.00`);
+    expect(val(g, `/primaryFilerSeNetEarnings`)).toBe(`6926.00`);
+    expect(val(g, `/primaryFilerSeSocialSecurityTax`)).toBe(`859.00`);
+    expect(val(g, `/primaryFilerSeMedicareTax`)).toBe(`201.00`);
+    expect(val(g, `/primaryFilerSelfEmploymentTax`)).toBe(`1060.00`);
+    expect(val(g, `/primaryFilerDeductibleSelfEmploymentTax`)).toBe(`530.00`);
+    expect(val(g, `/agi`)).toBe(`30970.00`);
+    expect(val(g, `/householdIncome`)).toBe(`30970.00`);
+    expect(val(g, `/householdIncomeAsPercent`)).toBe(`197`);
+    expect(val(g, `/formattedApplicableFigure`)).toBe(`0.0646`);
+    expect(val(g, `/ptcAnnualContributionAmount`)).toBe(`2001.00`);
+    expect(val(g, `/ptcMontlyContributionAmount`)).toBe(`167.00`);
+    expect(val(g, `/annualMaxPremiumAssitance`)).toBe(`3999.00`);
+    expect(val(g, `/annualPtcAllowed`)).toBe(`3999.00`);
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`3999.00`);
+    expect(val(g, `/totalAptcAmountTaken`)).toBe(`4500.00`);
+    expect(val(g, `/netPtcAmountWhenNegative`)).toBe(`501.00`);
+    expect(val(g, `/lesserOfNetPtcAmountAndRepaymentLimitation`)).toBe(`501.00`); // Sch 2 line 1a
+    expect(val(g, `/schedule2Line1z`)).toBe(`501.00`);
+    expectNoPtcKnockout(g);
+    expect(val(g, `/ptcSectionIsComplete`)).toBe(`true`);
+  });
+
+  it(`Schedule C net profit with a smaller W-2 has net PTC on line 26 when the deduction is not claimed`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [`/netPtcAmountWhenZeroOrPositive`, `/householdIncomeAsPercent`];
+    // W-2 $14,000 + Schedule C $7,500 − line 13 $530 = AGI $20,970. Line 5 is 133. Line 7 is 0.0314.
+    const g = fg(ptcReturn(14000, 5000, 6000, 4500, scheduleC(8500, 1000, false)));
+    expect(val(g, `/agi`)).toBe(`20970.00`);
+    expect(val(g, `/householdIncomeAsPercent`)).toBe(`133`);
+    expect(val(g, `/formattedApplicableFigure`)).toBe(`0.0314`);
+    expect(val(g, `/ptcAnnualContributionAmount`)).toBe(`658.00`);
+    expect(val(g, `/ptcMontlyContributionAmount`)).toBe(`55.00`);
+    expect(val(g, `/annualMaxPremiumAssitance`)).toBe(`5342.00`);
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`5000.00`);
+    expect(val(g, `/netPtcAmountWhenZeroOrPositive`)).toBe(`500.00`);
+    expectNoPtcKnockout(g);
+  });
+
+  it(`claiming the self-employed health insurance deduction stops the return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/flowKnockoutPtcSelfEmployedHealthInsurance`, `/flowIsKnockedOut`];
+    const g = fg(ptcReturn(24000, 5000, 6000, 4500, scheduleC(8500, 1000, true)));
     expect(val(g, `/flowKnockoutPtcSelfEmployedHealthInsurance`)).toBe(`true`);
-    const loss = fg(ptcReturn(31300, 5000, 6000, 4500, se(9000)));
+    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+  });
+
+  it(`an unanswered self-employed health insurance deduction question fails closed`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutPtcSelfEmployedHealthInsurance`,
+      `/ptcSelfEmployedHealthInsuranceQuestionIsComplete`,
+      `/ptcSectionIsComplete`,
+    ];
+    const g = fg(ptcReturn(24000, 5000, 6000, 4500, scheduleC(8500, 1000)));
+    expect(val(g, `/flowKnockoutPtcSelfEmployedHealthInsurance`)).toBe(`true`);
+    expect(val(g, `/ptcSelfEmployedHealthInsuranceQuestionIsComplete`)).toBe(`false`);
+    const section = raw(g, `/ptcSectionIsComplete`);
+    expect(section.complete && section.get.toString() === `true`).toBe(false);
+  });
+
+  it(`does not ask the deduction when Schedule C is a loss or Form 8962 is not filed`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/ptcAsksSelfEmployedHealthInsuranceDeduction`,
+      `/flowKnockoutPtcSelfEmployedHealthInsurance`,
+    ];
+    // Existing loss case: gross $8,000 and expenses $9,000, net −$1,000.
+    const loss = fg(ptcReturn(31300, 5000, 6000, 4500, scheduleC(8000, 9000, false)));
+    expect(val(loss, `/scheduleCNetProfitOrLoss`)).toBe(`-1000.00`);
+    expect(val(loss, `/ptcAsksSelfEmployedHealthInsuranceDeduction`)).toBe(`false`);
     expect(val(loss, `/flowKnockoutPtcSelfEmployedHealthInsurance`)).toBe(`false`);
+    const noPlan = fg(
+      ptcReturn(24000, 5000, 6000, 4500, {
+        ...scheduleC(8500, 1000),
+        '/writableHasPtcQualifyingPlan': createBooleanWrapper(false),
+      })
+    );
+    expect(val(noPlan, `/flowKnockoutPtcSelfEmployedHealthInsurance`)).toBe(`false`);
   });
 
   it(`Part IV allocation (enrolled with another tax family) knocks out`, ({ task }) => {

@@ -13710,12 +13710,17 @@ info:
       - p:
           El ingreso de tu familia es menos del 100% del nivel federal de pobreza para el tamaño de tu familia
           tributaria. Direct File aún no acepta el cálculo del Crédito Tributario de Prima en esta situación.
+  /info/credits-and-deductions/credits/ptc-se-health-insurance:
+    body:
+      - p:
+          Direct File no calcula esta deducción. Si piensas reclamarla, tendrás que encontrar otra forma de presentar
+          tus impuestos.
   /info/credits-and-deductions/credits/ptc-self-employed-ko:
     body:
       - p:
-          Tienes ingresos de trabajo por cuenta propia y cobertura del Mercado. Es posible que puedas deducir parte de
-          tus primas como seguro médico para trabajadores por cuenta propia, lo cual cambia tu Crédito Tributario de
-          Prima. Direct File aún no acepta esta situación.
+          Dijiste que estás reclamando la deducción del seguro médico para trabajadores por cuenta propia. Esa
+          deducción y el Crédito Tributario de Prima dependen una de la otra, y Direct File aún no acepta esta
+          situación.
   /info/credits-and-deductions/credits/ptc-alt-calc-excess-aptc:
     body:
       - p: >-
@@ -18747,6 +18752,10 @@ fields:
     boolean:
       "yes": Sí
       "no": "No"
+  /writablePtcClaimingSelfEmployedHealthInsuranceDeduction:
+    boolean:
+      "yes": Sí
+      "no": "No"
   /1095As/*/writableAptcAnnualAmount:
     name: <strong>Columna C, línea 33</strong> - Total anual
   /1095As/*/writablePtcMonthlyAptcPremiumJan:
@@ -22196,6 +22205,9 @@ headings:
   /heading/credits-and-deductions/credits/ptc-income-based-sep: >-
     ¿Te inscribiste en alguno de tus planes del Mercado durante un período de inscripción especial basado en el ingreso
     familiar que esperabas?
+  /heading/credits-and-deductions/credits/ptc-se-health-insurance: >-
+    ¿Estás reclamando la deducción del seguro médico para trabajadores por cuenta propia (Anexo 1 (Formulario 1040),
+    línea 17) en esta declaración?
   /heading/credits-and-deductions/credits/ptc-end-of-1095-a: >-
     Agregaste tu Formulario 1095-A para la póliza del Mercado {{/1095As/*/policyNumber}}.<br /><br />Continuemos.
   /heading/credits-and-deductions/credits/ptc-annual-aptc: >-
@@ -24004,6 +24016,8 @@ dataviews:
     /writableWantsToUseAltCalculations: ¿Quieres usar el cálculo alternativo?
     /writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod:
       ¿Se inscribió durante un período de inscripción especial basado en el ingreso?
+    /writablePtcClaimingSelfEmployedHealthInsuranceDeduction:
+      ¿Estás reclamando la deducción del seguro médico para trabajadores por cuenta propia?
     /1095As/*/writableAptcAnnualAmount: Pago anual adelantado del PTC
     /1095As/*/writablePtcMonthlyAptcPremiumJan: Pago adelantado del PTC de enero
     /1095As/*/writablePtcMonthlyAptcPremiumFeb: Pago adelantado del PTC de febrero

@@ -187,22 +187,39 @@
       </Derived>
     </Fact>
 
-    <Fact path="/flowKnockoutPtcSelfEmployedHealthInsurance">
-      <Name>Knockout: premium tax credit with self-employment income</Name>
-      <Description>#88: a return that files Form 8962 and has Schedule C net profit may claim the self-employed health
-        insurance deduction (26 U.S.C. 162(l), https://www.law.cornell.edu/uscode/text/26/162) for the same Marketplace
-        premiums. The deduction and the credit depend on each other (Rev. Proc. 2014-41 iterative or simplified
-        calculation); i8962 (2025) (https://www.irs.gov/pub/irs-pdf/i8962.pdf), PDF p. 18: "If you are self-employed and
-        are claiming the self-employed health insurance deduction, see Self-Employed Health Insurance Deduction and PTC
-        in
-        Pub. 974". That calculation is not supported, so the return stops instead of computing the credit without the
-        deduction. Complete false when Form 8962 is not needed (/form8962NeededOrUnresolved false) or Schedule C net
-        profit is not more than $0.</Description>
-      <Export downstreamFacts="true" />
-      <BlockSubmissionOnTrue />
+    <Fact path="/writablePtcClaimingSelfEmployedHealthInsuranceDeduction">
+      <Description>(writable) Are you claiming the self-employed health insurance deduction (Schedule 1 (Form 1040),
+        line 17) on this return? 2026 draft Instructions for Form 8962
+        (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, Created Oct 20 2026, mod. Nov 5 2026, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 3: "You cannot deduct the portion of
+        your health insurance premium on your tax return that is paid for by the PTC or APTC (after you determine how
+        much excess APTC you must repay). ... If you are claiming the self-employed health insurance deduction, see
+        Pub. 974." PDF p. 19, Line 27: "If you are self-employed and are claiming the self-employed health insurance
+        deduction, see Self-Employed Health Insurance Deduction and PTC in Pub. 974 for information on how to figure
+        your premium tax credit and the amount of any excess APTC, if applicable." Pub. 974 (2025)
+        (https://www.irs.gov/pub/irs-pdf/p974.pdf, SHA-256
+        e17265a7ff82e0b2541dbf7bd90797bdaa1eb5678c3d23d059f42939274f0845), PDF p. 47: "Because the amount of the
+        self-employed health insurance deduction may affect the amount of the PTC, and the amount of the PTC may affect
+        the amount of the deduction, a taxpayer who may be eligible for both may have difficulty determining the
+        amounts of those items." 26 U.S.C. 162(l)(1) (https://www.law.cornell.edu/uscode/text/26/162): "there shall be
+        allowed as a deduction under this section an amount equal to the amount paid during the taxable year for
+        insurance which constitutes medical care". The deduction is one the filer claims. With no deduction, there is
+        nothing to coordinate with the premium tax credit.</Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/ptcAsksSelfEmployedHealthInsuranceDeduction">
+      <Description>#88: the self-employed health insurance deduction question is shown when Form 8962 is needed
+        (/needsToFileForm8962 complete true) and Schedule C net profit is more than $0. A loss, or a return that does
+        not file Form 8962, is not asked.</Description>
       <Derived>
         <All>
-          <Dependency path="/form8962NeededOrUnresolved" />
+          <IsComplete>
+            <Dependency path="/needsToFileForm8962" />
+          </IsComplete>
+          <Dependency path="/needsToFileForm8962" />
           <GreaterThan>
             <Left>
               <Dependency module="scheduleC" path="/scheduleCNetProfitOrLoss" />
@@ -212,6 +229,102 @@
             </Right>
           </GreaterThan>
         </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ptcSelfEmployedHealthInsuranceQuestionIsComplete">
+      <Description>#88: the self-employed health insurance deduction question is answered whenever it is asked.</Description>
+      <Derived>
+        <Any>
+          <Not>
+            <All>
+              <IsComplete>
+                <Dependency path="/ptcAsksSelfEmployedHealthInsuranceDeduction" />
+              </IsComplete>
+              <Dependency path="/ptcAsksSelfEmployedHealthInsuranceDeduction" />
+            </All>
+          </Not>
+          <IsComplete>
+            <Dependency path="/writablePtcClaimingSelfEmployedHealthInsuranceDeduction" />
+          </IsComplete>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutPtcSelfEmployedHealthInsurance">
+      <Name>Knockout: premium tax credit with the self-employed health insurance deduction</Name>
+      <Description>#88: claiming the self-employed health insurance deduction (26 U.S.C. 162(l)(1),
+        https://www.law.cornell.edu/uscode/text/26/162: "there shall be allowed as a deduction under this section an
+        amount equal to the amount paid during the taxable year for insurance which constitutes medical care") for the
+        same Marketplace premiums changes the premium tax credit. 2026 draft Instructions for Form 8962
+        (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, Created Oct 20 2026, mod. Nov 5 2026, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 3: "You cannot deduct the portion of
+        your health insurance premium on your tax return that is paid for by the PTC or APTC (after you determine how
+        much excess APTC you must repay). ... If you are claiming the self-employed health insurance deduction, see
+        Pub. 974." PDF p. 19, Line 27: "If you are self-employed and are claiming the self-employed health insurance
+        deduction, see Self-Employed Health Insurance Deduction and PTC in Pub. 974 for information on how to figure
+        your premium tax credit and the amount of any excess APTC, if applicable." Pub. 974 (2025)
+        (https://www.irs.gov/pub/irs-pdf/p974.pdf, SHA-256
+        e17265a7ff82e0b2541dbf7bd90797bdaa1eb5678c3d23d059f42939274f0845), PDF p. 47: "Because the amount of the
+        self-employed health insurance deduction may affect the amount of the PTC, and the amount of the PTC may affect
+        the amount of the deduction, a taxpayer who may be eligible for both may have difficulty determining the
+        amounts of those items." That calculation is not supported. A filer who is not claiming the deduction has
+        nothing to coordinate, so Form 8962 is the ordinary computation. Fails closed: when Form 8962 is needed or
+        unresolved (/form8962NeededOrUnresolved) and Schedule C net profit is more than $0, "yes" stops and an
+        unanswered question stops; "no" does not. Complete false when Form 8962 is not in play or Schedule C net
+        profit is not more than $0.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/form8962NeededOrUnresolved" />
+                <GreaterThan>
+                  <Left>
+                    <Dependency module="scheduleC" path="/scheduleCNetProfitOrLoss" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+                <IsComplete>
+                  <Dependency path="/writablePtcClaimingSelfEmployedHealthInsuranceDeduction" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/writablePtcClaimingSelfEmployedHealthInsuranceDeduction" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/form8962NeededOrUnresolved" />
+                <GreaterThan>
+                  <Left>
+                    <Dependency module="scheduleC" path="/scheduleCNetProfitOrLoss" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
       </Derived>
     </Fact>
 
@@ -475,6 +588,7 @@
           </Any>
           <Dependency path="/uniqueCircumstancesIsComplete" />
           <Dependency path="/enrolledDuringIncomeBasedSpecialEnrollmentPeriodIsComplete" />
+          <Dependency path="/ptcSelfEmployedHealthInsuranceQuestionIsComplete" />
         </All>
       </Derived>
     </Fact>
