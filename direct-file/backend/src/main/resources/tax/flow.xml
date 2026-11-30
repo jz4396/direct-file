@@ -169,6 +169,7 @@
           <Dependency module="form8995" path="/flowKnockoutQbiPriorYearCarryforward" />
           <Dependency module="form8995" path="/flowKnockoutQbiCooperativePatron" />
           <Dependency module="form8995" path="/flowKnockoutQbiMixedParticipation" />
+          <Dependency module="form8995" path="/flowKnockoutQbiEstateMinimumDeduction" />
           <Dependency module="form8995" path="/flowKnockoutForm8995WithoutTy2026Template" />
           <Dependency module="form8995" path="/flowKnockoutForm8995MoreThanFiveBusinesses" />
           <Dependency module="scheduleA" path="/flowKnockoutScheduleAUnsupported" />

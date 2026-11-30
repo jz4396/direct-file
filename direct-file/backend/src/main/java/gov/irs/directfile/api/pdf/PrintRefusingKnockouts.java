@@ -389,6 +389,11 @@ public final class PrintRefusingKnockouts {
             "/flowKnockoutQbiPriorYearCarryforward",
             "/flowKnockoutQbiCooperativePatron",
             "/flowKnockoutQbiMixedParticipation",
+            // A supported Schedule K-1 (Form 1041) box 14 code I row is neither active nor non-active.
+            // 26 U.S.C. 199A(i)(2)(B). When that row exists and Form 8995 line 15 is under $400
+            // (/qbiMinimumDeductionAmount), the return stops. Complete false when there is no code I row,
+            // without reading line 15.
+            "/flowKnockoutQbiEstateMinimumDeduction",
             // Schedule C qualified business income and Form 1065 box 14 code A on the same return. Treas.
             // Reg. 1.199A-3(b)(1)(vi) reduces QBI by the deductible part of self-employment tax attributable
             // to that trade. Form 8995 line 2 subtracts the whole deduction from Schedule C. A nonzero box
@@ -399,7 +404,8 @@ public final class PrintRefusingKnockouts {
             // Schedule C QBI case Form 8995 here can't compute: true when any of the four stops above applies to a
             // return with Schedule C income (26 U.S.C. 199A(c)(1), (c)(3)(A)); the Schedule C knockout screen reads it.
             "/flowKnockoutScheduleCQbi",
-            // More than five trades or businesses, counting Schedule C and section 162 rentals together. 2026
+            // More than five trades or businesses, counting Schedule C, section 162 rentals, Part II K-1
+            // rows, and supported box 14 code I rows together. 2026
             // Instructions for Form 8995 draft, PDF p. 5, line 2: "If you
             // have more than five trades or businesses, attach a statement with the name and taxpayer identification
             // number of the trade(s) or business(es) and include the income and loss from those trade(s) or
