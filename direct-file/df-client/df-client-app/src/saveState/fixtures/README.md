@@ -33,3 +33,5 @@ Writable-dictionary contracts. Test-only. Each file is the sorted JSON `npx vite
 ### Do not edit these files
 
 `writableContract.test.ts` compares each contract to this build's dictionary. A renamed path, a retyped path, or an enum option that disappeared fails that test unless a save-state migration lists the path. Do not edit a contract to make the test pass. Editing the contract would hide the break for someone who saved a return at that build.
+
+A path goes into `MIGRATED_ABSTRACT_PATHS[k]` only with a migration in `upgrade()` from vk. `migrationCoverage.test.ts` imports a synthetic vk and v1 save holding every listed path. A new persister type needs its samples added there.
