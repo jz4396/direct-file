@@ -36,8 +36,10 @@ headings:
   /heading/income/schedule-e/estate-boxes: Anote el ingreso del Anexo K-1 (Formulario 1041)
   /heading/income/schedule-e/estate-box12: Anote la casilla 12, código A, del Anexo K-1 (Formulario 1041)
   /heading/income/schedule-e/estate-other:
-    ¿Este Anexo K-1 declara algo además de las casillas 1, 2a, 2b, 3, 4a, 5, 6, 7, 8 y los códigos A a J de la casilla
-    12?
+    ¿Este Anexo K-1 declara algo además de las casillas 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, los códigos A a J de la casilla
+    12 y el código I de la casilla 14?
+  /heading/income/schedule-e/estate-box-14i: ¿La casilla 14 incluye el código I, información de la sección 199A?
+  /heading/income/schedule-e/estate-box-14i-statement: Declaración de la sección 199A, casilla 14 código I
   /heading/income/schedule-e/estate-limits: ¿Se aplica algún límite de pérdida a este caudal hereditario o fideicomiso?
   /heading/income/schedule-e/part-iv: ¿Tiene una participación residual en un REMIC (Anexo Q, Formulario 1066)?
   /heading/income/schedule-e/k1-intro: Agregue cada sociedad colectiva y sociedad anónima de tipo S
@@ -66,6 +68,8 @@ headings:
     Esta herramienta todavía no acepta una pérdida no permitida de un año anterior ni gastos de sociedad no reembolsados
   /heading/knockout/schedule-e-part-iii:
     Esta herramienta todavía no acepta esta situación de caudal hereditario o fideicomiso
+  /heading/knockout/schedule-e-estate-qbi-minimum:
+    Esta herramienta todavía no acepta esta deducción por ingreso de negocio calificado de un caudal hereditario o fideicomiso
   /heading/knockout/schedule-e-part-iv: Esta herramienta todavía no acepta una participación residual en un REMIC
   /heading/knockout/schedule-e-personal-use: Esta herramienta todavía no acepta alquileres que también usó personalmente
   /heading/knockout/schedule-e-depreciation: Esta herramienta todavía no acepta depreciación ni gastos de vehículo
@@ -157,11 +161,25 @@ info:
       no es la línea 2j y no detiene esta declaración.
   /info/income/schedule-e/estate-other:
     body: >-
-      Conteste que sí por las casillas 4b y 4c, y por las casillas 9, 10, 11, 13 y 14, incluso la ganancia a la tasa del
-      28%, la ganancia no recuperada de la sección 1250, los arrastres de pérdida de capital (códigos C y D de la
-      casilla 11), las deducciones y los créditos. Las casillas 3 y 4a están en la pantalla de ganancia de capital. Los
+      Conteste que sí por las casillas 4b y 4c, y por las casillas 9, 10, 11, 13 y 14 salvo el código I, incluso la
+      ganancia a la tasa del 28%, la ganancia no recuperada de la sección 1250, los arrastres de pérdida de capital
+      (códigos C y D de la casilla 11), las deducciones, los créditos y el código H de la casilla 14. El código I de la
+      casilla 14 está en la pantalla siguiente. Las casillas 3 y 4a están en la pantalla de ganancia de capital. Los
       códigos A a J de la casilla 12 están en la pantalla anterior. No conteste que sí solo por la casilla 3, la casilla
-      4a o el código J.
+      4a, el código J o el código I de la casilla 14.
+  /info/income/schedule-e/estate-box-14i:
+    body: >-
+      El código I es información de la sección 199A. Conteste que sí si el caudal hereditario o fideicomiso le dio una
+      declaración de ingreso de negocio calificado. Conteste que no si el código I está en blanco.
+  /info/income/schedule-e/estate-box-14i-statement:
+    body: >-
+      Anote el número de identificación del empleador del caudal hereditario o fideicomiso y las cantidades de la
+      declaración de la casilla 14 código I. Anote el ingreso de negocio calificado del único negocio. Tiene que ser
+      igual a la casilla 6, y la casilla 6 tiene que ser mayor que cero. Conteste que sí si la declaración enumera más
+      de un negocio, o si eligió agrupar negocios. Anote 0 para los dividendos de REIT calificados y el ingreso de PTP
+      calificado cuando esas líneas están en blanco o en cero. Un sí, una cantidad que no es igual a la casilla 6, una
+      cantidad de cero o negativa, o una cantidad distinta de cero para esos dividendos o ese ingreso de PTP detiene
+      esta declaración.
   /info/income/schedule-e/estate-limits:
     body: >-
       Conteste que sí a la primera pregunta si se aplica un límite de base. Conteste que sí a la segunda si alguna
@@ -410,6 +428,13 @@ info:
             del Anexo K-1, un fideicomiso extranjero o un límite de base, de riesgo o de pérdida pasiva necesitan
             formularios que esta herramienta todavía no acepta.
             Tendrá que usar otra manera de presentar esta declaración.
+  /info/knockout/schedule-e-estate-qbi-minimum:
+    alertText:
+      body:
+        - p: >-
+            La deducción por ingreso de negocio calificado de este caudal hereditario o fideicomiso es menor de $400.
+            Esta herramienta todavía no decide si ese ingreso es de un negocio activo. Tendrá que usar otra manera de
+            presentar esta declaración.
   /info/knockout/schedule-e-part-iv:
     alertText:
       body:
@@ -583,6 +608,22 @@ fields:
     boolean:
       "yes": Sí, otra casilla tiene una cantidad
       "no": No, todas las demás casillas están en blanco o en cero
+  /scheduleEEstates/*/hasBox14CodeI:
+    boolean:
+      "yes": Sí, la casilla 14 incluye el código I
+      "no": No, el código I está en blanco
+  /scheduleEEstates/*/employerIdentificationNumber: Número de identificación del empleador
+  /scheduleEEstates/*/form1041Box14IQbi: Ingreso de negocio calificado de la declaración de la casilla 14 código I
+  /scheduleEEstates/*/form1041Box14IMoreThanOneTrade:
+    boolean:
+      "yes": Sí, la declaración enumera más de un negocio
+      "no": No, la declaración enumera un solo negocio
+  /scheduleEEstates/*/form1041Box14IAggregationElection:
+    boolean:
+      "yes": Sí, elegí agrupar negocios
+      "no": No, no elegí agrupar
+  /scheduleEEstates/*/form1041Box14IQualifiedReitDividends: Dividendos de REIT calificados en la declaración
+  /scheduleEEstates/*/form1041Box14IQualifiedPtpIncome: Ingreso de PTP calificado en la declaración
   /scheduleEEstates/*/basisLimitApplies:
     boolean:
       "yes": Sí, se aplica un límite de base
@@ -871,8 +912,15 @@ dataviews:
       ¿La casilla 12 tiene una cantidad para el código B, C, D, E, F, G, H o I?
     /scheduleEEstates/*/hasBox12CodeJ: ¿La casilla 12, código J, partidas de exclusión, tiene una cantidad?
     /scheduleEEstates/*/hasOtherK1Amount:
-      ¿Alguna casilla distinta de las casillas 1, 2a, 2b, 3, 4a, 5, 6, 7, 8 y los códigos A a J de la casilla 12 tiene
-      una cantidad?
+      ¿Alguna casilla distinta de las casillas 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, los códigos A a J de la casilla 12 y el
+      código I de la casilla 14 tiene una cantidad?
+    /scheduleEEstates/*/hasBox14CodeI: ¿La casilla 14 incluye el código I, información de la sección 199A?
+    /scheduleEEstates/*/employerIdentificationNumber: Número de identificación del empleador
+    /scheduleEEstates/*/form1041Box14IQbi: Ingreso de negocio calificado de la declaración de la casilla 14 código I
+    /scheduleEEstates/*/form1041Box14IMoreThanOneTrade: ¿La declaración enumera más de un negocio?
+    /scheduleEEstates/*/form1041Box14IAggregationElection: ¿Eligió agrupar negocios?
+    /scheduleEEstates/*/form1041Box14IQualifiedReitDividends: Dividendos de REIT calificados en la declaración
+    /scheduleEEstates/*/form1041Box14IQualifiedPtpIncome: Ingreso de PTP calificado en la declaración
     /scheduleEEstates/*/basisLimitApplies: ¿Se aplica un límite de base?
     /scheduleEEstates/*/anyAmountNotAtRisk: ¿Alguna cantidad no está en riesgo?
     /scheduleEEstates/*/passiveDeductionOrLoss: ¿Hay una deducción o pérdida pasiva?

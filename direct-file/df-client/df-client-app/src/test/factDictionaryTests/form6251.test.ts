@@ -527,6 +527,7 @@ describe(`Form 6251 line 2j — Schedule K-1 (Form 1041) box 12 code A`, () => {
     [`/scheduleEEstates/#${estateId}/hasBox12CodesBThroughI`]: createBooleanWrapper(false),
     [`/scheduleEEstates/#${estateId}/hasBox12CodeJ`]: createBooleanWrapper(false),
     [`/scheduleEEstates/#${estateId}/hasOtherK1Amount`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${estateId}/hasBox14CodeI`]: createBooleanWrapper(false),
     [`/scheduleEEstates/#${estateId}/basisLimitApplies`]: createBooleanWrapper(false),
     [`/scheduleEEstates/#${estateId}/anyAmountNotAtRisk`]: createBooleanWrapper(false),
     [`/scheduleEEstates/#${estateId}/passiveDeductionOrLoss`]: createBooleanWrapper(false),

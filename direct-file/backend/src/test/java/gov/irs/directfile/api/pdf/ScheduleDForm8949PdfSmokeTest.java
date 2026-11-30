@@ -539,6 +539,7 @@ class ScheduleDForm8949PdfSmokeTest {
         bool(facts, p + "hasBox12CodesBThroughI", false);
         bool(facts, p + "hasBox12CodeJ", false);
         bool(facts, p + "hasOtherK1Amount", otherAmount);
+        bool(facts, p + "hasBox14CodeI", false);
         bool(facts, p + "basisLimitApplies", false);
         bool(facts, p + "anyAmountNotAtRisk", false);
         bool(facts, p + "passiveDeductionOrLoss", false);
