@@ -591,7 +591,11 @@ export const InterestIncomeSubcategory = (
               i18nKey='/heading/knockout/forms-missing/1099-int-state-tax-withheld-ko'
               batches={[`schedule-b-0`]}
             />
-            <DFAlert i18nKey='/info/knockout/generic-other-ways-to-file' headingLevel='h2' type='warning' />
+            <DFAlert
+              i18nKey='/info/knockout/forms-missing/1099-int-state-tax-withheld-ko'
+              headingLevel='h2'
+              type='warning'
+            />
             <KnockoutButton i18nKey='button.knockout' />
           </Screen>
           <Screen

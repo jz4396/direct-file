@@ -69,9 +69,10 @@
   W-2 box 17 stop (filers /livedInAk, /livedInFl, /livedInNv, /livedInSd, /livedInTx, /livedInWy, /livedInWa,
   /livedInTn, /livedInNh: Alaska, Florida, Nevada, South Dakota, Texas, Wyoming, Washington, Tennessee, and New
   Hampshire), and that form's box 15 state is the resident state (sameState). It is not added to Schedule A line 5a.
-  The filer includes it in /scheduleAWritableStateLocalIncomeOrSalesTax. A blank box 14 is $0. A computed state
-  return (Pennsylvania, Illinois, North Carolina, Arizona, Massachusetts, or Idaho), a no-income-tax resident, or a
-  box 15 state other than the resident state still stops. The 1099-INT box 17 stop is unchanged.
+  The filer includes it in /scheduleAWritableStateLocalIncomeOrSalesTax. A blank box 14 is $0. A state return
+  computed here (`/stateReturnComputed`), a no-income-tax resident, or a box 15 state other than the resident state
+  still stops. 1099-INT box 17 uses the same path (interest /interestReports/*/stateTaxWithheldIsSupported,
+  /flowKnockoutStateTaxWithheld).
     box 11 FATCA checked, Form 8938 required     -> income /scheduleBPartIIIOutOfScope
                                                    (interest /flowKnockoutScheduleBPartIII)
     box 13 larger than box 12                    -> /flowKnockoutSpecifiedPrivateActivityBondDividendsExceedBox12
@@ -899,11 +900,10 @@
     <Fact path="/dividendReports/*/stateTaxWithheldUnsupported">
       <Name>1099-DIV box 14 stops this form</Name>
       <Description>True when box 14 is greater than $0 and /dividendReports/*/stateTaxWithheldIsSupported is not
-        true. That is a computed state return (Pennsylvania, Illinois, North Carolina, Arizona, Massachusetts, or
-        Idaho), a resident of a state with a W-2 box 17 stop, a box 15 state other than the resident state, or a
-        blank box 15 state. Complete false when box 14 is $0 or blank, and when the supported path holds. One
-        boolean for this form. The interview knockout counts these into one boolean
-        (/flowKnockoutDividendUnsupportedBoxes).</Description>
+        true. That is a state return computed here (`/stateReturnComputed`), a resident of a state with a W-2 box 17
+        stop, a box 15 state other than the resident state, or a blank box 15 state. Complete false when box 14 is
+        $0 or blank, and when the supported path holds. One boolean for this form. The interview knockout counts
+        these into one boolean (/flowKnockoutDividendUnsupportedBoxes).</Description>
       <Derived>
         <Switch>
           <Case>
@@ -2725,12 +2725,13 @@
         for Schedule A (Form 1040) (2025) draft, https://www.irs.gov/pub/irs-dft/i1040sca--dft.pdf, Line 5a, includes
         "state and local income taxes withheld" in the amount the filer enters. An amount greater than $0 is allowed
         only when /stateReturnComputed is false, the resident state is not Alaska, Florida, Nevada, South Dakota,
-        Texas, Wyoming, Washington, Tennessee, or New Hampshire, and box 15 state is the resident state. A computed
-        state return (Pennsylvania, Illinois, North Carolina, Arizona, Massachusetts, or Idaho), a no-income-tax
-        resident, or a different box 15 state stops. $0 does not. Box 8 is a foreign country
+        Texas, Wyoming, Washington, Tennessee, or New Hampshire, and box 15 state is the resident state. A state
+        return computed here (`/stateReturnComputed`), a no-income-tax resident, or a different box 15 state stops.
+        $0 does not. Box 8 is a foreign country
         (/dividendReports/*/foreignCountry) and is not this stop. Boxes 15 and 16 are not this stop when box 14 is
         $0. A box 16 amount that differs from box 1a plus box 2a on a state return computed here
-        (`/stateReturnComputed`) stops at /flowKnockoutDividendStateDistribution. The 1099-INT box 17 stop is not this stop. Box 11 (FATCA filing
+        (`/stateReturnComputed`) stops at /flowKnockoutDividendStateDistribution. The 1099-INT box 17 stop is interest
+        /flowKnockoutStateTaxWithheld, not this stop. Box 11 (FATCA filing
         requirement) is not this stop. Form
         1099-DIV (Rev. December 2027) draft, Instructions for Recipient,
         https://www.irs.gov/pub/irs-dft/f1099div--dft.pdf, Box 11: the payer is reporting to satisfy its chapter 4
