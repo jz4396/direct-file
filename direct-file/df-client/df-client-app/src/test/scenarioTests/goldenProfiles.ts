@@ -44,7 +44,10 @@
 // at the $125,000 married-filing-separately threshold), and profile Z
 // (Golden Z: full-year Pennsylvania resident, married filing separately, under 65, no dependents, standard deduction,
 // one W-2 and Form 1099-DIV boxes 1a and 1b, so the MFS AMT exemption phases out and Form 6251 Part III produces
-// alternative minimum tax, with Form 8960 and Form 8959 at the married-filing-separately thresholds).
+// alternative minimum tax, with Form 8960 and Form 8959 at the married-filing-separately thresholds), and profile AA
+// (Golden AA: full-year Pennsylvania resident, married filing jointly, under 65, no dependents, standard deduction,
+// two W-2s and Form 1099-DIV boxes 1a and 1b, so the joint AMT exemption phases out and Form 6251 Part III produces
+// alternative minimum tax, with Form 8960 and Form 8959, including Part V withholding, at the joint thresholds).
 // Every name, SSN, address, EIN and payer
 // in this file is made up. SSNs use the 900-999 area (never issued by SSA), with group numbers outside the ITIN
 // ranges, or group 00 (never issued by SSA either), so no fixture can match a real person. The expected figures are
@@ -111,6 +114,8 @@ export const GOLDEN_SSN_ALLOWLIST: readonly string[] = [
   `444-00-2022`,
   `444-00-2023`,
   `444-00-2024`,
+  `444-00-2025`,
+  `444-00-2026`,
 ];
 
 export const isGoldenTestTin = (tin: string) => GOLDEN_SSN_PATTERN.test(tin) || GOLDEN_SSN_ALLOWLIST.includes(tin);
@@ -2013,6 +2018,143 @@ export const profileZPaMfsAmtPhaseout = {
   ...qualifiedDividends(profileZDividendId, `Example Dividend Fund`, 400000, 398750),
 };
 
+/**
+ * Profile AA (Golden AA, #135): full-year Pennsylvania resident, married filing jointly, both under 65, not blind,
+ * no dependents, standard deduction. Two W-2s and one Form 1099-DIV. AMTI is inside the joint exemption phaseout, so
+ * Form 6251 Part III produces alternative minimum tax. Form 8960 and Form 8959 both apply at the $250,000 joint
+ * thresholds. The primary's employer withholds the 0.9%, so Form 8959 Part V line 24 is on Form 1040 line 25c.
+ *
+ * Primary W-2, Example Juniata Payroll LLC: boxes 1, 3, 5, and 16 $250,000; box 2 $180,000; box 4 $11,439; box 6
+ * $4,075; box 15 PA; box 17 $7,675. Box 2 is extra withholding (Form W-4 Step 4(c)). 26 U.S.C. 6654(g)(1) treats
+ * withholding as paid ratably, so Form 2210 is not filed. Box 4 is 6.2% × the $184,500 OASDI wage base = 11,439.
+ * 26 U.S.C. 3101(a); scheduleSE /socialSecurityWageBaseTy2026. Box 3 is still $250,000. Box 6 is 1.45% × 250,000 =
+ * 3,625, plus 0.9% × (250,000 − 200,000) = 450, so $4,075. 26 U.S.C. 3101(b)(1), 3102(f)(1). Box 17 is 3.07% ×
+ * 250,000 = 7,675. 72 P.S. §7302(a).
+ *
+ * Spouse W-2, Example Monongahela Payroll LLC: boxes 1, 3, 5, and 16 $100,000; box 2 $72,000; box 4 $6,200; box 6
+ * $1,450; box 15 PA; box 17 $3,070. Box 4 is 6.2% × 100,000 = 6,200. Under the wage base. Box 6 is 1.45% × 100,000 =
+ * 1,450. No 0.9%, because this employer paid under $200,000. 26 U.S.C. 3102(f)(1). Box 17 is 3.07% × 100,000 = 3,070.
+ * Each spouse has one employer, so there is no excess Social Security credit. The nonstandard/corrected answer is
+ * `neither` on /w2NonstandardCorrectedOptions. Both box 15 amounts are PA, so /spouseIncomeFormsInScopedState is
+ * onlySame.
+ *
+ * Form 1099-DIV, Example Dividend Fund: box 1a $800,000; box 1b $798,800. No other boxes, so there is no box 2a and
+ * no Schedule D. /paHasExemptObligationDividends is no, so PA Schedule B lines 2 through 10 are $0 and the schedule
+ * is not filed. PA-40 IN (2025) p. 15, LINE 3, and p. 32. Box 1b is $798,800 so no QDCG or Part III line has a cent
+ * residue. PA estimated installment payments are $24,600. /paHasSpNontaxableIncome is no.
+ *
+ * SSNs are 444-00-2025 and 444-00-2026, group 00, the next pair after Golden Z. Group 00 is never assigned by SSA.
+ * Fixed ids in the 13500000-0000-4000-8000-0000000030xx range. School code 22275. Address 123 Example St, Harrisburg,
+ * PA 17101.
+ *
+ * Federal, Rev. Proc. 2025-32. Line 1a and line 1z are 250,000 + 100,000 = 350,000. Line 3a is $798,800. Line 3b is
+ * $800,000. Lines 9 and 11 are $1,150,000. Line 12e is the joint standard deduction $32,200 (§4.14(1), PDF p. 18).
+ * Line 15 is 1,150,000 − 32,200 = 1,117,800.
+ *
+ * Line 16, Qualified Dividends and Capital Gain Tax Worksheet (2025 Form 1040 instructions p. 38). Joint breakpoints
+ * are $98,900 and $613,700 (§4.03, PDF p. 13). Line 1 is 1,117,800. Lines 2 and 4 are 798,800. Line 5 is 319,000.
+ * Lines 6, 7, and 8 are 98,900. Line 9 is 0. Lines 10 and 12 are 798,800. Lines 13 and 14 are 613,700. Line 15 is
+ * 319,000. Lines 16 and 17 are 294,700. Line 18 is 15% × 294,700 = 44,205. Line 19 is 294,700. Line 20 is 504,100.
+ * Line 21 is 20% × 504,100 = 100,820. Line 22 is the tax on 319,000: Table 1, over $211,400 but not over $403,550,
+ * 35,932 + 24% × (319,000 − 211,400) = 35,932 + 25,824 = 61,756. Line 23 is 44,205 + 100,820 + 61,756 = 206,781.
+ * Line 24 is the regular tax on 1,117,800: Table 1, over $768,700, 206,583.50 + 37% × (1,117,800 − 768,700) =
+ * 206,583.50 + 129,167 = 335,750.50 before rounding. 26 U.S.C. 6102(a) and 26 CFR 301.6102-1(a) increase a fractional
+ * part of one-half dollar or more, so /qdcgLine24 stores $335,751. Line 25, and Form 1040 line 16, are the smaller
+ * amount, $206,781.
+ *
+ * Form 6251 (2026 draft). Line 1a and line 2a are the $32,200 standard deduction. Line 1b is $1,117,800. Line 2g is
+ * $0. Line 4 AMTI is $1,150,000. The reduction is 50% × (1,150,000 − 1,000,000) = 75,000. 26 U.S.C. 55(d)(2),
+ * 55(d)(4)(A)(ii)(IV). Line 5 is 140,200 − 75,000 = 65,200. Line 6 and line 12 are 1,084,800. Lines 13, 15, and 16
+ * are 798,800. Line 14 is $0. Line 17 is 286,000, over the $244,500 28% breakpoint, so line 18 is 28% × 286,000 −
+ * 4,890 = 75,190. Line 19 is 98,900. Line 20 is QDCG line 5, 319,000. Lines 21 and 23 are $0. Lines 22 and 24 are
+ * 798,800. Line 25 is 613,700. Lines 27 and 28 are 319,000. Lines 29, 30, and 32 are 294,700. Line 31 is 15% ×
+ * 294,700 = 44,205. Line 33 is 504,100. Line 34 is 20% × 504,100 = 100,820. Line 35 is 1,084,800. Lines 36 and 37
+ * are $0. Line 38 is 75,190 + 44,205 + 100,820 = 220,215. Line 39 is 28% × 1,084,800 − 4,890 = 298,854. Lines 40, 7,
+ * and 9 are the smaller amount, $220,215. Line 10 is the regular tax $206,781. Line 11 is 220,215 − 206,781 = 13,434.
+ * AMTI $1,150,000 is between the $1,000,000 joint threshold and the $1,280,400 complete phaseout (§4.10, PDF pp.
+ * 16–17). With the full $140,200 exemption, line 7 would be under line 10 and alternative minimum tax would be $0.
+ *
+ * Form 8959. Lines 1, 4, and 20 are $350,000. There is no separate line 20 fact: f8959 line 20 is the amount from
+ * line 1. Line 5 is the $250,000 joint threshold. 26 U.S.C. 3101(b)(2). Line 6 is 100,000. Line 7 and line 12 are
+ * 100,000 × 0.9% = $900. Line 18 is $0. Line 19 is 4,075 + 1,450 = $5,525. Line 21 is 350,000 × 1.45% = $5,075.
+ * Line 22 and line 24 are 5,525 − 5,075 = $450. Line 24 is Form 1040 line 25c.
+ *
+ * Form 8960. Line 2 is $800,000. Lines 8 and 12 are $800,000. Line 13 MAGI is $1,150,000. Line 14 is $250,000.
+ * 26 U.S.C. 1411(b). Line 15 is 900,000. Line 16 is 800,000. Line 17 is 800,000 × 3.8% = $30,400. No Schedule C,
+ * Schedule E, or Schedule A, so /flowKnockoutForm8960Unsupported is false.
+ *
+ * Form 1040 line 18 and line 22 are 206,781 + 13,434 = 220,215. Schedule 2 line 21 is 900 + 30,400 = 31,300. Line 24
+ * total tax is 251,515. Line 25a is 180,000 + 72,000 = 252,000. Line 25c is $450. Line 25d and line 33 are 252,450.
+ * The refund is 252,450 − 251,515 = 935.
+ *
+ * PA-40, full-year resident, residency oval R, filing status oval J. PA-40 IN (2025) p. 6. Line 1a and line 1c are
+ * $350,000. Line 2 is $0. Line 3 is $800,000. Lines 9 and 11 are $1,150,000. Line 12 is 1,150,000 × 307/10000 =
+ * $35,305.00. 72 P.S. §7302(a). PA-40 IN (2025) p. 21, LINE 12. Line 13 is 7,675 + 3,070 = $10,745. Lines 15 and 18
+ * are the estimated installment payments, $24,600, including the spouse's payments on a joint return. PA-40 IN (2025)
+ * p. 21, LINE 15. Line 24 is 10,745 + 24,600 = 35,345. Line 26 is $0. Line 29, and line 30 the refund, are
+ * 35,345 − 35,305 = $40.00. /paSpCouldQualify is false, so /flowKnockoutPaSpUnsupported is complete and false.
+ * PA-40 Schedule SP's includeWhen key is /stateReturnPaFiled, so that key is true on this return. The credit on line
+ * 21 is $0. PA-40 C is includeForEach /scheduleCBusinesses, and there is no business.
+ */
+const ellis: Person = { first: `Ellis`, last: `Example`, ssn: [`444`, `00`, `2025`], dob: `1983-07-16` };
+const river: Person = { first: `River`, last: `Example`, ssn: [`444`, `00`, `2026`], dob: `1985-01-28` };
+export const profileAADividendId = `13500000-0000-4000-8000-000000003003`;
+export const profileAAPrimaryW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003001`,
+  employer: `Example Juniata Payroll LLC`,
+  ein: [`00`, `0003001`],
+  box1: 250000,
+  box2: 180000,
+  box3: 250000,
+  // 6.2% × the $184,500 wage base = 11,439. 26 U.S.C. 3101(a). Box 3 stays $250,000.
+  box4: 11439,
+  box5: 250000,
+  // 1.45% × 250,000 = 3,625, plus 0.9% × 50,000 = 450. 26 U.S.C. 3101(b)(1), 3102(f)(1).
+  box6: 4075,
+  // PA-40 line 1a is box 16. Box 17 is part of PA-40 line 13. 250,000 × 3.07% = 7,675. 72 P.S. §7302(a).
+  box16: 250000,
+  box17: 7675,
+  filerId: primaryFilerId,
+  tin: ellis.ssn,
+};
+export const profileAASpouseW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003002`,
+  employer: `Example Monongahela Payroll LLC`,
+  ein: [`00`, `0003002`],
+  box1: 100000,
+  box2: 72000,
+  box3: 100000,
+  // 6.2% × 100,000 = 6,200. 26 U.S.C. 3101(a). Under the wage base.
+  box4: 6200,
+  box5: 100000,
+  // 1.45% × 100,000 = 1,450. 26 U.S.C. 3101(b)(1). No 0.9% (this employer paid under $200,000, 26 U.S.C. 3102(f)(1)).
+  box6: 1450,
+  // 100,000 × 3.07% = 3,070. 72 P.S. §7302(a).
+  box16: 100000,
+  box17: 3070,
+  filerId: spouseId,
+  tin: river.ssn,
+};
+export const profileAAPaMfjAmtPhaseout = {
+  ...single(ellis, { street: `123 Example St`, city: `Harrisburg`, zip: `17101`, state: `PA` }),
+  ...mfjFilerData,
+  ...spouse(river),
+  [`/filers/#${primaryFilerId}/dateOfBirth`]: createDayWrapper(ellis.dob),
+  [`/filers/#${spouseId}/canBeClaimed`]: createBooleanWrapper(false),
+  '/filerResidenceAndIncomeState': createEnumWrapper(`pa`, `/scopedStateOptions`),
+  '/paSchoolDistrictCode': createStringWrapper(`22275`),
+  '/paHasSpNontaxableIncome': createBooleanWrapper(false),
+  '/paHasExemptObligationDividends': createBooleanWrapper(false),
+  '/paHasEstimatedInstallmentPayments': createBooleanWrapper(true),
+  '/paEstimatedInstallmentPayments': createDollarWrapper(`24600`),
+  '/spouseLivesInTPState': createEnumWrapper(`sameState`, `/spouseScopedStateOptions`),
+  '/spouseReceivedAlaskaPfd': createBooleanWrapper(false),
+  // Both W-2s have box 15 Pennsylvania, the residence state.
+  '/spouseIncomeFormsInScopedState': createEnumWrapper(`onlySame`, `/primaryFilerW2And1099IntStateOptions`),
+  ...w2s(ellis.ssn, profileAAPrimaryW2, profileAASpouseW2),
+  ...qualifiedDividends(profileAADividendId, `Example Dividend Fund`, 800000, 798800),
+};
+
 export const goldenProfiles = {
   profileADividendsNiit,
   profileADividendsNiitMfj,
@@ -2046,4 +2188,5 @@ export const goldenProfiles = {
   profileXPaMfj8959,
   profileYFlMfsPabAmt,
   profileZPaMfsAmtPhaseout,
+  profileAAPaMfjAmtPhaseout,
 };
