@@ -345,6 +345,24 @@ class PrintRefusingKnockoutsTest {
                 "/flowKnockoutNjUseTax",
                 "/flowKnockoutNjUnderpaymentInterest",
                 "/flowKnockoutNjCredits",
+                "/flowKnockoutNyPartYearOrNonresident",
+                "/flowKnockoutNyFilingStatus",
+                "/flowKnockoutNyNycResident",
+                "/flowKnockoutNyYonkers",
+                "/flowKnockoutNyW2NotNewYork",
+                "/flowKnockoutNyOtherStateOrLocal",
+                "/flowKnockoutNyBox14",
+                "/flowKnockoutNyOtherFederalIncome",
+                "/flowKnockoutNyTips",
+                "/flowKnockoutNyDependents",
+                "/flowKnockoutNyClaimedAsDependent",
+                "/flowKnockoutNyItemizedDeductions",
+                "/flowKnockoutNyModifications",
+                "/flowKnockoutNySupplementalTax",
+                "/flowKnockoutNyEarnedIncomeCredit",
+                "/flowKnockoutNyCreditsAndPayments",
+                "/flowKnockoutNyUseTax",
+                "/flowKnockoutNyUnderpayment",
                 FORM_2210_KNOCKOUT)); // Form 2210 Part II box B, C, D, A or E
         expected.addAll(PTC_KNOCKOUTS); // Form 8962 unresolved, or a case the draft does not compute
         expected.addAll(List.of(
@@ -409,8 +427,10 @@ class PrintRefusingKnockoutsTest {
         // #93 slice 10 adds the fifteen Wisconsin stops. 151 plus 15 is 166.
         // 1099-INT box 6 that needs Form 1116 is /flowKnockoutHasForeignTaxPaid. 166 plus 1 is 167.
         // #93 slice 11 adds the sixteen New Jersey stops. 167 plus 16 is 183.
+        // #93 slice 12 adds the eighteen New York stops. 183 plus 18 is 201. IT-2 repeats two W-2s per page,
+        // so there is no extra stop for a third W-2.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(183, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(201, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
@@ -517,10 +537,17 @@ class PrintRefusingKnockoutsTest {
     void form2210PartIIYesRefusesThePrint() throws Exception {
         FactGraphService fgs = CreditFormsTy2026PdfSmokeTest.factGraphService();
         Map<String, FactTypeWithItem> facts = CreditFormsTy2026PdfSmokeTest.scenarioFacts(FORM_2210_SCENARIO);
+        // The scenario lives in New York and has interest and unemployment, which Form IT-201 does not compute.
+        // California has an income tax and no computed return, so this check is that same return filed from California.
+        ObjectMapper mapper = new ObjectMapper();
+        facts.put(
+                "/filerResidenceAndIncomeState",
+                mapper.readValue(
+                        PaPit40ScheduleSpTy2026PdfSmokeTest.enumValue("ca", "/scopedStateOptions"),
+                        FactTypeWithItem.class));
         Graph allNo = fgs.getGraph(facts);
         assertEquals(Boolean.TRUE, allNo.get("/form2210AskPartII").get(), "Part II is asked");
         assertEquals(List.of(), PrintRefusingKnockouts.refusingPaths(allNo), "every Part II answer is no");
-        ObjectMapper mapper = new ObjectMapper();
         FactTypeWithItem yes = mapper.readValue(
                 "{\"$type\":\"gov.irs.factgraph.persisters.BooleanWrapper\",\"item\":true}", FactTypeWithItem.class);
         for (String box :
@@ -1024,6 +1051,19 @@ class PrintRefusingKnockoutsTest {
                     }
                 }
             }
+            // #93 slice 12: a New York resident return refuses while a New York stop is unanswered or true.
+            Result<Object> nyReturn = graph.get("/stateReturnIsNy");
+            if (nyReturn.complete() && Boolean.TRUE.equals(nyReturn.get())) {
+                for (String path : PrintRefusingKnockouts.FACT_PATHS) {
+                    if (!path.startsWith("/flowKnockoutNy")) {
+                        continue;
+                    }
+                    Result<Object> knock = graph.get(path);
+                    if (!(knock.complete() && Boolean.FALSE.equals(knock.get()))) {
+                        expected.add(path);
+                    }
+                }
+            }
             // #93 slice 11: a New Jersey resident return refuses while a New Jersey stop is unanswered or true.
             Result<Object> njReturn = graph.get("/stateReturnIsNj");
             if (njReturn.complete() && Boolean.TRUE.equals(njReturn.get())) {
@@ -1073,18 +1113,29 @@ class PrintRefusingKnockoutsTest {
         // Schedule EIC also refuse while Arizona residency is unanswered.
         assertEquals(
                 Set.of(
-                        "npe-form-2441-without-cdcc.json [/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod]",
-                        "qss_35K_1 dependent-signed.json [" + SCHEDULE_EIC_KNOCKOUT
-                                + ", /flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzAgeOrBlind, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions, /flowKnockoutAzSchedule1A, /flowKnockoutAzFilingStatus]",
                         "cfa-npe-01-26.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions]",
+                        "cfa-xml-error-1.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyBox14, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax, /flowKnockoutNyUnderpayment]",
                         "cfa-xml-error-2.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions]",
-                        "ticket-6196.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzAgeOrBlind, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions]",
-                        "mfj-deceased-spouse.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzAgeOrBlind, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions]",
-                        "HOH-35K-dep-credits.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions, /flowKnockoutAzFilingStatus]",
-                        "hoh-43k-plus-interest.json [/flowKnockoutMaPartYearOrNonresident, /flowKnockoutMaOtherFederalIncome, /flowKnockoutMaDependentsOrQualifyingPerson, /flowKnockoutMaFilingStatus, /flowKnockoutMaItemizedDeductions, /flowKnockoutMaTaxTable, /flowKnockoutMaSurtax, /flowKnockoutMaEarnedIncomeCredit, /flowKnockoutMaUseTax, /flowKnockoutMaNoFullYearMcc, /flowKnockoutMaRetirementContribution, /flowKnockoutMaScheduleHcIdentifiers]",
+                        "hoh-12k-income.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyFilingStatus, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyW2NotNewYork, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax]",
+                        "hoh-13936-actc-eitc.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyFilingStatus, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyW2NotNewYork, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax]",
                         "HOH-32k-EITC.json [/flowKnockoutMaPartYearOrNonresident, /flowKnockoutMaOtherFederalIncome, /flowKnockoutMaDependentsOrQualifyingPerson, /flowKnockoutMaAgeOrBlind, /flowKnockoutMaFilingStatus, /flowKnockoutMaItemizedDeductions, /flowKnockoutMaTaxTable, /flowKnockoutMaSurtax, /flowKnockoutMaEarnedIncomeCredit, /flowKnockoutMaUseTax, /flowKnockoutMaNoFullYearMcc, /flowKnockoutMaRetirementContribution, /flowKnockoutMaScheduleHcIdentifiers]",
+                        "hoh-35k-2.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyFilingStatus, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyW2NotNewYork, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax, /flowKnockoutNyUnderpayment]",
+                        "HOH-35K-dep-credits.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions, /flowKnockoutAzFilingStatus]",
+                        "hoh-35k.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyFilingStatus, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyW2NotNewYork, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax, /flowKnockoutNyUnderpayment]",
+                        "hoh-43k-plus-interest.json [/flowKnockoutMaPartYearOrNonresident, /flowKnockoutMaOtherFederalIncome, /flowKnockoutMaDependentsOrQualifyingPerson, /flowKnockoutMaFilingStatus, /flowKnockoutMaItemizedDeductions, /flowKnockoutMaTaxTable, /flowKnockoutMaSurtax, /flowKnockoutMaEarnedIncomeCredit, /flowKnockoutMaUseTax, /flowKnockoutMaNoFullYearMcc, /flowKnockoutMaRetirementContribution, /flowKnockoutMaScheduleHcIdentifiers]",
                         "hoh-9300.json [/flowKnockoutMaPartYearOrNonresident, /flowKnockoutMaOtherFederalIncome, /flowKnockoutMaDependentsOrQualifyingPerson, /flowKnockoutMaFilingStatus, /flowKnockoutMaItemizedDeductions, /flowKnockoutMaTaxTable, /flowKnockoutMaSurtax, /flowKnockoutMaEarnedIncomeCredit, /flowKnockoutMaUseTax, /flowKnockoutMaNoFullYearMcc, /flowKnockoutMaRetirementContribution, /flowKnockoutMaScheduleHcIdentifiers]",
-                        "mfs-35k-cod-eitc.json [/flowKnockoutMaPartYearOrNonresident, /flowKnockoutMaOtherFederalIncome, /flowKnockoutMaDependentsOrQualifyingPerson, /flowKnockoutMaAgeOrBlind, /flowKnockoutMaFilingStatus, /flowKnockoutMaItemizedDeductions, /flowKnockoutMaTaxTable, /flowKnockoutMaSurtax, /flowKnockoutMaEarnedIncomeCredit, /flowKnockoutMaUseTax, /flowKnockoutMaNoFullYearMcc, /flowKnockoutMaRetirementContribution, /flowKnockoutMaScheduleHcIdentifiers]"),
+                        "hoh-cdcc-income-excluded.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyFilingStatus, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyW2NotNewYork, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax, /flowKnockoutNyUnderpayment]",
+                        "hoh-cdcc.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyFilingStatus, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyW2NotNewYork, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax, /flowKnockoutNyUnderpayment]",
+                        "hoh-self-only-eic-third-party-designee-form-9000.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyFilingStatus, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax]",
+                        "mfj-40k-eitc-ctc.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyClaimedAsDependent, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax]",
+                        "mfj-deceased-spouse.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzAgeOrBlind, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions]",
+                        "mfs-35k-cod-eitc.json [/flowKnockoutMaPartYearOrNonresident, /flowKnockoutMaOtherFederalIncome, /flowKnockoutMaDependentsOrQualifyingPerson, /flowKnockoutMaAgeOrBlind, /flowKnockoutMaFilingStatus, /flowKnockoutMaItemizedDeductions, /flowKnockoutMaTaxTable, /flowKnockoutMaSurtax, /flowKnockoutMaEarnedIncomeCredit, /flowKnockoutMaUseTax, /flowKnockoutMaNoFullYearMcc, /flowKnockoutMaRetirementContribution, /flowKnockoutMaScheduleHcIdentifiers]",
+                        "npe-form-2441-without-cdcc.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyFilingStatus, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyW2NotNewYork, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax, /flowKnockoutNyUnderpayment, /flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod]",
+                        "qss_35K_1 dependent-signed.json [/flowKnockoutScheduleEicWithoutTy2026Template, /flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzAgeOrBlind, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions, /flowKnockoutAzSchedule1A, /flowKnockoutAzFilingStatus]",
+                        "single-10k-eitc-qcs-without-ssn.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyW2NotNewYork, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyClaimedAsDependent, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax]",
+                        "ticket-4893.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyFilingStatus, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax]",
+                        "ticket-6196.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzAgeOrBlind, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions]",
+                        "w2-with-box-14-value-set-to-0.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax, /flowKnockoutNyUnderpayment]"),
                 Set.copyOf(scheduleEicRefused),
                 "Schedule EIC scenarios that still refuse");
         // qss_35K_1 dependent-signed.json claims the EIC for a child who is another person's qualifying child
@@ -1111,7 +1162,10 @@ class PrintRefusingKnockoutsTest {
         // #93 slice 7 adds the Idaho stops. No packaged scenario is an Idaho resident, so 110 is unchanged.
         // #93 slice 11: nj-box-14.json is a New Jersey resident, and its New Jersey stops are true or unanswered.
         // It already refused before this slice (it has a Form 1095-A), so the count of scenarios that print stays 110.
-        assertEquals(110, printed, "scenarios that print");
+        // #93 slice 12: 25 New York resident scenarios that previously printed now refuse, because an IT-201 stop is
+        // true or an IT-201 question is unanswered. 110 minus 25 is 85. The in-scope full-year W-2 scenarios that
+        // answer those questions still print.
+        assertEquals(85, printed, "scenarios that print");
     }
 
     /**
@@ -1155,7 +1209,9 @@ class PrintRefusingKnockoutsTest {
         Map<String, FactTypeWithItem> facts = Ty2026PdfPackageTest.scenarioFile(
                 Ty2026PdfPackageTest.FAMILY, Ty2026PdfPackageTest.CTC_FILER_SSN, true);
         Ty2026PdfPackageTest.noEitc(facts);
-        return facts;
+        // hoh-cdcc.json lives in New York. Dependents and care benefits are outside IT-201, so the federal
+        // Schedule 3-A check is that return filed from California.
+        return Ty2026PdfPackageTest.filedFromCalifornia(facts);
     }
 
     /**
@@ -1580,15 +1636,15 @@ class PrintRefusingKnockoutsTest {
         assertEquals(
                 List.of(DIVIDEND_UNSUPPORTED_BOXES_KNOCKOUT), PrintRefusingKnockouts.refusingPaths(box14Graph));
 
-        // New York single. Box 14 $100 and box 15 the resident state. The state return is not computed, and New
-        // York has an income tax, so the print is not refused. Federal lines match the same return without box 14.
+        // California single. Box 14 $100 and box 15 the resident state. California has an income tax and no
+        // computed return, so the print is not refused. Federal lines match the same return without box 14.
         // The amount is not Schedule A line 5a.
         Map<String, FactTypeWithItem> nyWithout = commonDividendReturn(mapper);
         putJson(
                 nyWithout,
                 mapper,
                 "/filerResidenceAndIncomeState",
-                "{\"$type\":\"gov.irs.factgraph.persisters.EnumWrapper\",\"item\":{\"value\":[\"ny\"],\"enumOptionsPath\":\"/scopedStateOptions\"}}");
+                "{\"$type\":\"gov.irs.factgraph.persisters.EnumWrapper\",\"item\":{\"value\":[\"ca\"],\"enumOptionsPath\":\"/scopedStateOptions\"}}");
         Map<String, FactTypeWithItem> nyWith = new HashMap<>(nyWithout);
         putJson(nyWith, mapper, div + "/writableStateTaxWithheld", ScheduleATy2026PdfSmokeTest.dollar("100.00"));
         putJson(
@@ -1602,7 +1658,25 @@ class PrintRefusingKnockoutsTest {
         assertEquals(Boolean.FALSE, nyWithGraph.get("/stateReturnComputed").get());
         assertEquals(Boolean.FALSE, nyWithGraph.get("/dividendResidentStateHasNoIncomeTax").get());
         assertEquals(Boolean.FALSE, nyWithGraph.get(DIVIDEND_UNSUPPORTED_BOXES_KNOCKOUT).get());
-        assertEquals(List.of(), PrintRefusingKnockouts.refusingPaths(nyWithGraph), "NY box 14 prints");
+        assertEquals(List.of(), PrintRefusingKnockouts.refusingPaths(nyWithGraph), "CA box 14 prints");
+        // The same box 14 on a New York return now computes Form IT-201. Dividends are outside that slice, and box 14
+        // is allowed only while the state return is not computed, so both stops refuse the print.
+        Map<String, FactTypeWithItem> nyResident = new HashMap<>(nyWith);
+        putJson(
+                nyResident,
+                mapper,
+                "/filerResidenceAndIncomeState",
+                "{\"$type\":\"gov.irs.factgraph.persisters.EnumWrapper\",\"item\":{\"value\":[\"ny\"],\"enumOptionsPath\":\"/scopedStateOptions\"}}");
+        Graph nyResidentGraph = fgs.getGraph(nyResident);
+        assertEquals(Boolean.TRUE, nyResidentGraph.get("/stateReturnComputed").get());
+        // Box 14 is allowed only when the state return is not computed. New York now computes IT-201, so box 14 stops.
+        assertEquals(Boolean.TRUE, nyResidentGraph.get(DIVIDEND_UNSUPPORTED_BOXES_KNOCKOUT).get());
+        assertTrue(
+                PrintRefusingKnockouts.refusingPaths(nyResidentGraph).contains(DIVIDEND_UNSUPPORTED_BOXES_KNOCKOUT),
+                "1099-DIV box 14 stops a computed New York return");
+        assertTrue(
+                PrintRefusingKnockouts.refusingPaths(nyResidentGraph).contains("/flowKnockoutNyOtherFederalIncome"),
+                "IT-201 stops a dividend return");
         for (String line : List.of(
                 "/ordinaryDividends",
                 "/qualifiedDividends",

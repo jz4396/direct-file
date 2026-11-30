@@ -85,6 +85,7 @@ Subcategory: /flow/income/schedule-e
 /flow/income/schedule-e/schedule-e-estate-name
 /flow/income/schedule-e/schedule-e-estate-scope
 /flow/income/schedule-e/schedule-e-estate-interest-dividends
+/flow/income/schedule-e/schedule-e-estate-capital-gains
 /flow/income/schedule-e/schedule-e-estate-boxes
 /flow/income/schedule-e/schedule-e-estate-box12
 /flow/income/schedule-e/schedule-e-estate-other
@@ -163,6 +164,14 @@ Subcategory: /flow/your-taxes/estimated-taxes-paid
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-intro
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-y-n
 Subcategory: /flow/your-taxes/amount
+/flow/your-taxes/amount/ma-residency
+/flow/your-taxes/amount/ma-use-tax
+/flow/your-taxes/amount/ma-rent
+/flow/your-taxes/amount/ma-optional-rate
+/flow/your-taxes/amount/ma-mcc
+/flow/your-taxes/amount/ma-retirement
+/flow/your-taxes/amount/ma-insurer
+/flow/your-taxes/amount/ma-subscriber
 /flow/your-taxes/amount/tax-amount-intro
 /flow/your-taxes/amount/tax-amount-number
 /flow/your-taxes/amount/tax-amount-explanation

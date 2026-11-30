@@ -276,6 +276,30 @@ public final class PrintRefusingKnockouts {
             "/flowKnockoutNjUseTax",
             "/flowKnockoutNjUnderpaymentInterest",
             "/flowKnockoutNjCredits",
+            // #93 slice 12: New York stops. Each is complete false when the return is not an IT-201, and
+            // incomplete when the New York question is unanswered, so the PDF is not printed with the unmodeled
+            // line as zero. The tax base is federal AGI (line 19). Line 38 under $65,000 uses the tax table at
+            // the row midpoint. $65,000 or more uses the rate schedule. The 2026 rates are Tax Law section 601
+            // as amended by S.3009-C, Part B. The 2025 IT-201 is the interim template until the 2026 form is
+            // posted. IT-2 repeats, two W-2 records per page, so there is no stop for a third W-2.
+            "/flowKnockoutNyPartYearOrNonresident",
+            "/flowKnockoutNyFilingStatus",
+            "/flowKnockoutNyNycResident",
+            "/flowKnockoutNyYonkers",
+            "/flowKnockoutNyW2NotNewYork",
+            "/flowKnockoutNyOtherStateOrLocal",
+            "/flowKnockoutNyBox14",
+            "/flowKnockoutNyOtherFederalIncome",
+            "/flowKnockoutNyTips",
+            "/flowKnockoutNyDependents",
+            "/flowKnockoutNyClaimedAsDependent",
+            "/flowKnockoutNyItemizedDeductions",
+            "/flowKnockoutNyModifications",
+            "/flowKnockoutNySupplementalTax",
+            "/flowKnockoutNyEarnedIncomeCredit",
+            "/flowKnockoutNyCreditsAndPayments",
+            "/flowKnockoutNyUseTax",
+            "/flowKnockoutNyUnderpayment",
             // Form 2210 Part II box applies: Form 2210 (2026) draft, p. 1, "If box B, C, or D applies, you must figure
             // your penalty and file Form 2210." and "If box A or E applies (but not B, C, or D), file only page 1 of
             // Form 2210." There is no Form 2210 template, so the package would omit it and leave line 38 blank.

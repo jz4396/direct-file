@@ -90,6 +90,7 @@ Subcategory: /flow/income/schedule-e
 /flow/income/schedule-e/schedule-e-estate-name
 /flow/income/schedule-e/schedule-e-estate-scope
 /flow/income/schedule-e/schedule-e-estate-interest-dividends
+/flow/income/schedule-e/schedule-e-estate-capital-gains
 /flow/income/schedule-e/schedule-e-estate-boxes
 /flow/income/schedule-e/schedule-e-estate-box12
 /flow/income/schedule-e/schedule-e-estate-other
@@ -153,6 +154,18 @@ Subcategory: /flow/your-taxes/estimated-taxes-paid
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-intro
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-y-n
 Subcategory: /flow/your-taxes/amount
+/flow/your-taxes/amount/il-residency
+/flow/your-taxes/amount/il-w2-knockout
+/flow/your-taxes/amount/il-schedule-m
+/flow/your-taxes/amount/il-eitc
+/flow/your-taxes/amount/il-dependents-knockout
+/flow/your-taxes/amount/il-credits
+/flow/your-taxes/amount/il-use-tax
+/flow/your-taxes/amount/il-surcharge
+/flow/your-taxes/amount/il-pass-through
+/flow/your-taxes/amount/il-estimates
+/flow/your-taxes/amount/il-2210
+/flow/your-taxes/amount/il-schedule-g
 /flow/your-taxes/amount/est-tax-penalty-waiver
 /flow/your-taxes/amount/est-tax-penalty-annualized
 /flow/your-taxes/amount/est-tax-penalty-withholding-dates
