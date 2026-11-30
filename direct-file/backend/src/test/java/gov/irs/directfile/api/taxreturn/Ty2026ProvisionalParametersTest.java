@@ -27,7 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code provisional} on a fact that already has a final form or instruction cite is stale. Every source
  * needs {@code kind} ({@code final}, {@code draft}, {@code priorYear}, {@code statute}, or {@code revProc}).
  * An irs.gov {@code draft} source lives under {@code /pub/irs-dft/} and has a 64-hex sha256. An irs.gov
- * {@code priorYear} source lives under {@code /pub/irs-pdf/}. The success test prints the re-pin checklist.
+ * {@code priorYear} source lives under {@code /pub/irs-pdf/}. An irs.gov {@code final} pdf lives under
+ * {@code /pub/irs-pdf/} or {@code /pub/irs-drop/} and has a 64-hex sha256. The success test prints the re-pin
+ * checklist.
  *
  * <p>Mirrors df-client-app {@code src/fact-dictionary/yearConfig/provisional.ts}. A form or instruction cite
  * is {@code draft}, {@code priorYear}, or {@code final} when the title is a form, instructions, schedule, or
@@ -64,11 +66,12 @@ class Ty2026ProvisionalParametersTest {
                 "/ncStandardDeductionHoh",
                 "/form6251RateOffset",
                 "/socialSecurityBenefitsWkshtLine10",
-                "/netInvestmentIncomeThresholdForMfs",
-                "/seOptionalMethodMaximumIncome")) {
+                "/netInvestmentIncomeThresholdForMfs")) {
             assertTrue(lines.stream().anyMatch(line -> line.startsWith("- " + path + " (")), path);
         }
         assertTrue(lines.stream().anyMatch(line -> line.startsWith("- /MFSFilingThresholdAmount pendingReview")));
+        // Final Schedule SE plus the final SSA notice: not provisional.
+        assertFalse(text.contains("/seOptionalMethodMaximumIncome"));
         assertFalse(text.contains("/statusBasedDisabilityIncome"));
         assertFalse(find(root.get("parameters"), "/maxCtcAmount").has("provisional"));
     }
@@ -146,6 +149,24 @@ class Ty2026ProvisionalParametersTest {
         source.put("url", "https://www.irs.gov/pub/irs-dft/f6251--dft.pdf");
         assertEquals(
                 List.of("f6251-dft: priorYear irs.gov source is not under /pub/irs-pdf/"), irsSourceUrlFindings(root));
+    }
+
+    @Test
+    void finalIrsPdfUnderTheDraftPathFails() throws Exception {
+        JsonNode root = load();
+        ObjectNode source = (ObjectNode) root.get("sources").get("f1040sr");
+        source.put("url", "https://www.irs.gov/pub/irs-dft/f1040sr--dft.pdf");
+        assertEquals(
+                List.of("f1040sr: final irs.gov pdf source is not under /pub/irs-pdf/ or /pub/irs-drop/"),
+                irsSourceUrlFindings(root));
+    }
+
+    @Test
+    void finalIrsPdfWithoutAHashFails() throws Exception {
+        JsonNode root = load();
+        ((ObjectNode) root.get("sources").get("f1040sr")).remove("sha256");
+        assertEquals(
+                List.of("f1040sr: final irs.gov pdf source needs a 64-hex sha256"), irsSourceUrlFindings(root));
     }
 
     private JsonNode load() throws Exception {
@@ -262,14 +283,17 @@ class Ty2026ProvisionalParametersTest {
 
     /**
      * irs.gov draft sources are under {@code /pub/irs-dft/} with a 64-hex sha256. irs.gov prior-year sources are
-     * under {@code /pub/irs-pdf/}. {@code www.irs.gov} counts as irs.gov. Other hosts are not checked.
+     * under {@code /pub/irs-pdf/}. An irs.gov final pdf is under {@code /pub/irs-pdf/} or {@code /pub/irs-drop/}
+     * and has a 64-hex sha256. {@code www.irs.gov} counts as irs.gov. Other hosts, and a final source that is not a
+     * pdf, are not checked.
      */
     private static List<String> irsSourceUrlFindings(JsonNode root) {
         List<String> errors = new ArrayList<>();
         root.get("sources").fieldNames().forEachRemaining(id -> {
             JsonNode source = root.get("sources").get(id);
             String kind = kindOf(source);
-            if (!"draft".equals(kind) && !"priorYear".equals(kind)) {
+            boolean finalPdf = "final".equals(kind) && "pdf".equals(source.path("medium").asText());
+            if (!"draft".equals(kind) && !"priorYear".equals(kind) && !finalPdf) {
                 return;
             }
             URI uri;
@@ -287,17 +311,29 @@ class Ty2026ProvisionalParametersTest {
                 if (!path.startsWith("/pub/irs-dft/")) {
                     errors.add(id + ": draft irs.gov source is not under /pub/irs-dft/");
                 }
-                String hash = source.hasNonNull("sha256") && source.get("sha256").isTextual()
-                        ? source.get("sha256").asText()
-                        : "";
-                if (!SHA256_HEX.matcher(hash).matches()) {
+                if (!SHA256_HEX.matcher(sha256Of(source)).matches()) {
                     errors.add(id + ": draft irs.gov source needs a 64-hex sha256");
                 }
-            } else if (!path.startsWith("/pub/irs-pdf/")) {
-                errors.add(id + ": priorYear irs.gov source is not under /pub/irs-pdf/");
+            } else if ("priorYear".equals(kind)) {
+                if (!path.startsWith("/pub/irs-pdf/")) {
+                    errors.add(id + ": priorYear irs.gov source is not under /pub/irs-pdf/");
+                }
+            } else if (finalPdf) {
+                if (!path.startsWith("/pub/irs-pdf/") && !path.startsWith("/pub/irs-drop/")) {
+                    errors.add(id + ": final irs.gov pdf source is not under /pub/irs-pdf/ or /pub/irs-drop/");
+                }
+                if (!SHA256_HEX.matcher(sha256Of(source)).matches()) {
+                    errors.add(id + ": final irs.gov pdf source needs a 64-hex sha256");
+                }
             }
         });
         return errors;
+    }
+
+    private static String sha256Of(JsonNode source) {
+        return source.hasNonNull("sha256") && source.get("sha256").isTextual()
+                ? source.get("sha256").asText()
+                : "";
     }
 
     /** irs.gov and its subdomains. The shipped sources use www.irs.gov. */
