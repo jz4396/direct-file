@@ -2243,15 +2243,24 @@
     </Fact>
 
     <Fact path="/flowKnockoutStateTaxWithheld">
-      <Name>Flow Knockout State Tax Withheld</Name>
-      <Description>Used when the amount entered in box 17 of 1099-INT is greater than zero</Description>
+      <Name>Knockout: 1099-INT box 17 state tax withheld is not the supported path</Name>
+      <Description>Count of /interestReports/*/stateTaxWithheldUnsupported is greater than zero. Used when box 17 of
+        Form 1099-INT is greater than zero and /interestReports/*/stateTaxWithheldIsSupported is not true. Form
+        1099-INT (Rev. January 2024), https://www.irs.gov/pub/irs-dft/f1099int--dft.pdf, PDF p. 7, Instructions for
+        Recipient (continued): "Boxes 15–17. State tax withheld reporting boxes." An amount greater than $0 is allowed
+        only when a state return computed here (`/stateReturnComputed`) is complete false, the resident state is not
+        one with a W-2 box 17 stop (dividends /dividendResidentStateHasNoIncomeTax is complete false), and box 15 is
+        the resident state. A state return computed here (`/stateReturnComputed`), a no-income-tax resident, a blank
+        box 15, or a different box 15 state stops. $0 or a blank box 17 does not. The amount is not added to a federal
+        line. The filer includes it in scheduleA /scheduleAWritableStateLocalIncomeOrSalesTax.
+        /flowKnockoutWithholdingUnsupportedState (box 15 is differentState) is unchanged.</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
       <Derived>
         <GreaterThan>
           <Left>
             <Count>
-              <Dependency path="/interestReports/*/hasStateTaxWithheld" />
+              <Dependency path="/interestReports/*/stateTaxWithheldUnsupported" />
             </Count>
           </Left>
           <Right>
@@ -2275,6 +2284,83 @@
       </Derived>
     </Fact>
 
+    <Fact path="/interestReports/*/stateTaxWithheldIsSupported">
+      <Name>1099-INT box 17 is allowed on this form</Name>
+      <Description>True only when all three hold: stateReturn /stateReturnComputed is complete false; the resident
+        state is not one with a W-2 box 17 stop (dividends /dividendResidentStateHasNoIncomeTax is complete false);
+        and this form's box 15 state (/interestReports/*/state) is sameState, the resident state. Form 1099-INT
+        (Rev. January 2024), https://www.irs.gov/pub/irs-dft/f1099int--dft.pdf, PDF p. 7, Instructions for Recipient
+        (continued): "Boxes 15–17. State tax withheld reporting boxes." The amount is not added to a line. Complete
+        false when any condition fails, including a blank box 15 state. Incomplete only when a dependency the All has
+        not resolved is incomplete; the stop treats that as not supported.</Description>
+      <Derived>
+        <All>
+          <IsComplete>
+            <Dependency module="stateReturn" path="/stateReturnComputed" />
+          </IsComplete>
+          <Not>
+            <Dependency module="stateReturn" path="/stateReturnComputed" />
+          </Not>
+          <IsComplete>
+            <Dependency module="dividends" path="/dividendResidentStateHasNoIncomeTax" />
+          </IsComplete>
+          <Not>
+            <Dependency module="dividends" path="/dividendResidentStateHasNoIncomeTax" />
+          </Not>
+          <IsComplete>
+            <Dependency path="../writableState" />
+          </IsComplete>
+          <Equal>
+            <Left>
+              <Dependency path="../state" />
+            </Left>
+            <Right>
+              <Enum optionsPath="/incomeFormStateOptions">sameState</Enum>
+            </Right>
+          </Equal>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/interestReports/*/stateTaxWithheldUnsupported">
+      <Name>1099-INT box 17 stops this form</Name>
+      <Description>True when box 17 is greater than $0 and /interestReports/*/stateTaxWithheldIsSupported is not
+        true. That is a state return computed here (`/stateReturnComputed`), a resident of a state with a W-2 box 17
+        stop, a box 15 state other than the resident state, or a blank box 15 state. A blank box 15 with box 17
+        greater than $0 is true. Complete false when box 17 is $0 or blank, and when the supported path holds. One
+        boolean for this form. The interview knockout counts these into one boolean
+        (/flowKnockoutStateTaxWithheld).</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../hasStateTaxWithheld" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="../stateTaxWithheldIsSupported" />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
 
     <Fact path="/flowKnockoutWithholdingUnsupportedState">
       <Name>Flow Knockout Withholding Unsupported State</Name>

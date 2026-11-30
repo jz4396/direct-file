@@ -520,7 +520,7 @@ info:
   /info/income/interest/add-boxes-15-17-1099:
     body: >-
       Asegúrate de rellenar cualquier casilla que tenga información en el Formulario 1099-INT. Si una casilla está en
-      blanco, puedes saltarla.
+      blanco, puedes saltarla. La casilla 17 no se suma por ti.
   /info/income/other-income/social-security/1099-r:
     helpText:
       modals:
@@ -8099,6 +8099,15 @@ info:
             <strong>No</strong> necesitas presentar una declaración de impuestos federales para el {{/taxYear}}.
         - p: >-
             Presentar una declaración de impuestos estatales podría beneficiarte.
+  /info/knockout/forms-missing/1099-int-state-tax-withheld-ko:
+    alertText:
+      body:
+        - p: >-
+            El impuesto estatal retenido en la casilla 17 se permite cuando vives en un estado que tiene un impuesto
+            sobre el ingreso, esta herramienta no calcula la declaración de ese estado y la casilla 15 es ese estado.
+            Detiene esta declaración cuando esta herramienta calcula tu declaración estatal, cuando tu estado no tiene
+            impuesto sobre el ingreso, o cuando la casilla 15 es un estado distinto o está en blanco. Necesitarás otra
+            manera de presentar esta declaración.
   /info/knockout/generic-other-ways-to-file:
     alertText:
       body:
@@ -21047,7 +21056,7 @@ headings:
     Ingresa el porcentaje total de la distribución de la <strong>casilla 9a</strong>.
   /heading/you-and-your-family/about-you/breather-1099-misc-pfd: Gracias por dejarnos saber.
   /heading/knockout/forms-missing/1099-int-state-tax-withheld-ko: >-
-    Direct File aún no permite las retenciones estatales de ingresos de intereses.
+    Esta herramienta todavía no admite el impuesto estatal retenido en este Formulario 1099-INT.
   /heading/knockout/foreign-accounts-trusts: >-
     Direct File todavía no acepta el Formulario 8938, un fideicomiso extranjero (Formulario 3520) ni una declaración
     por separado de países extranjeros.

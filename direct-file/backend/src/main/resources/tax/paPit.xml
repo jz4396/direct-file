@@ -919,7 +919,8 @@
       <Description>#78: PA-40 IN (2025),
         https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf
         p. 21, LINE 13: "Enter your total PA tax withheld from Box 17 of your federal Form(s) W2." 1099-INT state
-        withholding knocks out (/flowKnockoutStateTaxWithheld); 1099-R/1099-MISC/W-2G knock out for PA. #80 part-year:
+        withholding knocks out (/flowKnockoutStateTaxWithheld; a computed state return;
+        /interestReports/*/stateTaxWithheldUnsupported); 1099-R/1099-MISC/W-2G knock out for PA. #80 part-year:
         box 17 of PA W-2s only (/formW2s/*/paWithholding); a FL W-2 with box 17 knocks out (/flowKnockoutPaPartYear).</Description>
       <Export downstreamFacts="true" />
       <Derived>
