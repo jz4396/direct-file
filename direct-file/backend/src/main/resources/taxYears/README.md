@@ -90,7 +90,9 @@ refused.
 It then:
 
 1. Rewrites that source's `url`, `sha256`, and `kind`. The title and `medium` stay as they are, so
-   a title can still say "draft" after `kind` is `final`.
+   a title can still say "draft" after `kind` is `final`. The helper keeps the title and the page
+   numbers. When the final drops the draft cover sheet, fix each cite's `page` by hand from the
+   helper's recheck list, and drop ", draft" from the title.
 2. Prints every parameter, and every `pendingReview` entry, that cites the source. Each cite is one
    line with the fact, file, page (or page range), and quote. Check those quotes against the final
    document. The helper does not edit quotes or values.

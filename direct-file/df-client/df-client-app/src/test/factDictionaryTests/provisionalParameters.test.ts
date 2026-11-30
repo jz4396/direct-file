@@ -15,6 +15,7 @@ import {
  * TY2026 parameters cited only through a draft or a prior-year form stay flagged until a final
  * form is pinned. Statute and Rev. Proc. cites alone count as final. An irs.gov draft lives under
  * /pub/irs-dft/ and has a 64-hex sha256. An irs.gov prior-year source lives under /pub/irs-pdf/.
+ * An irs.gov final pdf lives under /pub/irs-pdf/ or /pub/irs-drop/ and has a 64-hex sha256.
  * Mirrors Ty2026ProvisionalParametersTest.
  */
 const config = loadTaxYearConfig(loadTaxYearRegistry().currentTaxYear);
@@ -28,11 +29,12 @@ function isIrsHost(host: string): boolean {
   return lower === `irs.gov` || lower.endsWith(`.irs.gov`);
 }
 
-/** Publication-path failures for irs.gov draft and priorYear sources, in source order. */
+/** Publication-path failures for irs.gov draft, priorYear, and final pdf sources, in source order. */
 function irsSourceUrlFindings(yearConfig: TaxYearConfig): string[] {
   const findings: string[] = [];
   for (const [id, source] of Object.entries(yearConfig.sources)) {
-    if (source.kind !== `draft` && source.kind !== `priorYear`) {
+    const finalPdf = source.kind === `final` && source.medium === `pdf`;
+    if (source.kind !== `draft` && source.kind !== `priorYear` && !finalPdf) {
       continue;
     }
     let url: URL;
@@ -51,8 +53,17 @@ function irsSourceUrlFindings(yearConfig: TaxYearConfig): string[] {
       if (!SHA256_HEX.test(source.sha256 ?? ``)) {
         findings.push(`${id}: draft irs.gov source needs a 64-hex sha256`);
       }
-    } else if (!url.pathname.startsWith(`/pub/irs-pdf/`)) {
-      findings.push(`${id}: priorYear irs.gov source is not under /pub/irs-pdf/`);
+    } else if (source.kind === `priorYear`) {
+      if (!url.pathname.startsWith(`/pub/irs-pdf/`)) {
+        findings.push(`${id}: priorYear irs.gov source is not under /pub/irs-pdf/`);
+      }
+    } else if (finalPdf) {
+      if (!url.pathname.startsWith(`/pub/irs-pdf/`) && !url.pathname.startsWith(`/pub/irs-drop/`)) {
+        findings.push(`${id}: final irs.gov pdf source is not under /pub/irs-pdf/ or /pub/irs-drop/`);
+      }
+      if (!SHA256_HEX.test(source.sha256 ?? ``)) {
+        findings.push(`${id}: final irs.gov pdf source needs a 64-hex sha256`);
+      }
     }
   }
   return findings;
@@ -95,12 +106,12 @@ describe(`provisional TY2026 parameters`, () => {
       `/socialSecurityBenefitsWkshtLine10`,
       // The spec's examples did not name i8960-dft. The guard requires the flag.
       `/netInvestmentIncomeThresholdForMfs`,
-      // Draft Schedule SE plus the final SSA notice. The notice is not a form cite.
-      `/seOptionalMethodMaximumIncome`,
     ]) {
       expect(lines.some((line) => line.startsWith(`- ${path} (`)), path).toBe(true);
     }
     expect(lines.some((line) => line.startsWith(`- /MFSFilingThresholdAmount pendingReview`))).toBe(true);
+    // Final Schedule SE plus the final SSA notice: not provisional.
+    expect(lines.some((line) => line.includes(`/seOptionalMethodMaximumIncome`))).toBe(false);
     expect(lines.some((line) => line.includes(`/statusBasedDisabilityIncome`))).toBe(false);
     expect(fact(config, `/maxCtcAmount`).provisional).toBeUndefined();
   });
@@ -139,7 +150,7 @@ describe(`provisional TY2026 parameters`, () => {
     ]);
   });
 
-  it(`accepts irs.gov draft and priorYear publication urls on the shipped file`, () => {
+  it(`accepts irs.gov draft, priorYear, and final pdf publication urls on the shipped file`, () => {
     expect(irsSourceUrlFindings(config)).toEqual([]);
   });
 
@@ -161,5 +172,19 @@ describe(`provisional TY2026 parameters`, () => {
     source.kind = `priorYear`;
     source.url = `https://www.irs.gov/pub/irs-dft/f6251--dft.pdf`;
     expect(irsSourceUrlFindings(edited)).toEqual([`f6251-dft: priorYear irs.gov source is not under /pub/irs-pdf/`]);
+  });
+
+  it(`fails when a final irs.gov pdf is under /pub/irs-dft/`, () => {
+    const edited = clone(config);
+    edited.sources[`f1040sr`].url = `https://www.irs.gov/pub/irs-dft/f1040sr--dft.pdf`;
+    expect(irsSourceUrlFindings(edited)).toEqual([
+      `f1040sr: final irs.gov pdf source is not under /pub/irs-pdf/ or /pub/irs-drop/`,
+    ]);
+  });
+
+  it(`fails when a final irs.gov pdf has no sha256`, () => {
+    const edited = clone(config);
+    delete edited.sources[`f1040sr`].sha256;
+    expect(irsSourceUrlFindings(edited)).toEqual([`f1040sr: final irs.gov pdf source needs a 64-hex sha256`]);
   });
 });
