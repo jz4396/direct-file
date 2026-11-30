@@ -69,11 +69,11 @@
       "sha256": "a239506cedee787b4c164ac17fa43b2ad9a147e3c848cd935c54a692ee2cebce"
     },
     "f8880-2026-dft": {
-      "title": "Form 8880 (2026), draft",
-      "url": "https://www.irs.gov/pub/irs-dft/f8880--dft.pdf",
+      "title": "Form 8880 (2026)",
+      "url": "https://www.irs.gov/pub/irs-pdf/f8880.pdf",
       "medium": "pdf",
-      "kind": "draft",
-      "sha256": "97a6b5b3df449310dbfb1f9574edb06dd2009f1b04d86261bb1c88fc087c9e01"
+      "kind": "final",
+      "sha256": "a85be44f0743eb3c4df9cb7523b452553275fc6725e6cf9ad28b63c7354a4802"
     },
     "i1040gi-dft": {
       "title": "Instructions for Form 1040 (2026), draft",
@@ -118,11 +118,11 @@
       "sha256": "e0af7d344185a3dc0d50975261ab7cb3e7e0777d12c00cb2a91a83c61220cf40"
     },
     "f1040sb-dft": {
-      "title": "Schedule B (Form 1040) (2026), draft",
-      "url": "https://www.irs.gov/pub/irs-dft/f1040sb--dft.pdf",
+      "title": "Schedule B (Form 1040) (2026)",
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040sb.pdf",
       "medium": "pdf",
-      "kind": "draft",
-      "sha256": "aa6272f6b3b8a8c6a2aa6ef9d1069f1edb88fb9df4df60278d198da89cdfd93f"
+      "kind": "final",
+      "sha256": "f4b1827b12113dcdc2b5e14181b3c658fa5553a277dea02e5106000b592815af"
     },
     "i8615-dft": {
       "title": "Instructions for Form 8615 (2026), draft",
@@ -153,11 +153,11 @@
       "sha256": "7fdecfe193df435542bb452ba108bee011bef7032fda8abe972d6fbd5de233e7"
     },
     "i1040sr-dft": {
-      "title": "Instructions for Schedule R (Form 1040) (2026), draft",
-      "url": "https://www.irs.gov/pub/irs-dft/i1040sr--dft.pdf",
+      "title": "Instructions for Schedule R (Form 1040) (2026)",
+      "url": "https://www.irs.gov/pub/irs-pdf/i1040sr.pdf",
       "medium": "pdf",
-      "kind": "draft",
-      "sha256": "6f30613aacd956f145fea666527ad68bea5d5f8a87072270f9a17e14f41ae661"
+      "kind": "final",
+      "sha256": "8e3304b3f6c1ed669dee3fb6fa2841f09cbaf362531b1b0d1ee21340ec746fae"
     },
     "f1040sr": {
       "title": "Schedule R (Form 1040) (2026)",
@@ -167,25 +167,25 @@
       "sha256": "945275e6be3cc7353a3faf165ddd7ccb79e3c8a43abe6678d4c47f8207594cb5"
     },
     "f1040s8-dft": {
-      "title": "Schedule 8812 (Form 1040) (2026), draft",
-      "url": "https://www.irs.gov/pub/irs-dft/f1040s8--dft.pdf",
+      "title": "Schedule 8812 (Form 1040) (2026)",
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040s8.pdf",
       "medium": "pdf",
-      "kind": "draft",
-      "sha256": "0638b2863bdaeadfd3fccee12a9145bf92a442d8de156584c5602cc7e3881422"
+      "kind": "final",
+      "sha256": "05b96bd809b37cfd0c223ac0909d2d82645eb8bfd6244701189f40ab8a4ab45c"
     },
     "f1040sse-dft": {
-      "title": "Schedule SE (Form 1040) (2026), draft",
-      "url": "https://www.irs.gov/pub/irs-dft/f1040sse--dft.pdf",
+      "title": "Schedule SE (Form 1040) (2026)",
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040sse.pdf",
       "medium": "pdf",
-      "kind": "draft",
-      "sha256": "a59fa5dcf2f0a8a5a71c46aa3837e9e8e605eeecc0a666bcb784a368900d141c"
+      "kind": "final",
+      "sha256": "a42f5a19c0e84a966a49b5f4ca021d3f49c4fda2e087da0b00bf2003525f8655"
     },
     "i1040sse-dft": {
-      "title": "Instructions for Schedule SE (Form 1040) (2026), draft",
-      "url": "https://www.irs.gov/pub/irs-dft/i1040sse--dft.pdf",
+      "title": "Instructions for Schedule SE (Form 1040) (2026)",
+      "url": "https://www.irs.gov/pub/irs-pdf/i1040sse.pdf",
       "medium": "pdf",
-      "kind": "draft",
-      "sha256": "8c6b42b7d5852813bd03030c05afcd7d3126f3271a463ed007918165a0e388d3"
+      "kind": "final",
+      "sha256": "7054fa6c86d893018f69d15f461430a58a1ee3759e817de660ef6cdfe84dc2c0"
     },
     "pa-trc": {
       "title": "Tax Reform Code of 1971, section 302 (72 P.S. § 7302)",
@@ -2228,15 +2228,10 @@
         },
         {
           "source": "f8880-2026-dft",
-          "page": 2,
+          "page": 1,
           "quote": "Certain distributions received after 2023 and before the due date (including"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f8880-2026-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Form 8880",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/federalPovertyLineMagicNumberStartingNumber",
@@ -2462,7 +2457,7 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 14",
-          "page": 3,
+          "page": 2,
           "quote": "Maximum income for optional methods $7,560"
         },
         {
@@ -2477,12 +2472,7 @@
           "quote": "The earnings required for a quarter of coverage in 2026 is $1,890."
         }
       ],
-      "note": "Four 2026 quarters of coverage at $1,890. 1402(l)(2) is 150 percent of that lower limit ($11,340), the farm gross-income threshold, not line 14.",
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute), fr-2025-19763 (final).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      "note": "Four 2026 quarters of coverage at $1,890. 1402(l)(2) is 150 percent of that lower limit ($11,340), the farm gross-income threshold, not line 14."
     },
     {
       "fact": "/seNonfarmOptionalMethodNetProfitLimit",
@@ -2494,21 +2484,16 @@
         {
           "source": "f1040sse-dft",
           "section": "Part II",
-          "page": 3,
+          "page": 2,
           "quote": "your net nonfarm profits were less than $8,186 and also less than 72.189% of your gross nonfarm income"
         },
         {
           "source": "i1040sse-dft",
           "section": "Nonfarm Optional Method",
-          "page": 7,
+          "page": 6,
           "quote": "your net nonfarm profits were less than $8,186 and also less than 72.189% of your gross nonfarm income"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft), i1040sse-dft (draft).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040); final 2026 Instructions for Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/seNonfarmOptionalMethodGrossIncomeRatio",
@@ -2520,21 +2505,16 @@
         {
           "source": "f1040sse-dft",
           "section": "Part II",
-          "page": 3,
+          "page": 2,
           "quote": "your net nonfarm profits were less than $8,186 and also less than 72.189% of your gross nonfarm income"
         },
         {
           "source": "i1040sse-dft",
           "section": "Nonfarm Optional Method",
-          "page": 7,
+          "page": 6,
           "quote": "your net nonfarm profits were less than $8,186 and also less than 72.189% of your gross nonfarm income"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft), i1040sse-dft (draft).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040); final 2026 Instructions for Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/seNonfarmOptionalMethodTwoThirds",
@@ -2546,15 +2526,10 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 17",
-          "page": 3,
+          "page": 2,
           "quote": "Enter the smaller of: two-thirds (2/3) of gross nonfarm income (not less than zero) or the amount on line 16."
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/dividendForeignTaxElectionLimit",
@@ -2603,15 +2578,10 @@
         {
           "source": "f8880-2026-dft",
           "section": "Line 6",
-          "page": 2,
+          "page": 1,
           "quote": "In each column, enter the smaller of line 5 or $2,000"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f8880-2026-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Form 8880",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/saversMaxCreditAmountNotMFJ",
@@ -2623,7 +2593,7 @@
         {
           "source": "f8880-2026-dft",
           "section": "Purpose of Form",
-          "page": 3,
+          "page": 2,
           "quote": "The maximum amount of the credit is $1,000 ($2,000 if married filing jointly)."
         },
         {
@@ -2632,12 +2602,7 @@
           "url": "https://www.law.cornell.edu/uscode/text/26/25B",
           "quote": "if the adjusted gross income of the taxpayer is not over $30,000, 50 percent"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f8880-2026-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Form 8880",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/edcExemptionAmount",
@@ -2929,15 +2894,10 @@
         {
           "source": "f1040sb-dft",
           "section": "Part III",
-          "page": 2,
+          "page": 1,
           "quote": "You must complete this part if you (a) had over $1,500 of taxable interest or ordinary dividends"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sb-dft (draft).",
-        "repinFrom": "final 2026 Schedule B (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/cdccMaxAllowedCreditWithOneQP",
@@ -3083,16 +3043,11 @@
         {
           "source": "i1040sr-dft",
           "section": "Table 1",
-          "page": 7,
+          "page": 6,
           "quote": "Table 1. Income Limits. single, head of household, or qualifying surviving spouse $17,500 or more $5,000; married filing jointly and only one spouse is a qualifying individual $20,000 or more $5,000; married filing jointly and both spouses are qualifying individuals $25,000 or more $7,500; married filing separately and you lived apart from your spouse for all of 2026 $12,500 or more $3,750",
           "form": "table"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: i1040sr-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Instructions for Schedule R (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/edcMaxMfsAgiLimit",
@@ -3118,16 +3073,11 @@
         {
           "source": "i1040sr-dft",
           "section": "Table 1",
-          "page": 7,
+          "page": 6,
           "quote": "Table 1. Income Limits. single, head of household, or qualifying surviving spouse $17,500 or more $5,000; married filing jointly and only one spouse is a qualifying individual $20,000 or more $5,000; married filing jointly and both spouses are qualifying individuals $25,000 or more $7,500; married filing separately and you lived apart from your spouse for all of 2026 $12,500 or more $3,750",
           "form": "table"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: i1040sr-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Instructions for Schedule R (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/edcMaxMfjBothAgiLimit",
@@ -3153,16 +3103,11 @@
         {
           "source": "i1040sr-dft",
           "section": "Table 1",
-          "page": 7,
+          "page": 6,
           "quote": "Table 1. Income Limits. single, head of household, or qualifying surviving spouse $17,500 or more $5,000; married filing jointly and only one spouse is a qualifying individual $20,000 or more $5,000; married filing jointly and both spouses are qualifying individuals $25,000 or more $7,500; married filing separately and you lived apart from your spouse for all of 2026 $12,500 or more $3,750",
           "form": "table"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: i1040sr-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Instructions for Schedule R (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/edcMaxMfjOnlyOneAgiLimit",
@@ -3188,16 +3133,11 @@
         {
           "source": "i1040sr-dft",
           "section": "Table 1",
-          "page": 7,
+          "page": 6,
           "quote": "Table 1. Income Limits. single, head of household, or qualifying surviving spouse $17,500 or more $5,000; married filing jointly and only one spouse is a qualifying individual $20,000 or more $5,000; married filing jointly and both spouses are qualifying individuals $25,000 or more $7,500; married filing separately and you lived apart from your spouse for all of 2026 $12,500 or more $3,750",
           "form": "table"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: i1040sr-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Instructions for Schedule R (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/statusBasedDisabilityIncome",
@@ -3256,12 +3196,7 @@
           "url": "https://www.law.cornell.edu/uscode/text/26/24",
           "quote": "The amount of the credit allowable under subsection (a) shall be reduced (but not below zero) by $50 for each $1,000 (or fraction thereof) by which the taxpayer’s modified adjusted gross income exceeds the threshold amount."
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040s8-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule 8812 (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/regularMaximumActc",
@@ -3581,15 +3516,10 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 4a",
-          "page": 2,
+          "page": 1,
           "quote": "If line 3 is more than zero, multiply line 3 by 92.35% (0.9235). Otherwise, enter amount from line 3"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/primaryFilerSeLine5b",
@@ -3604,13 +3534,13 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 5b",
-          "page": 2,
+          "page": 1,
           "quote": "Multiply line 5a by 92.35% (0.9235). If less than $100, enter -0-."
         },
         {
           "source": "i1040sse-dft",
           "section": "Who Must File Schedule SE",
-          "page": 2,
+          "page": 1,
           "quote": "You had church employee income of $108.28 or more."
         },
         {
@@ -3631,12 +3561,7 @@
           "url": "https://www.law.cornell.edu/uscode/text/26/1402",
           "quote": "Paragraph (1) shall not apply to any amount allowable as a deduction under subsection (a)(12), and paragraph (1) shall be applied before determining the amount so allowable."
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft), i1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040); final 2026 Instructions for Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/secondaryFilerSeNetEarnings",
@@ -3652,15 +3577,10 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 4a",
-          "page": 2,
+          "page": 1,
           "quote": "If line 3 is more than zero, multiply line 3 by 92.35% (0.9235). Otherwise, enter amount from line 3"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/primaryFilerSeSocialSecurityTax",
@@ -3678,15 +3598,10 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 10",
-          "page": 2,
+          "page": 1,
           "quote": "Multiply the smaller of line 6 or line 9 by 12.4% (0.124)"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/secondaryFilerSeSocialSecurityTax",
@@ -3702,15 +3617,10 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 10",
-          "page": 2,
+          "page": 1,
           "quote": "Multiply the smaller of line 6 or line 9 by 12.4% (0.124)"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/primaryFilerSeMedicareTax",
@@ -3728,15 +3638,10 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 11",
-          "page": 2,
+          "page": 1,
           "quote": "Multiply line 6 by 2.9% (0.029)"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/secondaryFilerSeMedicareTax",
@@ -3752,15 +3657,10 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 11",
-          "page": 2,
+          "page": 1,
           "quote": "Multiply line 6 by 2.9% (0.029)"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/primaryFilerDeductibleSelfEmploymentTax",
@@ -3778,15 +3678,10 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 13",
-          "page": 2,
+          "page": 1,
           "quote": "Deduction for one-half of self-employment tax. Multiply line 12 by 50% (0.50)."
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/secondaryFilerDeductibleSelfEmploymentTax",
@@ -3802,15 +3697,10 @@
         {
           "source": "f1040sse-dft",
           "section": "Line 13",
-          "page": 2,
+          "page": 1,
           "quote": "Deduction for one-half of self-employment tax. Multiply line 12 by 50% (0.50)."
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040sse-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule SE (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/form8959Line7",
@@ -6391,772 +6281,772 @@
         "tracking": "#91"
       }
     },
-  {
-    "fact": "/njExemption",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:1000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 8,
-        "quote": "You can claim a $1,000 exemption for yourself and your spouse/CU partner (if filing a joint return) or your domestic partner.",
-        "section": "Line 6"
-      },
-      {
-        "source": "nj-1040-2025",
-        "page": 1,
-        "quote": "Regular x $1,000 =",
-        "section": "Line 6"
+    {
+      "fact": "/njExemption",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:1000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 8,
+          "quote": "You can claim a $1,000 exemption for yourself and your spouse/CU partner (if filing a joint return) or your domestic partner.",
+          "section": "Line 6"
+        },
+        {
+          "source": "nj-1040-2025",
+          "page": 1,
+          "quote": "Regular x $1,000 =",
+          "section": "Line 6"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear), nj-1040-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear), nj-1040-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSingleThreshold",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:10000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 5,
-        "quote": "Single. Married/CU partner, filing separate return. $10,000.",
-        "section": "Do You Have to File"
+    },
+    {
+      "fact": "/njSingleThreshold",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:10000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 5,
+          "quote": "Single. Married/CU partner, filing separate return. $10,000.",
+          "section": "Do You Have to File"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njMfjThreshold",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:20000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 5,
-        "quote": "Married/CU couple, filing joint return. Head of household. Qualifying widow(er)/surviving CU partner. $20,000.",
-        "section": "Do You Have to File"
+    },
+    {
+      "fact": "/njMfjThreshold",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:20000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 5,
+          "quote": "Married/CU couple, filing joint return. Head of household. Qualifying widow(er)/surviving CU partner. $20,000.",
+          "section": "Do You Have to File"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njTableLimit",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:100000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 33,
-        "quote": "If the income on line 42 is less than $100,000, use the Tax Table on page 54. Otherwise, calculate the tax by using the Tax Rate Schedules on page 63.",
-        "section": "Line 43"
+    },
+    {
+      "fact": "/njTableLimit",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:100000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 33,
+          "quote": "If the income on line 42 is less than $100,000, use the Tax Table on page 54. Otherwise, calculate the tax by using the Tax Rate Schedules on page 63.",
+          "section": "Line 43"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njTableHalfWidth",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:25"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 56,
-        "quote": "Each tax table row is at least the low amount but less than the high amount, and the rows are $50 wide. The cell is the tax at the midpoint, which is $25 above the start of the row.",
-        "section": "Tax Table"
+    },
+    {
+      "fact": "/njTableHalfWidth",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:25"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 56,
+          "quote": "Each tax table row is at least the low amount but less than the high amount, and the rows are $50 wide. The cell is the tax at the midpoint, which is $25 above the start of the row.",
+          "section": "Tax Table"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njRate14",
-    "file": "njPit.xml",
-    "values": [
-      "Rational:14/1000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "If Taxable Income (Line 42) is over $0 but not over $20,000, multiply line 42 by .014.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njRate14",
+      "file": "njPit.xml",
+      "values": [
+        "Rational:14/1000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "If Taxable Income (Line 42) is over $0 but not over $20,000, multiply line 42 by .014.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njRate175",
-    "file": "njPit.xml",
-    "values": [
-      "Rational:175/10000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Multiply line 42 by .0175.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njRate175",
+      "file": "njPit.xml",
+      "values": [
+        "Rational:175/10000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Multiply line 42 by .0175.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njRate245",
-    "file": "njPit.xml",
-    "values": [
-      "Rational:245/10000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Multiply line 42 by .0245.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njRate245",
+      "file": "njPit.xml",
+      "values": [
+        "Rational:245/10000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Multiply line 42 by .0245.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njRate35",
-    "file": "njPit.xml",
-    "values": [
-      "Rational:35/1000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Multiply line 42 by .035.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njRate35",
+      "file": "njPit.xml",
+      "values": [
+        "Rational:35/1000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Multiply line 42 by .035.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njRate5525",
-    "file": "njPit.xml",
-    "values": [
-      "Rational:5525/100000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Multiply line 42 by .05525.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njRate5525",
+      "file": "njPit.xml",
+      "values": [
+        "Rational:5525/100000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Multiply line 42 by .05525.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njRate637",
-    "file": "njPit.xml",
-    "values": [
-      "Rational:637/10000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Multiply line 42 by .0637.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njRate637",
+      "file": "njPit.xml",
+      "values": [
+        "Rational:637/10000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Multiply line 42 by .0637.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njRate897",
-    "file": "njPit.xml",
-    "values": [
-      "Rational:897/10000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Multiply line 42 by .0897.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njRate897",
+      "file": "njPit.xml",
+      "values": [
+        "Rational:897/10000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Multiply line 42 by .0897.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njRate1075",
-    "file": "njPit.xml",
-    "values": [
-      "Rational:1075/10000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Multiply line 42 by .1075.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njRate1075",
+      "file": "njPit.xml",
+      "values": [
+        "Rational:1075/10000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Multiply line 42 by .1075.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njLimit20",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:20000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "But not over $20,000. Multiply line 42 by .014 and subtract $0.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njLimit20",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:20000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "But not over $20,000. Multiply line 42 by .014 and subtract $0.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSingleLimit35",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:35000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Single. Table A. But not over $35,000.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSingleLimit35",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:35000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Single. Table A. But not over $35,000.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSingleLimit40",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:40000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Single. Table A. But not over $40,000.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSingleLimit40",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:40000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Single. Table A. But not over $40,000.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSingleLimit5525",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:75000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Single. Table A. But not over $75,000.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSingleLimit5525",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:75000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Single. Table A. But not over $75,000.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njLimit500",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:500000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "But not over $500,000.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njLimit500",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:500000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "But not over $500,000.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njLimit1000",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:1000000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "But not over $1,000,000.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njLimit1000",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:1000000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "But not over $1,000,000.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njMfjLimit175",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:50000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Table B. But not over $50,000.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njMfjLimit175",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:50000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Table B. But not over $50,000.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njMfjLimit245",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:70000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Table B. But not over $70,000.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njMfjLimit245",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:70000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Table B. But not over $70,000.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njMfjLimit35",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:80000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Table B. But not over $80,000.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njMfjLimit35",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:80000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Table B. But not over $80,000.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njMfjLimit5525",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:150000"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Table B. But not over $150,000.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njMfjLimit5525",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:150000"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Table B. But not over $150,000.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub70",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:70.00"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Subtract $70.00.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub70",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:70.00"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Subtract $70.00.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub420",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:420.00"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Table B. Subtract $420.00.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub420",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:420.00"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Table B. Subtract $420.00.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub68250",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:682.50"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Single. Table A. Subtract $682.50.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub68250",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:682.50"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Single. Table A. Subtract $682.50.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub149250",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:1492.50"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Single. Table A. Subtract $1,492.50.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub149250",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:1492.50"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Single. Table A. Subtract $1,492.50.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub212625",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:2126.25"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Single. Table A. Subtract $2,126.25.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub212625",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:2126.25"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Single. Table A. Subtract $2,126.25.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub1512625",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:15126.25"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Single. Table A. Subtract $15,126.25.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub1512625",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:15126.25"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Single. Table A. Subtract $15,126.25.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub3292625",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:32926.25"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Single. Table A. Subtract $32,926.25.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub3292625",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:32926.25"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Single. Table A. Subtract $32,926.25.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njTableSub1155",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:1155.00"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "The printed Table B subtraction for taxable income over $70,000 but not over $80,000 is $1,154.50. The tax table cell equals the schedule at the row midpoint using a subtraction of $1,155.00. That band is not used when line 42 is $100,000 or more.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njTableSub1155",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:1155.00"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "The printed Table B subtraction for taxable income over $70,000 but not over $80,000 is $1,154.50. The tax table cell equals the schedule at the row midpoint using a subtraction of $1,155.00. That band is not used when line 42 is $100,000 or more.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub2775",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:2775.00"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Table B. Subtract $2,775.00.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub2775",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:2775.00"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Table B. Subtract $2,775.00.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub404250",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:4042.50"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Table B. Subtract $4,042.50.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub404250",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:4042.50"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Table B. Subtract $4,042.50.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub1704250",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:17042.50"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Table B. Subtract $17,042.50.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub1704250",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:17042.50"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Table B. Subtract $17,042.50.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njSub3484250",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:34842.50"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 65,
-        "quote": "Married/CU couple, filing joint return. Table B. Subtract $34,842.50.",
-        "section": "Tax Rate Schedules"
+    },
+    {
+      "fact": "/njSub3484250",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:34842.50"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 65,
+          "quote": "Married/CU couple, filing joint return. Table B. Subtract $34,842.50.",
+          "section": "Tax Rate Schedules"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njUnderpaymentFloor",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:400"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 39,
-        "quote": "Your total tax is more than $400 (after subtracting withholdings and other credits).",
-        "section": "Line 52"
+    },
+    {
+      "fact": "/njUnderpaymentFloor",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:400"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 39,
+          "quote": "Your total tax is more than $400 (after subtracting withholdings and other credits).",
+          "section": "Line 52"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njUnderpaymentRate",
-    "file": "njPit.xml",
-    "values": [
-      "Rational:80/100"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 39,
-        "quote": "You did not pay (by withholdings or estimated payments) at least 80% of your tax liability during the year.",
-        "section": "Line 52"
+    },
+    {
+      "fact": "/njUnderpaymentRate",
+      "file": "njPit.xml",
+      "values": [
+        "Rational:80/100"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 39,
+          "quote": "You did not pay (by withholdings or estimated payments) at least 80% of your tax liability during the year.",
+          "section": "Line 52"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
-    }
-  },
-  {
-    "fact": "/njUiWageBase",
-    "file": "njPit.xml",
-    "values": [
-      "Dollar:43300"
-    ],
-    "cite": [
-      {
-        "source": "nj-1040-inst-2025",
-        "page": 44,
-        "quote": "The UI/WF/SWF maximum is $184.02. Dividing that maximum by the 0.425 percent rate gives a wage base of $43,300. Lines 59 through 61 are not calculated above that base.",
-        "section": "Lines 59-61"
+    },
+    {
+      "fact": "/njUiWageBase",
+      "file": "njPit.xml",
+      "values": [
+        "Dollar:43300"
+      ],
+      "cite": [
+        {
+          "source": "nj-1040-inst-2025",
+          "page": 44,
+          "quote": "The UI/WF/SWF maximum is $184.02. Dividing that maximum by the 0.425 percent rate gives a wage base of $43,300. Lines 59 through 61 are not calculated above that base.",
+          "section": "Lines 59-61"
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
+        "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
+        "tracking": "#91"
       }
-    ],
-    "provisional": {
-      "reason": "Every form or instruction cite is draft or priorYear: nj-1040-inst-2025 (priorYear).",
-      "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
-      "tracking": "#91"
     }
-  }
   ],
   "pendingReview": [
     {
