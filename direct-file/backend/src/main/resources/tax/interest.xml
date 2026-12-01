@@ -35,23 +35,18 @@
       </Derived>
     </Fact>
 
-    <Fact path="/interestIncome">
-      <Name>Interest income</Name>
-      <Description>Taxable interest income to report on line 2b of Form 1040. Form 1099-INT box 1, plus
-        Schedule K-1 (Form 1041) box 1, Schedule K-1 (Form 1065) box 5, and Schedule K-1 (Form 1120-S)
-        box 4. Schedule K-1 (Form 1041) (2025)
-        (https://www.irs.gov/pub/irs-pdf/f1041sk1.pdf, SHA-256 d8d7b6eacabdf145) page 2: "1. Interest income
-        — Form 1040 or 1040-SR, line 2b". Beneficiary's Instructions (2025)
-        (https://www.irs.gov/pub/irs-pdf/i1041sk1.pdf, SHA-256 516ed87ce8108a13) PDF p. 2, Box 1. 26 U.S.C.
-        61(a)(4); 662(a); 652(a); 662(b); 652(b). Partner's Instructions for Schedule K-1 (Form 1065)
-        (2025) (https://www.irs.gov/pub/irs-pdf/i1065sk1.pdf, SHA-256 659063e0aaa36e44), PDF p. 15, Box 5:
-        "Report interest income on Form 1040 or 1040-SR, line 2b." Shareholder's Instructions for Schedule
-        K-1 (Form 1120-S) (2025) (https://www.irs.gov/pub/irs-pdf/i1120ssk.pdf, SHA-256 fb6194da1d1f9e89),
-        PDF p. 7, Box 4: "Report interest income on Form 1040 or 1040-SR, line 2b." 26 U.S.C. 702(b);
-        1366(b). When Schedule B is required, line 2b is the sum of the
-        already-rounded Part I line 1 amounts (each 1099 and each K-1 box 1). Otherwise cents are kept until
-        the total is rounded. Form 1040 instr. (2025) https://www.irs.gov/pub/irs-pdf/i1040gi.pdf p. 23.</Description>
-      <Export downstreamFacts="true" mef="true" />
+    <Fact path="/interestIncomeBeforeNominee">
+      <Name>Interest income before the nominee subtraction</Name>
+      <Description>The Schedule B Part I line 1 subtotal, before "Nominee Distribution". Form 1099-INT box 1, plus
+        box 3, plus interest reported without a 1099-INT, plus Schedule K-1 (Form 1041) box 1, Schedule K-1
+        (Form 1065) box 5, and Schedule K-1 (Form 1120-S) box 4. 2026 draft Instructions for Schedule B (Form 1040)
+        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees:
+        "Under your last entry on line 1, put a subtotal of all interest listed on line 1." When Schedule B is
+        required, this is the sum of the already-rounded Part I amounts. Otherwise cents are kept until the total is
+        rounded. Form 1040 instr. (2025) https://www.irs.gov/pub/irs-pdf/i1040gi.pdf p. 23. Form 1040 line 2a is not
+        this amount.</Description>
+      <Export downstreamFacts="true" />
 
       <Derived>
         <Round>
@@ -88,6 +83,28 @@
             </Case>
           </Switch>
         </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/interestIncome">
+      <Name>Interest income</Name>
+      <Description>Taxable interest income to report on line 2b of Form 1040. /interestIncomeBeforeNominee minus the
+        whole-dollar nominee interest total (/totalNomineeInterestRounded). 2026 draft Instructions for Schedule B
+        (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees:
+        "Subtract this amount from the subtotal and enter the result on line 2." Line 2 and Form 1040 line 2b are
+        that net (box 1 minus nominee, plus the other already-supported interest). Form 1040 line 2a is unchanged.
+        When the nominee total is $0, line 2b is unchanged.</Description>
+      <Export downstreamFacts="true" mef="true" />
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dependency path="/interestIncomeBeforeNominee" />
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/totalNomineeInterestRounded" />
+          </Subtrahends>
+        </Subtract>
       </Derived>
     </Fact>
 
@@ -422,6 +439,20 @@
             </Not>
             <IsComplete>
               <Dependency path="../foreignTaxElectionRequirementsMet" />
+            </IsComplete>
+          </Any>
+          <Any>
+            <!-- A blank nominee amount is incomplete, not $0. An unanswered nominee question does not block. -->
+            <Not>
+              <IsComplete>
+                <Dependency path="../receivedAsNominee" />
+              </IsComplete>
+            </Not>
+            <Not>
+              <Dependency path="../receivedAsNominee" />
+            </Not>
+            <IsComplete>
+              <Dependency path="../writableNomineeInterest" />
             </IsComplete>
           </Any>
         </All>
@@ -1065,8 +1096,9 @@
     </Fact>
 
     <!--
-      #144: 1099-INT amounts that Schedule B Part I subtracts below the line 1 subtotal. This tool doesn't produce the
-      subtotal or the labeled subtraction, so each case stops the return instead of overstating Form 1040 line 2b.
+      #86: interest received as a nominee is reported on Schedule B line 1 in full, then subtracted as
+      "Nominee Distribution" before line 2. Accrued interest and U.S. savings bond interest previously reported
+      still stop (/flowKnockoutInterestScheduleBSubtraction).
     -->
     <Fact path="/interestReports/*/receivedAsNominee">
       <Name>1099-INT includes interest received as a nominee</Name>
@@ -1082,6 +1114,128 @@
       <Writable>
         <Boolean />
       </Writable>
+    </Fact>
+    <Fact path="/interestReports/*/writableNomineeInterest">
+      <Name>Interest received as a nominee (as entered)</Name>
+      <Description>The part of Form 1099-INT box 1 that actually belongs to someone else. Asked when
+        /interestReports/*/receivedAsNominee is yes. At least $0. A blank amount is incomplete, not $0. It cannot
+        exceed box 1 (/interestReports/*/nomineeInterestOverBox1).</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+    <Fact path="/interestReports/*/nomineeInterest">
+      <Name>Interest received as a nominee</Name>
+      <Description>2026 draft Instructions for Schedule B (Form 1040)
+        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees:
+        "show the total interest you received as a nominee." A portion of box 1 only. $0 when this form was not
+        received as a nominee. Incomplete when the answer is yes and the amount is blank, not $0.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../receivedAsNominee" />
+                </IsComplete>
+                <Dependency path="../receivedAsNominee" />
+              </All>
+            </When>
+            <Then>
+              <Dependency path="../writableNomineeInterest" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/interestReports/*/nomineeInterestOverBox1">
+      <Name>Nominee interest is larger than box 1</Name>
+      <Description>The nominee amount cannot exceed box 1. An amount equal to box 1 does not stop. Complete false when
+        the nominee amount or box 1 is not complete.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../1099Amount" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../nomineeInterest" />
+                </IsComplete>
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="../nomineeInterest" />
+                  </Left>
+                  <Right>
+                    <Dependency path="../1099Amount" />
+                  </Right>
+                </GreaterThan>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/interestReports/*/hasNomineeInterestAmount">
+      <Name>This form has a nominee interest amount</Name>
+      <Description>The nominee interest amount is more than $0. A yes with $0 is not an amount. A blank amount is not
+        an amount. Complete false when the amount is not complete.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../nomineeInterest" />
+                </IsComplete>
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="../nomineeInterest" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
     </Fact>
     <Fact path="/interestReports/*/paidAccruedInterest">
       <Name>1099-INT includes accrued interest paid to the seller of a bond</Name>
@@ -1115,16 +1269,12 @@
     </Fact>
     <Fact path="/interestReports/*/askPaidAccruedInterest">
       <Name>Ask the accrued interest question</Name>
-      <Description>Flow only: asked after a No to /interestReports/*/receivedAsNominee. A Yes already stops the return.</Description>
+      <Description>Flow only: asked after /interestReports/*/receivedAsNominee is answered, including a Yes. A nominee
+        amount on a form that also has accrued interest still stops the return.</Description>
       <Derived>
-        <All>
-          <IsComplete>
-            <Dependency path="../receivedAsNominee" />
-          </IsComplete>
-          <Not>
-            <Dependency path="../receivedAsNominee" />
-          </Not>
-        </All>
+        <IsComplete>
+          <Dependency path="../receivedAsNominee" />
+        </IsComplete>
       </Derived>
     </Fact>
     <Fact path="/interestReports/*/askSavingsBondInterestPreviouslyReported">
@@ -1161,17 +1311,15 @@
       </Writable>
     </Fact>
     <Fact path="/interestReports/*/hasScheduleBSubtraction">
-      <Name>1099-INT needs a Schedule B Part I subtraction</Name>
-      <Description>Yes to /interestReports/*/receivedAsNominee, /interestReports/*/paidAccruedInterest or
-        /interestReports/*/savingsBondInterestPreviouslyReported. An unanswered question is not a yes.</Description>
+      <Name>1099-INT needs a Schedule B Part I subtraction this tool does not compute</Name>
+      <Description>True for accrued interest, U.S. savings bond interest previously reported, or a nominee amount this
+        tool does not subtract: nominee interest greater than box 1, box 3 greater than $0 on a nominee form, a nominee
+        amount on a form that also has accrued interest or savings-bond interest previously reported, a nominee amount
+        on a computed state return, or a nominee amount when the subtotal and Nominee Distribution rows do not fit on
+        line 1. A supported nominee amount is false here. An unanswered question is not a yes. A blank nominee amount
+        is not an amount.</Description>
       <Derived>
         <Any>
-          <All>
-            <IsComplete>
-              <Dependency path="../receivedAsNominee" />
-            </IsComplete>
-            <Dependency path="../receivedAsNominee" />
-          </All>
           <All>
             <IsComplete>
               <Dependency path="../paidAccruedInterest" />
@@ -1184,16 +1332,39 @@
             </IsComplete>
             <Dependency path="../savingsBondInterestPreviouslyReported" />
           </All>
+          <Dependency path="../nomineeInterestOverBox1" />
+          <All>
+            <IsComplete>
+              <Dependency path="../receivedAsNominee" />
+            </IsComplete>
+            <Dependency path="../receivedAsNominee" />
+            <Dependency path="../hasInterestOnGovernmentBonds" />
+          </All>
+          <All>
+            <Dependency path="../hasNomineeInterestAmount" />
+            <IsComplete>
+              <Dependency module="stateReturn" path="/stateReturnComputed" />
+            </IsComplete>
+            <Dependency module="stateReturn" path="/stateReturnComputed" />
+          </All>
+          <All>
+            <Dependency path="../hasNomineeInterestAmount" />
+            <Dependency path="/scheduleBPartINomineeRowsDoNotFit" />
+          </All>
         </Any>
       </Derived>
     </Fact>
     <Fact path="/flowKnockoutInterestScheduleBSubtraction">
       <Name>Knockout: 1099-INT interest that Schedule B Part I subtracts</Name>
-      <Description>#144: any 1099-INT with /interestReports/*/hasScheduleBSubtraction (nominee interest, accrued
-        interest paid to a seller, or U.S. savings bond interest previously reported or accrued before the bond was
-        received). Each is reported in full on Schedule B line 1 and subtracted below a subtotal before line 2; this
-        tool puts the full box 1 and box 3 amounts on Form 1040 line 2b and doesn't produce the subtraction, so the
-        return stops. Cites on the three questions.</Description>
+      <Description>A supported nominee amount is subtracted on Schedule B line 1 and Form 1040 line 2b, so it is false
+        here. The return still stops for accrued interest paid to a seller, U.S. savings bond interest previously
+        reported, a nominee amount greater than box 1, box 3 greater than $0 on a nominee form, a nominee amount
+        together with accrued interest or savings-bond interest previously reported, any nominee amount on a computed
+        state return (stateReturn /stateReturnComputed; those modules read the federal interest amounts), or when the
+        subtotal and Nominee Distribution rows do not fit on line 1. 2026 draft Instructions for Schedule B (Form 1040)
+        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees, and
+        PDF p. 3 (printed p. 2), Accrued interest. Keep this path. BlockSubmissionOnTrue stays.</Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
       <Derived>
@@ -1439,9 +1610,10 @@
         account; or (c) received a distribution from, or were a grantor of, or a
         transferor to, a foreign trust." The
         other listed triggers (seller-financed mortgage interest, accrued
-        interest, OID or bond premium adjustments, Form
-        8815 exclusion, and 1099-INT nominee interest) are not reported in
-        this return. Ordinary dividends received as a nominee are reported (2026 draft Instructions for Schedule B
+        interest, OID or bond premium adjustments, and Form
+        8815 exclusion) are not reported in
+        this return. 1099-INT interest received as a nominee is reported
+        (/requiresScheduleBForNomineeInterest) even when line 2 is not over $1,500. Ordinary dividends received as a nominee are reported (2026 draft Instructions for Schedule B
         (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
         94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), General
         Instructions: "You received interest or ordinary dividends as a nominee.") and require Schedule B through
@@ -1451,6 +1623,7 @@
         <Any>
           <Dependency path="/requiresScheduleBForInterest" />
           <Dependency path="/requiresScheduleBForOrdinaryDividends" />
+          <Dependency path="/requiresScheduleBForNomineeInterest" />
           <Dependency module="dividends" path="/requiresScheduleBForNomineeDividends" />
           <Dependency module="income" path="/hasForeignAccountsOrTrusts" />
         </Any>
@@ -3133,12 +3306,237 @@
       </Derived>
     </Fact>
 
+    <Fact path="/totalNomineeInterest">
+      <Name>Total interest received as a nominee</Name>
+      <Description>Sum of /interestReports/*/nomineeInterest. 2026 draft Instructions for Schedule B (Form 1040)
+        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees:
+        "show the total interest you received as a nominee. Subtract this amount from the subtotal and enter the
+        result on line 2." A portion of box 1 only. Incomplete when a yes has a blank amount. $0 when no form is
+        entered.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/interestReports" />
+              </IsComplete>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/interestReports/*/nomineeInterest" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/totalNomineeInterestRounded">
+      <Name>Nominee interest, whole dollars</Name>
+      <Description>The Nominee Distribution amount subtracted from the Schedule B line 1 subtotal and from Form 1040
+        line 2b. Whole dollars, the same rounding as the payer rows. Form 1040 instr. (2025)
+        https://www.irs.gov/pub/irs-pdf/i1040gi.pdf p. 23, Rounding Off to Whole Dollars. Incomplete when a nominee
+        amount is blank, so line 2b is not computed as if that blank were $0.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Round>
+          <Dependency path="/totalNomineeInterest" />
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartINomineeAmount">
+      <Name>Schedule B Nominee Distribution amount</Name>
+      <Description>The nominee interest total shown below the line 1 subtotal. Negative so the printed amount is in
+        parentheses. 2026 draft Instructions for Schedule B (Form 1040)
+        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dollar>0</Dollar>
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/totalNomineeInterestRounded" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/requiresScheduleBForNomineeInterest">
+      <Name>Schedule B required because of nominee interest</Name>
+      <Description>2026 draft Instructions for Schedule B (Form 1040)
+        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), General
+        Instructions: "You received interest or ordinary dividends as a nominee." True when the whole-dollar nominee
+        interest total is more than $0, even if line 2 is not over $1,500. A yes with $0 does not require Schedule B.
+        A blank amount does not require the rows.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/totalNomineeInterestRounded" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <Dependency path="/totalNomineeInterestRounded" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartIEntryCount">
+      <Name>Schedule B Part I line 1 entry count</Name>
+      <Description>How many line 1 payer rows are filled: Form 1099-INT, then Schedule K-1 (Form 1041) box 1, then
+        partnership and S corporation interest. Each count is 0 while its collection is incomplete.</Description>
+      <Derived>
+        <Add>
+          <Dependency path="/scheduleBInterestReportCount" />
+          <Dependency module="scheduleE" path="/scheduleBEstateBox1Count" />
+          <Dependency module="scheduleE" path="/scheduleBK1InterestCount" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartIShowsNomineeRows">
+      <Name>Schedule B prints the interest nominee subtotal rows</Name>
+      <Description>The whole-dollar nominee interest total is more than $0, so line 1 prints a subtotal row and a
+        Nominee Distribution row. 2026 draft Instructions for Schedule B (Form 1040)
+        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees.
+        Complete false when the nominee total is not complete.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/totalNomineeInterestRounded" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <Dependency path="/totalNomineeInterestRounded" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartINomineeRowsDoNotFit">
+      <Name>The nominee rows do not fit on Schedule B line 1</Name>
+      <Description>Line 1 of Schedule B (Form 1040) (2026) has 14 rows. The PDF field tooltip on f1_04[0] is
+        "1. Amount. Line 1 of 14." Line 5 has 15 (f1_35[0], "5. Amount. Line 1 of 15."). The subtotal and Nominee
+        Distribution need two rows after the payers, so they do not fit when the entry count is greater than 12.
+        /scheduleBPartIINomineeRowsDoNotFit uses greater than 13 because line 5 has 15 rows. 2026 draft Instructions
+        for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1): "If you still need
+        more space, attach separate statements using the same format as lines 1 and 5, but show your totals on
+        Schedule B." This tool stops instead of attaching a statement. Complete false when the nominee rows are not
+        printed.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+          <Dependency path="/scheduleBPartIShowsNomineeRows" />
+          <GreaterThan>
+            <Left>
+              <Dependency path="/scheduleBPartIEntryCount" />
+            </Left>
+            <Right>
+              <Int>12</Int>
+            </Right>
+          </GreaterThan>
+        </All>
+      </Derived>
+    </Fact>
+
     <Fact path="/scheduleBPartIRow0Payer">
       <Name>Schedule B Part I line 1 payer 1</Name>
       <Description>Schedule B (Form 1040) Part I line 1. Form 1099-INT rows are listed first, then each estate or trust with Schedule K-1 (Form 1041) box 1 greater than zero. Beneficiary's Instructions for Schedule K-1 (Form 1041) (2025) (https://www.irs.gov/pub/irs-pdf/i1041sk1.pdf, SHA-256 516ed87ce8108a13) PDF p. 2, Box 1: interest is reported on Schedule B Part I line 1 if applicable. The K-1 payer is the estate or trust name. The amount is the whole-dollar taxable interest or rounded box 1. 26 U.S.C. 61(a)(4); 662(b); 652(b). A row past the 14 printed lines is in the line 2 total and is not printed. After those rows, each partnership or S corporation with Form 1065 box 5 or Form 1120-S box 4 greater than zero. Partner's Instructions for Schedule K-1 (Form 1065) (2025), PDF p. 15, Box 5, and Shareholder's Instructions for Schedule K-1 (Form 1120-S) (2025), PDF p. 7, Box 4, report that interest on Form 1040 line 2b. The payer is the partnership or S corporation. The amount is the whole-dollar box. 26 U.S.C. 702(b); 1366(b).</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -3216,6 +3614,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -3289,6 +3726,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -3391,6 +3867,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -3489,6 +4004,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -3616,6 +4170,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -3739,6 +4332,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -3891,6 +4523,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -4039,6 +4710,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -4216,6 +4926,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -4389,6 +5138,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -4591,6 +5379,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -4789,6 +5616,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -5016,6 +5882,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -5239,6 +6144,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -5491,6 +6435,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -5739,6 +6722,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -6016,6 +7038,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -6289,6 +7350,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -6591,6 +7691,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -6889,6 +8028,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -7216,6 +8394,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -7539,6 +8756,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -7891,6 +9147,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -8239,6 +9534,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -8616,6 +9950,45 @@
         <Switch>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -8989,6 +10362,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Nominee Distribution</String>
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>
@@ -9389,6 +10801,45 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
           <Case>
             <When>
               <GreaterThan>

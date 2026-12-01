@@ -544,6 +544,12 @@ export const InterestIncomeSubcategory = (
             <Boolean path='/interestReports/*/receivedAsNominee' />
             <SaveAndOrContinueButton />
           </Screen>
+          <Screen route='1099-int-nominee-amount' condition='/interestReports/*/receivedAsNominee'>
+            <Heading i18nKey='/heading/income/interest/nominee-amount' batches={[`schedule-b-0`]} />
+            <InfoDisplay i18nKey='/info/income/interest/nominee-amount' />
+            <Dollar path='/interestReports/*/writableNomineeInterest' />
+            <SaveAndOrContinueButton />
+          </Screen>
           <Screen route='1099-int-accrued-interest' condition='/interestReports/*/askPaidAccruedInterest'>
             <Heading i18nKey='/heading/income/interest/accrued-interest' batches={[`schedule-b-0`]} />
             <InfoDisplay i18nKey='/info/income/interest/accrued-interest' />

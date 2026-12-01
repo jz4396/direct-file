@@ -12,12 +12,17 @@ import gov.irs.directfile.models.FactEvaluationResult;
  * PDF p. 3 (printed p. 2), Line 5, Nominees.
  *
  * <p>The amount column has no dollar sign and no thousands separator ({@code 3000.00}). A negative amount is the
- * subtraction, printed in parentheses ({@code (1000.00)}) so it matches that column. Part I amounts are unchanged.
+ * subtraction, printed in parentheses ({@code (1000.00)}) so it matches that column. Part I line 1 uses the same
+ * parentheses for "Nominee Distribution".
  */
 class Irs1040SbPdfForm extends PdfForm {
-    /** Part II line 5 amount fields, f1_35[0] through f1_63[0], odd only. Line 6 is f1_64[0]. */
-    private static final Pattern PART_II_AMOUNT =
-            Pattern.compile("(?:^|\\.)f1_(?:35|37|39|41|43|45|47|49|51|53|55|57|59|61|63)\\[0\\]$");
+    /**
+     * Part I line 1 amount fields, f1_04[0] through f1_30[0], even only, and Part II line 5 amount fields,
+     * f1_35[0] through f1_63[0], odd only. Line 2 is f1_31[0]. Line 6 is f1_64[0].
+     */
+    private static final Pattern LINE_AMOUNT =
+            Pattern.compile(
+                    "(?:^|\\.)f1_(?:04|06|08|10|12|14|16|18|20|22|24|26|28|30|35|37|39|41|43|45|47|49|51|53|55|57|59|61|63)\\[0\\]$");
 
     Irs1040SbPdfForm() {
         super("IRS1040SB");
@@ -34,7 +39,7 @@ class Irs1040SbPdfForm extends PdfForm {
         final Object value = super.evaluateToken(token, fieldValue, pdfFieldName, facts, language, collectionItemId);
         if (value instanceof String text
                 && text.startsWith("-")
-                && PART_II_AMOUNT.matcher(pdfFieldName).find()) {
+                && LINE_AMOUNT.matcher(pdfFieldName).find()) {
             return "(" + text.substring(1) + ")";
         }
         return value;
