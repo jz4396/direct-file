@@ -2502,6 +2502,8 @@ headings:
   /heading/credits-and-deductions/credits/ptc-income-based-sep: >-
     Did you enroll in any of your Marketplace plans during a special enrollment period based on your expected household
     income?
+  /heading/credits-and-deductions/credits/ptc-se-health-insurance: >-
+    Are you claiming the self-employed health insurance deduction (Schedule 1 (Form 1040), line 17) on this return?
   /heading/credits-and-deductions/credits/ptc-not-qualified-has-aptc:
     You don’t qualify for the Premium Tax Credit (PTC) this year, so you’ll need to repay the advance payments of PTC.
   /heading/credits-and-deductions/credits/cdcc/cdcc-qualified-people:
@@ -10801,12 +10803,15 @@ info:
       - p:
           Your household income is less than 100% of the federal poverty line for your tax family size. Direct File
           doesn’t support figuring the Premium Tax Credit in this situation yet.
+  /info/credits-and-deductions/credits/ptc-se-health-insurance:
+    body:
+      - p:
+          Direct File doesn’t figure this deduction. If you plan to claim it, you’ll need another way to file.
   /info/credits-and-deductions/credits/ptc-self-employed-ko:
     body:
       - p:
-          You have self-employment income and Marketplace coverage. You may be able to deduct some of your premiums as
-          self-employed health insurance, which changes your Premium Tax Credit. Direct File doesn’t support this
-          situation yet.
+          You said you are claiming the self-employed health insurance deduction. That deduction and the Premium Tax
+          Credit depend on each other, and Direct File doesn’t support this situation yet.
   /info/credits-and-deductions/credits/why-i-dont-qualify:
     body:
       - p: <strong>Why don’t I qualify?</strong>
@@ -19981,6 +19986,10 @@ fields:
     boolean:
       "yes": Yes
       "no": "No"
+  /writablePtcClaimingSelfEmployedHealthInsuranceDeduction:
+    boolean:
+      "yes": Yes
+      "no": "No"
   /cdccCareProviders:
     controls:
       add: Add care provider
@@ -24105,6 +24114,8 @@ dataviews:
     /writableWantsToUseAltCalculations: Do you want to use the alternative calculation?
     /writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod:
       Enrolled during an income-based special enrollment period?
+    /writablePtcClaimingSelfEmployedHealthInsuranceDeduction:
+      Are you claiming the self-employed health insurance deduction?
     /receivedImproperClaims: >-
       Since 2015, has the IRS denied or reduced the amount of any of these credits that you took for any reason other
       than a math error: Child Tax Credit, Additional Child Tax Credit, Credit for Other Dependents?
