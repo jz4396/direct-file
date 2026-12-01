@@ -59,7 +59,9 @@
   lines 2b, 3b, and 3a, and Schedule B when required. They are not line 33. Box 12 code A (adjustment for
   minimum tax purposes) is Form 6251 line 2j. 26 U.S.C. 59(c). Codes B through I on box 12 stop the return.
   Box 12 code J (exclusion items, 2026 Form 8801) is not a stop and is not line 2j. Boxes 3, 4a, 4b, 4c, 9
-  through 11, 13, and 14, including box 14 code I (section 199A) and code H (Form 8960), are blank or zero.
+  through 11, 13, and 14 other than box 14 code I are blank or zero. Box 14 code H (Form 8960) still stops.
+  A supported box 14 code I statement whose QBI equals box 6 is Form 8995 line 1. Column (c) is that QBI.
+  There is no self-employment reduction (26 U.S.C. 1402(a)).
   No basis limit, no amount not at risk, and no passive
   deduction or loss. Part IV (REMIC, Schedule Q (Form 1066)) is asked of every filer, including a filer
   who answered the K-1 question no. A yes is an explicit stop and is not computed.
@@ -6425,7 +6427,7 @@
     </Fact>
 
     <Fact path="/scheduleEEstates/*/hasOtherK1Amount">
-      <Name>Any Schedule K-1 (Form 1041) amount other than boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, and box 12 codes A through J</Name>
+      <Name>Any Schedule K-1 (Form 1041) amount other than boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, box 12 codes A through J, and box 14 code I</Name>
       <Description>
         Boxes 1, 2a, and 2b are entered above and reported on Form 1040 lines 2b, 3b, and 3a. Box 3 is
         /scheduleEEstates/*/box3 and is Schedule D line 5. Box 4a is /scheduleEEstates/*/box4a and is
@@ -6435,13 +6437,115 @@
         Gain Worksheet line 4 and box 4c to the Unrecaptured Section 1250 Gain Worksheet line 11. Those
         worksheets are not computed. Box 11 codes C and D are capital loss carryovers and are not Schedule D
         lines 5 and 12. Box 9 goes to Form 8582 or Schedule E columns (c) or (e), box 10 to Schedule A, the
-        rest of box 11 to Schedule 1, Schedule A, or Form 6251, box 13 to a credit line, and box 14 to other
-        forms, including code I (section 199A) and code H (Form 8960). Answer yes when box 4b, box 4c, or
-        any of those boxes has an amount. Answer no when every such box is blank or zero, even if box 3,
-        box 4a, or code J has an amount.
+        rest of box 11 to Schedule 1, Schedule A, or Form 6251, box 13 to a credit line, and box 14 other
+        than code I to other forms, including code H (Form 8960). Box 14 code I is
+        /scheduleEEstates/*/hasBox14CodeI and is not this question. Answer yes when box 4b, box 4c, code H,
+        or any of those other boxes has an amount. Answer no when every such box is blank or zero, even if
+        box 3, box 4a, code J, or code I has an amount. A saved return that answered yes for code I alone
+        still stops.
       </Description>
       <Writable>
         <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/hasBox14CodeI">
+      <Name>Schedule K-1 (Form 1041) box 14 code I section 199A statement</Name>
+      <Description>
+        2026 draft Instructions for Schedule K-1 (Form 1041) for a Beneficiary
+        (https://www.irs.gov/pub/irs-dft/i1041sk1--dft.pdf, Created Aug 13 2026, SHA-256 prefix
+        c8d1555d3e182154), PDF p. 5, Box 14, Code I: "Section 199A information. Generally, you may be
+        allowed a deduction of up to 20% of your apportioned net qualified business income (QBI) plus 20%
+        of your apportioned qualified REIT dividends, also known as section 199A dividends, and qualified
+        publicly traded partnership (PTP) income from the trust or estate. The trust or estate will provide
+        the information you need to help figure your deduction." A yes continues to the statement
+        questions and is Form 8995 line 1 only on /form1041Box14ISupported. This is not
+        /hasOtherK1Amount. A saved return that answered yes on /hasOtherK1Amount for code I alone still
+        stops. Answer no when code I is blank.
+      </Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/employerIdentificationNumber">
+      <Name>Estate or trust employer identification number</Name>
+      <Description>
+        Form 8995 line 1 column (b). 2026 draft Schedule K-1 (Form 1041)
+        (https://www.irs.gov/pub/irs-dft/f1041sk1--dft.pdf, SHA-256 prefix 7f859b4a8219adb4), PDF p. 2,
+        Part I item A: "Estate's or trust's employer identification number". 2026 draft Instructions for
+        Form 8995 (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created Nov 24 2026, SHA-256
+        08734962e67437d7), PDF p. 5, Line 1: "Enter on line 1(b) the employer identification number (EIN)."
+        Asked only when /hasBox14CodeI is yes. Schedule E line 33 column (b) stays unmapped.
+      </Description>
+      <Writable>
+        <EIN />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/form1041Box14IQbi">
+      <Name>Form 1041 box 14 code I qualified business income</Name>
+      <Description>
+        The qualified business income on the box 14 code I statement for the one trade or business.
+        2026 draft Instructions for Schedule K-1 (Form 1041) for a Beneficiary, PDF p. 5, Code I. It is
+        Form 8995 line 1 column (c) only on /form1041Box14ISupported, and only when it equals box 6 and
+        box 6 is greater than zero. There is no self-employment reduction: a beneficiary's box 6 is not
+        on Schedule SE. 26 U.S.C. 1402(a) (https://www.law.cornell.edu/uscode/text/26/1402). 26 U.S.C.
+        199A(c)(1) (https://www.law.cornell.edu/uscode/text/26/199A). A zero amount, or an amount that
+        does not equal box 6, stops the return. It is not a validation.
+      </Description>
+      <Writable>
+        <Dollar />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/form1041Box14IMoreThanOneTrade">
+      <Name>Box 14 code I statement lists more than one trade or business</Name>
+      <Description>
+        2026 draft Instructions for Form 8995 (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created
+        Nov 24 2026, SHA-256 08734962e67437d7), PDF p. 5, Line 1, describe one trade or business, or an
+        aggregation, on each line 1 row. More than one trade or business on this statement is not one row.
+        A yes stops the return.
+      </Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/form1041Box14IAggregationElection">
+      <Name>Box 14 code I aggregation election</Name>
+      <Description>
+        Treas. Reg. 1.199A-4. 2026 draft Instructions for Form 8995, PDF p. 5, Line 1: an aggregation is
+        reported as the aggregation group and leaves line 1(b) blank, and Schedule B (Form 8995-A) must be
+        attached. That schedule is not produced, so a yes stops the return.
+      </Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/form1041Box14IQualifiedReitDividends">
+      <Name>Box 14 code I qualified REIT dividends</Name>
+      <Description>
+        Qualified REIT dividends on the section 199A statement. 2026 draft Instructions for Schedule K-1
+        (Form 1041) for a Beneficiary, PDF p. 5, Code I, include them in the section 199A information.
+        Form 8995 line 6 on this return is Form 1099-DIV box 5 only, so a nonzero statement amount stops
+        the return. Enter 0 when the statement line is blank or zero.
+      </Description>
+      <Writable>
+        <Dollar />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/form1041Box14IQualifiedPtpIncome">
+      <Name>Box 14 code I qualified PTP income</Name>
+      <Description>
+        Qualified publicly traded partnership income on the section 199A statement. A nonzero statement
+        amount stops the return. Form 8995 line 6 does not take this amount. Enter 0 when the statement
+        line is blank or zero.
+      </Description>
+      <Writable>
+        <Dollar />
       </Writable>
     </Fact>
 
@@ -7126,6 +7230,34 @@
             <Dependency path="../hasOtherK1Amount" />
           </IsComplete>
           <IsComplete>
+            <Dependency path="../hasBox14CodeI" />
+          </IsComplete>
+          <Any>
+            <Not>
+              <Dependency path="../hasBox14CodeI" />
+            </Not>
+            <All>
+              <IsComplete>
+                <Dependency path="../form1041Box14IQbi" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../form1041Box14IMoreThanOneTrade" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../form1041Box14IAggregationElection" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../form1041Box14IQualifiedReitDividends" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../form1041Box14IQualifiedPtpIncome" />
+              </IsComplete>
+              <IsComplete>
+                <Dependency path="../employerIdentificationNumber" />
+              </IsComplete>
+            </All>
+          </Any>
+          <IsComplete>
             <Dependency path="../basisLimitApplies" />
           </IsComplete>
           <IsComplete>
@@ -7138,6 +7270,418 @@
             <Dependency path="../hasPriorYearUnallowedPassiveLoss" />
           </IsComplete>
         </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/form1041Box14ISupported">
+      <Name>Form 1041 box 14 code I is a supported Form 8995 row</Name>
+      <Description>
+        Complete true only when /isSupported is true, box 6 is greater than zero, the statement lists one
+        trade or business, there is no aggregation, the statement QBI equals box 6, qualified REIT
+        dividends and qualified PTP income are zero, and the estate's or trust's EIN is answered. Reads
+        /isSupported. The code I facts are not part of /isSupported. 26 U.S.C. 199A(a), (b)(2), (c)(1),
+        (e)(2), and (f)(1)(B) (https://www.law.cornell.edu/uscode/text/26/199A). 2026 draft Instructions
+        for Form 8995, PDF p. 2, Estates and trusts, and PDF p. 5, Line 1. Column (c) is the statement
+        QBI. There is no self-employment reduction. 26 U.S.C. 1402(a). Complete false when code I is no,
+        or when every statement question is answered and a condition fails. Incomplete while a code I
+        question is unanswered.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../hasBox14CodeI" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="../isSupported" />
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="../box6" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+                <Not>
+                  <Dependency path="../form1041Box14IMoreThanOneTrade" />
+                </Not>
+                <Not>
+                  <Dependency path="../form1041Box14IAggregationElection" />
+                </Not>
+                <Equal>
+                  <Left>
+                    <Dependency path="../form1041Box14IQbi" />
+                  </Left>
+                  <Right>
+                    <Dependency path="../box6" />
+                  </Right>
+                </Equal>
+                <Equal>
+                  <Left>
+                    <Dependency path="../form1041Box14IQualifiedReitDividends" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </Equal>
+                <Equal>
+                  <Left>
+                    <Dependency path="../form1041Box14IQualifiedPtpIncome" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </Equal>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../isSupported" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box6" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQbi" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IMoreThanOneTrade" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IAggregationElection" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQualifiedReitDividends" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQualifiedPtpIncome" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/qbiStatementStops">
+      <Name>This box 14 code I statement stops the return</Name>
+      <Description>
+        Complete false when code I is no, and when /form1041Box14ISupported is true. Complete true when
+        the code I questions are all answered and the path is not supported. Incomplete while a code I
+        question is unanswered. A mismatch or a zero QBI is this stop, not a validation.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../hasBox14CodeI" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="../form1041Box14ISupported" />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../isSupported" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box6" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQbi" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IMoreThanOneTrade" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IAggregationElection" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQualifiedReitDividends" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQualifiedPtpIncome" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/box14IQbiForForm8995">
+      <Name>Box 14 code I qualified business income on Form 8995 line 1 column (c)</Name>
+      <Description>
+        Round of /form1041Box14IQbi when the statement is supported. $0 when code I is no, or when the
+        statement questions are complete and the path is not supported. Incomplete while a code I
+        question is unanswered, so line 1(c) is not filed as zero. 26 U.S.C. 6102(a). No self-employment
+        reduction. 26 U.S.C. 1402(a).
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../hasBox14CodeI" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="../form1041Box14ISupported" />
+            </When>
+            <Then>
+              <Round>
+                <Dependency path="../form1041Box14IQbi" />
+              </Round>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../isSupported" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box6" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQbi" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IMoreThanOneTrade" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IAggregationElection" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQualifiedReitDividends" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQualifiedPtpIncome" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstatesWithSupportedQbiStatement">
+      <Name>Estates and trusts on Form 8995 line 1</Name>
+      <Description>
+        /scheduleEEstates filtered to /form1041Box14ISupported. Incomplete while a box 14 code I question
+        on a listed estate or trust is unanswered. Order is the /scheduleEEstates order.
+      </Description>
+      <Derived>
+        <Filter path="/scheduleEEstates">
+          <Dependency path="form1041Box14ISupported" />
+        </Filter>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstateBox14IQbiTotal">
+      <Name>Form 8995 line 2 amount from Form 1041 box 14 code I</Name>
+      <Description>
+        Sum of /scheduleEEstates/*/box14IQbiForForm8995, rounded to the dollar (26 U.S.C. 6102(a)). $0
+        when Part III is unanswered or no, or the estate list is unset or empty, so a Schedule C return
+        does not go incomplete. Incomplete when a listed statement amount is still unanswered, so line 2
+        is not filed as zero. There is no self-employment reduction. 26 U.S.C. 1402(a).
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEHasPartIIIIncome" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/scheduleEHasPartIIIIncome" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEEstates" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/scheduleEEstates" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Round>
+                <CollectionSum>
+                  <Dependency path="/scheduleEEstates/*/box14IQbiForForm8995" />
+                </CollectionSum>
+              </Round>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/scheduleEEstates" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEHasSupportedEstateQbiStatement">
+      <Name>A supported Form 1041 box 14 code I statement is on Form 8995</Name>
+      <Description>
+        Complete true when /scheduleEEstatesWithSupportedQbiStatement has at least one estate or trust.
+        Complete false when Part III is unanswered or no, the estate list is unset, or the supported
+        filter is complete and empty. Incomplete while a box 14 code I statement is not finished, so
+        Form 8995 is not filed as if the statement were absent.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEHasPartIIIIncome" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/scheduleEHasPartIIIIncome" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEEstates" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/scheduleEEstatesWithSupportedQbiStatement" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/scheduleEEstatesWithSupportedQbiStatement" />
+              </IsComplete>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
       </Derived>
     </Fact>
 
@@ -8461,30 +9005,47 @@
     </Fact>
 
     <Fact path="/flowKnockoutScheduleEPartIIIOtherK1Amount">
-      <Name>Knockout: Schedule K-1 (Form 1041) amount other than boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, and box 12 codes A through J</Name>
+      <Name>Knockout: Schedule K-1 (Form 1041) amount other than boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, box 12 codes A through J, and a supported box 14 code I statement</Name>
       <Description>Boxes 4b and 4c (28% rate gain and unrecaptured section 1250 gain), box 11 codes C and D
-        (capital loss carryovers), deductions, credits, or box 14, including section 199A code I and Form
-        8960 code H. Boxes 3 and 4a are Schedule D lines 5 and 12 and are not this stop. Boxes 1, 2a, and 2b
-        are Form 1040 lines 2b, 3b, and 3a. Box 12 code A is Form 6251 line 2j. Codes B through I are
-        /flowKnockoutScheduleEPartIIIBox12CodesBThroughI. Code J, exclusion items for Form 8801, is
-        /scheduleEEstates/*/hasBox12CodeJ and is not this stop. Cites on
-        /scheduleEEstates/*/hasOtherK1Amount. Complete false when Part III is no.</Description>
+        (capital loss carryovers), deductions, credits, or box 14 other than a supported code I statement,
+        including Form 8960 code H. Box 14 code I is /scheduleEEstates/*/hasBox14CodeI. A code I statement
+        that is not /form1041Box14ISupported stops here through /qbiStatementStops, including QBI that is
+        not equal to box 6, QBI of zero, more than one trade, an aggregation, or nonzero REIT or PTP
+        amounts. Incomplete while a code I question is unanswered. A supported code I statement is a
+        Form 8995 line 1 row and is not this stop. Boxes 3 and 4a are Schedule D lines 5 and 12 and are not
+        this stop. Boxes 1, 2a, and 2b are Form 1040 lines 2b, 3b, and 3a. Box 12 code A is Form 6251 line
+        2j. Codes B through I are /flowKnockoutScheduleEPartIIIBox12CodesBThroughI. Code J, exclusion items
+        for Form 8801, is /scheduleEEstates/*/hasBox12CodeJ and is not this stop. Cites on
+        /scheduleEEstates/*/hasOtherK1Amount and /scheduleEEstates/*/qbiStatementStops. Complete false when
+        Part III is no.</Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
       <Derived>
         <All>
           <Dependency path="/scheduleEHasPartIIIncome" />
           <Dependency path="/scheduleEHasPartIIIIncome" />
-          <GreaterThan>
-            <Left>
-              <Count>
-                <Dependency path="/scheduleEEstates/*/hasOtherK1Amount" />
-              </Count>
-            </Left>
-            <Right>
-              <Int>0</Int>
-            </Right>
-          </GreaterThan>
+          <Any>
+            <GreaterThan>
+              <Left>
+                <Count>
+                  <Dependency path="/scheduleEEstates/*/hasOtherK1Amount" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>0</Int>
+              </Right>
+            </GreaterThan>
+            <GreaterThan>
+              <Left>
+                <Count>
+                  <Dependency path="/scheduleEEstates/*/qbiStatementStops" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>0</Int>
+              </Right>
+            </GreaterThan>
+          </Any>
         </All>
       </Derived>
     </Fact>
@@ -8726,8 +9287,10 @@
         Not self-employment. A
         beneficiary's share of estate or trust income is not entered on Schedule SE.
         26 U.S.C. 1402(a). Not qualified
-        business income. Box 14 code I stops the return. Box 6 is not
-        treated as qualified business income on Form 8995.
+        business income. A supported box 14 code I statement is Form 8995 line 1. Column (c) is the
+        statement QBI, with no self-employment reduction (26 U.S.C. 1402(a)). A statement that is not
+        supported stops on /flowKnockoutScheduleEPartIIIOtherK1Amount. Box 6 with no code I is not a
+        Form 8995 row.
 
         Boxes 1, 2a, and 2b are not line 33. Schedule K-1 (Form 1041) (2025) page 2 reports them on Form 1040
         lines 2b, 3b, and 3a. 26 U.S.C. 1411(c)(1)(A)(i) includes that interest and those ordinary dividends

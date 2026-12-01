@@ -15,7 +15,8 @@
 
   Supported slice: qualified business income from Schedule C, a Schedule E Part I property the filer marks as a
   section 162 trade or business (scheduleE /scheduleEProperties), a supported Schedule K-1 (Form 1120-S) box 17
-  code V statement (scheduleE /scheduleEK1s/*/form1120SBox17VQbi), and qualified REIT dividends from Form 1099-DIV
+  code V statement (scheduleE /scheduleEK1s/*/form1120SBox17VQbi), a supported Schedule K-1 (Form 1041) box 14
+  code I statement (scheduleE /scheduleEEstates/*/form1041Box14IQbi), and qualified REIT dividends from Form 1099-DIV
   box 5. Schedule C column (c) reduces each business by its owner's share of deductible self-employment tax
   (Treas. Reg. 1.199A-3(b)(1)(vi)). A rental row is not reduced: 26 U.S.C. 1402(a)(1) excludes real-estate rentals
   from net earnings from self-employment. Column (b) on a rental row is the filer's SSN or ITIN, and is blank only
@@ -25,8 +26,8 @@
   secondary-filer business, a business owned by the spouse on a return that is not married filing jointly, a
   qualified joint venture that does not meet those conditions, and a community-property state still stop submission
   (scheduleC /flowKnockoutScheduleCSpouseBusiness and the two stops next to it). More than five trades or businesses,
-  counting Schedule C, these rentals, and supported box 17 code V and box 20 code Z
-  rows together, stops the print (/flowKnockoutForm8995MoreThanFiveBusinesses): the instructions require a statement this
+  counting Schedule C, these rentals, supported box 17 code V and box 20 code Z
+  rows, and supported box 14 code I rows together, stops the print (/flowKnockoutForm8995MoreThanFiveBusinesses): the instructions require a statement this
   package does not attach. Taxable income before the deduction at or below the threshold, no prior-year loss
   carryforward, not a cooperative patron. Line 6 is the sum of box 5 (no PTP income). A REIT dividend that fails the
   45-day holding period stops (dividends /flowKnockoutSection199ADividendsHoldingPeriod). Every other source of 199A
@@ -35,7 +36,11 @@
   (scheduleE /flowKnockoutScheduleEPartIIQbiCode). A supported Form 1120-S box 17 code V statement is a
   line 1 row. A supported Form 1065 box 20 code Z statement is a line 1 row, and column (c) subtracts that
   partner's Schedule SE line 13 when box 14 code A is on Schedule SE. Statement REIT dividends and PTP
-  income must be zero. A Rev. Proc. 2019-38 safe harbor, an
+  income must be zero. A supported Schedule K-1 (Form 1041) box 14 code I statement is a line 1 row.
+  Column (c) is the statement QBI. There is no self-employment reduction (26 U.S.C. 1402(a)). The row is
+  neither active nor non-active under 26 U.S.C. 199A(i)(2)(B). When a code I row exists and line 15 is
+  under $400 (/qbiMinimumDeductionAmount), the return stops (/flowKnockoutQbiEstateMinimumDeduction).
+  A Rev. Proc. 2019-38 safe harbor, an
   aggregation, a suspended passive loss, or section 162 amounts above the Schedule E Part I totals stay a stop
   (scheduleE /flowKnockoutScheduleETradeOrBusinessQbi). Line 7 stays $0.
 
@@ -130,7 +135,10 @@
       <Description>
         True when /form8995HasScheduleCQbi is true, the filer answered yes to a section 162 Schedule E
         rental (/scheduleETradeOrBusinessAnsweredYes), or a Schedule K-1 (Form 1120-S) box 17 code V
-        statement is supported (scheduleE /scheduleEHasSupportedQbiStatement, box 17 code V or box 20 code Z).
+        statement is supported (scheduleE /scheduleEHasSupportedQbiStatement, box 17 code V or box 20 code Z),
+        or a Schedule K-1 (Form 1041) box 14 code I statement is supported (scheduleE
+        /scheduleEHasSupportedEstateQbiStatement). There is no self-employment reduction on the estate row
+        (26 U.S.C. 1402(a)).
         26 U.S.C. 199A(c)(1). An
         unanswered rental question is complete false on that fact, and Part II unanswered or no is complete
         false on the K-1 fact, so a Schedule C return does not go incomplete because Schedule E has not
@@ -142,6 +150,7 @@
           <Dependency path="/form8995HasScheduleCQbi" />
           <Dependency module="scheduleE" path="/scheduleETradeOrBusinessAnsweredYes" />
           <Dependency module="scheduleE" path="/scheduleEHasSupportedQbiStatement" />
+          <Dependency module="scheduleE" path="/scheduleEHasSupportedEstateQbiStatement" />
         </Any>
       </Derived>
     </Fact>
@@ -258,8 +267,11 @@
         scheduleE /scheduleEK1Box17VQbiTotal. An S corporation shareholder has no self-employment tax on
         box 1, so Treas. Reg. 1.199A-3(b)(1)(vi) does not reduce it. A supported Form 1065 box 20 code Z
         row is scheduleE /scheduleEK1Box20ZQbiTotal. That amount is the statement QBI minus the owner's
-        Schedule SE line 13 when box 14 code A is on Schedule SE. Treas. Reg. 1.199A-3(b)(1)(vi). Line 2
-        adds these amounts to the Schedule C component.
+        Schedule SE line 13 when box 14 code A is on Schedule SE. Treas. Reg. 1.199A-3(b)(1)(vi). A
+        supported Schedule K-1 (Form 1041) box 14 code I row is scheduleE /scheduleEEstateBox14IQbiTotal.
+        That amount is the statement QBI, rounded. A beneficiary's box 6 is not on Schedule SE, so Treas.
+        Reg. 1.199A-3(b)(1)(vi) does not reduce it. 26 U.S.C. 1402(a). Line 2 adds these amounts to the
+        Schedule C component.
         When Schedule SE line 2 also includes Form 1065 box 14 code A, the deductible part has to be split
         between the Schedule C trade and the partnership. That split is not computed, so the return stops
         (/flowKnockoutScheduleCQbiAndK1Box14CodeA). A rental alone does not fire that stop. Schedule 1
@@ -272,6 +284,7 @@
             <Dependency module="scheduleE" path="/scheduleETradeOrBusinessQbi" />
             <Dependency module="scheduleE" path="/scheduleEK1Box17VQbiTotal" />
             <Dependency module="scheduleE" path="/scheduleEK1Box20ZQbiTotal" />
+            <Dependency module="scheduleE" path="/scheduleEEstateBox14IQbiTotal" />
           </Add>
         </Round>
       </Derived>
@@ -543,8 +556,10 @@
       <Description>
         26 U.S.C. 199A(i)(2)(A): "aggregate qualified business income with respect to all active qualified
         trades or
-        businesses". When every business and section 162 rental is active this is line 2; when any is not,
-        $0. A return with both active and non-active trades stops
+        businesses". When every Schedule C business, section 162 rental, and Part II K-1 row is active, this
+        is line 2 minus scheduleE /scheduleEEstateBox14IQbiTotal. A Form 1041 box 14 code I row is neither
+        active nor non-active (26 U.S.C. 199A(i)(2)(B)), so it is not in this amount. When any counted trade
+        is not active, this is $0. A return with both active and non-active trades stops
         (/flowKnockoutQbiMixedParticipation) and this value is not used. Schedule C and Schedule E are
         counted together (/form8995NonActiveCount).
       </Description>
@@ -582,7 +597,14 @@
               </IsComplete>
             </When>
             <Then>
-              <Dependency path="/form8995Line2" />
+              <Subtract>
+                <Minuend>
+                  <Dependency path="/form8995Line2" />
+                </Minuend>
+                <Subtrahends>
+                  <Dependency module="scheduleE" path="/scheduleEEstateBox14IQbiTotal" />
+                </Subtrahends>
+              </Subtract>
             </Then>
           </Case>
         </Switch>
@@ -3658,7 +3680,8 @@
       <Name>Count of active trades or businesses on Form 8995</Name>
       <Description>
         Schedule C businesses with material participation plus section 162 rentals with material
-        participation plus supported box 17 code V K-1s, which all materially participate.
+        participation plus supported box 17 code V and box 20 code Z K-1s, which all materially participate.
+        A Schedule K-1 (Form 1041) box 14 code I row is in neither this count nor /form8995NonActiveCount.
         26 U.S.C. 199A(i)(2)(B), 469(h).
       </Description>
       <Derived>
@@ -3999,11 +4022,218 @@
       </Derived>
     </Fact>
 
+    <Fact path="/form8995EstateCount">
+      <Name>Count of supported Schedule K-1 (Form 1041) rows on Form 8995</Name>
+      <Description>
+        0 when Part III is unanswered or no, or the estate list is unset. Otherwise the size of
+        scheduleE /scheduleEEstatesWithSupportedQbiStatement. Incomplete while a box 14 code I statement
+        is unfinished. Indexed after Schedule C, section 162 rentals, and Part II K-1 rows.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency module="scheduleE" path="/scheduleEHasPartIIIIncome" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Int>0</Int>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency module="scheduleE" path="/scheduleEHasPartIIIIncome" />
+              </Not>
+            </When>
+            <Then>
+              <Int>0</Int>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency module="scheduleE" path="/scheduleEEstates" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Int>0</Int>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <CollectionSize>
+                <Dependency module="scheduleE" path="/scheduleEEstatesWithSupportedQbiStatement" />
+              </CollectionSize>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8995EstateRow0">
+      <Name>Form 8995 line 1 estate or trust at row index 0</Name>
+      <Description>
+        scheduleE /scheduleEEstatesWithSupportedQbiStatement at index 0 minus /form8995ScheduleCCount
+        minus /form8995ScheduleECount minus /form8995K1Count. Schedule C, section 162 rentals, and Part II
+        K-1 rows occupy the earlier rows. Out of range is incomplete.
+      </Description>
+      <Derived>
+        <IndexOf>
+          <Collection>
+            <Dependency module="scheduleE" path="/scheduleEEstatesWithSupportedQbiStatement" />
+          </Collection>
+          <Index>
+            <Subtract>
+              <Minuend>
+                <Int>0</Int>
+              </Minuend>
+              <Subtrahends>
+                <Add>
+                  <Dependency path="/form8995ScheduleCCount" />
+                  <Dependency path="/form8995ScheduleECount" />
+                  <Dependency path="/form8995K1Count" />
+                </Add>
+              </Subtrahends>
+            </Subtract>
+          </Index>
+        </IndexOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8995EstateRow1">
+      <Name>Form 8995 line 1 estate or trust at row index 1</Name>
+      <Description>
+        scheduleE /scheduleEEstatesWithSupportedQbiStatement at index 1 minus /form8995ScheduleCCount
+        minus /form8995ScheduleECount minus /form8995K1Count. Schedule C, section 162 rentals, and Part II
+        K-1 rows occupy the earlier rows. Out of range is incomplete.
+      </Description>
+      <Derived>
+        <IndexOf>
+          <Collection>
+            <Dependency module="scheduleE" path="/scheduleEEstatesWithSupportedQbiStatement" />
+          </Collection>
+          <Index>
+            <Subtract>
+              <Minuend>
+                <Int>1</Int>
+              </Minuend>
+              <Subtrahends>
+                <Add>
+                  <Dependency path="/form8995ScheduleCCount" />
+                  <Dependency path="/form8995ScheduleECount" />
+                  <Dependency path="/form8995K1Count" />
+                </Add>
+              </Subtrahends>
+            </Subtract>
+          </Index>
+        </IndexOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8995EstateRow2">
+      <Name>Form 8995 line 1 estate or trust at row index 2</Name>
+      <Description>
+        scheduleE /scheduleEEstatesWithSupportedQbiStatement at index 2 minus /form8995ScheduleCCount
+        minus /form8995ScheduleECount minus /form8995K1Count. Schedule C, section 162 rentals, and Part II
+        K-1 rows occupy the earlier rows. Out of range is incomplete.
+      </Description>
+      <Derived>
+        <IndexOf>
+          <Collection>
+            <Dependency module="scheduleE" path="/scheduleEEstatesWithSupportedQbiStatement" />
+          </Collection>
+          <Index>
+            <Subtract>
+              <Minuend>
+                <Int>2</Int>
+              </Minuend>
+              <Subtrahends>
+                <Add>
+                  <Dependency path="/form8995ScheduleCCount" />
+                  <Dependency path="/form8995ScheduleECount" />
+                  <Dependency path="/form8995K1Count" />
+                </Add>
+              </Subtrahends>
+            </Subtract>
+          </Index>
+        </IndexOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8995EstateRow3">
+      <Name>Form 8995 line 1 estate or trust at row index 3</Name>
+      <Description>
+        scheduleE /scheduleEEstatesWithSupportedQbiStatement at index 3 minus /form8995ScheduleCCount
+        minus /form8995ScheduleECount minus /form8995K1Count. Schedule C, section 162 rentals, and Part II
+        K-1 rows occupy the earlier rows. Out of range is incomplete.
+      </Description>
+      <Derived>
+        <IndexOf>
+          <Collection>
+            <Dependency module="scheduleE" path="/scheduleEEstatesWithSupportedQbiStatement" />
+          </Collection>
+          <Index>
+            <Subtract>
+              <Minuend>
+                <Int>3</Int>
+              </Minuend>
+              <Subtrahends>
+                <Add>
+                  <Dependency path="/form8995ScheduleCCount" />
+                  <Dependency path="/form8995ScheduleECount" />
+                  <Dependency path="/form8995K1Count" />
+                </Add>
+              </Subtrahends>
+            </Subtract>
+          </Index>
+        </IndexOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/form8995EstateRow4">
+      <Name>Form 8995 line 1 estate or trust at row index 4</Name>
+      <Description>
+        scheduleE /scheduleEEstatesWithSupportedQbiStatement at index 4 minus /form8995ScheduleCCount
+        minus /form8995ScheduleECount minus /form8995K1Count. Schedule C, section 162 rentals, and Part II
+        K-1 rows occupy the earlier rows. Out of range is incomplete.
+      </Description>
+      <Derived>
+        <IndexOf>
+          <Collection>
+            <Dependency module="scheduleE" path="/scheduleEEstatesWithSupportedQbiStatement" />
+          </Collection>
+          <Index>
+            <Subtract>
+              <Minuend>
+                <Int>4</Int>
+              </Minuend>
+              <Subtrahends>
+                <Add>
+                  <Dependency path="/form8995ScheduleCCount" />
+                  <Dependency path="/form8995ScheduleECount" />
+                  <Dependency path="/form8995K1Count" />
+                </Add>
+              </Subtrahends>
+            </Subtract>
+          </Index>
+        </IndexOf>
+      </Derived>
+    </Fact>
+
     <Fact path="/form8995Line1iName">
       <Name>Form 8995 line 1(i) column (a)</Name>
       <Description>
         Form 8995 (2026) draft line 1(i) column (a): trade, business, or aggregation name. Schedule C
-        fills the earlier rows. A later row is the section 162 rental property name, then a supported Schedule K-1 (Form 1120-S). Incomplete when this
+        fills the earlier rows. A later row is the section 162 rental property name, then a supported Part II Schedule K-1, then a supported Schedule K-1 (Form 1041). Incomplete when this
         row has no trade or business, so the PDF field stays blank.
       </Description>
       <Derived>
@@ -4060,6 +4290,26 @@
               <Dependency path="/form8995K1Row0/entityName" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Dependency path="/form8995EstateRow0/entityName" />
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4070,7 +4320,7 @@
         Instructions, Line 1: "Enter on line 1(b) the employer identification number (EIN). If you don't have an EIN,
         enter your social security number (SSN) or individual taxpayer identification number (ITIN)." The supported
         Schedule C does not collect an EIN, so this is the owner's TIN. A section 162 rental that is not
-        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
+        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. A supported Schedule K-1 (Form 1041) prints the estate's or trust's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
         blank only when the rental is aggregated. 2026 Instructions for Form 8995 draft, PDF p. 5, Line 1: "If
         you aggregated multiple trades or businesses into a single business, enter the aggregation group name
         ... and leave line 1(b) blank."
@@ -4140,6 +4390,28 @@
               </AsString>
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <AsString>
+                <Dependency path="/form8995EstateRow0/employerIdentificationNumber" />
+              </AsString>
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4152,7 +4424,8 @@
         /form8995Business0SeShare. A section 162 rental row is the property's net income or loss and is not
         reduced by self-employment tax (26 U.S.C. 1402(a)(1)). A supported Schedule K-1 row is
         /k1QbiForForm8995. Box 17 code V is the statement amount. Box 20 code Z is the statement amount
-        minus the owner's Schedule SE line 13 when box 14 code A is on Schedule SE. Across the rows that
+        minus the owner's Schedule SE line 13 when box 14 code A is on Schedule SE. A box 14 code I row
+        is the statement QBI, rounded, with no self-employment reduction (26 U.S.C. 1402(a)). Across the rows that
         exist, column (c) sums to line 2.
       </Description>
       <Derived>
@@ -4216,6 +4489,28 @@
               <Dependency path="/form8995K1Row0/k1QbiForForm8995" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Round>
+                <Dependency path="/form8995EstateRow0/form1041Box14IQbi" />
+              </Round>
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4223,7 +4518,7 @@
       <Name>Form 8995 line 1(ii) column (a)</Name>
       <Description>
         Form 8995 (2026) draft line 1(ii) column (a): trade, business, or aggregation name. Schedule C
-        fills the earlier rows. A later row is the section 162 rental property name, then a supported Schedule K-1 (Form 1120-S). Incomplete when this
+        fills the earlier rows. A later row is the section 162 rental property name, then a supported Part II Schedule K-1, then a supported Schedule K-1 (Form 1041). Incomplete when this
         row has no trade or business, so the PDF field stays blank.
       </Description>
       <Derived>
@@ -4280,6 +4575,26 @@
               <Dependency path="/form8995K1Row1/entityName" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>1</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Dependency path="/form8995EstateRow1/entityName" />
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4290,7 +4605,7 @@
         Instructions, Line 1: "Enter on line 1(b) the employer identification number (EIN). If you don't have an EIN,
         enter your social security number (SSN) or individual taxpayer identification number (ITIN)." The supported
         Schedule C does not collect an EIN, so this is the owner's TIN. A section 162 rental that is not
-        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
+        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. A supported Schedule K-1 (Form 1041) prints the estate's or trust's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
         blank only when the rental is aggregated. 2026 Instructions for Form 8995 draft, PDF p. 5, Line 1: "If
         you aggregated multiple trades or businesses into a single business, enter the aggregation group name
         ... and leave line 1(b) blank."
@@ -4360,6 +4675,28 @@
               </AsString>
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>1</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <AsString>
+                <Dependency path="/form8995EstateRow1/employerIdentificationNumber" />
+              </AsString>
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4369,7 +4706,7 @@
         Form 8995 (2026) draft line 1(ii) column (c): qualified business income or (loss). 2026 Instructions
         for Form 8995 draft, PDF p. 4: the total QBI "includes, but isn't limited to, ... deductible part of
         self-employment tax". This row's Schedule C net profit or loss minus /form8995Business1SeShare. Across the
-        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
+        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE. A box 14 code I row is the statement QBI, rounded, with no self-employment reduction (26 U.S.C. 1402(a)).
       </Description>
       <Derived>
         <Switch>
@@ -4432,6 +4769,28 @@
               <Dependency path="/form8995K1Row1/k1QbiForForm8995" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>1</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Round>
+                <Dependency path="/form8995EstateRow1/form1041Box14IQbi" />
+              </Round>
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4439,7 +4798,7 @@
       <Name>Form 8995 line 1(iii) column (a)</Name>
       <Description>
         Form 8995 (2026) draft line 1(iii) column (a): trade, business, or aggregation name. Schedule C
-        fills the earlier rows. A later row is the section 162 rental property name, then a supported Schedule K-1 (Form 1120-S). Incomplete when this
+        fills the earlier rows. A later row is the section 162 rental property name, then a supported Part II Schedule K-1, then a supported Schedule K-1 (Form 1041). Incomplete when this
         row has no trade or business, so the PDF field stays blank.
       </Description>
       <Derived>
@@ -4496,6 +4855,26 @@
               <Dependency path="/form8995K1Row2/entityName" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>2</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Dependency path="/form8995EstateRow2/entityName" />
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4506,7 +4885,7 @@
         Instructions, Line 1: "Enter on line 1(b) the employer identification number (EIN). If you don't have an EIN,
         enter your social security number (SSN) or individual taxpayer identification number (ITIN)." The supported
         Schedule C does not collect an EIN, so this is the owner's TIN. A section 162 rental that is not
-        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
+        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. A supported Schedule K-1 (Form 1041) prints the estate's or trust's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
         blank only when the rental is aggregated. 2026 Instructions for Form 8995 draft, PDF p. 5, Line 1: "If
         you aggregated multiple trades or businesses into a single business, enter the aggregation group name
         ... and leave line 1(b) blank."
@@ -4576,6 +4955,28 @@
               </AsString>
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>2</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <AsString>
+                <Dependency path="/form8995EstateRow2/employerIdentificationNumber" />
+              </AsString>
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4585,7 +4986,7 @@
         Form 8995 (2026) draft line 1(iii) column (c): qualified business income or (loss). 2026 Instructions
         for Form 8995 draft, PDF p. 4: the total QBI "includes, but isn't limited to, ... deductible part of
         self-employment tax". This row's Schedule C net profit or loss minus /form8995Business2SeShare. Across the
-        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
+        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE. A box 14 code I row is the statement QBI, rounded, with no self-employment reduction (26 U.S.C. 1402(a)).
       </Description>
       <Derived>
         <Switch>
@@ -4648,6 +5049,28 @@
               <Dependency path="/form8995K1Row2/k1QbiForForm8995" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>2</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Round>
+                <Dependency path="/form8995EstateRow2/form1041Box14IQbi" />
+              </Round>
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4655,7 +5078,7 @@
       <Name>Form 8995 line 1(iv) column (a)</Name>
       <Description>
         Form 8995 (2026) draft line 1(iv) column (a): trade, business, or aggregation name. Schedule C
-        fills the earlier rows. A later row is the section 162 rental property name, then a supported Schedule K-1 (Form 1120-S). Incomplete when this
+        fills the earlier rows. A later row is the section 162 rental property name, then a supported Part II Schedule K-1, then a supported Schedule K-1 (Form 1041). Incomplete when this
         row has no trade or business, so the PDF field stays blank.
       </Description>
       <Derived>
@@ -4712,6 +5135,26 @@
               <Dependency path="/form8995K1Row3/entityName" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>3</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Dependency path="/form8995EstateRow3/entityName" />
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4722,7 +5165,7 @@
         Instructions, Line 1: "Enter on line 1(b) the employer identification number (EIN). If you don't have an EIN,
         enter your social security number (SSN) or individual taxpayer identification number (ITIN)." The supported
         Schedule C does not collect an EIN, so this is the owner's TIN. A section 162 rental that is not
-        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
+        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. A supported Schedule K-1 (Form 1041) prints the estate's or trust's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
         blank only when the rental is aggregated. 2026 Instructions for Form 8995 draft, PDF p. 5, Line 1: "If
         you aggregated multiple trades or businesses into a single business, enter the aggregation group name
         ... and leave line 1(b) blank."
@@ -4792,6 +5235,28 @@
               </AsString>
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>3</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <AsString>
+                <Dependency path="/form8995EstateRow3/employerIdentificationNumber" />
+              </AsString>
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4801,7 +5266,7 @@
         Form 8995 (2026) draft line 1(iv) column (c): qualified business income or (loss). 2026 Instructions
         for Form 8995 draft, PDF p. 4: the total QBI "includes, but isn't limited to, ... deductible part of
         self-employment tax". This row's Schedule C net profit or loss minus /form8995Business3SeShare. Across the
-        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
+        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE. A box 14 code I row is the statement QBI, rounded, with no self-employment reduction (26 U.S.C. 1402(a)).
       </Description>
       <Derived>
         <Switch>
@@ -4864,6 +5329,28 @@
               <Dependency path="/form8995K1Row3/k1QbiForForm8995" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>3</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Round>
+                <Dependency path="/form8995EstateRow3/form1041Box14IQbi" />
+              </Round>
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4871,7 +5358,7 @@
       <Name>Form 8995 line 1(v) column (a)</Name>
       <Description>
         Form 8995 (2026) draft line 1(v) column (a): trade, business, or aggregation name. Schedule C
-        fills the earlier rows. A later row is the section 162 rental property name, then a supported Schedule K-1 (Form 1120-S). Incomplete when this
+        fills the earlier rows. A later row is the section 162 rental property name, then a supported Part II Schedule K-1, then a supported Schedule K-1 (Form 1041). Incomplete when this
         row has no trade or business, so the PDF field stays blank.
       </Description>
       <Derived>
@@ -4928,6 +5415,26 @@
               <Dependency path="/form8995K1Row4/entityName" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>4</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Dependency path="/form8995EstateRow4/entityName" />
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -4938,7 +5445,7 @@
         Instructions, Line 1: "Enter on line 1(b) the employer identification number (EIN). If you don't have an EIN,
         enter your social security number (SSN) or individual taxpayer identification number (ITIN)." The supported
         Schedule C does not collect an EIN, so this is the owner's TIN. A section 162 rental that is not
-        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
+        aggregated uses the filer's SSN or ITIN (/primaryFiler/tin). A supported Schedule K-1 (Form 1120-S) prints the S corporation's EIN. A supported Schedule K-1 (Form 1041) prints the estate's or trust's EIN. Column (b) is text so a TIN and an EIN share the switch. Column (b) stays
         blank only when the rental is aggregated. 2026 Instructions for Form 8995 draft, PDF p. 5, Line 1: "If
         you aggregated multiple trades or businesses into a single business, enter the aggregation group name
         ... and leave line 1(b) blank."
@@ -5008,6 +5515,28 @@
               </AsString>
             </Then>
           </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>4</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <AsString>
+                <Dependency path="/form8995EstateRow4/employerIdentificationNumber" />
+              </AsString>
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
@@ -5017,7 +5546,7 @@
         Form 8995 (2026) draft line 1(v) column (c): qualified business income or (loss). 2026 Instructions
         for Form 8995 draft, PDF p. 4: the total QBI "includes, but isn't limited to, ... deductible part of
         self-employment tax". This row's Schedule C net profit or loss minus /form8995Business4SeShare. Across the
-        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
+        rows that exist, column (c) sums to line 2. A supported Schedule K-1 row is /k1QbiForForm8995. Box 20 code Z subtracts the owner's Schedule SE line 13 when box 14 code A is on Schedule SE. A box 14 code I row is the statement QBI, rounded, with no self-employment reduction (26 U.S.C. 1402(a)).
       </Description>
       <Derived>
         <Switch>
@@ -5078,6 +5607,28 @@
             </When>
             <Then>
               <Dependency path="/form8995K1Row4/k1QbiForForm8995" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Add>
+                    <Dependency path="/form8995ScheduleCCount" />
+                    <Dependency path="/form8995ScheduleECount" />
+                    <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
+                  </Add>
+                </Left>
+                <Right>
+                  <Int>4</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Round>
+                <Dependency path="/form8995EstateRow4/form1041Box14IQbi" />
+              </Round>
             </Then>
           </Case>
         </Switch>
@@ -5196,7 +5747,7 @@
         include it, including in a loss year (26 U.S.C. 199A(c)(2)). There is still no MeF mapping, so submitting
         line 13b would leave Form 8995 off the electronic return. True whenever /form8995Required is true; complete
         false when it is not required (no Schedule C qualified business income, no section 162 rental, no
-        supported box 17 code V or box 20 code Z statement, and no 1099-DIV box 5, including when those questions are
+        supported box 17 code V or box 20 code Z statement, no supported box 14 code I statement, and no 1099-DIV box 5, including when those questions are
         answered no or not yet answered).
       </Description>
       <BlockSubmissionOnTrue />
@@ -5213,7 +5764,7 @@
         businesses, attach a statement with the name and taxpayer identification number of the trade(s) or
         business(es) and include the income and loss from those trade(s) or business(es) in the total for line 2."
         This package does not attach that statement. Column (c) is split only across lines 1(i) through 1(v), so a
-        sixth trade or business would be omitted while line 2 still included it. Schedule C businesses, section 162 rentals, and supported box 17 code V and box 20 code Z rows are counted
+        sixth trade or business would be omitted while line 2 still included it. Schedule C businesses, section 162 rentals, supported box 17 code V and box 20 code Z rows, and supported box 14 code I rows are counted
         together. True when /form8995HasQbi is true and that count is more than
         five. Complete false when Form 8995 is not required, a list is not finished (that count is 0), or the
         finished lists together have five or fewer.
@@ -5240,6 +5791,7 @@
                     <Dependency path="/form8995ScheduleCCount" />
                     <Dependency path="/form8995ScheduleECount" />
                     <Dependency path="/form8995K1Count" />
+                    <Dependency path="/form8995EstateCount" />
                   </Add>
                 </Left>
                 <Right>
@@ -5363,6 +5915,63 @@
             </Right>
           </GreaterThan>
         </All>
+      </Derived>
+    </Fact>
+
+
+    <Fact path="/flowKnockoutQbiEstateMinimumDeduction">
+      <Name>Knockout: box 14 code I row and Form 8995 line 15 under the minimum deduction</Name>
+      <Description>
+        26 U.S.C. 199A(i)(2)(B) (https://www.law.cornell.edu/uscode/text/26/199A): an active qualified trade
+        or business is one in which the taxpayer materially participates under section 469(h). 2026 draft
+        Instructions for Form 8995 (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created Nov 24 2026,
+        SHA-256 08734962e67437d7), PDF p. 6, Line 16: "The minimum deduction is available only with respect
+        to active qualified business income. Passive activity income, as determined under section 469, does
+        not qualify for the minimum deduction." Neither those instructions nor the Schedule K-1 (Form 1041)
+        instructions say how a beneficiary meets section 469(h) for a trust's trade. A code I row is
+        therefore neither active nor non-active. When /scheduleEHasSupportedEstateQbiStatement is true and
+        /form8995Line15 is less than /qbiMinimumDeductionAmount, the return stops, so the beneficiary's
+        section 199A(i) status does not change a number. When line 15 is at least $400, line 17 equals line
+        15. Complete false when there is no supported code I row, without reading line 15.
+      </Description>
+      <BlockSubmissionOnTrue />
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency module="scheduleE" path="/scheduleEHasSupportedEstateQbiStatement" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThan>
+                <Left>
+                  <Dependency path="/form8995Line15" />
+                </Left>
+                <Right>
+                  <Dependency path="/qbiMinimumDeductionAmount" />
+                </Right>
+              </LessThan>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
       </Derived>
     </Fact>
 

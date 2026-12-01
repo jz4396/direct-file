@@ -100,6 +100,7 @@ class PrintRefusingKnockoutsTest {
     static final String QBI_CARRYFORWARD_KNOCKOUT = "/flowKnockoutQbiPriorYearCarryforward";
     static final String QBI_COOPERATIVE_KNOCKOUT = "/flowKnockoutQbiCooperativePatron";
     static final String QBI_MIXED_PARTICIPATION_KNOCKOUT = "/flowKnockoutQbiMixedParticipation";
+    static final String QBI_ESTATE_MINIMUM_DEDUCTION_KNOCKOUT = "/flowKnockoutQbiEstateMinimumDeduction";
     static final String SCHEDULE_C_QBI_AND_K1_BOX14_KNOCKOUT = "/flowKnockoutScheduleCQbiAndK1Box14CodeA";
     static final String SCHEDULE_C_QBI_KNOCKOUT = "/flowKnockoutScheduleCQbi";
     static final String FORM_8995_MORE_THAN_FIVE_KNOCKOUT = "/flowKnockoutForm8995MoreThanFiveBusinesses";
@@ -380,6 +381,7 @@ class PrintRefusingKnockoutsTest {
                 QBI_CARRYFORWARD_KNOCKOUT, // prior-year QBI loss carryforward
                 QBI_COOPERATIVE_KNOCKOUT, // cooperative patron
                 QBI_MIXED_PARTICIPATION_KNOCKOUT, // active and non-active businesses
+                QBI_ESTATE_MINIMUM_DEDUCTION_KNOCKOUT, // code I row and line 15 under $400
                 SCHEDULE_C_QBI_AND_K1_BOX14_KNOCKOUT, // Schedule C QBI and Form 1065 box 14 code A
                 SCHEDULE_C_QBI_KNOCKOUT, // any of the four Form 8995 stops with Schedule C income
                 FORM_8995_MORE_THAN_FIVE_KNOCKOUT, // more than five Schedule C businesses; no statement
@@ -429,8 +431,10 @@ class PrintRefusingKnockoutsTest {
         // #93 slice 11 adds the sixteen New Jersey stops. 167 plus 16 is 183.
         // #93 slice 12 adds the eighteen New York stops. 183 plus 18 is 201. IT-2 repeats two W-2s per page,
         // so there is no extra stop for a third W-2.
+        // A supported Schedule K-1 (Form 1041) box 14 code I row with Form 8995 line 15 under $400 is
+        // /flowKnockoutQbiEstateMinimumDeduction. 201 plus 1 is 202.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(201, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(202, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(

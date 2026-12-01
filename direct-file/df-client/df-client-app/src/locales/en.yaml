@@ -2668,7 +2668,7 @@ headings:
     Direct File doesn’t yet support boxes 10 through 13 of Form 1099-INT (market discount and bond premium).
   /heading/knockout/forms-missing/1099-int-box-9-exceeds-box-8: Box 9 cannot be more than box 8
   /heading/knockout/forms-missing/1099-int-state-tax-withheld-ko:
-    Direct File doesn’t yet support state withholding on interest income.
+    This tool doesn’t yet support the state tax withheld on this 1099-INT
   /heading/knockout/forms-missing/1099-int-other-state-ko:
     Direct File doesn’t support the withholding of state taxes from all U.S. states and territories yet.
   /heading/knockout/income/unemployment/1099g-repay-ko: >-
@@ -7637,7 +7637,7 @@ info:
   /info/income/interest/add-boxes-15-17-1099:
     body:
       Be sure to fill out any boxes that have information listed on the Form 1099-INT. If a box is blank, skip that
-      specific box.
+      specific box. Box 17 is not added for you.
   /info/income/interest/no-add-payer:
     body:
       The payer is the bank, financial institution, government agency, or other entity or person that paid the interest.
@@ -12420,6 +12420,14 @@ info:
     urls:
       LinkRefundAmountExplainer: "https://www.irs.gov/refunds/tax-season-refund-frequently-asked-questions"
       LinkWhereRefund: "https://www.irs.gov/refunds"
+  /info/knockout/forms-missing/1099-int-state-tax-withheld-ko:
+    alertText:
+      body:
+        - p:
+            State tax withheld in box 17 is allowed when you live in a state that has an income tax, this tool does not
+            compute that state’s return, and box 15 is that state. It stops this return when this tool computes your
+            state return, when your state has no income tax, or when box 15 is a different state or blank. You’ll need
+            another way to file this return.
   /info/knockout/generic-other-ways-to-file:
     alertText:
       body:

@@ -184,6 +184,7 @@ class ScheduleBAndETy2026PdfSmokeTest {
         m.put(p + "hasBox12CodesBThroughI", bool(false));
         m.put(p + "hasBox12CodeJ", bool(false));
         m.put(p + "hasOtherK1Amount", bool(false));
+        m.put(p + "hasBox14CodeI", bool(false));
         m.put(p + "basisLimitApplies", bool(false));
         m.put(p + "anyAmountNotAtRisk", bool(false));
         m.put(p + "passiveDeductionOrLoss", bool(false));

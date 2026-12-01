@@ -762,6 +762,7 @@ const estate = (id: string, box6: string, extra: Record<string, unknown> = {}) =
   [`/scheduleEEstates/#${id}/hasBox12CodesBThroughI`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${id}/hasBox12CodeJ`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${id}/hasOtherK1Amount`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${id}/hasBox14CodeI`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${id}/basisLimitApplies`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${id}/anyAmountNotAtRisk`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${id}/passiveDeductionOrLoss`]: createBooleanWrapper(false),
@@ -904,9 +905,13 @@ describe(`Schedule E Part III estates and trusts (#85)`, () => {
     expect(get(g, `/flowKnockoutScheduleEPartIIKiddieTax`).get).toBe(false);
     // 26 U.S.C. 1411(c)(2): nonpassive box 6 is not net investment income.
     expect(get(g, `/form8960Line4a`).get.toString()).toBe(get(base, `/form8960Line4a`).get.toString());
-    // Box 14 code I stops the return, so box 6 is not qualified business income. 26 U.S.C. 199A.
+    // Without code I, box 6 is column (f) and is not a Form 8995 row. Line 6 stays $0.
     // A beneficiary's share is not on Schedule SE. 26 U.S.C. 1402(a).
     expect(get(g, `/form8995Line6`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/form8995Required`).get).toBe(false);
+    expect(get(g, `/form8995Line1iName`).complete).toBe(false);
+    expect(get(g, `/scheduleEHasSupportedEstateQbiStatement`).get).toBe(false);
+    expect(get(g, `/flowKnockoutQbiEstateMinimumDeduction`).get).toBe(false);
     expect(get(g, `/primaryFilerSeNetProfit`).get.toString()).toBe(
       get(base, `/primaryFilerSeNetProfit`).get.toString()
     );

@@ -31,6 +31,9 @@ import type { ConditionString } from '../../Condition.js';
  * Form 1120-S box 17 code V is a Form 8995 line 1 row on the supported path. Form 1065 box 20 code Z stays a stop.
  * Part III supported: domestic estate or trust, nonnegative box 6 in column (f), nonnegative box 7 in
  * column (d), material participation. A negative box 7 and a prior-year unallowed passive loss stop the return.
+ * A supported box 14 code I statement is a Form 8995 line 1 row. Column (c) is the statement QBI, with no
+ * self-employment reduction. A statement that is not supported stops the return. A code I row with line 15
+ * under $400 stops the return.
  * Nonnegative box 8 is other rental income in column (d) (26 U.S.C. 469(c)(2) and 469(c)(4)). A loss stops the return.
  * Schedule K-1 (Form 1041) box 12 code A is Form 6251 line 2j. Codes B through I stop the return.
  * Part IV (REMIC, Schedule Q (Form 1066)) is asked of every filer and is an explicit stop.
@@ -170,6 +173,23 @@ export const ScheduleEIncomeSubcategory = (
             <Boolean path='/scheduleEEstates/*/hasOtherK1Amount' />
             <SaveAndOrContinueButton />
           </Screen>
+          <Screen route='schedule-e-estate-box-14i'>
+            <Heading i18nKey='/heading/income/schedule-e/estate-box-14i' />
+            <InfoDisplay i18nKey='/info/income/schedule-e/estate-box-14i' />
+            <Boolean path='/scheduleEEstates/*/hasBox14CodeI' />
+            <SaveAndOrContinueButton />
+          </Screen>
+          <Screen route='schedule-e-estate-box-14i-statement' condition='/scheduleEEstates/*/hasBox14CodeI'>
+            <Heading i18nKey='/heading/income/schedule-e/estate-box-14i-statement' />
+            <InfoDisplay i18nKey='/info/income/schedule-e/estate-box-14i-statement' />
+            <Ein path='/scheduleEEstates/*/employerIdentificationNumber' />
+            <Dollar path='/scheduleEEstates/*/form1041Box14IQbi' />
+            <Boolean path='/scheduleEEstates/*/form1041Box14IMoreThanOneTrade' />
+            <Boolean path='/scheduleEEstates/*/form1041Box14IAggregationElection' />
+            <Dollar path='/scheduleEEstates/*/form1041Box14IQualifiedReitDividends' />
+            <Dollar path='/scheduleEEstates/*/form1041Box14IQualifiedPtpIncome' />
+            <SaveAndOrContinueButton />
+          </Screen>
           <Screen route='schedule-e-estate-limits'>
             <Heading i18nKey='/heading/income/schedule-e/estate-limits' />
             <InfoDisplay i18nKey='/info/income/schedule-e/estate-limits' />
@@ -182,6 +202,11 @@ export const ScheduleEIncomeSubcategory = (
         </SubSubcategory>
       </CollectionLoop>
       {knockout(`schedule-e-part-iii-knockout`, `/flowKnockoutScheduleEPartIII`, `schedule-e-part-iii`)}
+      {knockout(
+        `schedule-e-estate-qbi-minimum`,
+        `/flowKnockoutQbiEstateMinimumDeduction`,
+        `schedule-e-estate-qbi-minimum`
+      )}
       <Screen route='schedule-e-part-iv'>
         <Heading i18nKey='/heading/income/schedule-e/part-iv' />
         <InfoDisplay i18nKey='/info/income/schedule-e/part-iv' />

@@ -31,7 +31,9 @@ headings:
   /heading/income/schedule-e/estate-boxes: Enter the income from Schedule K-1 (Form 1041)
   /heading/income/schedule-e/estate-box12: Enter Schedule K-1 (Form 1041) box 12, code A
   /heading/income/schedule-e/estate-other:
-    Does this Schedule K-1 report anything besides boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, and box 12 codes A through J?
+    Does this Schedule K-1 report anything besides boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, box 12 codes A through J, and box 14 code I?
+  /heading/income/schedule-e/estate-box-14i: Does box 14 include code I, section 199A information?
+  /heading/income/schedule-e/estate-box-14i-statement: Box 14 code I section 199A statement
   /heading/income/schedule-e/estate-limits: Do any loss limits apply to this estate or trust?
   /heading/income/schedule-e/part-iv: Do you have a residual interest in a REMIC (Schedule Q, Form 1066)?
   /heading/income/schedule-e/k1-intro: Add each partnership and S corporation
@@ -57,6 +59,8 @@ headings:
   /heading/knockout/schedule-e-part-ii-line-27:
     This tool doesn’t yet support a prior-year unallowed loss or unreimbursed partnership expenses
   /heading/knockout/schedule-e-part-iii: This tool doesn’t yet support this estate or trust situation
+  /heading/knockout/schedule-e-estate-qbi-minimum:
+    This tool doesn’t yet support this qualified business income deduction from an estate or trust
   /heading/knockout/schedule-e-part-iv: This tool doesn’t yet support a residual interest in a REMIC
   /heading/knockout/schedule-e-personal-use: This tool doesn’t yet support rentals you also used personally
   /heading/knockout/schedule-e-depreciation: This tool doesn’t yet support depreciation or vehicle expenses
@@ -138,10 +142,22 @@ info:
       has an amount. Code J is not line 2j and does not stop this return.
   /info/income/schedule-e/estate-other:
     body: >-
-      Answer yes for boxes 4b and 4c, and for boxes 9, 10, 11, 13, and 14, including the 28% rate gain, unrecaptured
-      section 1250 gain, capital loss carryovers (box 11 codes C and D), deductions, and credits. Boxes 3 and 4a are the
-      capital gain screen. Box 12 codes A through J are the previous screen. Do not answer yes only because of box 3,
-      box 4a, or code J.
+      Answer yes for boxes 4b and 4c, and for boxes 9, 10, 11, 13, and 14 other than code I, including the 28% rate
+      gain, unrecaptured section 1250 gain, capital loss carryovers (box 11 codes C and D), deductions, credits, and
+      box 14 code H. Box 14 code I is the next screen. Boxes 3 and 4a are the capital gain screen. Box 12 codes A
+      through J are the previous screen. Do not answer yes only because of box 3, box 4a, code J, or box 14 code I.
+  /info/income/schedule-e/estate-box-14i:
+    body: >-
+      Code I is section 199A information. Answer yes if the estate or trust gave you a statement of qualified business
+      income. Answer no if code I is blank.
+  /info/income/schedule-e/estate-box-14i-statement:
+    body: >-
+      Enter the estate's or trust's employer identification number and the amounts from the box 14 code I statement.
+      Enter the qualified business income for the one trade or business. It has to equal box 6, and box 6 has to be
+      more than zero. Answer yes if the statement lists more than one trade or business, or if you elected to aggregate
+      trades or businesses. Enter 0 for qualified REIT dividends and qualified PTP income when those lines are blank or
+      zero. A yes, an amount that does not equal box 6, a zero or negative amount, or an amount other than zero for
+      those dividends or that PTP income stops this return.
   /info/income/schedule-e/estate-limits:
     body: >-
       Answer yes to the first question if a basis limit applies. Answer yes to the second if any amount is not at risk.
@@ -307,6 +323,12 @@ info:
             reported when they are not a loss. Codes B through I on box 12, a loss, a passive activity, another K-1
             amount, a foreign trust, or a basis, at-risk, or passive-loss limit needs forms this tool doesn’t support
             yet. You’ll need another way to file this return.
+  /info/knockout/schedule-e-estate-qbi-minimum:
+    alertText:
+      body:
+        - p: >-
+            The qualified business income deduction from this estate or trust is under $400. This tool doesn’t yet
+            decide whether that income is from an active trade or business. You’ll need another way to file this return.
   /info/knockout/schedule-e-part-iv:
     alertText:
       body:
@@ -538,6 +560,22 @@ fields:
     boolean:
       "yes": Yes, another box has an amount
       "no": No, every other box is blank or zero
+  /scheduleEEstates/*/hasBox14CodeI:
+    boolean:
+      "yes": Yes, box 14 includes code I
+      "no": No, code I is blank
+  /scheduleEEstates/*/employerIdentificationNumber: Employer identification number
+  /scheduleEEstates/*/form1041Box14IQbi: Qualified business income from the box 14 code I statement
+  /scheduleEEstates/*/form1041Box14IMoreThanOneTrade:
+    boolean:
+      "yes": Yes, the statement lists more than one trade or business
+      "no": No, the statement lists one trade or business
+  /scheduleEEstates/*/form1041Box14IAggregationElection:
+    boolean:
+      "yes": Yes, I elected to aggregate trades or businesses
+      "no": No, I did not elect to aggregate
+  /scheduleEEstates/*/form1041Box14IQualifiedReitDividends: Qualified REIT dividends on the statement
+  /scheduleEEstates/*/form1041Box14IQualifiedPtpIncome: Qualified PTP income on the statement
   /scheduleEEstates/*/basisLimitApplies:
     boolean:
       "yes": Yes, a basis limit applies
@@ -823,7 +861,14 @@ dataviews:
     /scheduleEEstates/*/hasBox12CodesBThroughI: Does box 12 have an amount for code B, C, D, E, F, G, H, or I?
     /scheduleEEstates/*/hasBox12CodeJ: Does box 12, code J, exclusion items, have an amount?
     /scheduleEEstates/*/hasOtherK1Amount:
-      Does any box other than boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, and box 12 codes A through J have an amount?
+      Does any box other than boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, box 12 codes A through J, and box 14 code I have an amount?
+    /scheduleEEstates/*/hasBox14CodeI: Does box 14 include code I, section 199A information?
+    /scheduleEEstates/*/employerIdentificationNumber: Employer identification number
+    /scheduleEEstates/*/form1041Box14IQbi: Qualified business income from the box 14 code I statement
+    /scheduleEEstates/*/form1041Box14IMoreThanOneTrade: Does the statement list more than one trade or business?
+    /scheduleEEstates/*/form1041Box14IAggregationElection: Did you elect to aggregate trades or businesses?
+    /scheduleEEstates/*/form1041Box14IQualifiedReitDividends: Qualified REIT dividends on the statement
+    /scheduleEEstates/*/form1041Box14IQualifiedPtpIncome: Qualified PTP income on the statement
     /scheduleEEstates/*/basisLimitApplies: Does a basis limit apply?
     /scheduleEEstates/*/anyAmountNotAtRisk: Is any amount not at risk?
     /scheduleEEstates/*/passiveDeductionOrLoss: Is there a passive deduction or loss?
