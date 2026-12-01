@@ -23,6 +23,20 @@
       "kind": "final",
       "sha256": "1eea8f141b0cddd182f9f09b3bc8ffad683d27ceb806dfc6da126811dc0a1f8d"
     },
+    "n-2026-10": {
+      "title": "Notice 2026-10",
+      "url": "https://www.irs.gov/pub/irs-drop/n-26-10.pdf",
+      "medium": "pdf",
+      "kind": "final",
+      "sha256": "8fdda8f02245c38134e08fca50238732c74b0ae693c408252dedf96623d4977a"
+    },
+    "irb-2026-29": {
+      "title": "Internal Revenue Bulletin 2026-29, Announcement 2026-11",
+      "url": "https://www.irs.gov/pub/irs-irbs/irb26-29.pdf",
+      "medium": "pdf",
+      "kind": "final",
+      "sha256": "ba14ab76bf382cad90b7feb20fc443c4bda5e3743878fb4f6b2d79b8c8ef18cd"
+    },
     "p4164": {
       "title": "Publication 4164, Modernized e-File (MeF) Guide for Software Developers and Transmitters (Processing Year 2026)",
       "url": "https://www.irs.gov/pub/irs-pdf/p4164.pdf",
@@ -290,6 +304,13 @@
       "medium": "pdf",
       "kind": "draft",
       "sha256": "27a6e185504f442c363b2d659a33cfc61613b669025cb2bd3de2ec81599009f9"
+    },
+    "i461-dft": {
+      "title": "Instructions for Form 461 (2026), draft",
+      "url": "https://www.irs.gov/pub/irs-dft/i461--dft.pdf",
+      "medium": "pdf",
+      "kind": "draft",
+      "sha256": "e3ba90d00f657eed6b83a4555fc5acffb823401a4a6ddda29160fc33a8376399"
     },
     "nm-pit-rates-2025": {
       "title": "New Mexico personal income tax rates for tax years starting 2025, NMSA 1978 § 7-2-7 as amended by Laws 2024, Chapter 67, used for the 2026 return until a 2026 schedule is posted",
@@ -1055,6 +1076,59 @@
           "section": "§4.03",
           "page": 13,
           "quote": "For taxable years beginning in 2026, the maximum zero rate amounts and maximum 15 percent rate amounts under § 1(j)(5)(B), as adjusted for inflation, are as follows:"
+        }
+      ]
+    },
+    {
+      "fact": "/ordinaryIncome25PercentThreshold",
+      "file": "scheduleD.xml",
+      "values": [
+        "Dollar:403550",
+        "Dollar:201750",
+        "Dollar:201775"
+      ],
+      "cite": [
+        {
+          "source": "rp-2025-32",
+          "section": "§4.01 Table 1, § 1(j)(2)(A)",
+          "page": 10,
+          "quote": "Married Individuals Filing Joint Returns and Surviving Spouses: Not over $24,800 — 10% of the taxable income; Over $24,800 but not over $100,800 — $2,480 plus 12% of the excess over $24,800; Over $100,800 but not over $211,400 — $11,600 plus 22% of the excess over $100,800; Over $211,400 but not over $403,550 — $35,932 plus 24% of the excess over $211,400; Over $403,550 but not over $512,450 — $82,048 plus 32% of the excess over $403,550; Over $512,450 but not over $768,700 — $116,896 plus 35% of the excess over $512,450; Over $768,700 — $206,583.50 plus 37% of the excess over $768,700",
+          "form": "table"
+        },
+        {
+          "source": "rp-2025-32",
+          "section": "§4.01 Table 2, § 1(j)(2)(B)",
+          "page": 10,
+          "quote": "Heads of Households: Not over $17,700 — 10% of the taxable income; Over $17,700 but not over $67,450 — $1,770 plus 12% of the excess over $17,700; Over $67,450 but not over $105,700 — $7,740 plus 22% of the excess over $67,450; Over $105,700 but not over $201,750 — $16,155 plus 24% of the excess over $105,700; Over $201,750 but not over $256,200 — $39,207 plus 32% of the excess over $201,750; Over $256,200 but not over $640,600 — $56,631 plus 35% of the excess over $256,200; Over $640,600 — $191,171 plus 37% of the excess over $640,600",
+          "pageEnd": 11,
+          "form": "table"
+        },
+        {
+          "source": "rp-2025-32",
+          "section": "§4.01 Table 3, § 1(j)(2)(C)",
+          "page": 11,
+          "quote": "Unmarried Individuals (other than Surviving Spouses and Heads of Households): Not over $12,400 — 10% of the taxable income; Over $12,400 but not over $50,400 — $1,240 plus 12% of the excess over $12,400; Over $50,400 but not over $105,700 — $5,800 plus 22% of the excess over $50,400; Over $105,700 but not over $201,775 — $17,966 plus 24% of the excess over $105,700; Over $201,775 but not over $256,225 — $41,024 plus 32% of the excess over $201,775; Over $256,225 but not over $640,600 — $58,448 plus 35% of the excess over $256,225; Over $640,600 — $192,979.25 plus 37% of the excess over $640,600",
+          "form": "table"
+        },
+        {
+          "source": "rp-2025-32",
+          "section": "§4.01 Table 4, § 1(j)(2)(D)",
+          "page": 11,
+          "quote": "Married Individuals Filing Separate Returns: Not over $12,400 — 10% of the taxable income; Over $12,400 but not over $50,400 — $1,240 plus 12% of the excess over $12,400; Over $50,400 but not over $105,700 — $5,800 plus 22% of the excess over $50,400; Over $105,700 but not over $201,775 — $17,966 plus 24% of the excess over $105,700; Over $201,775 but not over $256,225 — $41,024 plus 32% of the excess over $201,775; Over $256,225 but not over $384,350 — $58,448 plus 35% of the excess over $256,225; Over $384,350 — $103,291.75 plus 37% of the excess over $384,350",
+          "pageEnd": 12,
+          "form": "table"
+        },
+        {
+          "source": "irc",
+          "section": "§ 1(h)(1)(E)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/1",
+          "quote": "25 percent of the excess (if any) of— the unrecaptured section 1250 gain"
+        },
+        {
+          "source": "irc",
+          "section": "§ 1(j)(2)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/1",
+          "quote": "The following table shall be applied in lieu of the table contained in subsection (a)"
         }
       ]
     },
@@ -3417,6 +3491,77 @@
       }
     },
     {
+      "fact": "/form6251Line37",
+      "file": "form6251.xml",
+      "values": [
+        "Dollar:0",
+        "Rational:25/100",
+        "Dollar:0"
+      ],
+      "cite": [
+        {
+          "source": "f6251-dft",
+          "section": "Line 37",
+          "page": 2,
+          "quote": "Multiply line 36 by 25% (0.25)."
+        },
+        {
+          "source": "irc",
+          "section": "§ 55(b)(3)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/55",
+          "quote": "25 percent of the amount of taxable excess in excess of the sum of the amounts on which tax is determined under the preceding subparagraphs of this paragraph."
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: f6251-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
+        "repinFrom": "final 2026 Form 6251",
+        "tracking": "#91"
+      }
+    },
+    {
+      "fact": "/form6251ExemptionReductionExcludingLines2cThrough3",
+      "file": "form6251.xml",
+      "valuesFrom": "/form6251ExemptionReduction",
+      "cite": [
+        {
+          "source": "irc",
+          "section": "§ 55(d)(4)(A)(ii)(IV)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/55",
+          "quote": "by substituting “50 percent” for “25 percent”"
+        }
+      ]
+    },
+    {
+      "fact": "/form6251Line7ExcludingLines2cThrough3",
+      "file": "form6251.xml",
+      "valuesFrom": "/form6251Line7",
+      "cite": [
+        {
+          "source": "f6251-dft",
+          "section": "Line 7",
+          "page": 2,
+          "quote": "multiply line 6 by 26% (0.26). Otherwise, multiply line 6 by 28% (0.28)"
+        },
+        {
+          "source": "irc",
+          "section": "§ 55(b)(1)(A)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/55",
+          "quote": "26 percent of so much of the taxable excess as does not exceed $175,000, plus"
+        },
+        {
+          "source": "irc",
+          "section": "§ 55(b)(1)(A)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/55",
+          "quote": "28 percent of so much of the taxable excess as exceeds $175,000."
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: f6251-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
+        "repinFrom": "final 2026 Form 6251",
+        "tracking": "#91"
+      }
+    },
+    {
       "fact": "/form8995Line5",
       "file": "form8995.xml",
       "values": [
@@ -3507,6 +3652,115 @@
       ]
     },
     {
+      "fact": "/schDTaxWsLine31",
+      "file": "scheduleD3.xml",
+      "values": [
+        "Dollar:0",
+        "Rational:15/100"
+      ],
+      "cite": [
+        {
+          "source": "irc",
+          "section": "§ 1(h)(1)(C)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/1",
+          "quote": "15 percent of the lesser of"
+        }
+      ]
+    },
+    {
+      "fact": "/schDTaxWsLine34",
+      "file": "scheduleD3.xml",
+      "values": [
+        "Dollar:0",
+        "Rational:20/100"
+      ],
+      "cite": [
+        {
+          "source": "irc",
+          "section": "§ 1(h)(1)(D)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/1",
+          "quote": "20 percent of the adjusted net capital gain (or, if less, taxable income) in excess of the sum of the amounts on which tax is determined under subparagraphs (B) and (C)"
+        }
+      ]
+    },
+    {
+      "fact": "/schDTaxWsLine40",
+      "file": "scheduleD3.xml",
+      "values": [
+        "Dollar:0",
+        "Dollar:0",
+        "Rational:25/100"
+      ],
+      "cite": [
+        {
+          "source": "irc",
+          "section": "§ 1(h)(1)(E)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/1",
+          "quote": "25 percent of the excess (if any) of— the unrecaptured section 1250 gain"
+        },
+        {
+          "source": "irc",
+          "section": "§ 1(h)(6)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/1",
+          "quote": "The term “unrecaptured section 1250 gain” means the excess (if any) of the amount of long-term capital gain (not otherwise treated as ordinary income) which would be treated as ordinary income if section 1250(b)(1) included all depreciation"
+        }
+      ]
+    },
+    {
+      "fact": "/schDTaxWsLine43",
+      "file": "scheduleD3.xml",
+      "values": [
+        "Dollar:0",
+        "Dollar:0",
+        "Rational:28/100"
+      ],
+      "cite": [
+        {
+          "source": "irc",
+          "section": "§ 1(h)(4)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/1",
+          "quote": "For purposes of this subsection, the term “28-percent rate gain” means the excess (if any) of—"
+        }
+      ]
+    },
+    {
+      "fact": "/schDTaxWsLine44",
+      "file": "scheduleD3.xml",
+      "valuesFrom": "/taxOnTaxableIncomeRegularRates",
+      "cite": [
+        {
+          "source": "rp-2025-32",
+          "section": "§4.01 Table 1, § 1(j)(2)(A)",
+          "page": 10,
+          "quote": "Married Individuals Filing Joint Returns and Surviving Spouses: Not over $24,800 — 10% of the taxable income; Over $24,800 but not over $100,800 — $2,480 plus 12% of the excess over $24,800; Over $100,800 but not over $211,400 — $11,600 plus 22% of the excess over $100,800; Over $211,400 but not over $403,550 — $35,932 plus 24% of the excess over $211,400; Over $403,550 but not over $512,450 — $82,048 plus 32% of the excess over $403,550; Over $512,450 but not over $768,700 — $116,896 plus 35% of the excess over $512,450; Over $768,700 — $206,583.50 plus 37% of the excess over $768,700",
+          "form": "table"
+        },
+        {
+          "source": "rp-2025-32",
+          "section": "§4.01 Table 2, § 1(j)(2)(B)",
+          "page": 10,
+          "quote": "Heads of Households: Not over $17,700 — 10% of the taxable income; Over $17,700 but not over $67,450 — $1,770 plus 12% of the excess over $17,700; Over $67,450 but not over $105,700 — $7,740 plus 22% of the excess over $67,450; Over $105,700 but not over $201,750 — $16,155 plus 24% of the excess over $105,700; Over $201,750 but not over $256,200 — $39,207 plus 32% of the excess over $201,750; Over $256,200 but not over $640,600 — $56,631 plus 35% of the excess over $256,200; Over $640,600 — $191,171 plus 37% of the excess over $640,600",
+          "pageEnd": 11,
+          "form": "table"
+        },
+        {
+          "source": "rp-2025-32",
+          "section": "§4.01 Table 3, § 1(j)(2)(C)",
+          "page": 11,
+          "quote": "Unmarried Individuals (other than Surviving Spouses and Heads of Households): Not over $12,400 — 10% of the taxable income; Over $12,400 but not over $50,400 — $1,240 plus 12% of the excess over $12,400; Over $50,400 but not over $105,700 — $5,800 plus 22% of the excess over $50,400; Over $105,700 but not over $201,775 — $17,966 plus 24% of the excess over $105,700; Over $201,775 but not over $256,225 — $41,024 plus 32% of the excess over $201,775; Over $256,225 but not over $640,600 — $58,448 plus 35% of the excess over $256,225; Over $640,600 — $192,979.25 plus 37% of the excess over $640,600",
+          "form": "table"
+        },
+        {
+          "source": "rp-2025-32",
+          "section": "§4.01 Table 4, § 1(j)(2)(D)",
+          "page": 11,
+          "quote": "Married Individuals Filing Separate Returns: Not over $12,400 — 10% of the taxable income; Over $12,400 but not over $50,400 — $1,240 plus 12% of the excess over $12,400; Over $50,400 but not over $105,700 — $5,800 plus 22% of the excess over $50,400; Over $105,700 but not over $201,775 — $17,966 plus 24% of the excess over $105,700; Over $201,775 but not over $256,225 — $41,024 plus 32% of the excess over $201,775; Over $256,225 but not over $384,350 — $58,448 plus 35% of the excess over $256,225; Over $384,350 — $103,291.75 plus 37% of the excess over $384,350",
+          "pageEnd": 12,
+          "form": "table"
+        }
+      ]
+    },
+    {
       "fact": "/isBelow100PercentFederalPovertyLevel",
       "file": "ptc.xml",
       "values": [
@@ -3525,7 +3779,9 @@
       "fact": "/primaryFilerSeNetEarnings",
       "file": "scheduleSE.xml",
       "values": [
-        "Rational:9235/10000"
+        "Dollar:0",
+        "Rational:9235/10000",
+        "Dollar:0"
       ],
       "cite": [
         {
@@ -3587,7 +3843,9 @@
     {
       "fact": "/secondaryFilerSeNetEarnings",
       "file": "scheduleSE.xml",
-      "valuesFrom": "/primaryFilerSeNetEarnings",
+      "values": [
+        "Rational:9235/10000"
+      ],
       "cite": [
         {
           "source": "irc",
@@ -4089,6 +4347,84 @@
         "repinFrom": "final 2026 Instructions for Schedule C",
         "tracking": "#91"
       }
+    },
+    {
+      "fact": "/scheduleCStandardMileageRateJanJun",
+      "file": "scheduleC.xml",
+      "values": [
+        "Rational:725/1000"
+      ],
+      "cite": [
+        {
+          "source": "n-2026-10",
+          "section": "Section 3",
+          "page": 3,
+          "quote": "The standard mileage rate for transportation or travel expenses for 2026 is 72.5 cents per mile for all miles of business use (business standard mileage rate)."
+        }
+      ]
+    },
+    {
+      "fact": "/scheduleCStandardMileageRateJulDec",
+      "file": "scheduleC.xml",
+      "values": [
+        "Rational:76/100"
+      ],
+      "cite": [
+        {
+          "source": "irb-2026-29",
+          "section": "Announcement 2026-11",
+          "page": 13,
+          "quote": "The revised standard mileage rates are: (1) Business 76 cents per mile"
+        },
+        {
+          "source": "irb-2026-29",
+          "section": "Announcement 2026-11",
+          "page": 13,
+          "quote": "The revised standard mileage rates set forth in this announcement apply to deductible transportation expenses paid or incurred for business, medical, or moving expense purposes on or after July 1, 2026"
+        }
+      ]
+    },
+    {
+      "fact": "/form461SingleLineLossLimit",
+      "file": "scheduleC.xml",
+      "values": [
+        "Dollar:128000"
+      ],
+      "cite": [
+        {
+          "source": "i461-dft",
+          "section": "Who Must File",
+          "page": 2,
+          "quote": "you would report a loss of more than $128,000 on any one of Form 461, lines 1 through 8."
+        }
+      ],
+      "provisional": {
+        "reason": "Every form or instruction cite is draft or priorYear: i461-dft (draft).",
+        "repinFrom": "final 2026 Instructions for Form 461",
+        "tracking": "#91"
+      }
+    },
+    {
+      "fact": "/excessBusinessLossThreshold",
+      "file": "scheduleC.xml",
+      "values": [
+        "Dollar:512000",
+        "Dollar:256000"
+      ],
+      "cite": [
+        {
+          "source": "rp-2025-32",
+          "section": "§4.31",
+          "page": 23,
+          "quote": "For taxable years beginning in 2026, in determining a taxpayer's excess business loss, the amount under § 461(l)(3)(A)(ii)(II) is $256,000 ($512,000 for joint returns)."
+        },
+        {
+          "source": "irc",
+          "section": "§ 461(l)(3)(A)(ii)(II)",
+          "url": "https://www.law.cornell.edu/uscode/text/26/461",
+          "quote": "$250,000 (200 percent of such amount in the case of a joint return)."
+        }
+      ]
     },
     {
       "fact": "/ilBasicExemption",
