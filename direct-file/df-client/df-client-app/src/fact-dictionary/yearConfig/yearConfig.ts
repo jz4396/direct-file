@@ -11,7 +11,8 @@
  *   - a statute source (`medium: "statute"`) with a section like "§ 1211(b)(1)", a URL for that
  *     section, and a quote.
  * Every dollar amount and rate the parameter holds must appear in one of its quotes
- * (`22%` / `22 percent`, or a bare whole table token when `form: "table"`).
+ * (`22%` / `22 percent` / `22-percent`, `76 cents` for a mileage rate, or a bare whole
+ * table token when `form: "table"`).
  *
  * The parameter file is the source of truth for the values. applyYearConfig.ts writes them into
  * the fact dictionary XML; yearConfig.test.ts fails if the XML and the file disagree, if a
@@ -289,7 +290,12 @@ export function applyConfig(config: TaxYearConfig, modules: Map<string, string>)
 // Validation
 // ---------------------------------------------------------------------------------------------
 
-/** `Dollar:206583.50` -> `$206,583.50`; `Rational:22/100` -> `22%`; other literals need no quote check. */
+/**
+ * `Dollar:206583.50` -> `$206,583.50`; `Rational:22/100` -> `22%`.
+ * A `Rational:N/100` quote may also say `N percent`, `N-percent`, or `N cents`
+ * (`Rational:76/100` is the business mileage rate printed as `76 cents`).
+ * `Dollar:0` and a rational whose denominator is not 100 (for example `Rational:725/1000`) need no quote.
+ */
 export function quotedForms(value: string): string | null {
   const sep = value.indexOf(`:`);
   const [type, text] = [value.slice(0, sep), value.slice(sep + 1)];
@@ -346,9 +352,16 @@ export function citeErrors(config: TaxYearConfig, where: string, cites: Cite[] |
   return errors;
 }
 
-/** Statute text writes rates out (`30 percent`); `30%` is also accepted in that spelling. */
+/**
+ * Statute text writes rates out (`30 percent`, or `28-percent` in a defined term).
+ * A mileage rate may be printed as cents (`76 cents`) rather than `76%`.
+ */
 export function alternateQuotedForms(form: string): string[] {
-  return form.endsWith(`%`) ? [form, `${form.slice(0, -1)} percent`] : [form];
+  if (!form.endsWith(`%`)) {
+    return [form];
+  }
+  const bare = form.slice(0, -1);
+  return [form, `${bare} percent`, `${bare}-percent`, `${bare} cents`];
 }
 
 /**

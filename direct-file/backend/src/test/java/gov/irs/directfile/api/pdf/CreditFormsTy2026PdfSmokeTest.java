@@ -368,7 +368,10 @@ class CreditFormsTy2026PdfSmokeTest {
         // hoh-cdcc.json: head of household, $50,000 W-2 wages, two qualifying children under 13 (ages 10 and 7 at the
         // end of 2026), one care provider paid $2,000 for the younger child, no dependent care benefits.
         // The filer and both children have group-00 test SSNs, so 26 U.S.C. 24(h)(7) is met (see the class comment).
-        Map<String, FactTypeWithItem> facts = scenarioFactsWithCtcSsns("hoh-cdcc.json");
+        // hoh-cdcc.json lives in New York. Dependents are outside IT-201, so this federal package is that return
+        // filed from California, which has an income tax and no computed return.
+        Map<String, FactTypeWithItem> facts =
+                Ty2026PdfPackageTest.filedFromCalifornia(scenarioFactsWithCtcSsns("hoh-cdcc.json"));
         // Form 2441 and Schedule 8812 only: the filer is in a two-year EIC disallowance period
         // (26 U.S.C. 32(k)(1)(B)(ii)), so no Schedule EIC. A qualifying-child EIC that is not a shared qualifying
         // child prints Schedule EIC (#17).
@@ -474,7 +477,8 @@ class CreditFormsTy2026PdfSmokeTest {
      */
     @Test
     void itinFilerWithQualifyingChildrenGetsOdcOnly() throws Exception {
-        Map<String, FactTypeWithItem> facts = scenarioFactsWithCtcSsns("hoh-cdcc.json");
+        Map<String, FactTypeWithItem> facts =
+                Ty2026PdfPackageTest.filedFromCalifornia(scenarioFactsWithCtcSsns("hoh-cdcc.json"));
         String primary = null;
         for (String k : facts.keySet()) {
             if (k.startsWith("/filers/#")

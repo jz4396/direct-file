@@ -190,6 +190,18 @@ const EXCEPTIONS: Record<string, Exception> = {
     kind: `structural`,
     reason: `half-up guard for the NJ-1040 tax table and rate schedule. Refs #93.`,
   },
+  '/nyTaxMidpoint': {
+    kind: `structural`,
+    reason: `IT-201 tax table row midpoint. The first rows are 0 to 13, 13 to 25, and 25 to 50. A later row adds 25 to the 50-dollar boundary. Refs #93.`,
+  },
+  '/nyTimes100': {
+    kind: `structural`,
+    reason: `one hundred times the exact IT-201 tax, so the half-up guard can compare cents. Refs #93.`,
+  },
+  '/nyRoundedTax': {
+    kind: `structural`,
+    reason: `half-up guard for the IT-201 tax table and rate schedule. Refs #93.`,
+  },
 };
 for (const field of [
   `writablePtcAnnualPremium`,

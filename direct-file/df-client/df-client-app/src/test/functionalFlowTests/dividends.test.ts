@@ -254,7 +254,8 @@ describe(`The \`dividends\` (Form 1099-DIV) subcategory`, () => {
       [`/dividendReports/#${id}/writableStateTaxWithheld`]: createDollarWrapper(`100`),
       [`/dividendReports/#${id}/writableState`]: createEnumWrapper(`sameState`, `/incomeFormStateOptions`),
     });
-    expect(at(nyBox14, `1099-div-boxes-14-16`, task)).toRouteNextTo(`${path}/1099-div-unsupported-boxes`);
+    // New York now computes Form IT-201, so box 14 is not the supported path. It stops here.
+    expect(at(nyBox14, `1099-div-boxes-14-16`, task)).toRouteNextTo(`${path}/1099-div-box-14-knockout`);
     const nyOtherState = base(`single`, {
       ...ord,
       '/filerResidenceAndIncomeState': createEnumWrapper(`ny`, `/scopedStateOptions`),

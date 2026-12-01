@@ -84,9 +84,11 @@ Subcategory: /flow/income/schedule-e
 /flow/income/schedule-e/schedule-e-estate-name
 /flow/income/schedule-e/schedule-e-estate-scope
 /flow/income/schedule-e/schedule-e-estate-interest-dividends
+/flow/income/schedule-e/schedule-e-estate-capital-gains
 /flow/income/schedule-e/schedule-e-estate-boxes
 /flow/income/schedule-e/schedule-e-estate-box12
 /flow/income/schedule-e/schedule-e-estate-other
+/flow/income/schedule-e/schedule-e-estate-box-14i
 /flow/income/schedule-e/schedule-e-estate-limits
 /flow/income/schedule-e/schedule-e-part-iv
 /flow/income/schedule-e/schedule-e-k1-name
@@ -153,6 +155,18 @@ Subcategory: /flow/your-taxes/estimated-taxes-paid
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-intro
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-y-n
 Subcategory: /flow/your-taxes/amount
+/flow/your-taxes/amount/ny-residency
+/flow/your-taxes/amount/ny-nyc
+/flow/your-taxes/amount/ny-yonkers
+/flow/your-taxes/amount/ny-w2-knockout
+/flow/your-taxes/amount/ny-other-state
+/flow/your-taxes/amount/ny-itemize
+/flow/your-taxes/amount/ny-modifications
+/flow/your-taxes/amount/ny-credits
+/flow/your-taxes/amount/ny-use-tax
+/flow/your-taxes/amount/ny-underpayment-knockout
+/flow/your-taxes/amount/ny-foreign
+/flow/your-taxes/amount/ny-place
 /flow/your-taxes/amount/tax-amount-intro
 /flow/your-taxes/amount/tax-amount-number
 /flow/your-taxes/amount/tax-amount-explanation

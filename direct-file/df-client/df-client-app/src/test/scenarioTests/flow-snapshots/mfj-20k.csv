@@ -102,9 +102,11 @@ Subcategory: /flow/income/schedule-e
 /flow/income/schedule-e/schedule-e-estate-name
 /flow/income/schedule-e/schedule-e-estate-scope
 /flow/income/schedule-e/schedule-e-estate-interest-dividends
+/flow/income/schedule-e/schedule-e-estate-capital-gains
 /flow/income/schedule-e/schedule-e-estate-boxes
 /flow/income/schedule-e/schedule-e-estate-box12
 /flow/income/schedule-e/schedule-e-estate-other
+/flow/income/schedule-e/schedule-e-estate-box-14i
 /flow/income/schedule-e/schedule-e-estate-limits
 /flow/income/schedule-e/schedule-e-part-iv
 /flow/income/schedule-e/schedule-e-k1-name
@@ -176,6 +178,11 @@ Subcategory: /flow/your-taxes/estimated-taxes-paid
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-intro
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-y-n
 Subcategory: /flow/your-taxes/amount
+/flow/your-taxes/amount/az-residency
+/flow/your-taxes/amount/az-other-income-knockout
+/flow/your-taxes/amount/az-dependents-knockout
+/flow/your-taxes/amount/az-age-blind-knockout
+/flow/your-taxes/amount/az-low-income-knockout
 /flow/your-taxes/amount/schedule-3a-line-7
 /flow/your-taxes/amount/tax-amount-intro
 /flow/your-taxes/amount/tax-amount-number

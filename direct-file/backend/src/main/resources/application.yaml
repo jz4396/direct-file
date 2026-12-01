@@ -584,6 +584,22 @@ direct-file:
         configuration-location: pdf/2026/NJ1/en/configuration.yml
         configuration-location-type: classpath
         cache-in-memory: true
+      - name: NYIT201
+        year: 2026
+        language-code: en
+        location: pdf/2026/NYIT201/en/2025_it-201.pdf
+        location-type: classpath
+        configuration-location: pdf/2026/NYIT201/en/configuration.yml
+        configuration-location-type: classpath
+        cache-in-memory: true
+      - name: NYIT2
+        year: 2026
+        language-code: en
+        location: pdf/2026/NYIT2/en/2025_it-2.pdf
+        location-type: classpath
+        configuration-location: pdf/2026/NYIT2/en/configuration.yml
+        configuration-location-type: classpath
+        cache-in-memory: true
       - name: DF1099R
         year: 2026
         language-code: es
