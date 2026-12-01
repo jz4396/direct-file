@@ -11,9 +11,14 @@
 // child: earned income amount $8,680, 7.65%, maximum $664; phaseout starts at $10,860 single / $18,140 MFJ and is
 // complete at $19,540 / $26,820. Worksheet B line 4b uses the $50-row midpoint. 2026 draft Instructions for
 // Schedule 8812, PDF p. 9: if the Earned Income Worksheet line 3 is zero or less, line 18a is -0-. A loss on
-// either filer's own Schedule C still stops when the CDCC (Form 2441) applies. A joint return with a profit on
-// each filer's Schedule C does not. Form 2441 line 10 is the Credit Limit Worksheet amount, Form 1040 line 18,
-// which is the tax on line 15 after the Form 8995 qualified business income deduction. Test SSNs are group 00.
+// either filer's own Schedule C reduces that filer's Form 2441 line 4 or line 5. The floor is on the filer's
+// total, so wages and that filer's signed Schedule C net (minus that filer's Schedule SE line 13) are added
+// and then floored at $0. A loss on one filer does not reduce the other filer's line. The return still stops
+// when that loss comes with dependent care benefits, a prior-year carryover, or combat pay for the filer who
+// has the loss. A joint return with a profit on each filer's Schedule C does not stop. Form 2441 line 10 is
+// the Credit Limit Worksheet amount, Form 1040 line 18, which is the tax on line 15 after the Form 8995
+// qualified business income deduction. A Schedule C loss makes Form 8995 line 2 negative, so the deduction is
+// $0. Test SSNs are group 00.
 import { describe, it, expect } from 'vitest';
 import { ConcretePath } from '@irs/js-factgraph-scala';
 import {
@@ -32,6 +37,7 @@ import {
   filerWithW2NoDeductionsNoCreditsBaseData,
   makeCareProviderData,
   makeChildData,
+  makeMultipleW2s,
   makeW2Data,
   mfjFilerData,
   primaryFilerId,
@@ -174,6 +180,7 @@ const twoScheduleC = (primaryGross: number, primaryExpenses: number, spouseGross
 });
 
 const w2Id = `e1170000-0000-4000-8000-000000000011`;
+const spouseW2Id = `e1170000-0000-4000-8000-000000000012`;
 
 /** Born 1996-01-01: age 30 on December 31, 2026. SSN group 00. */
 const age30 = (serial: string) => ({
@@ -450,7 +457,7 @@ describe(`Schedule C earned income for the EITC and CDCC (#117)`, () => {
     expect(loss.str(`/eitcEarnedIncomeWithoutCombatPay`)).toBe(`13000.00`);
     expect(loss.str(`/agi`)).toBe(`13000.00`);
     // Schedule 8812 line 18a uses the same signed net: 15,000 − 2,000 = 13,000. The floored Schedule C
-    // amount used by the CDCC stays $0.
+    // amount stays $0. The CDCC no longer reads it.
     expect(loss.str(`/earnedIncomeWithAllCombatPay`)).toBe(`13000.00`);
     expect(loss.get(KO).complete).toBe(true);
     expect(loss.get(KO).get).toBe(false);
@@ -514,23 +521,49 @@ describe(`Schedule C earned income for the EITC and CDCC (#117)`, () => {
     expect(loss.str(`/earnedIncomeCredit`)).toBe(`664.00`);
   });
 
-  it(`a Schedule C loss with Form 2441 CDCC expenses still stops`, ({ task }) => {
-    task.meta.testedFactPaths = [`/primaryFilerEarnedIncomeForCdccBase`, `/cdccQualified`, KO];
-    // Wages keep the floored CDCC earned income above $0, so the credit applies. The loss is not subtracted there.
+  it(`a Schedule C loss with Form 2441 CDCC expenses reduces line 4 and does not stop`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/primaryFilerEarnedIncomeForCdccBase`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccLowerOfEarnedIncomeAndExpenses`,
+      `/agi`,
+      `/cdccCareExpensesDecimalAmount`,
+      `/cdccTentativeExpenseAmount`,
+      `/taxableIncome`,
+      `/totalTentativeTax`,
+      `/cdccCreditLimit`,
+      `/cdccTotalCredit`,
+      KO,
+    ];
+    // W-2 $4,000 plus Schedule C −$2,000. No SE tax on a loss, so line 4 is max(0, 4,000 − 2,000) = $2,000.
+    // Line 6 is the smaller of the $3,000 expense cap and line 4. AGI is 40,000 + 4,000 − 2,000 = $42,000.
+    // Line 8 is 0.36. Line 9a is 2,000 × 0.36 = $720. Taxable income is 42,000 − 16,100 = $25,900. The
+    // $25,900 row midpoint is $25,925. Tax is 1,240 + 12% of 13,525 = $2,863. Line 11 is $720. The old
+    // floored Schedule C term would leave line 4 at $4,000, line 6 at $3,000, and the credit at $1,080.
     const { get, str } = graph({
       ...single,
       ...age30(`8406`),
       ...interest40k,
       ...careFor(3000),
-      ...makeW2Data(15000, w2Id),
+      ...makeW2Data(4000, w2Id),
       ...scheduleC(1000, 3000),
     });
     expect(str(`/scheduleCNetProfitOrLoss`)).toBe(`-2000.00`);
     expect(str(`/scheduleCNetProfitForEarnedIncome`)).toBe(`0.00`);
-    expect(str(`/primaryFilerEarnedIncomeForCdccBase`)).toBe(`15000.00`);
+    expect(str(`/primaryFilerEarnedIncomeForCdccBase`)).toBe(`2000.00`);
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`2000.00`);
+    expect(str(`/cdccLowerOfEarnedIncomeAndExpenses`)).toBe(`2000.00`);
+    expect(str(`/agi`)).toBe(`42000.00`);
+    expect(str(`/cdccCareExpensesDecimalAmount`)).toBe(`0.36`);
+    expect(str(`/cdccTentativeExpenseAmount`)).toBe(`720.00`);
+    expect(str(`/qualifiedBusinessIncomeDeduction`)).toBe(`0.00`);
+    expect(str(`/taxableIncome`)).toBe(`25900.00`);
+    expect(str(`/totalTentativeTax`)).toBe(`2863.00`);
+    expect(str(`/cdccCreditLimit`)).toBe(`2863.00`);
+    expect(str(`/cdccTotalCredit`)).toBe(`720.00`);
     expect(get(`/cdccQualified`).get).toBe(true);
     expect(get(KO).complete).toBe(true);
-    expect(get(KO).get).toBe(true);
+    expect(get(KO).get).toBe(false);
   });
 
   it(`a Schedule C loss with AGI above the EITC limit and no CDCC or CTC does not knock out`, ({ task }) => {
@@ -709,10 +742,116 @@ describe(`Schedule C earned income for the EITC and CDCC (#117)`, () => {
     expect(get(KO).get).toBe(false);
   });
 
-  it(`a loss on the spouse's own Schedule C stops the CDCC, including when the combined net is a profit`, ({
-    task,
-  }) => {
-    task.meta.testedFactPaths = [KO, `/cdccQualified`, `/scheduleCNetProfitOrLoss`];
+  it(`MFJ, a primary Schedule C loss limits line 4 and does not stop`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/cdccLowerOfEarnedIncomeAndExpenses`,
+      `/agi`,
+      `/cdccCareExpensesDecimalAmount`,
+      `/cdccTentativeExpenseAmount`,
+      `/taxableIncome`,
+      `/totalTentativeTax`,
+      `/cdccCreditLimit`,
+      `/cdccTotalCredit`,
+      KO,
+    ];
+    // Primary W-2 $6,000 plus Schedule C −$4,000. Line 4 is max(0, 6,000 − 4,000) = $2,000.
+    // Line 5 is the spouse's W-2, $50,000. Line 6 is $2,000. AGI is 6,000 + 50,000 − 4,000 = $52,000.
+    // Line 8 floors at 0.35. Line 9a is 2,000 × 0.35 = $700. Taxable income is 52,000 − 32,200 = $19,800.
+    // The midpoint is $19,825, still in the 10% bracket, so tax is round(1,982.50) = $1,983. Line 11 is $700.
+    // The old floored Schedule C term would leave line 6 at $3,000 and the credit at $1,050.
+    const { get, str } = graph({
+      ...jointReturn,
+      ...makeMultipleW2s([
+        { income: 6000, w2Id, filerId: primaryFilerId },
+        { income: 50000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      ...careFor(3000),
+      ...scheduleC(1000, 5000),
+    });
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`2000.00`);
+    expect(str(`/cdccEarnedIncomeLine5`)).toBe(`50000.00`);
+    expect(str(`/cdccLowerOfEarnedIncomeAndExpenses`)).toBe(`2000.00`);
+    expect(str(`/agi`)).toBe(`52000.00`);
+    expect(str(`/cdccCareExpensesDecimalAmount`)).toBe(`0.35`);
+    expect(str(`/cdccTentativeExpenseAmount`)).toBe(`700.00`);
+    expect(str(`/taxableIncome`)).toBe(`19800.00`);
+    expect(str(`/totalTentativeTax`)).toBe(`1983.00`);
+    expect(str(`/cdccCreditLimit`)).toBe(`1983.00`);
+    expect(str(`/cdccTotalCredit`)).toBe(`700.00`);
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(false);
+  });
+
+  it(`MFJ, a spouse Schedule C loss limits line 5 for two qualifying persons and does not stop`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/cdccQualifyingExpenses`,
+      `/cdccLowerOfEarnedIncomeAndExpenses`,
+      `/agi`,
+      `/cdccCareExpensesDecimalAmount`,
+      `/cdccTentativeExpenseAmount`,
+      `/taxableIncome`,
+      `/totalTentativeTax`,
+      `/cdccCreditLimit`,
+      `/cdccTotalCredit`,
+      KO,
+    ];
+    // Spouse W-2 $8,000 plus Schedule C −$2,500. Line 5 is max(0, 8,000 − 2,500) = $5,500.
+    // Line 4 is the primary W-2, $60,000. Two qualifying persons, so line 3 is $6,000 and line 6 is $5,500.
+    // AGI is 60,000 + 8,000 − 2,500 = $65,500. Line 8 floors at 0.35. Line 9a is 5,500 × 0.35 = $1,925.
+    // Taxable income is 65,500 − 32,200 = $33,300. The midpoint is $33,325. Tax is 2,480 + 12% of 8,525 = $3,503.
+    // Line 11 is $1,925. The old floored Schedule C term would leave line 6 at $6,000 and the credit at $2,100.
+    const { get, str } = graph({
+      ...jointReturn,
+      ...makeMultipleW2s([
+        { income: 60000, w2Id, filerId: primaryFilerId },
+        { income: 8000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      ...careForTwo(3000, 3000),
+      ...scheduleC(500, 3000, spouseId),
+    });
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`60000.00`);
+    expect(str(`/cdccEarnedIncomeLine5`)).toBe(`5500.00`);
+    expect(str(`/cdccQualifyingExpenses`)).toBe(`6000.00`);
+    expect(str(`/cdccLowerOfEarnedIncomeAndExpenses`)).toBe(`5500.00`);
+    expect(str(`/agi`)).toBe(`65500.00`);
+    expect(str(`/cdccCareExpensesDecimalAmount`)).toBe(`0.35`);
+    expect(str(`/cdccTentativeExpenseAmount`)).toBe(`1925.00`);
+    expect(str(`/taxableIncome`)).toBe(`33300.00`);
+    expect(str(`/totalTentativeTax`)).toBe(`3503.00`);
+    expect(str(`/cdccCreditLimit`)).toBe(`3503.00`);
+    expect(str(`/cdccTotalCredit`)).toBe(`1925.00`);
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(false);
+  });
+
+  it(`a Schedule C loss that wipes out the filer's earned income leaves no credit and does not stop`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/primaryFilerEarnedIncomeForCdccBase`,
+      `/maybeEligibleForCdccBase`,
+      `/cdccQualified`,
+      KO,
+    ];
+    // W-2 $1,000 plus Schedule C −$3,000. The total is floored at $0, so there is no credit.
+    const wiped = graph({
+      ...single,
+      ...interest40k,
+      ...careFor(3000),
+      ...makeW2Data(1000, w2Id),
+      ...scheduleC(0, 3000),
+    });
+    expect(wiped.str(`/primaryFilerEarnedIncomeForCdccBase`)).toBe(`0.00`);
+    expect(wiped.get(`/maybeEligibleForCdccBase`).get).toBe(false);
+    expect(wiped.get(`/cdccQualified`).get).toBe(false);
+    expect(wiped.get(KO).complete).toBe(true);
+    expect(wiped.get(KO).get).toBe(false);
+  });
+
+  it(`a loss that wipes out the spouse's earned income leaves line 5 at $0 and does not stop`, ({ task }) => {
+    task.meta.testedFactPaths = [KO, `/cdccQualified`, `/cdccEarnedIncomeLine5`];
     const spouseLoss = graph({
       ...jointReturn,
       ...makeW2Data(40000, w2Id),
@@ -720,13 +859,11 @@ describe(`Schedule C earned income for the EITC and CDCC (#117)`, () => {
       ...scheduleC(0, 2000, spouseId),
     });
     // The spouse's only earned income is the loss, so line 5 is $0 and the credit is $0.
-    // /cdccQualified is false. The knockout still stops because qualifying expenses are yes
-    // and the loss is floored rather than subtracted.
     expect(spouseLoss.str(`/scheduleCSecondaryFilerNetProfitOrLoss`)).toBe(`-2000.00`);
     expect(spouseLoss.str(`/cdccEarnedIncomeLine5`)).toBe(`0.00`);
     expect(spouseLoss.get(`/cdccQualified`).get).toBe(false);
     expect(spouseLoss.get(KO).complete).toBe(true);
-    expect(spouseLoss.get(KO).get).toBe(true);
+    expect(spouseLoss.get(KO).get).toBe(false);
 
     const combinedProfit = graph({
       ...jointReturn,
@@ -739,12 +876,44 @@ describe(`Schedule C earned income for the EITC and CDCC (#117)`, () => {
     expect(combinedProfit.str(`/cdccEarnedIncomeLine5`)).toBe(`0.00`);
     expect(combinedProfit.get(`/cdccQualified`).get).toBe(false);
     expect(combinedProfit.get(KO).complete).toBe(true);
-    expect(combinedProfit.get(KO).get).toBe(true);
+    expect(combinedProfit.get(KO).get).toBe(false);
   });
 
-  it(`an election of the nonfarm optional method that applies still stops the CDCC on a joint return`, ({
-    task,
-  }) => {
+  it(`a primary Schedule C loss with combat pay on that filer's W-2 still stops the CDCC`, ({ task }) => {
+    task.meta.testedFactPaths = [KO];
+    // The primary-loss return above, plus $1,000 of combat pay on the primary W-2.
+    const { get } = graph({
+      ...jointReturn,
+      ...makeMultipleW2s([
+        { income: 6000, w2Id, filerId: primaryFilerId },
+        { income: 50000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      [`/formW2s/#${w2Id}/writableCombatPay`]: createDollarWrapper(`1000.00`),
+      ...careFor(3000),
+      ...scheduleC(1000, 5000),
+    });
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(true);
+  });
+
+  it(`a spouse Schedule C loss with dependent care benefits on the other filer's W-2 still stops`, ({ task }) => {
+    task.meta.testedFactPaths = [KO];
+    // The spouse-loss return above, plus $1,000 in box 10 on the primary W-2, the filer without the loss.
+    const { get } = graph({
+      ...jointReturn,
+      ...makeMultipleW2s([
+        { income: 60000, w2Id, filerId: primaryFilerId },
+        { income: 8000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`1000.00`),
+      ...careForTwo(3000, 3000),
+      ...scheduleC(500, 3000, spouseId),
+    });
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(true);
+  });
+
+  it(`an election of the nonfarm optional method that applies still stops the CDCC on a joint return`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/flowKnockoutScheduleSENonfarmOptionalMethodCredits`,
       `/primaryFilerNonfarmOptionalMethodApplies`,

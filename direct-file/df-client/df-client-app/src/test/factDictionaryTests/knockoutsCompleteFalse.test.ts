@@ -48,6 +48,7 @@ const BACKEND_GOLDEN_W = path.join(SUBMISSION_BLOCKING, `golden-profileW-complet
 const BACKEND_GOLDEN_X = path.join(SUBMISSION_BLOCKING, `golden-profileX-complete.json`);
 const BACKEND_GOLDEN_Y = path.join(SUBMISSION_BLOCKING, `golden-profileY-complete.json`);
 const BACKEND_GOLDEN_Z = path.join(SUBMISSION_BLOCKING, `golden-profileZ-complete.json`);
+const BACKEND_GOLDEN_AA = path.join(SUBMISSION_BLOCKING, `golden-profileAA-complete.json`);
 
 /** The operands of /flowIsKnockedOut's Any: [path, negated]. */
 function knockoutOperands(): [string, boolean][] {
@@ -83,6 +84,7 @@ const returns: [string, Record<string, unknown>][] = [
   [`backend golden-profileX-complete.json`, JSON.parse(fs.readFileSync(BACKEND_GOLDEN_X, `utf-8`)).facts],
   [`backend golden-profileY-complete.json`, JSON.parse(fs.readFileSync(BACKEND_GOLDEN_Y, `utf-8`)).facts],
   [`backend golden-profileZ-complete.json`, JSON.parse(fs.readFileSync(BACKEND_GOLDEN_Z, `utf-8`)).facts],
+  [`backend golden-profileAA-complete.json`, JSON.parse(fs.readFileSync(BACKEND_GOLDEN_AA, `utf-8`)).facts],
   ...fs
     .readdirSync(SCENARIOS)
     .filter((f) => f.endsWith(`.json`))

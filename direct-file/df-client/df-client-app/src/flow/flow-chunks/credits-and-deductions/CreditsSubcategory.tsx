@@ -2128,6 +2128,17 @@ export const CreditsSubcategory = (
                 <DFAlert i18nKey='/info/knockout/generic-other-ways-to-file' headingLevel='h2' type='warning' />
                 <KnockoutButton i18nKey='button.knockout' />
               </Screen>
+              <Screen route='ptc-se-health-insurance' condition='/ptcAsksSelfEmployedHealthInsuranceDeduction'>
+                <ContextHeading
+                  displayOnlyOn='edit'
+                  i18nKey='/heading/credits-and-deductions/credits/ptc'
+                  batches={[`ptc-2`]}
+                />
+                <Heading i18nKey='/heading/credits-and-deductions/credits/ptc-se-health-insurance' batches={[`ptc-2`]} />
+                <InfoDisplay i18nKey='/info/credits-and-deductions/credits/ptc-se-health-insurance' batches={[`ptc-2`]} />
+                <Boolean path='/writablePtcClaimingSelfEmployedHealthInsuranceDeduction' batches={[`ptc-2`]} />
+                <SaveAndOrContinueButton />
+              </Screen>
               <Screen route='ptc-self-employed-ko' condition='/flowKnockoutPtcSelfEmployedHealthInsurance' isKnockout>
                 <IconDisplay name='ErrorOutline' size={9} isCentered />
                 <Heading i18nKey='/heading/knockout/ptc-generic-ko' batches={[`ptc-2`]} />

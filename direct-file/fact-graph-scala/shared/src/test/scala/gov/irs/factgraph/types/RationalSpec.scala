@@ -12,6 +12,21 @@ class RationalSpec extends AnyFunSpec:
       it("preserves equivalent denominators") {
         assert(Rational("12/100") + Rational("38/100") == Rational("50/100"))
       }
+
+      it("adds 419/10000 and 11327/500000 exactly") {
+        // Form 8962 line 5 = 197: 4.19% + 47 * 2.41% / 50.
+        // Unreduced denominator 10000 * 500000 = 5000000000 does not fit in Int.
+        // 419/10000 + 11327/500000 = 32277/500000.
+        assert(
+          Rational(419, 10000) + Rational(11327, 500000) == Rational(32277, 500000),
+        )
+      }
+
+      it("throws when the sum does not fit in an Int") {
+        assertThrows[ArithmeticException] {
+          Rational(Int.MaxValue, 1) + Rational(1, 1)
+        }
+      }
     }
 
     describe(".-") {
@@ -27,6 +42,17 @@ class RationalSpec extends AnyFunSpec:
     describe(".*") {
       it("multiplies the values") {
         assert(Rational("1/2") * Rational("1/3") == Rational("1/6"))
+      }
+
+      it("reduces a product whose unreduced terms do not fit in an Int") {
+        val full = Rational(Int.MaxValue, Int.MaxValue)
+        assert(full * full == Rational(1, 1))
+      }
+
+      it("throws when the reduced product does not fit in an Int") {
+        assertThrows[ArithmeticException] {
+          Rational(100000, 1) * Rational(100000, 1)
+        }
       }
     }
 
@@ -50,6 +76,11 @@ class RationalSpec extends AnyFunSpec:
         assert(!(Rational("2/3") < Rational("2/3")))
         assert(!(Rational("2/3") < Rational("1/2")))
       }
+
+      it("orders values whose cross product does not fit in an Int") {
+        assert(!(Rational(Int.MaxValue, 1) < Rational(1, 2)))
+        assert(Rational(Int.MaxValue, 1) > Rational(1, 2))
+      }
     }
 
     describe(".>") {
@@ -62,7 +93,7 @@ class RationalSpec extends AnyFunSpec:
 
     describe(".<=") {
       it(
-        "returns true if the left hand side is less than or equal to the right"
+        "returns true if the left hand side is less than or equal to the right",
       ) {
         assert(Rational("2/3") <= Rational("3/4"))
         assert(Rational("2/3") <= Rational("2/3"))
@@ -72,7 +103,7 @@ class RationalSpec extends AnyFunSpec:
 
     describe(".>=") {
       it(
-        "returns true if the left hand side is greater than or equal to the right"
+        "returns true if the left hand side is greater than or equal to the right",
       ) {
         assert(!(Rational("2/3") >= Rational("3/4")))
         assert(Rational("2/3") >= Rational("2/3"))
