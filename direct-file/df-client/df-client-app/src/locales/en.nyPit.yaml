@@ -1,0 +1,164 @@
+# New York IT-201 strings (#93 slice 12). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    ny-it201: New York return
+dataviews:
+  /flow/your-taxes/amount:
+    /nyResidencyStatus: Where you lived for your New York return
+    /nyNycResident: New York City
+    /nyMaintainedYonkersQuarters: Living quarters in Yonkers
+    /nyWorkedInYonkers: Work in Yonkers
+    /nyHasForeignAccount: Foreign account
+    /nyItemizes: New York itemized deduction
+    /nyHasModifications: New York additions or subtractions
+    /nyHasTaxPaidOtherState: Tax paid to another state
+    /nyHasCredits: New York credits or payments
+    /nyHasUseTax: New York use tax
+    /nyCountyOfResidence: County of residence
+    /nySchoolDistrictName: School district name
+    /nySchoolDistrictCode: School district code
+    enums:
+      /nyResidencyOptions:
+        fullYear: I lived in New York all year
+        partYear: I lived in New York for part of the year
+        nonresident: I did not live in New York
+fields:
+  /nyCountyOfResidence: County of residence
+  /nySchoolDistrictName: School district name
+  /nySchoolDistrictCode: School district code
+  /nyResidencyOptions:
+    fullYear: I lived in New York all year
+    partYear: I lived in New York for part of the year
+    nonresident: I did not live in New York
+headings:
+  /heading/your-taxes/amount/ny-residency: Which of these describes your New York return?
+  /heading/your-taxes/amount/ny-nyc: Did you live in New York City, or keep living quarters there?
+  /heading/your-taxes/amount/ny-yonkers: Did you live or work in Yonkers?
+  /heading/your-taxes/amount/ny-foreign: Did you have a foreign account?
+  /heading/your-taxes/amount/ny-itemize: Do you itemize deductions on your New York return?
+  /heading/your-taxes/amount/ny-modifications: Do you have a New York addition or subtraction?
+  /heading/your-taxes/amount/ny-other-state: Did you pay income tax to another state or locality?
+  /heading/your-taxes/amount/ny-credits: Do you have a New York credit or payment this tool does not calculate?
+  /heading/your-taxes/amount/ny-use-tax: Do you owe New York sales or use tax?
+  /heading/your-taxes/amount/ny-place: Where did you live on the last day of the year?
+  /heading/knockout/ny-part-year: This tool doesn’t yet support a New York part-year or nonresident return
+  /heading/knockout/ny-filing-status: This tool doesn’t yet support this New York filing status
+  /heading/knockout/ny-nyc: This tool doesn’t yet support a New York City return
+  /heading/knockout/ny-yonkers: This tool doesn’t yet support a Yonkers return
+  /heading/knockout/ny-w2: This tool doesn’t yet support this W-2 on a New York return
+  /heading/knockout/ny-other-state: This tool doesn’t yet support tax paid to another state or a local tax
+  /heading/knockout/ny-box-14: This tool doesn’t yet support this New York amount in box 14
+  /heading/knockout/ny-other-income: This tool doesn’t yet support New York returns with income other than W-2 wages
+  /heading/knockout/ny-tips: This tool doesn’t yet support the New York subtraction for tips
+  /heading/knockout/ny-dependents: This tool doesn’t yet support dependents on a New York return
+  /heading/knockout/ny-claimed: This tool doesn’t yet support a New York return for someone who can be claimed as a dependent
+  /heading/knockout/ny-itemize: This tool doesn’t yet support New York itemized deductions
+  /heading/knockout/ny-modifications: This tool doesn’t yet support these New York additions or subtractions
+  /heading/knockout/ny-supplemental: This tool doesn’t yet support the New York supplemental tax
+  /heading/knockout/ny-eitc: This tool doesn’t yet support the New York earned income credit
+  /heading/knockout/ny-credits: This tool doesn’t yet support these New York credits or payments
+  /heading/knockout/ny-use-tax: This tool doesn’t yet support New York use tax
+  /heading/knockout/ny-underpayment: This tool doesn’t yet support a New York estimated tax penalty
+info:
+  /info/your-taxes/amount/ny-residency:
+    body:
+      A full year means you, and your spouse if you file jointly, lived in New York all year. Part-year residents and nonresidents use a different return.
+  /info/your-taxes/amount/ny-nyc:
+    body:
+      Answer yes if you, or your spouse if you file jointly, lived in New York City for any part of the year, or kept a place to live there.
+  /info/your-taxes/amount/ny-yonkers:
+    body:
+      Answer yes to the first question if you kept living quarters in Yonkers. Answer yes to the second if you worked in Yonkers and did not live there.
+  /info/your-taxes/amount/ny-foreign:
+    body:
+      Answer yes if you marked Yes on federal Schedule B, Part III. The answer is printed on your return and does not change your tax.
+  /info/your-taxes/amount/ny-itemize:
+    body:
+      Answer yes if you will itemize deductions on your New York return. A federal itemized deduction also needs a different return.
+  /info/your-taxes/amount/ny-modifications:
+    body:
+      Answer yes for a New York 529 contribution or distribution, interest on a United States obligation, a public pension, or any other New York addition or subtraction.
+  /info/your-taxes/amount/ny-other-state:
+    body:
+      Answer yes if you paid income tax to another state or to a locality. A local amount in box 18, 19, or 20 of a W-2 is included.
+  /info/your-taxes/amount/ny-credits:
+    body:
+      Answer yes for a college tuition credit, another New York credit, another refundable credit, or an estimated payment or extension request.
+  /info/your-taxes/amount/ny-use-tax:
+    body:
+      Answer yes if you owe sales or use tax on purchases where the seller did not collect New York tax. Answer no if no use tax is due. No is entered as zero.
+  /info/your-taxes/amount/ny-place:
+    body:
+      Enter the county and the school district where you lived on the last day of the year. The school district code is three digits. These are printed on your return and do not change your tax.
+  /info/knockout/ny-part-year:
+    alertText: A New York part-year or nonresident return is not supported yet
+    body:
+      You will need to file a different New York return.
+  /info/knockout/ny-filing-status:
+    alertText: This filing status is not supported on a New York return yet
+    body:
+      This filing status needs a different New York return.
+  /info/knockout/ny-nyc:
+    alertText: A New York City return is not supported yet
+    body:
+      New York City tax is not calculated here.
+  /info/knockout/ny-yonkers:
+    alertText: A Yonkers return is not supported yet
+    body:
+      Yonkers tax is not calculated here.
+  /info/knockout/ny-w2:
+    alertText: This W-2 is not supported on a New York return
+    body:
+      Every W-2 on this return needs New York in box 15 and an amount in box 16.
+  /info/knockout/ny-other-state:
+    alertText: Tax paid to another state or a local tax is not supported
+    body:
+      Tax paid to another state or a local tax is not calculated here.
+  /info/knockout/ny-box-14:
+    alertText: This New York amount in box 14 is not supported
+    body:
+      This box 14 amount changes the New York return in a way this tool does not calculate.
+  /info/knockout/ny-other-income:
+    alertText: This New York return can include W-2 wages only
+    body:
+      This return calculates W-2 wages only.
+  /info/knockout/ny-tips:
+    alertText: The New York subtraction for tips is not supported
+    body:
+      The New York subtraction for tips is not calculated here.
+  /info/knockout/ny-dependents:
+    alertText: Dependents are not supported on this New York return
+    body:
+      Dependent exemptions are not calculated here.
+  /info/knockout/ny-claimed:
+    alertText: Being claimed as a dependent is not supported on this New York return
+    body:
+      A different standard deduction applies when you can be claimed as a dependent.
+  /info/knockout/ny-itemize:
+    alertText: New York itemized deductions are not supported
+    body:
+      New York itemized deductions are not calculated here.
+  /info/knockout/ny-modifications:
+    alertText: These New York additions or subtractions are not supported
+    body:
+      These New York additions and subtractions are not calculated here.
+  /info/knockout/ny-supplemental:
+    alertText: The New York supplemental tax is not supported
+    body:
+      The supplemental tax on higher New York income is not calculated here.
+  /info/knockout/ny-eitc:
+    alertText: The New York earned income credit is not supported
+    body:
+      The New York earned income credit is not calculated here.
+  /info/knockout/ny-credits:
+    alertText: These New York credits or payments are not supported
+    body:
+      These credits and payments are not calculated here.
+  /info/knockout/ny-use-tax:
+    alertText: New York use tax is not supported
+    body:
+      New York use tax is not calculated here.
+  /info/knockout/ny-underpayment:
+    alertText: A New York estimated tax penalty is not supported
+    body:
+      The estimated tax penalty is not calculated here.

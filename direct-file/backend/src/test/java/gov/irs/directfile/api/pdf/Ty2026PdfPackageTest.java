@@ -206,7 +206,9 @@ class Ty2026PdfPackageTest {
             Map.entry("KS40", "Kansas Form K-40; these scenarios are not Kansas residents"),
             Map.entry("NMPIT1", "New Mexico Form PIT-1; these scenarios are not New Mexico residents"),
             Map.entry("WI1", "Wisconsin Form 1; these scenarios are not Wisconsin residents"),
-            Map.entry("NJ1", "New Jersey NJ-1040; these scenarios are not New Jersey residents"));
+            Map.entry("NJ1", "New Jersey NJ-1040; these scenarios are not New Jersey residents"),
+            Map.entry("NYIT201", "New York IT-201; these scenarios are not New York residents"),
+            Map.entry("NYIT2", "New York IT-2; these scenarios are not New York residents"));
 
     static final ObjectMapper MAPPER = new ObjectMapper();
     static FactGraphService factGraphService;
@@ -484,7 +486,7 @@ class Ty2026PdfPackageTest {
                     "/familyAndHousehold/#" + id + "/dateOfBirth",
                     ScheduleEicTy2026PdfSmokeTest.day("2012-06-15"));
         }
-        return Form1040AdditionalDependentsStatementTy2026Test.highWage(facts);
+        return filedFromCalifornia(Form1040AdditionalDependentsStatementTy2026Test.highWage(facts));
     }
 
     // ---------------------------------------------------------------- tests
@@ -505,9 +507,10 @@ class Ty2026PdfPackageTest {
                 Form8862Ty2026PdfSmokeTest.eitcWithoutChildren())) {
             printed.addAll(render(s, null, null).forms.keySet());
         }
-        for (String s : List.of(FAMILY, HSA)) {
-            printed.addAll(renderFacts(scenarioFile(s), null, null).forms.keySet());
-        }
+        // hoh-cdcc.json lives in New York. Dependents and care benefits are outside IT-201, so the federal
+        // package is that return filed from California. California has an income tax and no computed return.
+        printed.addAll(renderFacts(filedFromCalifornia(scenarioFile(FAMILY)), null, null).forms.keySet());
+        printed.addAll(renderFacts(scenarioFile(HSA), null, null).forms.keySet());
         // The saver file is a Massachusetts resident whose Form 1 line 21 is under $24,000.
         // The federal package is that return filed from Florida. See federalSaver.
         printed.addAll(renderFacts(federalSaver(), null, null).forms.keySet());
@@ -520,7 +523,10 @@ class Ty2026PdfPackageTest {
         printed.addAll(renderFacts(moreThanFourDependents(), null, null).forms.keySet());
         // #17: qualifying-child EIC prints Schedule EIC when the child is not another person's qualifying child.
         // 26 U.S.C. 32(c)(3)(D)(i); 2026 Schedule EIC draft, page 1. The shared-QC stop is PdfKnockoutRefusalTest.
-        printed.addAll(renderFacts(PdfKnockoutRefusalTest.familyWithSsns(), null, null).forms.keySet());
+        printed.addAll(
+                renderFacts(filedFromCalifornia(PdfKnockoutRefusalTest.familyWithSsns()), null, null)
+                        .forms
+                        .keySet());
         // #124 SWAP: Form 2441 statements. 2026 draft Form 2441 page 2, line 2 column (d) "paid in 2026" and
         // line 1d "household employee in 2026".
         printed.addAll(
@@ -864,7 +870,7 @@ class Ty2026PdfPackageTest {
     @Test
     void familyCreditsPackage() throws Exception {
         // The filer and both children have group-00 test SSNs, so 26 U.S.C. 24(h)(7) is met (see the class comment).
-        Map<String, FactTypeWithItem> facts = scenarioFile(FAMILY, CTC_FILER_SSN, true);
+        Map<String, FactTypeWithItem> facts = filedFromCalifornia(scenarioFile(FAMILY, CTC_FILER_SSN, true));
         noEitc(facts);
         assertCtcSsnRequirementMet(facts);
         var eitcQualified = factGraphService.getGraph(facts).get("/eitcQualified");
@@ -1100,6 +1106,19 @@ class Ty2026PdfPackageTest {
      */
     static Map<String, FactTypeWithItem> federalSaver() throws Exception {
         return CreditFormsTy2026PdfSmokeTest.saverAsFloridaResident(scenarioFile(SAVER));
+    }
+
+    /**
+     * #93 slice 12: a New York resident scenario filed from California. California has an income tax and no computed
+     * return, so unanswered IT-201 stops do not refuse the federal package. State withholding stays as entered.
+     */
+    static Map<String, FactTypeWithItem> filedFromCalifornia(Map<String, FactTypeWithItem> facts) throws Exception {
+        facts.put(
+                "/filerResidenceAndIncomeState",
+                MAPPER.readValue(
+                        PaPit40ScheduleSpTy2026PdfSmokeTest.enumValue("ca", "/scopedStateOptions"),
+                        FactTypeWithItem.class));
+        return facts;
     }
 
     @Test

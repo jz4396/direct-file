@@ -1,0 +1,2527 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<FactDictionaryModule>
+  <Facts>
+    <!-- #93 slice 12: IT-201, full-year New York resident, W-2 wages only. Rates are Tax Law section 601
+         as amended by S.3009-C / Chapter 59 of the Laws of 2025, Part B. The 2025 IT-201 is the interim
+         template. Form, instruction, and tax-table pins are priorYear until the 2026 forms are posted. -->
+    <Fact path="/nyResidencyOptions">
+      <Name>New York residency options</Name>
+      <Description>Full-year, part-year, or nonresident. Part-year and nonresident use Form IT-203.</Description>
+      <Derived>
+        <EnumOptions>
+          <String>fullYear</String>
+          <String>partYear</String>
+          <String>nonresident</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+    <Fact path="/nyResidencyStatus">
+      <Name>New York residency</Name>
+      <Description>Full-year, part-year, or nonresident. Either filer who was not a full-year resident stops. 2025 IT-201-I, page 3.</Description>
+      <Writable>
+        <Enum optionsPath="/nyResidencyOptions" />
+      </Writable>
+    </Fact>
+    <Fact path="/nyNycResident">
+      <Name>New York City resident or living quarters</Name>
+      <Description>Either filer lived in New York City, or maintained or had use of living quarters there, for any part of the year. Item E. Lines 47 through 54 and 69 through 70a are not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/nyMaintainedYonkersQuarters">
+      <Name>Living quarters in Yonkers</Name>
+      <Description>Item D2(1). The filer maintained living quarters in Yonkers. Lines 55 through 57 and Form Y-203 are not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/nyWorkedInYonkers">
+      <Name>Worked in Yonkers</Name>
+      <Description>Item D2(4). The filer worked in Yonkers while not living in Yonkers. Form Y-203 is not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/nyHasForeignAccount">
+      <Name>Foreign account</Name>
+      <Description>Item D1. Printed only. It does not change the tax. 2025 IT-201-I, page 5.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/nyItemizes">
+      <Name>New York itemized deduction</Name>
+      <Description>Yes when the filer itemizes on Form IT-196. A federal itemizer also stops. Item B.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/nyHasModifications">
+      <Name>New York additions or subtractions</Name>
+      <Description>NY 529 contributions or distributions, United States obligation interest, a public pension, or any other IT-225 modification. Lines 20 through 23 and 25 through 31 are not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/nyHasTaxPaidOtherState">
+      <Name>Income tax paid to another state</Name>
+      <Description>Income tax paid to another state or locality. Line 41 and Form IT-112-R, and lines 73 and 74, are not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/nyHasCredits">
+      <Name>New York credits or payments not calculated</Name>
+      <Description>College tuition item credit, another New York credit, another refundable credit, or an estimated payment or IT-370 extension. Lines 42, 68, 71, and 75 are not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/nyHasUseTax">
+      <Name>New York use tax</Name>
+      <Description>Yes when sales or use tax is owed. Line 59 is 0 when the answer is no. 2025 IT-201-I, page 19.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/nyCountyOfResidence">
+      <Name>New York county of residence</Name>
+      <Description>County of residence on the last day of the year. Printed on the return. It does not change the tax.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <String />
+        <Limit type="MaxLength">
+          <Int>40</Int>
+        </Limit>
+      </Writable>
+    </Fact>
+    <Fact path="/nySchoolDistrictName">
+      <Name>School district name</Name>
+      <Description>School district name. Printed on the return. It does not change the tax.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <String />
+        <Limit type="MaxLength">
+          <Int>40</Int>
+        </Limit>
+      </Writable>
+    </Fact>
+    <Fact path="/nySchoolDistrictCode">
+      <Name>School district code</Name>
+      <Description>Three-digit school district code. Printed on the return. It does not change the tax.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <String />
+        <Limit type="MaxLength">
+          <Int>3</Int>
+        </Limit>
+        <Limit type="Match">
+          <String><![CDATA[[0-9]{3}]]></String>
+        </Limit>
+      </Writable>
+    </Fact>
+    <Fact path="/nyRate390">
+      <Name>3.90 percent</Name>
+      <Description>Tax Law section 601 rate 3.90%, taxable years beginning in 2026. S.3009-C, Part B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>39/1000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/nyRate440">
+      <Name>4.40 percent</Name>
+      <Description>Tax Law section 601 rate 4.40%, taxable years beginning in 2026. S.3009-C, Part B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>44/1000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/nyRate515">
+      <Name>5.15 percent</Name>
+      <Description>Tax Law section 601 rate 5.15%, taxable years beginning in 2026. S.3009-C, Part B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>515/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/nyRate540">
+      <Name>5.40 percent</Name>
+      <Description>Tax Law section 601 rate 5.40%, taxable years beginning in 2026. S.3009-C, Part B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>54/1000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/nyRate590">
+      <Name>5.90 percent</Name>
+      <Description>Tax Law section 601 rate 5.90%, taxable years beginning in 2026. S.3009-C, Part B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>59/1000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/nyRate685">
+      <Name>6.85 percent</Name>
+      <Description>Tax Law section 601 rate 6.85%, taxable years beginning in 2026. S.3009-C, Part B.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>685/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleLimit390">
+      <Name>Single 3.90 percent top</Name>
+      <Description>Not over $8,500. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>8500</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleLimit440">
+      <Name>Single 4.40 percent top</Name>
+      <Description>Not over $11,700. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>11700</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleLimit515">
+      <Name>Single 5.15 percent top</Name>
+      <Description>Not over $13,900. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>13900</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleLimit540">
+      <Name>Single 5.40 percent top</Name>
+      <Description>Not over $80,650. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>80650</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleLimit590">
+      <Name>Single 5.90 percent top</Name>
+      <Description>Not over $215,400. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>215400</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleBase440">
+      <Name>Single 4.40 percent base</Name>
+      <Description>$332 plus 4.40 percent of the excess over $8,500. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>332</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleBase515">
+      <Name>Single 5.15 percent base</Name>
+      <Description>$473 plus 5.15 percent of the excess over $11,700. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>473</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleBase540">
+      <Name>Single 5.40 percent base</Name>
+      <Description>$586 plus 5.40 percent of the excess over $13,900. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>586</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleBase590">
+      <Name>Single 5.90 percent base</Name>
+      <Description>$4,191 plus 5.90 percent of the excess over $80,650. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>4191</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleBase685">
+      <Name>Single 6.85 percent base</Name>
+      <Description>$12,141 plus 6.85 percent of the excess over $215,400. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>12141</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjLimit390">
+      <Name>Joint 3.90 percent top</Name>
+      <Description>Not over $17,150. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>17150</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjLimit440">
+      <Name>Joint 4.40 percent top</Name>
+      <Description>Not over $23,600. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>23600</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjLimit515">
+      <Name>Joint 5.15 percent top</Name>
+      <Description>Not over $27,900. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>27900</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjLimit540">
+      <Name>Joint 5.40 percent top</Name>
+      <Description>Not over $161,550. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>161550</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjLimit590">
+      <Name>Joint 5.90 percent top</Name>
+      <Description>Not over $323,200. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>323200</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjBase440">
+      <Name>Joint 4.40 percent base</Name>
+      <Description>$669 plus 4.40 percent of the excess over $17,150. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>669</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjBase515">
+      <Name>Joint 5.15 percent base</Name>
+      <Description>$953 plus 5.15 percent of the excess over $23,600. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>953</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjBase540">
+      <Name>Joint 5.40 percent base</Name>
+      <Description>$1,174 plus 5.40 percent of the excess over $27,900. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>1174</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjBase590">
+      <Name>Joint 5.90 percent base</Name>
+      <Description>$8,391 plus 5.90 percent of the excess over $161,550. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>8391</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjBase685">
+      <Name>Joint 6.85 percent base</Name>
+      <Description>$17,928 plus 6.85 percent of the excess over $323,200. S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>17928</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySupplementalAgiLimit">
+      <Name>Supplemental tax threshold</Name>
+      <Description>New York adjusted gross income greater than $107,650. Section 601(d-5). S.3009-C, Part B, Tax Law section 601, taxable years beginning in 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>107650</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nySingleStandardDeduction">
+      <Name>Single standard deduction</Name>
+      <Description>Single and item C is No. $8,000. 2025 IT-201-I, page 11. Provisional until the 2026 instructions are posted. The 2026 IT-2104-I confirms the same amount.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>8000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyMfjStandardDeduction">
+      <Name>Joint standard deduction</Name>
+      <Description>Married filing jointly. $16,050. 2025 IT-201-I, page 11. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>16050</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyTableLimit">
+      <Name>Tax table limit</Name>
+      <Description>Line 38 under $65,000 uses the tax table. $65,000 or more uses the rate schedule. 2025 IT-201-I, page 12.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>65000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHh5000">
+      <Name>Household credit band, not over $5,000.</Name>
+      <Description>Household credit band, not over $5,000. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>5000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHh6000">
+      <Name>Household credit band, not over $6,000.</Name>
+      <Description>Household credit band, not over $6,000. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>6000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHh7000">
+      <Name>Household credit band, not over $7,000.</Name>
+      <Description>Household credit band, not over $7,000. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>7000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHh20000">
+      <Name>Household credit band, not over $20,000.</Name>
+      <Description>Household credit band, not over $20,000. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>20000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHh22000">
+      <Name>Household credit band, not over $22,000.</Name>
+      <Description>Household credit band, not over $22,000. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>22000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHh25000">
+      <Name>Household credit band, not over $25,000.</Name>
+      <Description>Household credit band, not over $25,000. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>25000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHh28000">
+      <Name>Household credit band, not over $28,000.</Name>
+      <Description>Household credit band, not over $28,000. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>28000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHh32000">
+      <Name>Household credit band, not over $32,000.</Name>
+      <Description>Household credit band, not over $32,000. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>32000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhSingle75">
+      <Name>Single household credit $75.</Name>
+      <Description>Single household credit $75. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>75</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhSingle60">
+      <Name>Single household credit $60.</Name>
+      <Description>Single household credit $60. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>60</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhSingle50">
+      <Name>Single household credit $50.</Name>
+      <Description>Single household credit $50. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>50</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhSingle45">
+      <Name>Single household credit $45.</Name>
+      <Description>Single household credit $45. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>45</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhSingle40">
+      <Name>Single household credit $40.</Name>
+      <Description>Single household credit $40. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>40</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhSingle20">
+      <Name>Single household credit $20.</Name>
+      <Description>Single household credit $20. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>20</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhMfj105">
+      <Name>Joint household credit $105, column 2.</Name>
+      <Description>Joint household credit $105, column 2. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>105</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhMfj90">
+      <Name>Joint household credit $90, column 2.</Name>
+      <Description>Joint household credit $90, column 2. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>90</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhMfj80">
+      <Name>Joint household credit $80, column 2.</Name>
+      <Description>Joint household credit $80, column 2. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>80</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhMfj75">
+      <Name>Joint household credit $75, column 2.</Name>
+      <Description>Joint household credit $75, column 2. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>75</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhMfj70">
+      <Name>Joint household credit $70, column 2.</Name>
+      <Description>Joint household credit $70, column 2. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>70</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhMfj60">
+      <Name>Joint household credit $60, column 2.</Name>
+      <Description>Joint household credit $60, column 2. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>60</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhMfj45">
+      <Name>Joint household credit $45, column 2.</Name>
+      <Description>Joint household credit $45, column 2. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>45</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHhMfj25">
+      <Name>Joint household credit $25, column 2.</Name>
+      <Description>Joint household credit $25, column 2. 2025 IT-201-I, page 12, household credit tables. Provisional until the 2026 instructions are posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>25</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyUnderpaymentFloor">
+      <Name>Underpayment floor</Name>
+      <Description>No addition to tax when the amount due after withholding is less than $300. 2025 IT-2105.9-I, page 1.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>300</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/nyUnderpaymentRate">
+      <Name>Underpayment safe harbor rate</Name>
+      <Description>90 percent of the tax on the return. 2025 IT-2105.9-I, page 1. Line 13 of Form IT-2105.9 is 90 percent of line 12.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>90/100</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/nyZero">
+      <Name>Zero dollars</Name>
+      <Description>0.00 used on lines this return calculates as zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dollar>0</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/nyBox1">
+      <Name>This W-2 box 1, unrounded</Name>
+      <Description>Writable box 1. A blank box 1 contributes zero. The return rounds the total once.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><IsComplete><Dependency path="../writableWages" /></IsComplete></When>
+            <Then><Dependency path="../writableWages" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine1">
+      <Name>IT-201 line 1 wages</Name>
+      <Description>Round of the sum of box 1. 2025 IT-201-I, page 2, whole dollars, and page 21. Federal AGI rounds each W-2 first, so a cent on two forms can leave line 1 one dollar away from AGI.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round>
+          <CollectionSum><Dependency path="/formW2s/*/nyBox1" /></CollectionSum>
+        </Round>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine2">
+      <Name>IT-201 line 2</Name>
+      <Description>Line 2 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine3">
+      <Name>IT-201 line 3</Name>
+      <Description>Line 3 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine4">
+      <Name>IT-201 line 4</Name>
+      <Description>Line 4 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine5">
+      <Name>IT-201 line 5</Name>
+      <Description>Line 5 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine6">
+      <Name>IT-201 line 6</Name>
+      <Description>Line 6 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine7">
+      <Name>IT-201 line 7</Name>
+      <Description>Line 7 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine8">
+      <Name>IT-201 line 8</Name>
+      <Description>Line 8 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine9">
+      <Name>IT-201 line 9</Name>
+      <Description>Line 9 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine10">
+      <Name>IT-201 line 10</Name>
+      <Description>Line 10 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine11">
+      <Name>IT-201 line 11</Name>
+      <Description>Line 11 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine12">
+      <Name>IT-201 line 12</Name>
+      <Description>Line 12 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine13">
+      <Name>IT-201 line 13</Name>
+      <Description>Line 13 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine14">
+      <Name>IT-201 line 14</Name>
+      <Description>Line 14 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine15">
+      <Name>IT-201 line 15</Name>
+      <Description>Line 15 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine16">
+      <Name>IT-201 line 16</Name>
+      <Description>Line 16 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine17">
+      <Name>IT-201 line 17</Name>
+      <Description>Line 17 is line 1. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine1" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine18">
+      <Name>IT-201 line 18</Name>
+      <Description>Line 18 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine19">
+      <Name>IT-201 line 19</Name>
+      <Description>Line 19 is line 17. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine17" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine20">
+      <Name>IT-201 line 20</Name>
+      <Description>Line 20 is zero. Additions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine21">
+      <Name>IT-201 line 21</Name>
+      <Description>Line 21 is zero. Additions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine22">
+      <Name>IT-201 line 22</Name>
+      <Description>Line 22 is zero. Additions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine23">
+      <Name>IT-201 line 23</Name>
+      <Description>Line 23 is zero. Additions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine24">
+      <Name>IT-201 line 24</Name>
+      <Description>Line 19. Lines 20 through 23 are zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine19" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine25">
+      <Name>IT-201 line 25</Name>
+      <Description>Line 25 is zero. Subtractions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine26">
+      <Name>IT-201 line 26</Name>
+      <Description>Line 26 is zero. Subtractions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine27">
+      <Name>IT-201 line 27</Name>
+      <Description>Line 27 is zero. Subtractions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine28">
+      <Name>IT-201 line 28</Name>
+      <Description>Line 28 is zero. Subtractions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine29">
+      <Name>IT-201 line 29</Name>
+      <Description>Line 29 is zero. Subtractions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine30">
+      <Name>IT-201 line 30</Name>
+      <Description>Line 30 is zero. Subtractions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine31">
+      <Name>IT-201 line 31</Name>
+      <Description>Line 31 is zero. Subtractions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine32">
+      <Name>IT-201 line 32</Name>
+      <Description>Line 32 is zero. Subtractions are not calculated. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine33">
+      <Name>IT-201 line 33 New York adjusted gross income</Name>
+      <Description>Line 24. Lines 25 through 32 are zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine24" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine34">
+      <Name>IT-201 line 34 standard deduction</Name>
+      <Description>8,000 for single and 16,050 for married filing jointly. The Standard box is marked. 2025 IT-201-I, page 11.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When>
+            <Then><Dependency path="/nyMfjStandardDeduction" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/nySingleStandardDeduction" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine35">
+      <Name>IT-201 line 35</Name>
+      <Description>Line 33 minus line 34, not below zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/nyLine33" /></Minuend>
+            <Subtrahends><Dependency path="/nyLine34" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine36">
+      <Name>IT-201 line 36 dependent exemptions</Name>
+      <Description>Zero. A dependent stops. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine37">
+      <Name>IT-201 line 37</Name>
+      <Description>Line 35. Line 36 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine35" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine38">
+      <Name>IT-201 line 38 taxable income</Name>
+      <Description>Line 37. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine37" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyUsesTable">
+      <Name>Line 38 uses the tax table</Name>
+      <Description>True when line 38 is less than $65,000. Exactly $65,000 uses the rate schedule.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <LessThan>
+          <Left><Dependency path="/nyLine38" /></Left>
+          <Right><Dependency path="/nyTableLimit" /></Right>
+        </LessThan>
+      </Derived>
+    </Fact>
+    <Fact path="/nyTaxMidpoint">
+      <Name>Tax table row midpoint</Name>
+      <Description>Rows are at least 0 and less than 13, at least 13 and less than 25, at least 25 and less than 50, then 50 wide. The cell uses the midpoint.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><LessThan><Left><Dependency path="/nyLine38" /></Left><Right><Dollar>13</Dollar></Right></LessThan></When>
+            <Then><Dollar>6.50</Dollar></Then>
+          </Case>
+          <Case>
+            <When><LessThan><Left><Dependency path="/nyLine38" /></Left><Right><Dollar>25</Dollar></Right></LessThan></When>
+            <Then><Dollar>19</Dollar></Then>
+          </Case>
+          <Case>
+            <When><LessThan><Left><Dependency path="/nyLine38" /></Left><Right><Dollar>50</Dollar></Right></LessThan></When>
+            <Then><Dollar>37.50</Dollar></Then>
+          </Case>
+          <Case>
+            <When><True /></When>
+            <Then>
+              <Add>
+                <StepwiseMultiply>
+                  <Multiplicand><Dependency path="/nyLine38" /></Multiplicand>
+                  <Rate><Rational>50/50</Rational></Rate>
+                </StepwiseMultiply>
+                <Dollar>25</Dollar>
+              </Add>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyTaxBase">
+      <Name>Amount the New York rate is applied to</Name>
+      <Description>The row midpoint when line 38 is under $65,000. Line 38 itself at $65,000 or more.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><Dependency path="/nyUsesTable" /></When><Then><Dependency path="/nyTaxMidpoint" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/nyLine38" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyBracketRate">
+      <Name>Rate for this taxable income</Name>
+      <Description>The section 601 rate for the tax base and the filing status.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit390" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyRate390" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit440" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyRate440" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit515" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyRate515" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit540" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyRate540" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit590" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyRate590" /></Then></Case>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/nyRate685" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit390" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyRate390" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit440" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyRate440" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit515" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyRate515" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit540" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyRate540" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit590" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyRate590" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/nyRate685" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyBracketBase">
+      <Name>Printed base for this taxable income</Name>
+      <Description>The printed whole-dollar base for the bracket. The first bracket base is zero.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit390" /></Right></LessThanOrEqual></All></When><Then><Dollar>0</Dollar></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit440" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyMfjBase440" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit515" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyMfjBase515" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit540" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyMfjBase540" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit590" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyMfjBase590" /></Then></Case>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/nyMfjBase685" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit390" /></Right></LessThanOrEqual></When><Then><Dollar>0</Dollar></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit440" /></Right></LessThanOrEqual></When><Then><Dependency path="/nySingleBase440" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit515" /></Right></LessThanOrEqual></When><Then><Dependency path="/nySingleBase515" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit540" /></Right></LessThanOrEqual></When><Then><Dependency path="/nySingleBase540" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit590" /></Right></LessThanOrEqual></When><Then><Dependency path="/nySingleBase590" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/nySingleBase685" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyBracketThreshold">
+      <Name>Bracket threshold</Name>
+      <Description>The income the rate is applied above. The first bracket threshold is zero.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit390" /></Right></LessThanOrEqual></All></When><Then><Dollar>0</Dollar></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit440" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyMfjLimit390" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit515" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyMfjLimit440" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit540" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyMfjLimit515" /></Then></Case>
+          <Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nyMfjLimit590" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/nyMfjLimit540" /></Then></Case>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/nyMfjLimit590" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit390" /></Right></LessThanOrEqual></When><Then><Dollar>0</Dollar></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit440" /></Right></LessThanOrEqual></When><Then><Dependency path="/nySingleLimit390" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit515" /></Right></LessThanOrEqual></When><Then><Dependency path="/nySingleLimit440" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit540" /></Right></LessThanOrEqual></When><Then><Dependency path="/nySingleLimit515" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyTaxBase" /></Left><Right><Dependency path="/nySingleLimit590" /></Right></LessThanOrEqual></When><Then><Dependency path="/nySingleLimit540" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/nySingleLimit590" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyBracketExcess">
+      <Name>Income above the bracket threshold</Name>
+      <Description>The tax base minus the threshold for this bracket.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Subtract>
+          <Minuend><Dependency path="/nyTaxBase" /></Minuend>
+          <Subtrahends><Dependency path="/nyBracketThreshold" /></Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+    <Fact path="/nyTaxRaw">
+      <Name>Tax before the dollar round</Name>
+      <Description>The printed base plus the rate times the excess over the threshold.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Dependency path="/nyBracketBase" />
+          <Multiply>
+            <Dependency path="/nyBracketExcess" />
+            <Dependency path="/nyBracketRate" />
+          </Multiply>
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/nyTaxCentRound">
+      <Name>Tax after the cent-then-dollar round</Name>
+      <Description>Round of the printed base plus the rate times the excess.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Round><Dependency path="/nyTaxRaw" /></Round>
+      </Derived>
+    </Fact>
+    <Fact path="/nyTimes100">
+      <Name>One hundred times the exact tax</Name>
+      <Description>One hundred times the printed base, plus the excess times one hundred times the rate.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Multiply><Dependency path="/nyBracketBase" /><Int>100</Int></Multiply>
+          <Multiply>
+            <Dependency path="/nyBracketExcess" />
+            <Multiply><Dependency path="/nyBracketRate" /><Int>100</Int></Multiply>
+          </Multiply>
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/nyRoundedTax">
+      <Name>Tax rounded once</Name>
+      <Description>One half-up round. Subtract $1 when the cent-then-dollar result exceeds the exact product by more than 50 cents.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Subtract>
+                    <Minuend><Multiply><Dependency path="/nyTaxCentRound" /><Int>100</Int></Multiply></Minuend>
+                    <Subtrahends><Dependency path="/nyTimes100" /></Subtrahends>
+                  </Subtract>
+                </Left>
+                <Right><Dollar>50</Dollar></Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Subtract>
+                <Minuend><Dependency path="/nyTaxCentRound" /></Minuend>
+                <Subtrahends><Dollar>1</Dollar></Subtrahends>
+              </Subtract>
+            </Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/nyTaxCentRound" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine39">
+      <Name>IT-201 line 39 New York State tax</Name>
+      <Description>The tax table cell when line 38 is under $65,000, or the rate schedule at $65,000 or more. The cell is the printed section 601 schedule at the row midpoint, rounded once half-up. 2025 IT-201-I, page 12.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyRoundedTax" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine40">
+      <Name>IT-201 line 40 household credit</Name>
+      <Description>Household credit from line 19. Table 1 for single. Table 2 column 2 for married filing jointly with no dependents. Bands are over / but not over. 2025 IT-201-I, page 12.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When>
+            <Then>
+              <Switch>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh5000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhMfj105" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh6000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhMfj90" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh7000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhMfj80" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh20000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhMfj75" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh22000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhMfj70" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh25000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhMfj60" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh28000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhMfj45" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh32000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhMfj25" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/nyZero" /></Then></Case>
+              </Switch>
+            </Then>
+          </Case>
+          <Case>
+            <When><True /></When>
+            <Then>
+              <Switch>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh5000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhSingle75" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh6000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhSingle60" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh7000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhSingle50" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh20000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhSingle45" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh25000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhSingle40" /></Then></Case>
+          <Case><When><LessThanOrEqual><Left><Dependency path="/nyLine19" /></Left><Right><Dependency path="/nyHh28000" /></Right></LessThanOrEqual></When><Then><Dependency path="/nyHhSingle20" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/nyZero" /></Then></Case>
+              </Switch>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine41">
+      <Name>IT-201 line 41</Name>
+      <Description>Zero. A resident credit stops. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine42">
+      <Name>IT-201 line 42</Name>
+      <Description>Zero. Other New York credits stop. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine43">
+      <Name>IT-201 line 43</Name>
+      <Description>Line 40. Lines 41 and 42 are zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine40" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine44">
+      <Name>IT-201 line 44</Name>
+      <Description>Line 39 minus line 43, not below zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/nyLine39" /></Minuend>
+            <Subtrahends><Dependency path="/nyLine43" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine45">
+      <Name>IT-201 line 45</Name>
+      <Description>Zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine46">
+      <Name>IT-201 line 46 total New York State taxes</Name>
+      <Description>Line 44. Line 45 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine44" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine59">
+      <Name>IT-201 line 59 sales or use tax</Name>
+      <Description>0. A return that owes use tax stops, so a printed return enters 0. Do not leave line 59 blank. 2025 IT-201-I, page 19.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine60">
+      <Name>IT-201 line 60</Name>
+      <Description>Zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine61">
+      <Name>IT-201 line 61</Name>
+      <Description>Line 46. Lines 47 through 58 are blank and line 59 and 60 are zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine46" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine62">
+      <Name>IT-201 line 62 total tax and contributions</Name>
+      <Description>Line 61. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine61" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine63">
+      <Name>IT-201 line 63</Name>
+      <Description>Line 63 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine64">
+      <Name>IT-201 line 64</Name>
+      <Description>Line 64 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine65">
+      <Name>IT-201 line 65</Name>
+      <Description>Line 65 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine66">
+      <Name>IT-201 line 66</Name>
+      <Description>Line 66 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine67">
+      <Name>IT-201 line 67</Name>
+      <Description>Line 67 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine68">
+      <Name>IT-201 line 68</Name>
+      <Description>Line 68 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine69">
+      <Name>IT-201 line 69</Name>
+      <Description>Line 69 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine70">
+      <Name>IT-201 line 70</Name>
+      <Description>Line 70 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine71">
+      <Name>IT-201 line 71</Name>
+      <Description>Line 71 is zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/nyWithholding">
+      <Name>This W-2 New York withholding</Name>
+      <Description>Unrounded box 17 when box 15 is New York. A blank box 15 or a blank box 17 contributes zero. The total is rounded once.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete><Dependency path="../writableState" /></IsComplete>
+                <Equal>
+                  <Left><Dependency path="../writableState" /></Left>
+                  <Right><Enum optionsPath="/incomeFormStateOptions">sameState</Enum></Right>
+                </Equal>
+                <IsComplete><Dependency path="../writableStateWithholding" /></IsComplete>
+              </All>
+            </When>
+            <Then><Dependency path="../writableStateWithholding" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine72">
+      <Name>IT-201 line 72 New York State tax withheld</Name>
+      <Description>Round of the sum of box 17 on New York W-2s. 2025 IT-201-I, page 21.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round>
+          <CollectionSum><Dependency path="/formW2s/*/nyWithholding" /></CollectionSum>
+        </Round>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine73">
+      <Name>IT-201 line 73</Name>
+      <Description>Zero. A local withholding stops. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine74">
+      <Name>IT-201 line 74</Name>
+      <Description>Zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine75">
+      <Name>IT-201 line 75</Name>
+      <Description>Zero. An estimated payment stops. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine76">
+      <Name>IT-201 line 76 total payments</Name>
+      <Description>Line 72. Lines 73 through 75 are zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine72" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine77">
+      <Name>IT-201 line 77 overpayment</Name>
+      <Description>Line 76 minus line 62, when line 76 is more. Otherwise zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/nyLine76" /></Minuend>
+            <Subtrahends><Dependency path="/nyLine62" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine78">
+      <Name>IT-201 line 78</Name>
+      <Description>Line 77. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine77" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine78a">
+      <Name>IT-201 line 78a</Name>
+      <Description>Zero. Nothing is applied to next year. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine78b">
+      <Name>IT-201 line 78b refund</Name>
+      <Description>Line 78. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyLine78" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine79">
+      <Name>IT-201 line 79</Name>
+      <Description>Zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine80">
+      <Name>IT-201 line 80 amount you owe</Name>
+      <Description>Line 62 minus line 76, when line 62 is more. Otherwise zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/nyLine62" /></Minuend>
+            <Subtrahends><Dependency path="/nyLine76" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine81">
+      <Name>IT-201 line 81</Name>
+      <Description>Zero. An estimated tax penalty stops. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyLine82">
+      <Name>IT-201 line 82</Name>
+      <Description>Zero. 2025 Form IT-201.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/nyZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/nyPartYearOrNonresident">
+      <Name>New York residency is part-year or nonresident</Name>
+      <Description>True when residency is part-year or nonresident. Incomplete until residency is answered.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Equal>
+            <Left><Dependency path="/nyResidencyStatus" /></Left>
+            <Right><Enum optionsPath="/nyResidencyOptions">partYear</Enum></Right>
+          </Equal>
+          <Equal>
+            <Left><Dependency path="/nyResidencyStatus" /></Left>
+            <Right><Enum optionsPath="/nyResidencyOptions">nonresident</Enum></Right>
+          </Equal>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyFilingStatusUnsupported">
+      <Name>Filing status this return does not calculate</Name>
+      <Description>Married filing separately, head of household, or qualifying surviving spouse.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Not>
+          <Any>
+            <Dependency module="filingStatus" path="/isFilingStatusSingle" />
+            <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+          </Any>
+        </Not>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/nyBox15Stops">
+      <Name>This W-2 is outside the New York wages this return calculates</Name>
+      <Description>Box 15 is blank or is not New York, or box 1 is more than zero and box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><IsComplete><Dependency path="../writableState" /></IsComplete></Not></When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left><Dependency path="../writableState" /></Left>
+                <Right><Enum optionsPath="/incomeFormStateOptions">differentState</Enum></Right>
+              </Equal>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <GreaterThan><Left><Dependency path="../wages" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+                <Not><IsComplete><Dependency path="../writableStateWages" /></IsComplete></Not>
+              </All>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/nyAnyW2Stops">
+      <Name>Any W-2 is outside the New York wages this return calculates</Name>
+      <Description>Count of W-2s whose box 15 is blank or is not New York, or whose box 1 is more than zero while box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Count><Dependency path="/formW2s/*/nyBox15Stops" /></Count></Left>
+          <Right><Int>0</Int></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/nyHasLocalTax">
+      <Name>This W-2 has a local tax entry</Name>
+      <Description>Box 18, box 19, or box 20 is filled in.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <GreaterThan><Left><Dependency path="../localWages" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <GreaterThan><Left><Dependency path="../localWithholding" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <NotEqual>
+            <Left><Dependency path="../locality" /></Left>
+            <Right><String></String></Right>
+          </NotEqual>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyAnyLocalTax">
+      <Name>Any W-2 has a local tax entry</Name>
+      <Description>Count of W-2s with a box 18, 19, or 20 entry.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Count><Dependency path="/formW2s/*/nyHasLocalTax" /></Count></Left>
+          <Right><Int>0</Int></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/nyBox14Stops">
+      <Name>This W-2 has a New York box 14 entry</Name>
+      <Description>A New York box 14 code amount is more than zero, or the other-code flag is true. An unanswered code is treated as zero so a W-2 with no box 14 does not stay incomplete.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../414_H" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../414_H" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../414_H_CU" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../414_H_CU" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../414H" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../414H" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../414HCU" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../414HCU" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../414HSUB" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../414HSUB" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../ADDITIONAL_MEDICARE_TAX" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../ADDITIONAL_MEDICARE_TAX" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../ERS" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../ERS" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../ERSNYSRE" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../ERSNYSRE" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../ERSRETCO" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../ERSRETCO" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../IRC125S" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../IRC125S" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../MEDICARE_TAX" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../MEDICARE_TAX" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../NYRET" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../NYRET" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../NYSERS" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../NYSERS" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../NYSRETCO" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../NYSRETCO" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../PUBRET" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../PUBRET" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../RET" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../RET" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../RETDEF" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../RETDEF" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../RETMT" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../RETMT" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../RETSH" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../RETSH" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../RETSM" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../RETSM" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../RETSUM" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../RETSUM" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../RRTA_COMPENSATION" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../RRTA_COMPENSATION" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../TIER_1_TAX" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../TIER_1_TAX" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../TIER_2_TAX" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../TIER_2_TAX" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../TIER3RET" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../TIER3RET" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../TIER4" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../TIER4" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../TIER4RET" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><GreaterThan><Left><Dependency path="../TIER4RET" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+            <Switch>
+              <Case>
+                <When><Not><IsComplete><Dependency path="../hasOtherBox14Code" /></IsComplete></Not></When>
+                <Then><False /></Then>
+              </Case>
+              <Case>
+                <When><Dependency path="../hasOtherBox14Code" /></When>
+                <Then><True /></Then>
+              </Case>
+              <Case><When><True /></When><Then><False /></Then></Case>
+            </Switch>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyAnyBox14">
+      <Name>Any W-2 has a New York box 14 entry</Name>
+      <Description>Count of W-2s with a New York box 14 code. 414(h) is line 21. The other codes are Form IT-225.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Count><Dependency path="/formW2s/*/nyBox14Stops" /></Count></Left>
+          <Right><Int>0</Int></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHasOtherFederalIncome">
+      <Name>Federal income other than W-2 wages, or a digital asset, or an adjustment</Name>
+      <Description>Interest, tax-exempt interest, Social Security, a sale, 1099-MISC, a 1099-R, Schedule C, Schedule E, a digital asset, or AGI that is not W-2 wages.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <All>
+            <IsComplete><Dependency module="income" path="/totalIncome" /></IsComplete>
+            <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+            <NotEqual>
+              <Left><Dependency module="income" path="/totalIncome" /></Left>
+              <Right><Dependency module="formW2s" path="/wages" /></Right>
+            </NotEqual>
+          </All>
+          <GreaterThan><Left><Dependency module="interest" path="/taxExemptInterest" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <GreaterThan><Left><Dependency module="socialSecurity" path="/socialSecurityBenefits" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <Dependency module="scheduleD" path="/soldCapitalAssets" />
+          <Dependency module="form1099Misc" path="/has1099Misc" />
+          <GreaterThan><Left><CollectionSize><Dependency module="form1099Rs" path="/form1099Rs" /></CollectionSize></Left><Right><Int>0</Int></Right></GreaterThan>
+          <Dependency module="scheduleC" path="/hasScheduleCBusinesses" />
+          <Dependency module="scheduleE" path="/hasScheduleEIncome" />
+          <Dependency module="scheduleE" path="/scheduleEHasPartIIIncome" />
+          <Dependency module="income" path="/receivedDigitalAssets" />
+          <Dependency module="income" path="/disposedDigitalAssets" />
+          <All>
+            <IsComplete><Dependency module="taxCalculations" path="/agi" /></IsComplete>
+            <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+            <NotEqual>
+              <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+              <Right><Dependency module="formW2s" path="/wages" /></Right>
+            </NotEqual>
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/nyHasTips">
+      <Name>This W-2 has tips</Name>
+      <Description>Box 7, box 8, or box 12 code TP is more than zero.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <GreaterThan><Left><Dependency path="../oasdiTips" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <GreaterThan><Left><Dependency path="../allocatedTips" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <GreaterThan><Left><Dependency path="../cashTipsCodeTPOrZero" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHasTips">
+      <Name>Tips this return does not subtract</Name>
+      <Description>Any W-2 box 7 or box 8, box 12 code TP, or Schedule 1-A line 15. The 2026 New York tip subtraction is not built. The enacted budget summary is provisional until the IT-225 code is posted.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <GreaterThan>
+            <Left><Count><Dependency path="/formW2s/*/nyHasTips" /></Count></Left>
+            <Right><Int>0</Int></Right>
+          </GreaterThan>
+          <GreaterThan>
+            <Left><Dependency module="schedule1A" path="/schedule1ALine15" /></Left>
+            <Right><Dollar>0</Dollar></Right>
+          </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyHasDependents">
+      <Name>Dependents or a qualifying person</Name>
+      <Description>Anyone in the household, or a filer who is a qualifying person for the child and dependent care credit.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <GreaterThan>
+            <Left><CollectionSize><Dependency module="familyAndHousehold" path="/familyAndHousehold" /></CollectionSize></Left>
+            <Right><Int>0</Int></Right>
+          </GreaterThan>
+          <GreaterThan>
+            <Left><Dependency module="filers" path="/cdccQualifyingFilersCount" /></Left>
+            <Right><Int>0</Int></Right>
+          </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyClaimedAsDependent">
+      <Name>Filer can be claimed as a dependent</Name>
+      <Description>The primary filer, or either spouse on a joint return.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="filers" path="/primaryFiler/canBeClaimed" />
+          <All>
+            <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            <Dependency module="filers" path="/secondaryFiler/canBeClaimed" />
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyEitcStops">
+      <Name>New York earned income credit is not calculated</Name>
+      <Description>Federal earned income credit is more than zero, or AGI is under the zero-child limit for the status, at any age.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <GreaterThan>
+            <Left><Dependency module="eitc" path="/earnedIncomeCredit" /></Left>
+            <Right><Dollar>0</Dollar></Right>
+          </GreaterThan>
+          <LessThan>
+            <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+            <Right>
+              <Switch>
+                <Case>
+                  <When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When>
+                  <Then><Dependency module="eitc" path="/eitcMfjLimitWithZeroChildren" /></Then>
+                </Case>
+                <Case><When><True /></When><Then><Dependency module="eitc" path="/eitcSelfLimitWithZeroChildren" /></Then></Case>
+              </Switch>
+            </Right>
+          </LessThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyUnderpaymentStops">
+      <Name>Estimated tax penalty may be due</Name>
+      <Description>Line 46 minus line 72 is at least $300, and line 72 is under 90 percent of line 46. STAR is ignored.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+          <GreaterThanOrEqual>
+            <Left>
+              <Subtract>
+                <Minuend><Dependency path="/nyLine46" /></Minuend>
+                <Subtrahends><Dependency path="/nyLine72" /></Subtrahends>
+              </Subtract>
+            </Left>
+            <Right><Dependency path="/nyUnderpaymentFloor" /></Right>
+          </GreaterThanOrEqual>
+          <LessThan>
+            <Left><Dependency path="/nyLine72" /></Left>
+            <Right>
+              <Multiply>
+                <Dependency path="/nyLine46" />
+                <Dependency path="/nyUnderpaymentRate" />
+              </Multiply>
+            </Right>
+          </LessThan>
+        </All>
+      </Derived>
+    </Fact>
+    <Fact path="/nyYonkersYes">
+      <Name>Yonkers item D2 is yes</Name>
+      <Description>Item D2(1) or item D2(4) is yes.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency path="/nyMaintainedYonkersQuarters" />
+          <Dependency path="/nyWorkedInYonkers" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyOtherStateOrLocal">
+      <Name>Other state or local income tax</Name>
+      <Description>A W-2 local entry, or the filer paid income tax to another state or locality.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency path="/nyAnyLocalTax" />
+          <Dependency path="/nyHasTaxPaidOtherState" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nyItemizedStops">
+      <Name>Federal or New York itemized deduction</Name>
+      <Description>The federal return itemizes, or the New York itemized-deduction answer is yes.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="scheduleA" path="/itemizesDeductions" />
+          <Dependency path="/nyItemizes" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/nySupplementalStops">
+      <Name>New York adjusted gross income is over $107,650</Name>
+      <Description>Line 19 is greater than $107,650. Tax Law section 601(d-5).</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Dependency path="/nyLine19" /></Left>
+          <Right><Dependency path="/nySupplementalAgiLimit" /></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyPartYearOrNonresident">
+      <Name>Flow knockout: New York part-year or nonresident</Name>
+      <Description>Either filer was a part-year resident or a nonresident. Form IT-203. 2025 IT-201-I, page 3. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyPartYearOrNonresident" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyPartYearOrNonresident" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyPartYearOrNonresident" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyFilingStatus">
+      <Name>Flow knockout: New York filing status</Name>
+      <Description>Married filing separately, head of household, or qualifying surviving spouse. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyFilingStatusUnsupported" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyFilingStatusUnsupported" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyFilingStatusUnsupported" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyNycResident">
+      <Name>Flow knockout: New York City</Name>
+      <Description>Either filer lived in, or maintained or had use of living quarters in, New York City. Item E. Lines 47 through 54 and 69 through 70a. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyNycResident" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyNycResident" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyNycResident" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyYonkers">
+      <Name>Flow knockout: Yonkers</Name>
+      <Description>Item D2(1) or D2(4) is yes. Lines 55 through 57 and Form Y-203. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyYonkersYes" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyYonkersYes" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyYonkersYes" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyW2NotNewYork">
+      <Name>Flow knockout: W-2 is not New York</Name>
+      <Description>A W-2 box 15 is blank or is not New York, or box 1 is more than zero and box 16 is blank. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyAnyW2Stops" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyAnyW2Stops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyAnyW2Stops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyOtherStateOrLocal">
+      <Name>Flow knockout: other state or local tax</Name>
+      <Description>A W-2 box 18, 19, or 20 entry, or income tax paid to another state or locality. Line 41, Form IT-112-R, lines 73 and 74. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyOtherStateOrLocal" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyOtherStateOrLocal" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyOtherStateOrLocal" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyBox14">
+      <Name>Flow knockout: New York box 14</Name>
+      <Description>A New York box 14 code amount, or the other-code flag. 414(h) is line 21. The other codes are Form IT-225. IT-2 box 14. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyAnyBox14" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyAnyBox14" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyAnyBox14" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyOtherFederalIncome">
+      <Name>Flow knockout: income other than W-2 wages</Name>
+      <Description>Federal income other than W-2 wages, a digital asset, or AGI that is not W-2 wages. Line 18 adjustments are not built. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyHasOtherFederalIncome" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyHasOtherFederalIncome" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyHasOtherFederalIncome" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyTips">
+      <Name>Flow knockout: New York tip subtraction</Name>
+      <Description>Box 7, box 8, box 12 code TP, or Schedule 1-A line 15. The 2026 tip subtraction is not built. Provisional until the IT-225 code is posted. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyHasTips" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyHasTips" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyHasTips" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyDependents">
+      <Name>Flow knockout: New York dependents</Name>
+      <Description>A dependent or a qualifying person for the child and dependent care credit. Item H and lines 36, 63, and 64. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyHasDependents" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyHasDependents" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyHasDependents" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyClaimedAsDependent">
+      <Name>Flow knockout: claimed as a dependent</Name>
+      <Description>Either filer can be claimed as a dependent. Item C. The $3,100 deduction and the household credit are not calculated. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyClaimedAsDependent" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyClaimedAsDependent" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyClaimedAsDependent" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyItemizedDeductions">
+      <Name>Flow knockout: New York itemized deduction</Name>
+      <Description>The federal return itemizes, or the filer itemizes on Form IT-196. Item B. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyItemizedStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyItemizedStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyItemizedStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyModifications">
+      <Name>Flow knockout: New York additions or subtractions</Name>
+      <Description>A New York addition or subtraction. Lines 20 through 23 and 25 through 31. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyHasModifications" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyHasModifications" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyHasModifications" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNySupplementalTax">
+      <Name>Flow knockout: New York supplemental tax</Name>
+      <Description>New York adjusted gross income is greater than $107,650. Tax Law section 601(d-5). Line 39 tax computation. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nySupplementalStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/nySupplementalStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nySupplementalStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyEarnedIncomeCredit">
+      <Name>Flow knockout: New York earned income credit</Name>
+      <Description>Federal earned income credit is more than zero, or AGI is under the zero-child limit, at any age. Line 65. This also covers IT-214. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyEitcStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyEitcStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyEitcStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyCreditsAndPayments">
+      <Name>Flow knockout: New York credits and payments</Name>
+      <Description>College tuition, another New York credit, another refundable credit, or an estimated payment or IT-370. Lines 42, 68, 71, and 75. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyHasCredits" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyHasCredits" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyHasCredits" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyUseTax">
+      <Name>Flow knockout: New York use tax</Name>
+      <Description>Sales or use tax is owed. Line 59. Complete false when this is not a New York return. 2025 IT-201-I, page 19.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyHasUseTax" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyHasUseTax" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyHasUseTax" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutNyUnderpayment">
+      <Name>Flow knockout: New York estimated tax penalty</Name>
+      <Description>Line 46 minus line 72 is at least $300 and withholding is under 90 percent of line 46. Line 81 and Form IT-2105.9. Complete false when this is not a New York return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsNy" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/nyUnderpaymentStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/nyUnderpaymentStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/nyUnderpaymentStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>

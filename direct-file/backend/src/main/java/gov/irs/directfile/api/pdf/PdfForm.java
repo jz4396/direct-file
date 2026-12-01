@@ -108,7 +108,7 @@ class PdfForm extends PdfTemplate {
         kids.add(child);
     }
 
-    private static PDDocument loadTemplate(byte[] pdfTemplateBytes) throws IOException {
+    protected static PDDocument loadTemplate(byte[] pdfTemplateBytes) throws IOException {
         PDDocument document = Loader.loadPDF(pdfTemplateBytes);
         registerOrphanFieldRoots(document);
         return document;
@@ -273,7 +273,7 @@ class PdfForm extends PdfTemplate {
         field.setDefaultAppearance(String.format(Locale.US, "/Helv %.2f Tf 0 g", size));
     }
 
-    private void populateFormFields(
+    protected void populateFormFields(
             final PDAcroForm acroForm,
             final Map<String, String> map,
             final FactEvaluationResult facts,

@@ -2038,7 +2038,7 @@ describe(`1099-DIV box 8 and boxes 14-16 (#86)`, () => {
     blocks(g, `/flowKnockoutDividendUnsupportedBoxes`);
   });
 
-  it(`NY box 14 $100 with box 15 New York does not stop and leaves federal values unchanged`, ({ task }) => {
+  it(`NY box 14 $100 with box 15 New York stops because IT-201 is computed, and federal values stay unchanged`, ({ task }) => {
     // Single, W-2 $60,000, 1099-DIV box 1a $2,000, box 1b $2,000. Standard deduction $16,100
     // (Rev. Proc. 2025-32 §4.14). Box 14 is not added to Schedule A line 5a.
     task.meta.testedFactPaths = [
@@ -2082,11 +2082,11 @@ describe(`1099-DIV box 8 and boxes 14-16 (#86)`, () => {
     expect(val(after, `/scheduleAStateLocalIncomeOrSalesTax`)).toBe(`0.00`);
     expect(val(after, `/dividendReports/#${d1}/stateTaxWithheld`)).toBe(`100.00`);
     expect(val(after, `/dividendReports/#${d1}/stateIdNumber`)).toBe(`NY`);
-    expect(get(after, `/stateReturnComputed`).get).toBe(false);
+    expect(get(after, `/stateReturnComputed`).get).toBe(true);
     expect(get(after, `/dividendResidentStateHasNoIncomeTax`).get).toBe(false);
-    expect(get(after, `/dividendReports/#${d1}/stateTaxWithheldIsSupported`).get).toBe(true);
-    expect(get(after, `/dividendReports/#${d1}/stateTaxWithheldUnsupported`).get).toBe(false);
-    noKnockouts(after);
+    expect(get(after, `/dividendReports/#${d1}/stateTaxWithheldIsSupported`).get).toBe(false);
+    expect(get(after, `/dividendReports/#${d1}/stateTaxWithheldUnsupported`).get).toBe(true);
+    blocks(after, `/flowKnockoutDividendUnsupportedBoxes`);
   });
 
   it(`a Pennsylvania return stops on box 14 $25 even when box 15 is Pennsylvania`, ({ task }) => {
@@ -2121,7 +2121,7 @@ describe(`1099-DIV box 8 and boxes 14-16 (#86)`, () => {
     expect(val(g, `/wages`)).toBe(`60000.00`);
     expect(val(g, `/dividendReports/#${d1}/stateTaxWithheld`)).toBe(`25.00`);
     expect(val(g, `/dividendReports/#${d1}/stateIdNumber`)).toBe(`NJ`);
-    expect(get(g, `/stateReturnComputed`).get).toBe(false);
+    expect(get(g, `/stateReturnComputed`).get).toBe(true);
     expect(get(g, `/dividendResidentStateHasNoIncomeTax`).get).toBe(false);
     expect(get(g, `/dividendReports/#${d1}/stateTaxWithheldIsSupported`).get).toBe(false);
     expect(get(g, `/dividendReports/#${d1}/stateTaxWithheldUnsupported`).get).toBe(true);

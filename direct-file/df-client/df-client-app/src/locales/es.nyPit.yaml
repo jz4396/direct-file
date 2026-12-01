@@ -1,0 +1,164 @@
+# Cadenas de IT-201 de Nueva York (#93 slice 12). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    ny-it201: Declaración de Nueva York
+dataviews:
+  /flow/your-taxes/amount:
+    /nyResidencyStatus: Dónde vivió para su declaración de Nueva York
+    /nyNycResident: Ciudad de Nueva York
+    /nyMaintainedYonkersQuarters: Vivienda en Yonkers
+    /nyWorkedInYonkers: Trabajo en Yonkers
+    /nyHasForeignAccount: Cuenta en el extranjero
+    /nyItemizes: Deducción detallada de Nueva York
+    /nyHasModifications: Sumas o restas de Nueva York
+    /nyHasTaxPaidOtherState: Impuesto pagado a otro estado
+    /nyHasCredits: Créditos o pagos de Nueva York
+    /nyHasUseTax: Impuesto de uso de Nueva York
+    /nyCountyOfResidence: Condado de residencia
+    /nySchoolDistrictName: Nombre del distrito escolar
+    /nySchoolDistrictCode: Código del distrito escolar
+    enums:
+      /nyResidencyOptions:
+        fullYear: Viví en Nueva York todo el año
+        partYear: Viví en Nueva York parte del año
+        nonresident: No viví en Nueva York
+fields:
+  /nyCountyOfResidence: Condado de residencia
+  /nySchoolDistrictName: Nombre del distrito escolar
+  /nySchoolDistrictCode: Código del distrito escolar
+  /nyResidencyOptions:
+    fullYear: Viví en Nueva York todo el año
+    partYear: Viví en Nueva York parte del año
+    nonresident: No viví en Nueva York
+headings:
+  /heading/your-taxes/amount/ny-residency: ¿Cuál de estas opciones describe su declaración de Nueva York?
+  /heading/your-taxes/amount/ny-nyc: ¿Vivió en la Ciudad de Nueva York o mantuvo una vivienda allí?
+  /heading/your-taxes/amount/ny-yonkers: ¿Vivió o trabajó en Yonkers?
+  /heading/your-taxes/amount/ny-foreign: ¿Tuvo una cuenta en el extranjero?
+  /heading/your-taxes/amount/ny-itemize: ¿Detalla deducciones en su declaración de Nueva York?
+  /heading/your-taxes/amount/ny-modifications: ¿Tiene una suma o una resta de Nueva York?
+  /heading/your-taxes/amount/ny-other-state: ¿Pagó impuesto sobre los ingresos a otro estado o localidad?
+  /heading/your-taxes/amount/ny-credits: ¿Tiene un crédito o un pago de Nueva York que esta herramienta no calcula?
+  /heading/your-taxes/amount/ny-use-tax: ¿Debe impuesto de ventas o de uso de Nueva York?
+  /heading/your-taxes/amount/ny-place: ¿Dónde vivió el último día del año?
+  /heading/knockout/ny-part-year: Esta herramienta todavía no admite una declaración de residente parcial o no residente de Nueva York
+  /heading/knockout/ny-filing-status: Esta herramienta todavía no admite este estado civil de Nueva York
+  /heading/knockout/ny-nyc: Esta herramienta todavía no admite una declaración de la Ciudad de Nueva York
+  /heading/knockout/ny-yonkers: Esta herramienta todavía no admite una declaración de Yonkers
+  /heading/knockout/ny-w2: Esta herramienta todavía no admite este W-2 en una declaración de Nueva York
+  /heading/knockout/ny-other-state: Esta herramienta todavía no admite el impuesto pagado a otro estado o un impuesto local
+  /heading/knockout/ny-box-14: Esta herramienta todavía no admite este importe de Nueva York en el recuadro 14
+  /heading/knockout/ny-other-income: Esta herramienta todavía no admite declaraciones de Nueva York con ingresos distintos de los salarios del W-2
+  /heading/knockout/ny-tips: Esta herramienta todavía no admite la resta de Nueva York por propinas
+  /heading/knockout/ny-dependents: Esta herramienta todavía no admite dependientes en una declaración de Nueva York
+  /heading/knockout/ny-claimed: Esta herramienta todavía no admite una declaración de Nueva York de alguien que puede ser reclamado como dependiente
+  /heading/knockout/ny-itemize: Esta herramienta todavía no admite deducciones detalladas de Nueva York
+  /heading/knockout/ny-modifications: Esta herramienta todavía no admite estas sumas o restas de Nueva York
+  /heading/knockout/ny-supplemental: Esta herramienta todavía no admite el impuesto suplementario de Nueva York
+  /heading/knockout/ny-eitc: Esta herramienta todavía no admite el crédito por ingreso del trabajo de Nueva York
+  /heading/knockout/ny-credits: Esta herramienta todavía no admite estos créditos o pagos de Nueva York
+  /heading/knockout/ny-use-tax: Esta herramienta todavía no admite el impuesto de uso de Nueva York
+  /heading/knockout/ny-underpayment: Esta herramienta todavía no admite una multa por impuesto estimado de Nueva York
+info:
+  /info/your-taxes/amount/ny-residency:
+    body:
+      Un año completo significa que usted, y su cónyuge si presentan juntos, vivieron en Nueva York todo el año. Los residentes parciales y los no residentes usan otra declaración.
+  /info/your-taxes/amount/ny-nyc:
+    body:
+      Responda sí si usted, o su cónyuge si presentan juntos, vivió en la Ciudad de Nueva York durante alguna parte del año, o mantuvo un lugar para vivir allí.
+  /info/your-taxes/amount/ny-yonkers:
+    body:
+      Responda sí a la primera pregunta si mantuvo una vivienda en Yonkers. Responda sí a la segunda si trabajó en Yonkers y no vivió allí.
+  /info/your-taxes/amount/ny-foreign:
+    body:
+      Responda sí si marcó Sí en el Anexo B federal, Parte III. La respuesta se imprime en su declaración y no cambia su impuesto.
+  /info/your-taxes/amount/ny-itemize:
+    body:
+      Responda sí si va a detallar deducciones en su declaración de Nueva York. Una deducción detallada federal también necesita otra declaración.
+  /info/your-taxes/amount/ny-modifications:
+    body:
+      Responda sí por un aporte o un retiro de un plan 529 de Nueva York, intereses de una obligación de Estados Unidos, una pensión pública, u otra suma o resta de Nueva York.
+  /info/your-taxes/amount/ny-other-state:
+    body:
+      Responda sí si pagó impuesto sobre los ingresos a otro estado o a una localidad. Un importe local en el recuadro 18, 19 o 20 de un W-2 está incluido.
+  /info/your-taxes/amount/ny-credits:
+    body:
+      Responda sí por un crédito de matrícula universitaria, otro crédito de Nueva York, otro crédito reembolsable, o un pago estimado o una solicitud de prórroga.
+  /info/your-taxes/amount/ny-use-tax:
+    body:
+      Responda sí si debe impuesto de ventas o de uso por compras en las que el vendedor no cobró el impuesto de Nueva York. Responda no si no debe impuesto de uso. No se anota como cero.
+  /info/your-taxes/amount/ny-place:
+    body:
+      Escriba el condado y el distrito escolar donde vivió el último día del año. El código del distrito escolar tiene tres dígitos. Se imprimen en su declaración y no cambian su impuesto.
+  /info/knockout/ny-part-year:
+    alertText: Una declaración de residente parcial o no residente de Nueva York todavía no está disponible
+    body:
+      Tendrá que presentar otra declaración de Nueva York.
+  /info/knockout/ny-filing-status:
+    alertText: Este estado civil todavía no está disponible en una declaración de Nueva York
+    body:
+      Este estado civil necesita otra declaración de Nueva York.
+  /info/knockout/ny-nyc:
+    alertText: Una declaración de la Ciudad de Nueva York todavía no está disponible
+    body:
+      El impuesto de la Ciudad de Nueva York no se calcula aquí.
+  /info/knockout/ny-yonkers:
+    alertText: Una declaración de Yonkers todavía no está disponible
+    body:
+      El impuesto de Yonkers no se calcula aquí.
+  /info/knockout/ny-w2:
+    alertText: Este W-2 no está disponible en una declaración de Nueva York
+    body:
+      Cada W-2 de esta declaración necesita Nueva York en el recuadro 15 y un importe en el recuadro 16.
+  /info/knockout/ny-other-state:
+    alertText: El impuesto pagado a otro estado o un impuesto local no está disponible
+    body:
+      El impuesto pagado a otro estado o un impuesto local no se calcula aquí.
+  /info/knockout/ny-box-14:
+    alertText: Este importe de Nueva York en el recuadro 14 no está disponible
+    body:
+      Este importe del recuadro 14 cambia la declaración de Nueva York de una forma que esta herramienta no calcula.
+  /info/knockout/ny-other-income:
+    alertText: Esta declaración de Nueva York solo puede incluir salarios del W-2
+    body:
+      Esta declaración calcula solo salarios del W-2.
+  /info/knockout/ny-tips:
+    alertText: La resta de Nueva York por propinas no está disponible
+    body:
+      La resta de Nueva York por propinas no se calcula aquí.
+  /info/knockout/ny-dependents:
+    alertText: Los dependientes no están disponibles en esta declaración de Nueva York
+    body:
+      Las exenciones por dependientes no se calculan aquí.
+  /info/knockout/ny-claimed:
+    alertText: Que lo reclamen como dependiente no está disponible en esta declaración de Nueva York
+    body:
+      Se aplica una deducción estándar distinta cuando pueden reclamarlo como dependiente.
+  /info/knockout/ny-itemize:
+    alertText: Las deducciones detalladas de Nueva York no están disponibles
+    body:
+      Las deducciones detalladas de Nueva York no se calculan aquí.
+  /info/knockout/ny-modifications:
+    alertText: Estas sumas o restas de Nueva York no están disponibles
+    body:
+      Estas sumas y restas de Nueva York no se calculan aquí.
+  /info/knockout/ny-supplemental:
+    alertText: El impuesto suplementario de Nueva York no está disponible
+    body:
+      El impuesto suplementario sobre ingresos más altos de Nueva York no se calcula aquí.
+  /info/knockout/ny-eitc:
+    alertText: El crédito por ingreso del trabajo de Nueva York no está disponible
+    body:
+      El crédito por ingreso del trabajo de Nueva York no se calcula aquí.
+  /info/knockout/ny-credits:
+    alertText: Estos créditos o pagos de Nueva York no están disponibles
+    body:
+      Estos créditos y pagos no se calculan aquí.
+  /info/knockout/ny-use-tax:
+    alertText: El impuesto de uso de Nueva York no está disponible
+    body:
+      El impuesto de uso de Nueva York no se calcula aquí.
+  /info/knockout/ny-underpayment:
+    alertText: La multa por impuesto estimado de Nueva York no está disponible
+    body:
+      La multa por impuesto estimado no se calcula aquí.

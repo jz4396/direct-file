@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * needs {@code kind} ({@code final}, {@code draft}, {@code priorYear}, {@code statute}, or {@code revProc}).
  * An irs.gov {@code draft} source lives under {@code /pub/irs-dft/} and has a 64-hex sha256. An irs.gov
  * {@code priorYear} source lives under {@code /pub/irs-pdf/}. An irs.gov {@code final} pdf lives under
- * {@code /pub/irs-pdf/} or {@code /pub/irs-drop/} and has a 64-hex sha256. The success test prints the re-pin
+ * {@code /pub/irs-pdf/}, {@code /pub/irs-drop/}, or {@code /pub/irs-irbs/} and has a 64-hex sha256. The success test prints the re-pin
  * checklist.
  *
  * <p>Mirrors df-client-app {@code src/fact-dictionary/yearConfig/provisional.ts}. A form or instruction cite
@@ -157,7 +157,7 @@ class Ty2026ProvisionalParametersTest {
         ObjectNode source = (ObjectNode) root.get("sources").get("f1040sr");
         source.put("url", "https://www.irs.gov/pub/irs-dft/f1040sr--dft.pdf");
         assertEquals(
-                List.of("f1040sr: final irs.gov pdf source is not under /pub/irs-pdf/ or /pub/irs-drop/"),
+                List.of("f1040sr: final irs.gov pdf source is not under /pub/irs-pdf/, /pub/irs-drop/, or /pub/irs-irbs/"),
                 irsSourceUrlFindings(root));
     }
 
@@ -283,9 +283,9 @@ class Ty2026ProvisionalParametersTest {
 
     /**
      * irs.gov draft sources are under {@code /pub/irs-dft/} with a 64-hex sha256. irs.gov prior-year sources are
-     * under {@code /pub/irs-pdf/}. An irs.gov final pdf is under {@code /pub/irs-pdf/} or {@code /pub/irs-drop/}
-     * and has a 64-hex sha256. {@code www.irs.gov} counts as irs.gov. Other hosts, and a final source that is not a
-     * pdf, are not checked.
+     * under {@code /pub/irs-pdf/}. An irs.gov final pdf is under {@code /pub/irs-pdf/}, {@code /pub/irs-drop/}, or
+     * {@code /pub/irs-irbs/} and has a 64-hex sha256. {@code www.irs.gov} counts as irs.gov. Other hosts, and a final
+     * source that is not a pdf, are not checked.
      */
     private static List<String> irsSourceUrlFindings(JsonNode root) {
         List<String> errors = new ArrayList<>();
@@ -319,8 +319,10 @@ class Ty2026ProvisionalParametersTest {
                     errors.add(id + ": priorYear irs.gov source is not under /pub/irs-pdf/");
                 }
             } else if (finalPdf) {
-                if (!path.startsWith("/pub/irs-pdf/") && !path.startsWith("/pub/irs-drop/")) {
-                    errors.add(id + ": final irs.gov pdf source is not under /pub/irs-pdf/ or /pub/irs-drop/");
+                if (!path.startsWith("/pub/irs-pdf/") && !path.startsWith("/pub/irs-drop/")
+                        && !path.startsWith("/pub/irs-irbs/")) {
+                    errors.add(id
+                            + ": final irs.gov pdf source is not under /pub/irs-pdf/, /pub/irs-drop/, or /pub/irs-irbs/");
                 }
                 if (!SHA256_HEX.matcher(sha256Of(source)).matches()) {
                     errors.add(id + ": final irs.gov pdf source needs a 64-hex sha256");

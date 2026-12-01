@@ -105,7 +105,10 @@ class Form8962Ty2026PdfSmokeTest {
 
     @Test
     void returnThatDoesNotFileForm8962OmitsIt() throws Exception {
-        Map<String, FactTypeWithItem> facts = CreditFormsTy2026PdfSmokeTest.scenarioFacts(PTC_NONE_SCENARIO);
+        // The scenario lives in New York and has interest and unemployment, which IT-201 does not compute.
+        // California has an income tax and no computed return, so this is that return filed from California.
+        Map<String, FactTypeWithItem> facts = Ty2026PdfPackageTest.filedFromCalifornia(
+                CreditFormsTy2026PdfSmokeTest.scenarioFacts(PTC_NONE_SCENARIO));
         Graph graph = CreditFormsTy2026PdfSmokeTest.factGraphService().getGraph(facts);
         Result<Object> needs = graph.get("/needsToFileForm8962");
         assertTrue(needs.complete() && Boolean.FALSE.equals(needs.get()));

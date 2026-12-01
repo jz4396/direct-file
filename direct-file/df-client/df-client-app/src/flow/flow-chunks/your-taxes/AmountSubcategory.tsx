@@ -1289,6 +1289,180 @@ export const AmountSubcategory = (
         <SaveAndOrContinueButton />
       </Screen>
     </SubSubcategory>
+    {/* #93 slice 12: full-year New York resident, W-2 wages only. No local return. */}
+    <SubSubcategory route='ny-it201'>
+      <Screen route='ny-residency' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-residency' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-residency' />
+        <Enum path='/nyResidencyStatus' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ny-part-year-knockout' condition='/flowKnockoutNyPartYearOrNonresident' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-part-year' />
+        <DFAlert i18nKey='/info/knockout/ny-part-year' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-filing-status-knockout' condition='/flowKnockoutNyFilingStatus' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-filing-status' />
+        <DFAlert i18nKey='/info/knockout/ny-filing-status' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-nyc' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-nyc' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-nyc' />
+        <Boolean path='/nyNycResident' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ny-nyc-knockout' condition='/flowKnockoutNyNycResident' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-nyc' />
+        <DFAlert i18nKey='/info/knockout/ny-nyc' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-yonkers' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-yonkers' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-yonkers' />
+        <Boolean path='/nyMaintainedYonkersQuarters' />
+        <Boolean path='/nyWorkedInYonkers' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ny-yonkers-knockout' condition='/flowKnockoutNyYonkers' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-yonkers' />
+        <DFAlert i18nKey='/info/knockout/ny-yonkers' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-w2-knockout' condition='/flowKnockoutNyW2NotNewYork' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-w2' />
+        <DFAlert i18nKey='/info/knockout/ny-w2' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-other-state' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-other-state' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-other-state' />
+        <Boolean path='/nyHasTaxPaidOtherState' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ny-other-state-knockout' condition='/flowKnockoutNyOtherStateOrLocal' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-other-state' />
+        <DFAlert i18nKey='/info/knockout/ny-other-state' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-box-14-knockout' condition='/flowKnockoutNyBox14' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-box-14' />
+        <DFAlert i18nKey='/info/knockout/ny-box-14' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-other-income-knockout' condition='/flowKnockoutNyOtherFederalIncome' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-other-income' />
+        <DFAlert i18nKey='/info/knockout/ny-other-income' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-tips-knockout' condition='/flowKnockoutNyTips' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-tips' />
+        <DFAlert i18nKey='/info/knockout/ny-tips' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-dependents-knockout' condition='/flowKnockoutNyDependents' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-dependents' />
+        <DFAlert i18nKey='/info/knockout/ny-dependents' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-claimed-knockout' condition='/flowKnockoutNyClaimedAsDependent' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-claimed' />
+        <DFAlert i18nKey='/info/knockout/ny-claimed' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-itemize' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-itemize' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-itemize' />
+        <Boolean path='/nyItemizes' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ny-itemize-knockout' condition='/flowKnockoutNyItemizedDeductions' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-itemize' />
+        <DFAlert i18nKey='/info/knockout/ny-itemize' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-modifications' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-modifications' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-modifications' />
+        <Boolean path='/nyHasModifications' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ny-modifications-knockout' condition='/flowKnockoutNyModifications' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-modifications' />
+        <DFAlert i18nKey='/info/knockout/ny-modifications' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-supplemental-knockout' condition='/flowKnockoutNySupplementalTax' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-supplemental' />
+        <DFAlert i18nKey='/info/knockout/ny-supplemental' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-eitc-knockout' condition='/flowKnockoutNyEarnedIncomeCredit' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-eitc' />
+        <DFAlert i18nKey='/info/knockout/ny-eitc' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-credits' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-credits' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-credits' />
+        <Boolean path='/nyHasCredits' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ny-credits-knockout' condition='/flowKnockoutNyCreditsAndPayments' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-credits' />
+        <DFAlert i18nKey='/info/knockout/ny-credits' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-use-tax' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-use-tax' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-use-tax' />
+        <Boolean path='/nyHasUseTax' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ny-use-tax-knockout' condition='/flowKnockoutNyUseTax' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-use-tax' />
+        <DFAlert i18nKey='/info/knockout/ny-use-tax' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-underpayment-knockout' condition='/flowKnockoutNyUnderpayment' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ny-underpayment' />
+        <DFAlert i18nKey='/info/knockout/ny-underpayment' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ny-foreign' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-foreign' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-foreign' />
+        <Boolean path='/nyHasForeignAccount' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ny-place' condition='/stateReturnIsNy'>
+        <Heading i18nKey='/heading/your-taxes/amount/ny-place' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ny-place' />
+        <GenericString path='/nyCountyOfResidence' />
+        <GenericString path='/nySchoolDistrictName' />
+        <GenericString path='/nySchoolDistrictCode' />
+        <SaveAndOrContinueButton />
+      </Screen>
+    </SubSubcategory>
     {/* #77 Form 6251 cases this tool doesn't compute */}
     <Screen route='amt-mfs-add-back-knockout' condition='/flowKnockoutAmtMfsAddBack' isKnockout={true}>
       <IconDisplay name='ErrorOutline' size={9} isCentered />
