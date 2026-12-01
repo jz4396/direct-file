@@ -360,6 +360,27 @@
       "medium": "pdf",
       "kind": "priorYear",
       "sha256": "3d15ad99f3ced62a38eb53c25bd53830a0b9e3927abcb75030ef06ec4c7eb6a3"
+    },
+    "ny-s3009c-2025": {
+      "title": "S.3009-C, enacted as Chapter 59 of the Laws of 2025, Part B, Tax Law section 601",
+      "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C",
+      "medium": "statute",
+      "kind": "statute",
+      "sha256": "b7354f43628044031a0989cb2e3d9f9a10e5ed35e05e4af0240fb8a8642add88"
+    },
+    "ny-it201i-2025": {
+      "title": "2025 Form IT-201 instructions, used for the 2026 return until the 2026 instructions are posted",
+      "url": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "medium": "pdf",
+      "kind": "priorYear",
+      "sha256": "29489d6eed7529bc1388e57a5bf0814e6e6d94d02288c5c83a377d21e3773f72"
+    },
+    "ny-it2105-9i-2025": {
+      "title": "2025 Form IT-2105.9-I instructions, used until the 2026 instructions are posted",
+      "url": "https://www.tax.ny.gov/pdf/2025/inc/it2105_9i_2025.pdf",
+      "medium": "pdf",
+      "kind": "priorYear",
+      "sha256": "47f4092f86b2262dbc967dbf1891bb3e3f4e5603c04bd7ecadedade3f8e853a8"
     }
   },
   "parameters": [
@@ -7382,7 +7403,952 @@
         "repinFrom": "2026 New Jersey Form NJ-1040 and instructions",
         "tracking": "#91"
       }
+    },
+  {
+    "fact": "/nyRate390",
+    "file": "nyPit.xml",
+    "values": [
+      "Rational:39/1000"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "3.90 percent of New York taxable income not over the first bracket.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyRate440",
+    "file": "nyPit.xml",
+    "values": [
+      "Rational:44/1000"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "4.40 percent of the excess over the first bracket.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyRate515",
+    "file": "nyPit.xml",
+    "values": [
+      "Rational:515/10000"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "5.15 percent of the excess over the second bracket.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyRate540",
+    "file": "nyPit.xml",
+    "values": [
+      "Rational:54/1000"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "5.40 percent of the excess over the third bracket.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyRate590",
+    "file": "nyPit.xml",
+    "values": [
+      "Rational:59/1000"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "5.90 percent of the excess over the fourth bracket.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyRate685",
+    "file": "nyPit.xml",
+    "values": [
+      "Rational:685/10000"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "6.85 percent of the excess over the fifth bracket.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleLimit390",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:8500"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $8,500.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleLimit440",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:11700"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $11,700.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleLimit515",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:13900"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $13,900.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleLimit540",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:80650"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $80,650.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleLimit590",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:215400"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $215,400.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleBase440",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:332"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$332 plus 4.40 percent of the excess over $8,500.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleBase515",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:473"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$473 plus 5.15 percent of the excess over $11,700.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleBase540",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:586"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$586 plus 5.40 percent of the excess over $13,900.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleBase590",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:4191"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$4,191 plus 5.90 percent of the excess over $80,650.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleBase685",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:12141"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$12,141 plus 6.85 percent of the excess over $215,400.",
+        "section": "\u00a7 601(c)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjLimit390",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:17150"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $17,150.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjLimit440",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:23600"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $23,600.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjLimit515",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:27900"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $27,900.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjLimit540",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:161550"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $161,550.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjLimit590",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:323200"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "Not over $323,200.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjBase440",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:669"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$669 plus 4.40 percent of the excess over $17,150.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjBase515",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:953"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$953 plus 5.15 percent of the excess over $23,600.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjBase540",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:1174"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$1,174 plus 5.40 percent of the excess over $27,900.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjBase590",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:8391"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$8,391 plus 5.90 percent of the excess over $161,550.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nyMfjBase685",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:17928"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "$17,928 plus 6.85 percent of the excess over $323,200.",
+        "section": "\u00a7 601(a)(1)(B)(vii)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySupplementalAgiLimit",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:107650"
+    ],
+    "cite": [
+      {
+        "source": "ny-s3009c-2025",
+        "quote": "New York adjusted gross income is greater than $107,650.",
+        "section": "\u00a7 601(d-5)",
+        "url": "https://legislation.nysenate.gov/pdf/bills/2025/S3009C"
+      }
+    ]
+  },
+  {
+    "fact": "/nySingleStandardDeduction",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:8000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 11,
+        "quote": "Single and you marked item C No, enter $8,000.",
+        "section": "Line 34"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
     }
+  },
+  {
+    "fact": "/nyMfjStandardDeduction",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:16050"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 11,
+        "quote": "Married filing joint return, enter $16,050.",
+        "section": "Line 34"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyTableLimit",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:65000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "If line 38 is $65,000 or more, use the New York State tax rate schedule.",
+        "section": "Line 39"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHh5000",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:5000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Household credit, not over $5,000.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHh6000",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:6000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Household credit, not over $6,000.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHh7000",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:7000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Household credit, not over $7,000.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHh20000",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:20000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Household credit, not over $20,000.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHh22000",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:22000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Household credit, not over $22,000.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHh25000",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:25000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Household credit, not over $25,000.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHh28000",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:28000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Household credit, not over $28,000.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHh32000",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:32000"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Household credit, not over $32,000.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhSingle75",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:75"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Single household credit $75.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhSingle60",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:60"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Single household credit $60.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhSingle50",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:50"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Single household credit $50.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhSingle45",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:45"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Single household credit $45.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhSingle40",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:40"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Single household credit $40.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhSingle20",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:20"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Single household credit $20.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhMfj105",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:105"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Married filing jointly household credit $105.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhMfj90",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:90"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Married filing jointly household credit $90.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhMfj80",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:80"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Married filing jointly household credit $80.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhMfj75",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:75"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Married filing jointly household credit $75.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhMfj70",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:70"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Married filing jointly household credit $70.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhMfj60",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:60"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Married filing jointly household credit $60.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhMfj45",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:45"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Married filing jointly household credit $45.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyHhMfj25",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:25"
+    ],
+    "cite": [
+      {
+        "source": "ny-it201i-2025",
+        "page": 12,
+        "quote": "Married filing jointly household credit $25.",
+        "section": "Line 40"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it201i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-201 instructions and tax table",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyUnderpaymentFloor",
+    "file": "nyPit.xml",
+    "values": [
+      "Dollar:300"
+    ],
+    "cite": [
+      {
+        "source": "ny-it2105-9i-2025",
+        "page": 1,
+        "quote": "The tax due after deducting tax withheld is less than $300.",
+        "section": "Part 1"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it2105-9i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-2105.9 instructions",
+      "tracking": "#91"
+    }
+  },
+  {
+    "fact": "/nyUnderpaymentRate",
+    "file": "nyPit.xml",
+    "values": [
+      "Rational:90/100"
+    ],
+    "cite": [
+      {
+        "source": "ny-it2105-9i-2025",
+        "page": 1,
+        "quote": "90% of the amount of tax shown on your return.",
+        "section": "Part 1"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ny-it2105-9i-2025 (priorYear).",
+      "repinFrom": "2026 New York Form IT-2105.9 instructions",
+      "tracking": "#91"
+    }
+  }
   ],
   "pendingReview": [
     {

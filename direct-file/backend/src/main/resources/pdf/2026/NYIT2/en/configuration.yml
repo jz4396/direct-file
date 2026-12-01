@@ -1,0 +1,53 @@
+# #93 slice 12: New York IT-2. YEAR-BASED MAPPING: 2025 FORM AS THE INTERIM TAX YEAR 2026 TEMPLATE.
+# The 2026 IT-2 is not posted. This 2025 form stands in. It is already fillable, so the committed file is the
+# untouched download (45f6a7b5e67511c3a72c8c3416edd752f37574222240b2830abe59d02bf03901).
+# Page 1 holds two W-2 records. NyIt2PdfForm emits another copy for each additional pair.
+# Box 15a has no field; the form preprints NY. Boxes 8, 14, 15b, 16b, 17b, and 18 through 20 stay blank.
+# Page 2 is the instruction back and stays in the official file.
+# Source: https://www.tax.ny.gov/pdf/2025/inc/it2_2025_fill_in.pdf
+includeWhen: /stateReturnIsNy
+otherRequiredFacts:
+  - /formW2s
+  - /formW2s/*/tin
+  - /formW2s/*/ein
+  - /formW2s/*/employerName
+  - /formW2s/*/employerAddress
+  - /formW2s/*/writableWages
+  - /formW2s/*/dependentCareBenefits
+  - /formW2s/*/nonQualifiedPlans
+  - /formW2s/*/writableStateWages
+  - /formW2s/*/writableStateWithholding
+  - /formW2s/*/statutoryEmployee
+  - /formW2s/*/retirementPlan
+  - /formW2s/*/thirdPartySickPay
+form:
+  Box_a: ~nyit2Ssn
+  Box_b: ~nyit2Ein
+  Box_c1: ~nyit2Name
+  Box_c2: ~nyit2Street
+  Box_c3_city: ~nyit2City
+  Box_c3_state: ~nyit2State
+  Box_c3_zip: ~nyit2Zip
+  Box_1: ~nyit2Wages
+  Box_10: ~nyit2Box10
+  Box_11: ~nyit2Box11
+  Box_13a: ~nyit2Statutory
+  Box_13b: ~nyit2Retirement
+  Box_13c: ~nyit2Sick
+  Box_16a: ~nyit2StateWages
+  Box_17a: ~nyit2Withheld
+  2_Box_a: ~nyit2bSsn
+  2_Box_b: ~nyit2bEin
+  2_Box_c1: ~nyit2bName
+  2_Box_c2: ~nyit2bStreet
+  2_Box_c3_city: ~nyit2bCity
+  2_Box_c3_state: ~nyit2bState
+  2_Box_c3_zip: ~nyit2bZip
+  2_Box_1: ~nyit2bWages
+  2_Box_10: ~nyit2bBox10
+  2_Box_11: ~nyit2bBox11
+  "2 Box_13a": ~nyit2bStatutory
+  "2 Box_13b": ~nyit2bRetirement
+  "2 Box_13c": ~nyit2bSick
+  2_Box_16a: ~nyit2bStateWages
+  2_Box_17a: ~nyit2bWithheld
