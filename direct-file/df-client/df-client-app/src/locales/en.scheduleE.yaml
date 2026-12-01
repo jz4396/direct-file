@@ -155,9 +155,11 @@ info:
       Enter the estate's or trust's employer identification number and the amounts from the box 14 code I statement.
       Enter the qualified business income for the one trade or business. It has to equal box 6, and box 6 has to be
       more than zero. Answer yes if the statement lists more than one trade or business, or if you elected to aggregate
-      trades or businesses. Enter 0 for qualified REIT dividends and qualified PTP income when those lines are blank or
-      zero. A yes, an amount that does not equal box 6, a zero or negative amount, or an amount other than zero for
-      those dividends or that PTP income stops this return.
+      trades or businesses. Qualified REIT dividends from the statement go on Form 8995, line 6. They are not added
+      again as income. Ordinary dividends and qualified dividends still come from boxes 2a and 2b. Enter 0 for
+      qualified REIT dividends and qualified PTP income when those lines are blank or zero. A negative qualified REIT
+      dividend stops this return. A yes, an amount that does not equal box 6, a zero or negative qualified business
+      income amount, or qualified PTP income other than zero stops this return.
   /info/income/schedule-e/estate-limits:
     body: >-
       Answer yes to the first question if a basis limit applies. Answer yes to the second if any amount is not at risk.
@@ -236,20 +238,24 @@ info:
     body: >-
       Enter the S corporation's employer identification number and the amounts from the box 17 code V statement.
       Enter the qualified business income for the one trade or business. It has to equal box 1. Answer yes if the
-      statement lists more than one trade or business, or if you elected to aggregate trades or businesses. Enter 0
-      for qualified REIT dividends and qualified PTP income when those lines are blank or zero. A yes, an amount that
-      does not equal box 1, a negative amount, or an amount other than zero for those dividends or that PTP income
-      stops this return.
+      statement lists more than one trade or business, or if you elected to aggregate trades or businesses.
+      Qualified REIT dividends from the statement go on Form 8995, line 6. They are not added again as income.
+      Ordinary dividends and qualified dividends still come from boxes 5a and 5b. Enter 0 for qualified REIT
+      dividends and qualified PTP income when those lines are blank or zero. A negative qualified REIT dividend
+      stops this return. A yes, an amount that does not equal box 1, a negative qualified business income amount,
+      or qualified PTP income other than zero stops this return.
   /info/income/schedule-e/k1-box-20z:
     body: >-
       Enter the partnership's employer identification number and the amounts from the box 20 code Z statement.
       Enter the qualified business income for the one trade or business. It has to equal box 1. Box 4a, guaranteed
       payments for services, has to be zero. Answer yes if the statement lists more than one trade or business, or if
-      you elected to aggregate trades or businesses. Enter 0 for qualified REIT dividends and qualified PTP income
-      when those lines are blank or zero. Form 8995 reduces that qualified business income by your deductible part of
-      self-employment tax when box 14 code A is on Schedule SE. A yes, an amount that does not equal box 1, a
-      negative amount, box 4a greater than zero, or an amount other than zero for those dividends or that PTP income
-      stops this return.
+      you elected to aggregate trades or businesses. Qualified REIT dividends from the statement go on Form 8995,
+      line 6. They are not added again as income. Ordinary dividends and qualified dividends still come from boxes
+      6a and 6b. Enter 0 for qualified REIT dividends and qualified PTP income when those lines are blank or zero.
+      Form 8995 reduces that qualified business income by your deductible part of self-employment tax when box 14
+      code A is on Schedule SE. A negative qualified REIT dividend stops this return. A yes, an amount that does
+      not equal box 1, a negative qualified business income amount, box 4a greater than zero, or qualified PTP
+      income other than zero stops this return.
   /info/income/schedule-e/k1-guaranteed-payments:
     body: >-
       Enter box 4a (guaranteed payments for services), box 4b (guaranteed payments for capital), and box 4c (total

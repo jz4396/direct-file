@@ -176,10 +176,12 @@ info:
       Anote el número de identificación del empleador del caudal hereditario o fideicomiso y las cantidades de la
       declaración de la casilla 14 código I. Anote el ingreso de negocio calificado del único negocio. Tiene que ser
       igual a la casilla 6, y la casilla 6 tiene que ser mayor que cero. Conteste que sí si la declaración enumera más
-      de un negocio, o si eligió agrupar negocios. Anote 0 para los dividendos de REIT calificados y el ingreso de PTP
-      calificado cuando esas líneas están en blanco o en cero. Un sí, una cantidad que no es igual a la casilla 6, una
-      cantidad de cero o negativa, o una cantidad distinta de cero para esos dividendos o ese ingreso de PTP detiene
-      esta declaración.
+      de un negocio, o si eligió agrupar negocios. Los dividendos de REIT calificados de la declaración van en la
+      línea 6 del Formulario 8995. No se suman otra vez como ingreso. Los dividendos ordinarios y los dividendos
+      calificados siguen saliendo de las casillas 2a y 2b. Anote 0 para los dividendos de REIT calificados y el
+      ingreso de PTP calificado cuando esas líneas están en blanco o en cero. Un dividendo de REIT calificado
+      negativo detiene esta declaración. Un sí, una cantidad que no es igual a la casilla 6, un ingreso de negocio
+      calificado de cero o negativo, o un ingreso de PTP calificado distinto de cero detiene esta declaración.
   /info/income/schedule-e/estate-limits:
     body: >-
       Conteste que sí a la primera pregunta si se aplica un límite de base. Conteste que sí a la segunda si alguna
@@ -267,20 +269,26 @@ info:
     body: >-
       Anote el número de identificación del empleador de la sociedad anónima S y las cantidades de la declaración de
       la casilla 17 código V. Anote el ingreso de negocio calificado del único negocio. Tiene que ser igual a la
-      casilla 1. Conteste que sí si la declaración enumera más de un negocio, o si eligió agrupar negocios. Anote 0
-      para los dividendos de REIT calificados y el ingreso de PTP calificado cuando esas líneas están en blanco o en
-      cero. Un sí, una cantidad que no es igual a la casilla 1, una cantidad negativa, o una cantidad distinta de cero
-      para esos dividendos o ese ingreso de PTP detiene esta declaración.
+      casilla 1. Conteste que sí si la declaración enumera más de un negocio, o si eligió agrupar negocios. Los
+      dividendos de REIT calificados de la declaración van en la línea 6 del Formulario 8995. No se suman otra vez
+      como ingreso. Los dividendos ordinarios y los dividendos calificados siguen saliendo de las casillas 5a y 5b.
+      Anote 0 para los dividendos de REIT calificados y el ingreso de PTP calificado cuando esas líneas están en
+      blanco o en cero. Un dividendo de REIT calificado negativo detiene esta declaración. Un sí, una cantidad que
+      no es igual a la casilla 1, un ingreso de negocio calificado negativo, o un ingreso de PTP calificado distinto
+      de cero detiene esta declaración.
   /info/income/schedule-e/k1-box-20z:
     body: >-
       Anote el número de identificación del empleador de la sociedad y las cantidades de la declaración de la casilla
       20 código Z. Anote el ingreso de negocio calificado del único negocio. Tiene que ser igual a la casilla 1. La
       casilla 4a, pagos garantizados por servicios, tiene que ser cero. Conteste que sí si la declaración enumera más
-      de un negocio, o si eligió agrupar negocios. Anote 0 para los dividendos de REIT calificados y el ingreso de PTP
-      calificado cuando esas líneas están en blanco o en cero. El Formulario 8995 reduce ese ingreso de negocio
-      calificado por la parte deducible de su impuesto del trabajo por cuenta propia cuando la casilla 14 código A va
-      en el Anexo SE. Un sí, una cantidad que no es igual a la casilla 1, una cantidad negativa, una casilla 4a mayor
-      que cero, o una cantidad distinta de cero para esos dividendos o ese ingreso de PTP detiene esta declaración.
+      de un negocio, o si eligió agrupar negocios. Los dividendos de REIT calificados de la declaración van en la
+      línea 6 del Formulario 8995. No se suman otra vez como ingreso. Los dividendos ordinarios y los dividendos
+      calificados siguen saliendo de las casillas 6a y 6b. Anote 0 para los dividendos de REIT calificados y el
+      ingreso de PTP calificado cuando esas líneas están en blanco o en cero. El Formulario 8995 reduce ese ingreso
+      de negocio calificado por la parte deducible de su impuesto del trabajo por cuenta propia cuando la casilla 14
+      código A va en el Anexo SE. Un dividendo de REIT calificado negativo detiene esta declaración. Un sí, una
+      cantidad que no es igual a la casilla 1, un ingreso de negocio calificado negativo, una casilla 4a mayor que
+      cero, o un ingreso de PTP calificado distinto de cero detiene esta declaración.
   /info/income/schedule-e/k1-guaranteed-payments:
     body: >-
       Anote la casilla 4a (pagos garantizados por servicios), la casilla 4b (pagos garantizados por capital) y la

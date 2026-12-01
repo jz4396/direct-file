@@ -28,12 +28,14 @@
   199A(c)(4)(B)) and not Form 8960 line 4a (26 U.S.C. 1411(c)(6)). Schedule SE is unchanged: box 14 code A
   already includes it. Box 4b (guaranteed payments for capital) stays a stop. Box 4c must equal 4a plus 4b;
   a mismatch is a validation, not a stop. Form 1065 box 20 code Z is Form 8995 line 1 when the
-  statement is one domestic trade, box 4a is zero, the QBI equals nonnegative box 1, the statement's
-  REIT dividends and PTP income are zero, and box 14 code A is either zero or the owner's whole
-  Schedule SE line 2. Column (c) then subtracts that owner's Schedule SE line 13. Any other code Z
+  statement is one domestic trade, box 4a is zero, the QBI equals nonnegative box 1, qualified PTP
+  income is zero, and box 14 code A is either zero or the owner's whole
+  Schedule SE line 2. Qualified REIT dividends on that statement may be greater than zero and are
+  Form 8995 line 6. Column (c) then subtracts that owner's Schedule SE line 13. Any other code Z
   statement stays a stop. Form 1120-S box 17 code V is Form 8995 line 1 when the statement is one
-  domestic trade, the QBI equals nonnegative box 1, and the statement's REIT dividends and PTP income
-  are zero. Any other code V statement stays a stop.
+  domestic trade, the QBI equals nonnegative box 1, and qualified PTP income is zero. Qualified REIT
+  dividends on that statement may be greater than zero and are Form 8995 line 6. Any other code V
+  statement stays a stop.
 
   Part III supported path (every estate or trust on line 33): domestic beneficiary, not a foreign trust,
   no Form 8082 inconsistent treatment. Schedule K-1 (Form 1041) box 6 is at least zero and the filer
@@ -61,6 +63,7 @@
   Box 12 code J (exclusion items, 2026 Form 8801) is not a stop and is not line 2j. Boxes 3, 4a, 4b, 4c, 9
   through 11, 13, and 14 other than box 14 code I are blank or zero. Box 14 code H (Form 8960) still stops.
   A supported box 14 code I statement whose QBI equals box 6 is Form 8995 line 1. Column (c) is that QBI.
+  Qualified REIT dividends on that statement may be greater than zero and are Form 8995 line 6.
   There is no self-employment reduction (26 U.S.C. 1402(a)).
   No basis limit, no amount not at risk, and no passive
   deduction or loss. Part IV (REMIC, Schedule Q (Form 1066)) is asked of every filer, including a filer
@@ -1992,12 +1995,16 @@
       <Name>Box 17 code V qualified REIT dividends</Name>
       <Description>
         Qualified REIT dividends on the section 199A statement. 2025 Shareholder's Instructions for Schedule
-        K-1 (Form 1120-S), PDF p. 17, Code V, include them in the section 199A information. Form 8995 line 6
-        on this return is Form 1099-DIV box 5 only, so a nonzero statement amount stops the return. Enter 0
-        when the statement line is blank or zero.
+        K-1 (Form 1120-S), PDF p. 17, Code V, include them in the section 199A information. On a supported
+        statement this amount is Form 8995 line 6, added to Form 1099-DIV box 5. It is not added again as
+        income. Ordinary and qualified dividends still come from boxes 5a and 5b. Not a loss: minimum zero.
+        A negative amount does not reduce line 6. Enter 0 when the statement line is blank or zero.
       </Description>
       <Writable>
         <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
       </Writable>
     </Fact>
 
@@ -2032,8 +2039,8 @@
       <Description>
         Complete true only for a domestic S corporation, not a PTP and not a trading business, with material
         participation and box 1 at least zero, one trade or business, no aggregation election, statement QBI
-        at least zero and equal to box 1, qualified REIT dividends and qualified PTP income of zero, and an
-        EIN. 26 U.S.C. 199A(a), (b)(2), (c)(1). 2025 Instructions for Form 8995, PDF p. 1, Who Can Take the
+        at least zero and equal to box 1, qualified REIT dividends at least zero, qualified PTP income of
+        zero, and an EIN. A qualified REIT dividend greater than zero is Form 8995 line 6. 26 U.S.C. 199A(a), (b)(2), (c)(1). 2025 Instructions for Form 8995, PDF p. 1, Who Can Take the
         Deduction, use Form 8995 under the threshold; the 2025 instruction dollars are $197,300 ($394,600
         if married filing jointly). This return uses the 2026 amounts on /qbiThresholdAmount (Rev. Proc.
         2025-32 section 4.26). SSTB status is not asked under the threshold. Complete false for a partnership,
@@ -2105,14 +2112,14 @@
                     <Dependency path="../box1" />
                   </Right>
                 </Equal>
-                <Equal>
+                <GreaterThanOrEqual>
                   <Left>
                     <Dependency path="../form1120SBox17VQualifiedReitDividends" />
                   </Left>
                   <Right>
                     <Dollar>0</Dollar>
                   </Right>
-                </Equal>
+                </GreaterThanOrEqual>
                 <Equal>
                   <Left>
                     <Dependency path="../form1120SBox17VQualifiedPtpIncome" />
@@ -2227,12 +2234,16 @@
       <Name>Box 20 code Z qualified REIT dividends</Name>
       <Description>
         Qualified REIT dividends on the section 199A statement. Partner's Instructions for Schedule K-1
-        (Form 1065) (2025), PDF p. 29, Code Z, include them in the section 199A information. Form 8995
-        line 6 on this return is Form 1099-DIV box 5 only, so a nonzero statement amount stops the return.
-        Enter 0 when the statement line is blank or zero.
+        (Form 1065) (2025), PDF p. 29, Code Z, include them in the section 199A information. On a supported
+        statement this amount is Form 8995 line 6, added to Form 1099-DIV box 5. It is not added again as
+        income. Ordinary and qualified dividends still come from boxes 6a and 6b. Not a loss: minimum zero.
+        A negative amount does not reduce line 6. Enter 0 when the statement line is blank or zero.
       </Description>
       <Writable>
         <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
       </Writable>
     </Fact>
 
@@ -2456,8 +2467,9 @@
       <Description>
         Complete true only for a domestic partnership, not a PTP and not a trading business, with material
         participation, box 1 at least zero, box 4a at zero, one trade or business, no aggregation election,
-        statement QBI at least zero and equal to box 1, qualified REIT dividends and qualified PTP income of
-        zero, an EIN, and /form1065Box20ZSeTiesOut. 26 U.S.C. 199A(a), (b)(2), (c)(1), (c)(4)(B), (e)(2),
+        statement QBI at least zero and equal to box 1, qualified REIT dividends at least zero, qualified PTP
+        income of zero, an EIN, and /form1065Box20ZSeTiesOut. A qualified REIT dividend greater than zero is
+        Form 8995 line 6. 26 U.S.C. 199A(a), (b)(2), (c)(1), (c)(4)(B), (e)(2),
         and (f)(1)(A) (https://www.law.cornell.edu/uscode/text/26/199A). 2026 draft Instructions for Form
         8995 (https://www.irs.gov/pub/irs-dft/i8995--dft.pdf, Created Nov 24 2026, SHA-256
         08734962e67437d7), PDF p. 2, Who Can Take the Deduction: taxable income before the deduction at or
@@ -2541,14 +2553,14 @@
                     <Dependency path="../box1" />
                   </Right>
                 </Equal>
-                <Equal>
+                <GreaterThanOrEqual>
                   <Left>
                     <Dependency path="../form1065Box20ZQualifiedReitDividends" />
                   </Left>
                   <Right>
                     <Dollar>0</Dollar>
                   </Right>
-                </Equal>
+                </GreaterThanOrEqual>
                 <Equal>
                   <Left>
                     <Dependency path="../form1065Box20ZQualifiedPtpIncome" />
@@ -2697,6 +2709,96 @@
                   </Then>
                 </Case>
               </Switch>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQbi" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZMoreThanOneTrade" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZAggregationElection" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQualifiedReitDividends" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZQualifiedPtpIncome" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../materiallyParticipates" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box1" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isForeignPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isPubliclyTradedPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isTradingBusiness" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box4a" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1065Box20ZSeTiesOut" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/box20ZQualifiedReitForForm8995">
+      <Name>Box 20 code Z qualified REIT dividends on Form 8995 line 6</Name>
+      <Description>
+        /form1065Box20ZQualifiedReitDividends when the statement is supported. $0 when this is not a
+        partnership, there is no statement, or the statement questions are complete and the path is not
+        supported. Incomplete while a statement question is unanswered, so line 6 is not filed as zero.
+        A negative amount is below the $0 minimum and does not reduce line 6. 26 U.S.C. 199A(b)(1)(B).
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../isPartnership" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../hasQbiStatement" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="../form1065Box20ZSupported" />
+            </When>
+            <Then>
+              <Dependency path="../form1065Box20ZQualifiedReitDividends" />
             </Then>
           </Case>
           <Case>
@@ -2994,6 +3096,105 @@
             </Then>
           </Case>
         </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/box17VQualifiedReitForForm8995">
+      <Name>Box 17 code V qualified REIT dividends on Form 8995 line 6</Name>
+      <Description>
+        /form1120SBox17VQualifiedReitDividends when the statement is supported. $0 when this is not an S
+        corporation, there is no statement, or the statement questions are complete and the path is not
+        supported. Incomplete while a statement question is unanswered, so line 6 is not filed as zero.
+        A negative amount is below the $0 minimum and does not reduce line 6. 26 U.S.C. 199A(b)(1)(B).
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../isSCorporation" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../hasQbiStatement" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="../form1120SBox17VSupported" />
+            </When>
+            <Then>
+              <Dependency path="../form1120SBox17VQualifiedReitDividends" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../form1120SBox17VQbi" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1120SBox17VMoreThanOneTrade" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1120SBox17VAggregationElection" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1120SBox17VQualifiedReitDividends" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1120SBox17VQualifiedPtpIncome" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../materiallyParticipates" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box1" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isForeignPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isPubliclyTradedPartnership" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../isTradingBusiness" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/qualifiedReitForForm8995">
+      <Name>Schedule K-1 qualified REIT dividends on Form 8995 line 6</Name>
+      <Description>
+        /box17VQualifiedReitForForm8995 or /box20ZQualifiedReitForForm8995. An S corporation's box 20 amount
+        is $0 and a partnership's box 17 amount is $0. Incomplete while either statement is unfinished, so
+        line 6 is not filed as zero. A statement that is not supported adds nothing.
+      </Description>
+      <Derived>
+        <Add>
+          <Dependency path="../box17VQualifiedReitForForm8995" />
+          <Dependency path="../box20ZQualifiedReitForForm8995" />
+        </Add>
       </Derived>
     </Fact>
 
@@ -5365,6 +5566,84 @@
       </Derived>
     </Fact>
 
+    <Fact path="/scheduleEK1QualifiedReitTotal">
+      <Name>Form 8995 line 6 amount from Form 1065 box 20 code Z and Form 1120-S box 17 code V</Name>
+      <Description>
+        Sum of /scheduleEK1s/*/qualifiedReitForForm8995. Not rounded here: form8995 /form8995Line6 rounds
+        the whole-dollar sum with 1099-DIV box 5. $0 when Part II is unanswered or no, or the K-1 list is
+        unset or empty, so a return with no Schedule K-1 does not go incomplete. Incomplete when a listed
+        statement amount is still unanswered, so line 6 is not filed as zero. A statement that is not
+        supported adds nothing. 26 U.S.C. 199A(b)(1)(B).
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEHasPartIIIncome" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/scheduleEHasPartIIIncome" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEK1s" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/scheduleEK1s" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/scheduleEK1s/*/qualifiedReitForForm8995" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/scheduleEK1s" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
     <Fact path="/scheduleEHasSupportedBox17VQbi">
       <Name>A supported Form 1120-S box 17 code V statement is on Form 8995</Name>
       <Description>
@@ -6529,11 +6808,16 @@
       <Description>
         Qualified REIT dividends on the section 199A statement. 2026 draft Instructions for Schedule K-1
         (Form 1041) for a Beneficiary, PDF p. 5, Code I, include them in the section 199A information.
-        Form 8995 line 6 on this return is Form 1099-DIV box 5 only, so a nonzero statement amount stops
-        the return. Enter 0 when the statement line is blank or zero.
+        On a supported statement this amount is Form 8995 line 6, added to Form 1099-DIV box 5. It is not
+        added again as income. Ordinary and qualified dividends still come from boxes 2a and 2b. Not a
+        loss: minimum zero. A negative amount does not reduce line 6. Enter 0 when the statement line is
+        blank or zero.
       </Description>
       <Writable>
         <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
       </Writable>
     </Fact>
 
@@ -7278,7 +7562,8 @@
       <Description>
         Complete true only when /isSupported is true, box 6 is greater than zero, the statement lists one
         trade or business, there is no aggregation, the statement QBI equals box 6, qualified REIT
-        dividends and qualified PTP income are zero, and the estate's or trust's EIN is answered. Reads
+        dividends are at least zero, qualified PTP income is zero, and the estate's or trust's EIN is
+        answered. A qualified REIT dividend greater than zero is Form 8995 line 6. Reads
         /isSupported. The code I facts are not part of /isSupported. 26 U.S.C. 199A(a), (b)(2), (c)(1),
         (e)(2), and (f)(1)(B) (https://www.law.cornell.edu/uscode/text/26/199A). 2026 draft Instructions
         for Form 8995, PDF p. 2, Estates and trusts, and PDF p. 5, Line 1. Column (c) is the statement
@@ -7324,14 +7609,14 @@
                     <Dependency path="../box6" />
                   </Right>
                 </Equal>
-                <Equal>
+                <GreaterThanOrEqual>
                   <Left>
                     <Dependency path="../form1041Box14IQualifiedReitDividends" />
                   </Left>
                   <Right>
                     <Dollar>0</Dollar>
                   </Right>
-                </Equal>
+                </GreaterThanOrEqual>
                 <Equal>
                   <Left>
                     <Dependency path="../form1041Box14IQualifiedPtpIncome" />
@@ -7517,6 +7802,72 @@
       </Derived>
     </Fact>
 
+    <Fact path="/scheduleEEstates/*/box14IQualifiedReitForForm8995">
+      <Name>Box 14 code I qualified REIT dividends on Form 8995 line 6</Name>
+      <Description>
+        /form1041Box14IQualifiedReitDividends when the statement is supported. $0 when code I is no, or when
+        the statement questions are complete and the path is not supported. Incomplete while a code I
+        question is unanswered, so line 6 is not filed as zero. A negative amount is below the $0 minimum
+        and does not reduce line 6. 26 U.S.C. 199A(b)(1)(B). Ordinary and qualified dividends still come
+        from boxes 2a and 2b.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../hasBox14CodeI" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="../form1041Box14ISupported" />
+            </When>
+            <Then>
+              <Dependency path="../form1041Box14IQualifiedReitDividends" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../isSupported" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../box6" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQbi" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IMoreThanOneTrade" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IAggregationElection" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQualifiedReitDividends" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../form1041Box14IQualifiedPtpIncome" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../employerIdentificationNumber" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
     <Fact path="/scheduleEEstatesWithSupportedQbiStatement">
       <Name>Estates and trusts on Form 8995 line 1</Name>
       <Description>
@@ -7593,6 +7944,84 @@
                   <Dependency path="/scheduleEEstates/*/box14IQbiForForm8995" />
                 </CollectionSum>
               </Round>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/scheduleEEstates" />
+              </IsComplete>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstateBox14IQualifiedReitTotal">
+      <Name>Form 8995 line 6 amount from Form 1041 box 14 code I</Name>
+      <Description>
+        Sum of /scheduleEEstates/*/box14IQualifiedReitForForm8995. Not rounded here: form8995
+        /form8995Line6 rounds the whole-dollar sum with 1099-DIV box 5. $0 when Part III is unanswered or
+        no, or the estate list is unset or empty, so a return with no estate or trust does not go
+        incomplete. Incomplete when a listed statement amount is still unanswered, so line 6 is not filed
+        as zero. A statement that is not supported adds nothing. 26 U.S.C. 199A(b)(1)(B).
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEHasPartIIIIncome" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/scheduleEHasPartIIIIncome" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEEstates" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/scheduleEEstates" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/scheduleEEstates/*/box14IQualifiedReitForForm8995" />
+              </CollectionSum>
             </Then>
           </Case>
           <Case>
@@ -9010,8 +9439,10 @@
         (capital loss carryovers), deductions, credits, or box 14 other than a supported code I statement,
         including Form 8960 code H. Box 14 code I is /scheduleEEstates/*/hasBox14CodeI. A code I statement
         that is not /form1041Box14ISupported stops here through /qbiStatementStops, including QBI that is
-        not equal to box 6, QBI of zero, more than one trade, an aggregation, or nonzero REIT or PTP
-        amounts. Incomplete while a code I question is unanswered. A supported code I statement is a
+        not equal to box 6, QBI of zero, more than one trade, an aggregation, or qualified PTP income
+        other than zero. A qualified REIT dividend of zero or more on the supported path is Form 8995
+        line 6 and is not this stop. A negative REIT amount is below the $0 minimum, so the statement
+        stays incomplete and line 6 is not reduced. Incomplete while a code I question is unanswered. A supported code I statement is a
         Form 8995 line 1 row and is not this stop. Boxes 3 and 4a are Schedule D lines 5 and 12 and are not
         this stop. Boxes 1, 2a, and 2b are Form 1040 lines 2b, 3b, and 3a. Box 12 code A is Form 6251 line
         2j. Codes B through I are /flowKnockoutScheduleEPartIIIBox12CodesBThroughI. Code J, exclusion items
@@ -9666,8 +10097,9 @@
         stop the return. Previously taxed earnings and profits in the dividend boxes stop the return.
         26 U.S.C. 959(a).
 
-        Qualified business income. A blank box 20 code Z or box 17 code V leaves Form 8995 lines 6-9 at
-        zero. Box 20 code Z is Form 8995 line 1 column (c) when /form1065Box20ZSupported is true. Column (c)
+        Qualified business income. Qualified REIT dividends on a supported box 20 code Z or box 17 code V
+        statement are Form 8995 line 6. A blank statement leaves those dividends at zero. Box 20 code Z is
+        Form 8995 line 1 column (c) when /form1065Box20ZSupported is true. Column (c)
         is the statement QBI minus that owner's Schedule SE line 13 when box 14 code A is on Schedule SE.
         Schedule E line 28 column (k) stays box 1. Any other code Z statement stops the return. Box 17 code V
         is Form 8995 line 1 column (c) when /form1120SBox17VSupported is true, and Schedule E line 28 column

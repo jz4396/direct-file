@@ -319,6 +319,39 @@ describe(`Form 1065 box 20 code Z on Form 8995`, () => {
     expect(flag(g, `/flowKnockoutQbiAboveThreshold`)).toBe(true);
   });
 
+  it(`supported code Z with statement REIT $1,000 is Form 8995 line 6 and leaves line 1 unchanged`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/scheduleEK1s/*/form1065Box20ZSupported`,
+      `/scheduleEK1s/*/box20ZQualifiedReitForForm8995`,
+      `/form8995Line1iQbi`,
+      `/form8995Line6`,
+    ];
+    const g = fg(
+      single({
+        '/filerResidenceAndIncomeState': createEnumWrapper(`fl`, `/scopedStateOptions`),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZQualifiedReitDividends`]: createDollarWrapper(`1000`),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZQualifiedPtpIncome`]: createDollarWrapper(`0`),
+      })
+    );
+    expect(flag(g, `/scheduleEK1s/#${partnershipId}/form1065Box20ZSupported`)).toBe(true);
+    expect(flag(g, `/scheduleEK1s/#${partnershipId}/qbiStatementStops`)).toBe(false);
+    expect(money(g, `/form8995Line1iQbi`)).toBe(`37174.00`);
+    expect(money(g, `/form8995Line6`)).toBe(`1000.00`);
+  });
+
+  it(`stops when code Z qualified PTP income is $1`, ({ task }) => {
+    task.meta.testedFactPaths = [`/scheduleEK1s/*/form1065Box20ZSupported`, `/flowKnockoutScheduleEPartIIQbiCode`];
+    const g = fg(
+      single({
+        '/filerResidenceAndIncomeState': createEnumWrapper(`fl`, `/scopedStateOptions`),
+        [`/scheduleEK1s/#${partnershipId}/form1065Box20ZQualifiedPtpIncome`]: createDollarWrapper(`1`),
+      })
+    );
+    expect(flag(g, `/scheduleEK1s/#${partnershipId}/form1065Box20ZSupported`)).toBe(false);
+    expect(flag(g, `/scheduleEK1s/#${partnershipId}/qbiStatementStops`)).toBe(true);
+    expect(flag(g, `/flowKnockoutScheduleEPartIIQbiCode`)).toBe(true);
+  });
+
   it(`stays incomplete while a code Z statement question is unanswered`, ({ task }) => {
     task.meta.testedFactPaths = [`/scheduleEK1s/*/qbiStatementStops`];
     const g = fg(

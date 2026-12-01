@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { ConcretePath } from '@irs/js-factgraph-scala';
 import {
   createBooleanWrapper,
+  createCollectionItemWrapper,
   createCollectionWrapper,
   createDollarWrapper,
   createEinWrapper,
@@ -337,11 +338,48 @@ describe(`Schedule K-1 (Form 1041) box 14 code I on Form 8995`, () => {
   stops(`more than one trade`, statement(estateId, `30000`, {
     [`/scheduleEEstates/#${estateId}/form1041Box14IMoreThanOneTrade`]: createBooleanWrapper(true),
   }));
-  stops(`qualified REIT dividends`, statement(estateId, `30000`, {
-    [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedReitDividends`]: createDollarWrapper(`100`),
-  }));
+  it(`qualified REIT dividends of $100 stay on the supported path`, () => {
+    const g = fg(
+      singleReturn(
+        `30000`,
+        statement(estateId, `30000`, {
+          [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedReitDividends`]: createDollarWrapper(`100`),
+        })
+      )
+    );
+    expect(flag(g, `/scheduleEEstates/#${estateId}/form1041Box14ISupported`)).toBe(true);
+    expect(flag(g, `/scheduleEEstates/#${estateId}/qbiStatementStops`)).toBe(false);
+    expect(flag(g, `/flowKnockoutScheduleEPartIIIOtherK1Amount`)).toBe(false);
+    expect(money(g, `/form8995Line1iQbi`)).toBe(`30000.00`);
+    expect(money(g, `/form8995Line6`)).toBe(`100.00`);
+  });
   stops(`qualified PTP income`, statement(estateId, `30000`, {
     [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedPtpIncome`]: createDollarWrapper(`50`),
+  }));
+  stops(`qualified PTP income of $1`, statement(estateId, `30000`, {
+    [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedPtpIncome`]: createDollarWrapper(`1`),
+  }));
+  stops(`qualified PTP income of $1 with REIT dividends`, statement(estateId, `30000`, {
+    [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedReitDividends`]: createDollarWrapper(`2000`),
+    [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedPtpIncome`]: createDollarWrapper(`1`),
+  }));
+  stops(`REIT dividends when QBI does not equal box 6`, statement(estateId, `29000`, {
+    [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedReitDividends`]: createDollarWrapper(`2000`),
+  }));
+  stops(
+    `REIT dividends when box 6 is zero`,
+    statement(estateId, `0`, {
+      [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedReitDividends`]: createDollarWrapper(`2000`),
+    }),
+    `0`
+  );
+  stops(`more than one trade with REIT dividends`, statement(estateId, `30000`, {
+    [`/scheduleEEstates/#${estateId}/form1041Box14IMoreThanOneTrade`]: createBooleanWrapper(true),
+    [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedReitDividends`]: createDollarWrapper(`2000`),
+  }));
+  stops(`aggregation with REIT dividends`, statement(estateId, `30000`, {
+    [`/scheduleEEstates/#${estateId}/form1041Box14IAggregationElection`]: createBooleanWrapper(true),
+    [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedReitDividends`]: createDollarWrapper(`2000`),
   }));
   stops(`aggregation`, statement(estateId, `30000`, {
     [`/scheduleEEstates/#${estateId}/form1041Box14IAggregationElection`]: createBooleanWrapper(true),
@@ -446,5 +484,114 @@ describe(`Schedule K-1 (Form 1041) box 14 code I on Form 8995`, () => {
     expect(get(g, `/scheduleEEstates/#${estateId}/qbiStatementStops`).complete).toBe(false);
     expect(get(g, `/flowKnockoutScheduleEPartIIIOtherK1Amount`).complete).toBe(false);
     expect(get(g, `/flowKnockoutQbiEstateMinimumDeduction`).complete).toBe(false);
+  });
+
+  it(`an unanswered REIT field on an otherwise-supported statement is incomplete, not false`, () => {
+    const facts = singleReturn(`30000`);
+    delete facts[`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedReitDividends`];
+    const g = fg(facts);
+    expect(get(g, `/scheduleEEstates/#${estateId}/form1041Box14ISupported`).complete).toBe(false);
+    expect(get(g, `/scheduleEEstates/#${estateId}/qbiStatementStops`).complete).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartIIIOtherK1Amount`).complete).toBe(false);
+  });
+
+  const reitOnStatement = {
+    [`/scheduleEEstates/#${estateId}/box2a`]: createDollarWrapper(`2000`),
+    [`/scheduleEEstates/#${estateId}/box2b`]: createDollarWrapper(`0`),
+    [`/scheduleEEstates/#${estateId}/form1041Box14IQualifiedReitDividends`]: createDollarWrapper(`2000`),
+  };
+
+  it(`supported code I plus statement REIT $2,000 is Form 8995 line 6 once`, ({ task }) => {
+    // Same #390 single fixture, plus box 2a $2,000 (box 2b $0) and statement REIT $2,000.
+    // Rev. Proc. 2025-32 §4.01 Table 3: midpoint $69,525. 10% of $12,400 + 12% of $38,000 + 22% of $19,125
+    // = $10,007.50, half-up to $10,008. The REIT amount is not a second Part III income item.
+    task.meta.testedFactPaths = [
+      `/scheduleEEstates/*/form1041Box14ISupported`,
+      `/scheduleEEstates/*/box14IQualifiedReitForForm8995`,
+      `/scheduleEEstateBox14IQualifiedReitTotal`,
+      `/form8995Line1iQbi`,
+      `/form8995Line5`,
+      `/form8995Line6`,
+      `/form8995Line8`,
+      `/form8995Line9`,
+      `/form8995Line10`,
+      `/form8995Line11`,
+      `/form8995Line15`,
+      `/form8995Line17`,
+      `/agi`,
+      `/taxableIncome`,
+      `/totalTax`,
+      `/form8960Line4a`,
+    ];
+    const g = fg(singleReturn(`30000`, reitOnStatement));
+    const plain = fg(
+      singleReturn(`30000`, {
+        [`/scheduleEEstates/#${estateId}/box2a`]: createDollarWrapper(`2000`),
+        [`/scheduleEEstates/#${estateId}/box2b`]: createDollarWrapper(`0`),
+        [`/scheduleEEstates/#${estateId}/hasBox14CodeI`]: createBooleanWrapper(false),
+      })
+    );
+    expect(flag(g, `/scheduleEEstates/#${estateId}/form1041Box14ISupported`)).toBe(true);
+    expect(flag(g, `/scheduleEEstates/#${estateId}/qbiStatementStops`)).toBe(false);
+    expect(flag(g, `/flowKnockoutScheduleEPartIIIOtherK1Amount`)).toBe(false);
+    expect(money(g, `/scheduleEPartIIILine33AColumnF`)).toBe(`30000.00`);
+    expect(money(g, `/scheduleEPartIIILine37`)).toBe(`30000.00`);
+    expect(money(g, `/scheduleELine41`)).toBe(`30000.00`);
+    expect(money(g, `/selfEmploymentTax`)).toBe(`0.00`);
+    expect(money(g, `/primaryFilerSeNetProfit`)).toBe(money(plain, `/primaryFilerSeNetProfit`));
+    expect(money(g, `/form8960Line4a`)).toBe(money(plain, `/form8960Line4a`));
+    expect(money(g, `/form8960Line4a`)).toBe(`0.00`);
+    expect(money(g, `/form8995Line1iQbi`)).toBe(`30000.00`);
+    expect(money(g, `/form8995Line5`)).toBe(`6000.00`);
+    expect(money(g, `/form8995Line6`)).toBe(`2000.00`);
+    expect(money(g, `/form8995Line7`)).toBe(`0.00`);
+    expect(money(g, `/form8995Line8`)).toBe(`2000.00`);
+    expect(money(g, `/form8995Line9`)).toBe(`400.00`);
+    expect(money(g, `/form8995Line10`)).toBe(`6400.00`);
+    expect(money(g, `/agi`)).toBe(`92000.00`);
+    expect(money(g, `/form8995Line11`)).toBe(`75900.00`);
+    expect(money(g, `/form8995Line12`)).toBe(`0.00`);
+    expect(money(g, `/form8995Line13`)).toBe(`75900.00`);
+    expect(money(g, `/form8995Line14`)).toBe(`15180.00`);
+    expect(money(g, `/form8995Line15`)).toBe(`6400.00`);
+    expect(money(g, `/form8995Line16`)).toBe(`0.00`);
+    expect(money(g, `/form8995Line17`)).toBe(`6400.00`);
+    expect(money(g, `/taxableIncome`)).toBe(`69500.00`);
+    expect(money(g, `/roundedTaxableIncome`)).toBe(`69525.00`);
+    expect(money(g, `/totalTax`)).toBe(`10008.00`);
+    // Form 8995 still has no MeF mapping, so this pre-existing knockout stays true. The income path does not stop.
+    expect(flag(g, `/flowKnockoutForm8995WithoutTy2026Template`)).toBe(true);
+    expect(flag(g, `/flowIsKnockedOut`)).toBe(true);
+  });
+
+  it(`line 6 adds 1099-DIV box 5 to the statement REIT dividends`, ({ task }) => {
+    // Box 1b is $0, so this case does not pin the QDCG worksheet or the tax table.
+    task.meta.testedFactPaths = [
+      `/form8995Line6`,
+      `/form8995Line9`,
+      `/form8995Line10`,
+      `/flowKnockoutSection199ADividendsHoldingPeriod`,
+    ];
+    const divId = `86a00000-0000-4000-8000-0000000000d5`;
+    const g = fg(
+      singleReturn(`30000`, {
+        ...reitOnStatement,
+        '/dividendReports': createCollectionWrapper([divId]),
+        '/dividendReportsIsDone': createBooleanWrapper(true),
+        [`/dividendReports/#${divId}/filer`]: createCollectionItemWrapper(primaryFilerId),
+        [`/dividendReports/#${divId}/payer`]: createStringWrapper(`Index Fund Co`),
+        [`/dividendReports/#${divId}/ordinaryDividends`]: createDollarWrapper(`1000`),
+        [`/dividendReports/#${divId}/writableQualifiedDividends`]: createDollarWrapper(`0`),
+        [`/dividendReports/#${divId}/writableSection199ADividends`]: createDollarWrapper(`1000`),
+        [`/dividendReports/#${divId}/section199ADividendsHoldingPeriodMet`]: createBooleanWrapper(true),
+        [`/dividendReports/#${divId}/hasUnsupportedBoxes`]: createBooleanWrapper(false),
+        [`/dividendReports/#${divId}/receivedAsNominee`]: createBooleanWrapper(false),
+        [`/dividendReports/#${divId}/hasSeenLastAvailableScreen`]: createBooleanWrapper(true),
+      })
+    );
+    expect(money(g, `/form8995Line6`)).toBe(`3000.00`);
+    expect(money(g, `/form8995Line9`)).toBe(`600.00`);
+    expect(money(g, `/form8995Line10`)).toBe(`6600.00`);
+    expect(flag(g, `/flowKnockoutSection199ADividendsHoldingPeriod`)).toBe(false);
   });
 });

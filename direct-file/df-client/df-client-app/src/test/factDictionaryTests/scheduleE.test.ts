@@ -3189,7 +3189,27 @@ describe(`Schedule K-1 (Form 1120-S) box 17 code V on Form 8995`, () => {
     expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
   });
 
-  it(`stops a statement with REIT dividends, an aggregation, more than one trade, or a prior-year loss`, ({ task }) => {
+  it(`supported code V with statement REIT $1,000 is Form 8995 line 6 and leaves line 1 unchanged`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/scheduleEK1s/*/form1120SBox17VSupported`,
+      `/scheduleEK1s/*/box17VQualifiedReitForForm8995`,
+      `/form8995Line1iQbi`,
+      `/form8995Line6`,
+    ];
+    const g = box17vGraph(
+      60000,
+      box17vStatement(`40000`, {
+        [`/scheduleEK1s/#${sCorpId}/form1120SBox17VQualifiedReitDividends`]: createDollarWrapper(`1000`),
+        [`/scheduleEK1s/#${sCorpId}/form1120SBox17VQualifiedPtpIncome`]: createDollarWrapper(`0`),
+      })
+    );
+    expect(get(g, `/scheduleEK1s/#${sCorpId}/form1120SBox17VSupported`).get).toBe(true);
+    expect(get(g, `/scheduleEK1s/#${sCorpId}/qbiStatementStops`).get).toBe(false);
+    expect(money(g, `/form8995Line1iQbi`)).toBe(`40000.00`);
+    expect(money(g, `/form8995Line6`)).toBe(`1000.00`);
+  });
+
+  it(`stops a statement with PTP income, an aggregation, more than one trade, or a prior-year loss`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/scheduleEK1s/*/form1120SBox17VQualifiedReitDividends`,
       `/scheduleEK1s/*/form1120SBox17VQualifiedPtpIncome`,
@@ -3199,9 +3219,6 @@ describe(`Schedule K-1 (Form 1120-S) box 17 code V on Form 8995`, () => {
       `/flowKnockoutPaUnsupportedIncome`,
     ];
     const stops = [
-      box17vStatement(`40000`, {
-        [`/scheduleEK1s/#${sCorpId}/form1120SBox17VQualifiedReitDividends`]: createDollarWrapper(`1`),
-      }),
       box17vStatement(`40000`, {
         [`/scheduleEK1s/#${sCorpId}/form1120SBox17VQualifiedPtpIncome`]: createDollarWrapper(`1`),
       }),
