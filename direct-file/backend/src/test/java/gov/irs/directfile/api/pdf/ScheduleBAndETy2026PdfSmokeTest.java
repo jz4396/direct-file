@@ -355,6 +355,47 @@ class ScheduleBAndETy2026PdfSmokeTest {
         }
     }
 
+    /**
+     * FL, one 1099-INT: box 1 $2,000, nominee $500. Schedule B line 1 lists the payer, then Subtotal, then Nominee
+     * Distribution. Line 2 and Form 1040 line 2b are $1,500. 2026 draft Instructions for Schedule B, PDF p. 2
+     * (printed p. 1), Line 1, Nominees.
+     */
+    @Test
+    void scheduleBPrintsNomineeInterestDistributionAndReducesLine2b() throws Exception {
+        Map<String, String> m = partI();
+        m.put("/filerResidenceAndIncomeState", enumValue("fl", "/scopedStateOptions"));
+        m.put("/interestReports", collection(INT));
+        String p = "/interestReports/#" + INT + "/";
+        m.put(p + "payer", string("First National"));
+        m.put(p + "filer", collectionItem(W2));
+        m.put(p + "has1099", bool(true));
+        m.put(p + "writable1099Amount", dollar("2000.00"));
+        m.put(p + "writableInterestOnGovernmentBonds", dollar("0.00"));
+        m.put(p + "receivedAsNominee", bool(true));
+        m.put(p + "writableNomineeInterest", dollar("500.00"));
+        m.put(p + "hasSeenLastAvailableScreen", bool(true));
+        byte[] bytes = generate(m);
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> sb = fieldsOnPages(doc, SB_FOOTER);
+            assertEquals(
+                    "First National",
+                    ScheduleSETy2026PdfSmokeTest.value(sb, "f1_03[0]").trim());
+            amount(sb, "f1_04[0]", 2000, "line 1 payer");
+            assertEquals(
+                    "Subtotal", ScheduleSETy2026PdfSmokeTest.value(sb, "f1_05[0]").trim());
+            amount(sb, "f1_06[0]", 2000, "line 1 subtotal");
+            assertEquals(
+                    "Nominee Distribution",
+                    ScheduleSETy2026PdfSmokeTest.value(sb, "f1_07[0]").trim());
+            String nomineeAmount = ScheduleSETy2026PdfSmokeTest.value(sb, "f1_08[0]");
+            assertTrue(nomineeAmount.contains("("), "Nominee Distribution is in parentheses: " + nomineeAmount);
+            assertEquals(50000, cents(nomineeAmount), "Nominee Distribution $500");
+            amount(sb, "f1_31[0]", 1500, "line 2");
+            Map<String, String> f1040 = fieldsOnPages(doc, "Form 1040 (2026)");
+            amount(f1040, "f1_59[0]", 1500, "line 2b");
+        }
+    }
+
     @Test
     void scheduleBPrintsK1Form1041InterestAndOrdinaryDividends() throws Exception {
         // Schedule K-1 (Form 1041) (2025) page 2: box 1 is Form 1040 line 2b; box 2a is line 3b.
@@ -959,15 +1000,30 @@ class ScheduleBAndETy2026PdfSmokeTest {
         line8.put("/isForeignTrustsGrantor", bool(true));
         refuses(line8, SCHEDULE_B_PART_III_PRINT_REFUSE);
 
-        Map<String, String> nominee = partI();
-        nominee.put("/interestReports", collection(INT));
-        nominee.put("/interestReports/#" + INT + "/payer", string("Synthetic Savings Bank"));
-        nominee.put("/interestReports/#" + INT + "/filer", collectionItem(W2));
-        nominee.put("/interestReports/#" + INT + "/has1099", bool(true));
-        nominee.put("/interestReports/#" + INT + "/writable1099Amount", dollar("100.00"));
-        nominee.put("/interestReports/#" + INT + "/receivedAsNominee", bool(true));
-        nominee.put("/interestReports/#" + INT + "/hasSeenLastAvailableScreen", bool(true));
-        refuses(nominee, INTEREST_SUBTRACTION_KNOCKOUT);
+        // A supported nominee amount prints. Accrued interest, and a nominee amount larger than box 1, still refuse.
+        Map<String, String> accrued = partI();
+        accrued.put("/interestReports", collection(INT));
+        String accruedPath = "/interestReports/#" + INT + "/";
+        accrued.put(accruedPath + "payer", string("Synthetic Savings Bank"));
+        accrued.put(accruedPath + "filer", collectionItem(W2));
+        accrued.put(accruedPath + "has1099", bool(true));
+        accrued.put(accruedPath + "writable1099Amount", dollar("100.00"));
+        accrued.put(accruedPath + "receivedAsNominee", bool(false));
+        accrued.put(accruedPath + "paidAccruedInterest", bool(true));
+        accrued.put(accruedPath + "hasSeenLastAvailableScreen", bool(true));
+        refuses(accrued, INTEREST_SUBTRACTION_KNOCKOUT);
+
+        Map<String, String> overBox1 = partI();
+        overBox1.put("/interestReports", collection(INT));
+        String overPath = "/interestReports/#" + INT + "/";
+        overBox1.put(overPath + "payer", string("Synthetic Savings Bank"));
+        overBox1.put(overPath + "filer", collectionItem(W2));
+        overBox1.put(overPath + "has1099", bool(true));
+        overBox1.put(overPath + "writable1099Amount", dollar("100.00"));
+        overBox1.put(overPath + "receivedAsNominee", bool(true));
+        overBox1.put(overPath + "writableNomineeInterest", dollar("101.00"));
+        overBox1.put(overPath + "hasSeenLastAvailableScreen", bool(true));
+        refuses(overBox1, INTEREST_SUBTRACTION_KNOCKOUT);
     }
 
     /** Every mapped field exists on the draft and its tooltip still names the line the map intends. */
