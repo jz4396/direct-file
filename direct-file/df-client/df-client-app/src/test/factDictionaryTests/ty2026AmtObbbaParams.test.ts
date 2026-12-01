@@ -148,4 +148,16 @@ describe(`TY2026 AMT, §68 and OBBBA amounts come from ty2026.json`, () => {
     expect(quoteCoverageErrors(`/x`, [`Rational:30/100`], cite)).toEqual([]);
     expect(quoteCoverageErrors(`/x`, [`Rational:6/100`], cite)).toEqual([`/x: cited quotes do not contain 6%`]);
   });
+
+  it(`accepts a mileage rate written as "n cents"`, () => {
+    const cite = [{ source: `irb-2026-29`, quote: `Business 76 cents per mile` }];
+    expect(quoteCoverageErrors(`/x`, [`Rational:76/100`], cite)).toEqual([]);
+    expect(quoteCoverageErrors(`/x`, [`Rational:72/100`], cite)).toEqual([`/x: cited quotes do not contain 72%`]);
+  });
+
+  it(`accepts the Code's hyphenated "n-percent" spelling`, () => {
+    const cite = [{ source: `irc`, quote: `the term “28-percent rate gain” means the excess` }];
+    expect(quoteCoverageErrors(`/x`, [`Rational:28/100`], cite)).toEqual([]);
+    expect(quoteCoverageErrors(`/x`, [`Rational:25/100`], cite)).toEqual([`/x: cited quotes do not contain 25%`]);
+  });
 });

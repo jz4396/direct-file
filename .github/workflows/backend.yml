@@ -49,6 +49,12 @@ jobs:
         working-directory: direct-file/df-client/df-client-app
         run: npm run generate-fact-dictionary
 
+      - name: Check the TY2026 parameter file
+        working-directory: direct-file/df-client/df-client-app
+        run: |
+          npm run apply-year-config -- --check
+          npx vitest --run src/test/factDictionaryTests/yearConfig.test.ts src/test/factDictionaryTests/ty2026AmtObbbaParams.test.ts
+
       - name: Backend JUnit suite
         working-directory: direct-file/backend
         run: ./mvnw -B test

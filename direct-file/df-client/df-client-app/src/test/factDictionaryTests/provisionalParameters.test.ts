@@ -15,7 +15,7 @@ import {
  * TY2026 parameters cited only through a draft or a prior-year form stay flagged until a final
  * form is pinned. Statute and Rev. Proc. cites alone count as final. An irs.gov draft lives under
  * /pub/irs-dft/ and has a 64-hex sha256. An irs.gov prior-year source lives under /pub/irs-pdf/.
- * An irs.gov final pdf lives under /pub/irs-pdf/ or /pub/irs-drop/ and has a 64-hex sha256.
+ * An irs.gov final pdf lives under /pub/irs-pdf/, /pub/irs-drop/, or /pub/irs-irbs/ and has a 64-hex sha256.
  * Mirrors Ty2026ProvisionalParametersTest.
  */
 const config = loadTaxYearConfig(loadTaxYearRegistry().currentTaxYear);
@@ -58,8 +58,12 @@ function irsSourceUrlFindings(yearConfig: TaxYearConfig): string[] {
         findings.push(`${id}: priorYear irs.gov source is not under /pub/irs-pdf/`);
       }
     } else if (finalPdf) {
-      if (!url.pathname.startsWith(`/pub/irs-pdf/`) && !url.pathname.startsWith(`/pub/irs-drop/`)) {
-        findings.push(`${id}: final irs.gov pdf source is not under /pub/irs-pdf/ or /pub/irs-drop/`);
+      if (
+        !url.pathname.startsWith(`/pub/irs-pdf/`) &&
+        !url.pathname.startsWith(`/pub/irs-drop/`) &&
+        !url.pathname.startsWith(`/pub/irs-irbs/`)
+      ) {
+        findings.push(`${id}: final irs.gov pdf source is not under /pub/irs-pdf/, /pub/irs-drop/, or /pub/irs-irbs/`);
       }
       if (!SHA256_HEX.test(source.sha256 ?? ``)) {
         findings.push(`${id}: final irs.gov pdf source needs a 64-hex sha256`);
@@ -107,7 +111,10 @@ describe(`provisional TY2026 parameters`, () => {
       // The spec's examples did not name i8960-dft. The guard requires the flag.
       `/netInvestmentIncomeThresholdForMfs`,
     ]) {
-      expect(lines.some((line) => line.startsWith(`- ${path} (`)), path).toBe(true);
+      expect(
+        lines.some((line) => line.startsWith(`- ${path} (`)),
+        path
+      ).toBe(true);
     }
     expect(lines.some((line) => line.startsWith(`- /MFSFilingThresholdAmount pendingReview`))).toBe(true);
     // Final Schedule SE plus the final SSA notice: not provisional.
@@ -178,7 +185,7 @@ describe(`provisional TY2026 parameters`, () => {
     const edited = clone(config);
     edited.sources[`f1040sr`].url = `https://www.irs.gov/pub/irs-dft/f1040sr--dft.pdf`;
     expect(irsSourceUrlFindings(edited)).toEqual([
-      `f1040sr: final irs.gov pdf source is not under /pub/irs-pdf/ or /pub/irs-drop/`,
+      `f1040sr: final irs.gov pdf source is not under /pub/irs-pdf/, /pub/irs-drop/, or /pub/irs-irbs/`,
     ]);
   });
 
