@@ -226,7 +226,7 @@ class PrintRefusingKnockoutsTest {
                 PA_SCHEDULE_D_KNOCKOUT, // PA Schedule D
                 PA_K1_1041_CAPITAL_GAIN_KNOCKOUT, // PA-40 line 7 / Schedule J; K-1 (Form 1041) box 3 or 4a
                 "/flowKnockoutPaK1PartIICapitalGain", // PA-40 line 5 / RK-1; 1065 boxes 8 and 9a, 1120-S boxes 7 and 8a
-                "/flowKnockoutPaK1GuaranteedPayments", // PA-40; Form 1065 box 4a; PA Schedule RK-1 not produced
+                "/flowKnockoutPaK1GuaranteedPayments", // PA-40; Form 1065 box 4a or 4b; PA Schedule RK-1 not produced
                 PA_K1_1041_BOX7_KNOCKOUT, // PA-40 line 7 / Schedule J; K-1 (Form 1041) box 7
                 "/flowKnockoutIlPartYearOrNonresident",
                 "/flowKnockoutIlLivedInMoreThanOneState",

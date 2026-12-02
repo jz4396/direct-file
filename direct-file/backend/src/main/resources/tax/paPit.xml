@@ -1909,13 +1909,15 @@
       </Derived>
     </Fact>
     <Fact path="/flowKnockoutPaK1GuaranteedPayments">
-      <Name>Flow knockout: PA-40 with Form 1065 box 4a guaranteed payments for services</Name>
-      <Description>A nonzero Form 1065 box 4a on a PA-40. Partner's Instructions for Schedule K-1 (Form
-        1065) (2025), PDF p. 15, Box 4a, report guaranteed payments for services in column (k) of federal
-        Schedule E line 28. That federal column is not copied onto a PA-40 line. PA Schedule RK-1 is not
-        produced. Same treatment as /flowKnockoutPaK1PartIICapitalGain. Complete false when the return is
-        not a PA-40, when Part II has not started, and when the unrounded box 4a total is zero. An
-        unanswered box 4a on a PA-40 stays incomplete and refuses the print. 72 P.S. §7303
+      <Name>Flow knockout: PA-40 with Form 1065 guaranteed payments</Name>
+      <Description>A nonzero Form 1065 box 4a or box 4b on a PA-40. Partner's Instructions for Schedule K-1
+        (Form 1065) (2025), PDF p. 15, Box 4a and Box 4b, report guaranteed payments for services and for
+        capital in column (k) of federal Schedule E line 28. That federal column is not copied onto a PA-40
+        line. PA-40 IN (2025) p. 18, LINE 6, reports a partner's share from PA Schedule RK-1, which is not
+        produced. The federal and PA amounts diverge, so the return stops. Same treatment as
+        /flowKnockoutPaK1PartIICapitalGain. Complete false when the return is not a PA-40, when Part II has
+        not started, and when both unrounded totals are zero. An unanswered box 4a or box 4b on a PA-40
+        stays incomplete and refuses the print. 72 P.S. §7303
         (https://codes.findlaw.com/pa/title-72-ps-taxation-and-fiscal-affairs/pa-st-sect-72-7303/).</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
@@ -1935,17 +1937,17 @@
             <When>
               <Not>
                 <IsComplete>
-                  <Dependency module="scheduleE" path="/scheduleEK1GuaranteedPaymentsForServicesNonzero" />
+                  <Dependency module="scheduleE" path="/scheduleEK1GuaranteedPaymentsNonzero" />
                 </IsComplete>
               </Not>
             </When>
             <Then>
-              <Dependency module="scheduleE" path="/scheduleEK1GuaranteedPaymentsForServicesNonzero" />
+              <Dependency module="scheduleE" path="/scheduleEK1GuaranteedPaymentsNonzero" />
             </Then>
           </Case>
           <Case>
             <When>
-              <Dependency module="scheduleE" path="/scheduleEK1GuaranteedPaymentsForServicesNonzero" />
+              <Dependency module="scheduleE" path="/scheduleEK1GuaranteedPaymentsNonzero" />
             </When>
             <Then>
               <True />

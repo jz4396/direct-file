@@ -90,7 +90,7 @@ headings:
     Esta herramienta aún no admite la ganancia de capital de una sociedad o sociedad anónima de tipo S en una
     declaración de Pensilvania
   /heading/knockout/pa-k1-guaranteed-payments:
-    Esta herramienta aún no admite pagos garantizados por servicios en una declaración de Pensilvania
+    Esta herramienta aún no admite pagos garantizados en una declaración de Pensilvania
   /heading/knockout/pa-k1-1041-capital-gain:
     Esta herramienta aún no admite la ganancia de capital de un caudal o fideicomiso en una declaración de Pensilvania
   /heading/knockout/pa-k1-1041-box-7:
@@ -335,8 +335,9 @@ info:
     alertText:
       body:
         - p:
-            La casilla 4a del Formulario 1065 son pagos garantizados por servicios. En una declaración federal esa
-            cantidad va en la columna (k) de la línea 28 del Anexo E. En el PA-40 no se copia de esa línea federal.
+            La casilla 4a del Formulario 1065 son pagos garantizados por servicios, y la casilla 4b son pagos
+            garantizados por capital. En una declaración federal esas cantidades van en la columna (k) de la línea 28
+            del Anexo E. En el PA-40 no se copian de esa línea federal.
             Pensilvania usa el Anexo RK-1 de PA. Esta herramienta aún no completa ese RK-1.
         - p: Aún puede presentar su declaración federal aquí.
         - p: <Link1>Encuentre otras maneras de presentar su declaración de Pensilvania.</Link1>

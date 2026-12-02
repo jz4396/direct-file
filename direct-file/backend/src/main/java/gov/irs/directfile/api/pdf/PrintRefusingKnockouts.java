@@ -103,10 +103,10 @@ public final class PrintRefusingKnockouts {
             // PA-40 IN (2025) p. 17, LINE 5. 72 P.S. §7303(a)(3). Complete false when the return is not a
             // PA-40 or both totals are zero. A loss is nonzero and refuses the print.
             "/flowKnockoutPaK1PartIICapitalGain",
-            // A nonzero Form 1065 box 4a on a PA-40. Federal Schedule E line 28 column (k) is not copied onto
-            // a PA-40 line. PA Schedule RK-1 is not produced. Same treatment as
+            // A nonzero Form 1065 box 4a or box 4b on a PA-40. Federal Schedule E line 28 column (k) is not
+            // copied onto a PA-40 line. PA Schedule RK-1 is not produced. Same treatment as
             // /flowKnockoutPaK1PartIICapitalGain. 72 P.S. §7303. Complete false when the return is not a
-            // PA-40 or the unrounded box 4a total is zero.
+            // PA-40 or both unrounded totals are zero.
             "/flowKnockoutPaK1GuaranteedPayments",
             // A nonzero Schedule K-1 (Form 1041) box 7 on any PA-40. Federal Schedule E line 33 column (d)
             // is not PA-40 line 6. PA-40 IN (2025) p. 19, LINE 7, reports estate or trust income on PA
