@@ -68,7 +68,7 @@ direct-file:
       - name: IRS1040S1A
         year: 2026
         language-code: en
-        location: "src/main/resources/pdf/2026/IRS1040S1A/en/f1040s1a--dft.pdf"
+        location: "src/main/resources/pdf/2026/IRS1040S1A/en/f1040s1a.pdf"
         location-type: directory
         configuration-location: "src/main/resources/pdf/2026/IRS1040S1A/en/configuration.yml"
         configuration-location-type: directory

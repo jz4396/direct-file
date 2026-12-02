@@ -7,7 +7,7 @@ import { baseFilerData, makeW2Data, mfjFilerData, mfsFilerData, singleFilerData 
 
 /**
  * #51 Schedule 1-A Part II — qualified tips deduction, IRC §224 (P.L. 119-21 §70201).
- * 2026 draft Schedule 1-A: line 9 = smaller of line 8 or $25,000; line 11 = $150,000 ($300,000 MFJ);
+ * 2026 Schedule 1-A: line 9 = smaller of line 8 or $25,000; line 11 = $150,000 ($300,000 MFJ);
  * line 13 = line 12 / $1,000 "decrease the result to the next lower whole number"; line 14 = line 13 × $100;
  * line 15 = line 9 − line 14, not below 0. Tips come from Form W-2 box 12 code TP (new for 2026).
  */

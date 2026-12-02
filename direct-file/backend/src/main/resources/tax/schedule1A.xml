@@ -3,7 +3,7 @@
   #50: Schedule 1-A (Form 1040), Additional Deductions. Reusable scaffold: Part I MAGI, Parts II-IV are
   placeholders (lines 27/36) for #52 overtime and #53 car loan interest; Part V is the
   enhanced deduction for seniors; Part VI line 44 flows to the 2026 draft Form 1040 line 13a.
-  Source: 2026 draft Schedule 1-A (irs.gov/pub/irs-dft/f1040s1a- -dft.pdf, "Created 6/16/26").
+  Source: 2026 Schedule 1-A (irs.gov/pub/irs-pdf/f1040s1a.pdf, "Created 6/16/26").
   Statute: IRC §151(d)(5)(C) (P.L. 119-21 §70103), years beginning before Jan 1, 2029; not indexed.
 -->
 <FactDictionaryModule>
@@ -365,8 +365,8 @@
       </Derived>
     </Fact>
     <Fact path="/schedule1ALine40">
-      <Description>Line 40: line 39 x 6%. 2026 draft Schedule 1-A (Created 6/16/26),
-        https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf,
+      <Description>Line 40: line 39 x 6%. 2026 Schedule 1-A (Created 6/16/26),
+        https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf,
         line 40: "Multiply line 39 by 6% (0.06)". The statute ("6
         percent of so much of ... MAGI as exceeds") has no
         $1,000 increments, unlike line 34 for car loan interest. #202:

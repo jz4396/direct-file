@@ -110,12 +110,12 @@
       "kind": "draft",
       "sha256": "d49acff9afc2faa178b7bf1f70d826d03c2c6def43700880f8ae5bb8bb5a0ffa"
     },
-    "f1040s1a-dft": {
-      "title": "Schedule 1-A (Form 1040) (2026), draft",
-      "url": "https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf",
+    "f1040s1a": {
+      "title": "Schedule 1-A (Form 1040) (2026)",
+      "url": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "medium": "pdf",
-      "kind": "draft",
-      "sha256": "e22aec7feb2f5b734e16ee74d70acfdfdc0d66a5292f69cf0ced3b87543d95ac"
+      "kind": "final",
+      "sha256": "d9fa8bcd087b92d10cad7be644b7369e18ecd719d9524f5b0849d2a9a2840b54"
     },
     "f8959-dft": {
       "title": "Form 8959 (2026), draft",
@@ -1963,17 +1963,12 @@
           "quote": "the $6,000 amount in clause (i) shall be reduced (but not below zero) by 6 percent of so much of the taxpayer’s modified adjusted gross income as exceeds $75,000 ($150,000 in the case of a joint return)."
         },
         {
-          "source": "f1040s1a-dft",
+          "source": "f1040s1a",
           "section": "Line 40",
-          "page": 4,
+          "page": 3,
           "quote": "Multiply line 39 by 6% (0.06)"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040s1a-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule 1-A (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/cdccCareExpensesFallOffThreshold",
@@ -4232,17 +4227,12 @@
           "quote": "shall be reduced (but not below zero) by $200 for each $1,000 (or portion thereof) by which the modified adjusted gross income of the taxpayer for the taxable year exceeds $100,000 ($200,000 in the case of a joint return)."
         },
         {
-          "source": "f1040s1a-dft",
+          "source": "f1040s1a",
           "section": "Line 35",
-          "page": 4,
+          "page": 3,
           "quote": "Multiply line 34 by $200"
         }
-      ],
-      "provisional": {
-        "reason": "Every form or instruction cite is draft or priorYear: f1040s1a-dft (draft). Statute, Rev. Proc., or other non-form cites do not make that form cite final: irc (statute).",
-        "repinFrom": "final 2026 Schedule 1-A (Form 1040)",
-        "tracking": "#91"
-      }
+      ]
     },
     {
       "fact": "/saversCreditMultiplierAsRational",

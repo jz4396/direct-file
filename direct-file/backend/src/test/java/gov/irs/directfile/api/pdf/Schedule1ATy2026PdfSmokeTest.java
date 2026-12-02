@@ -34,9 +34,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * #66: 2026 draft Schedule 1-A (irs.gov/pub/irs-dft/f1040s1a--dft.pdf) end-to-end, same synthetic filer as #65.
+ * #66: 2026 final Schedule 1-A (irs.gov/pub/irs-pdf/f1040s1a.pdf) end-to-end, same synthetic filer as #65.
  * Two vehicles with $4,000 of car loan interest each (IRC 163(h)(4)). Synthetic PII only; VINs are made-up
- * 17-character values. Asserts both VINs print on 28a/28b column (i) and nowhere else, Part IV ties out, cover dropped.
+ * 17-character values. Asserts both VINs print on 28a/28b column (i) and nowhere else, Part IV ties out.
+ * The final has no draft cover sheet.
  */
 class Schedule1ATy2026PdfSmokeTest {
 
@@ -189,7 +190,7 @@ class Schedule1ATy2026PdfSmokeTest {
                     .count();
             assertEquals(2, vinFields, "VIN only in 28a/28b column (i)");
 
-            // Draft cover sheet must not print; three form pages remain.
+            // The final template has no draft cover sheet.
             String text = new PDFTextStripper().getText(doc);
             assertFalse(text.contains("The draft you are looking for begins on the next page"), "cover sheet dropped");
             assertTrue(text.contains("Schedule 1-A") || text.contains("SCHEDULE 1-A"), "Schedule 1-A present");

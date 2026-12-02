@@ -1052,9 +1052,9 @@ describe(`golden end-to-end scenario (synthetic data): profile D, head of househ
   // Schedule 1-A, senior deduction, IRC §151(d)(5)(C) (https://www.law.cornell.edu/uscode/text/26/151): (i) "a
   //   deduction in an amount equal to $6,000 for each qualified individual"; (iii)(I) "the $6,000 amount in clause (i)
   //   shall be reduced (but not below zero) by 6 percent of so much of the taxpayer's modified adjusted gross income
-  //   as exceeds $75,000 ($150,000 in the case of a joint return)". 2026 draft Schedule 1-A
-  //   (https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf,
-  //   SHA-256 e22aec7feb2f5b734e16ee74d70acfdfdc0d66a5292f69cf0ced3b87543d95ac):
+  //   as exceeds $75,000 ($150,000 in the case of a joint return)". 2026 Schedule 1-A
+  //   (https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf,
+  //   SHA-256 d9fa8bcd087b92d10cad7be644b7369e18ecd719d9524f5b0849d2a9a2840b54):
   //   line 37 "Enter the amount from line 3" (MAGI 126,000); line 38 "Enter $75,000 ($150,000 if married filing
   //   jointly)"; line 39 51,000; line 40 "Multiply line 39 by 6% (0.06)" = 3,060; line 41 "Subtract line 40 from
   //   $6,000" = 2,940; line 42a "If you have a valid social security number (see instructions) and were born before

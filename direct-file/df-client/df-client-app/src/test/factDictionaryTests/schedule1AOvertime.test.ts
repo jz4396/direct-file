@@ -7,7 +7,7 @@ import { baseFilerData, makeW2Data, mfjFilerData, mfsFilerData, singleFilerData 
 
 /**
  * #52 Schedule 1-A Part III — qualified overtime compensation, IRC §225 (P.L. 119-21 §70202).
- * 2026 draft Schedule 1-A: line 21 = smaller of line 20 or $12,500 ($25,000 MFJ); line 23 = $150,000 ($300,000 MFJ);
+ * 2026 Schedule 1-A: line 21 = smaller of line 20 or $12,500 ($25,000 MFJ); line 23 = $150,000 ($300,000 MFJ);
  * line 25 = line 24 / $1,000 "decrease the result to the next lower whole number"; line 26 = line 25 × $100;
  * line 27 = line 21 − line 26, not below 0. Amounts from Form W-2 box 12 code TT (new for 2026).
  */
