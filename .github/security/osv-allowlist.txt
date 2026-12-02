@@ -7,6 +7,8 @@ direct-file/backend/pom.xml	GHSA-x44p-gvrj-pj2r	Maven	software.amazon.encryption
 direct-file/backend/pom.xml	GHSA-xwmg-2g98-w7v9	Maven	com.nimbusds:nimbus-jose-jwt	9.37.3
 direct-file/backend/pom.xml	GHSA-xxph-c9ww-hj94	Maven	com.google.guava:guava	33.0.0-jre
 direct-file/df-client/cloudflare-pages/package-lock.json	GHSA-2m5v-pch6-74hx	npm	undici	7.29.1
+# GHSA-37g9-w4hg-h9qr / CVE-2026-140009 high unbounded auto-pong DoS in ws. Same lock as npm 1251030: exact ws 8.21.0 under miniflare; patched 8.23.0 is outside that pin. Lockfile unchanged.
+direct-file/df-client/cloudflare-pages/package-lock.json	GHSA-37g9-w4hg-h9qr	npm	ws	8.21.0
 direct-file/df-client/cloudflare-pages/package-lock.json	GHSA-4qv8-2p9j-2685	npm	undici	7.29.1
 direct-file/df-client/cloudflare-pages/package-lock.json	GHSA-4w7w-5xrc-9h26	npm	undici	7.29.1
 direct-file/df-client/cloudflare-pages/package-lock.json	GHSA-55wc-3pg8-jfw6	npm	undici	7.29.1
@@ -58,8 +60,12 @@ direct-file/df-client/package-lock.json	GHSA-6j4f-fj2g-mc7p	npm	brace-expansion	
 # GHSA-6jcc-5g8w-32mx moderate deepExtend DoS; only addResourceBundle(deep, overwrite). App code does not call that; 8 test calls do. No 23/24/25 patch (fixed 26.3.4). Expires 2027-02-22. Lockfile unchanged.
 direct-file/df-client/package-lock.json	GHSA-6jcc-5g8w-32mx	npm	i18next	23.16.4
 direct-file/df-client/package-lock.json	GHSA-6q6h-j7hj-3r64	npm	happy-dom	15.10.2
+# GHSA-7cfw-w2rf-f3jc / CVE-2026-141469 moderate quadratic DoS in fast-xml-parser XMLValidator. Direct dep ^4.4.1, locked 4.4.1. Patched only in 5.12.1. Lockfile unchanged.
+direct-file/df-client/package-lock.json	GHSA-7cfw-w2rf-f3jc	npm	fast-xml-parser	4.4.1
 direct-file/df-client/package-lock.json	GHSA-73rr-hh4g-fpgx	npm	diff	4.0.2
 direct-file/df-client/package-lock.json	GHSA-73wf-gq98-2v4g	npm	browserslist	4.24.2
+# GHSA-7m2v-44vx-v55w / CVE-2026-139997 moderate open redirect via a tab in redirect() paths. react-router 6.27.0; affected >=6.4.0 <7.18.3. Patched only in 7.18.3 and 8.3.1. Moderate, so npm audit --audit-level=high does not list it. Lockfile unchanged.
+direct-file/df-client/package-lock.json	GHSA-7m2v-44vx-v55w	npm	react-router	6.27.0
 direct-file/df-client/package-lock.json	GHSA-7p8r-x3mc-p8w7	npm	fast-uri	3.0.3
 direct-file/df-client/package-lock.json	GHSA-7r86-cg39-jmmj	npm	minimatch	3.1.2
 direct-file/df-client/package-lock.json	GHSA-7r86-cg39-jmmj	npm	minimatch	5.1.6
@@ -73,6 +79,8 @@ direct-file/df-client/package-lock.json	GHSA-968p-4wvh-cqc8	npm	@babel/runtime	7
 direct-file/df-client/package-lock.json	GHSA-9jcx-v3wj-wh4m	npm	react-router	6.27.0
 direct-file/df-client/package-lock.json	GHSA-9jrq-w75r-8gcw	npm	vite	5.4.15
 direct-file/df-client/package-lock.json	GHSA-c2c7-rcm5-vvqj	npm	picomatch	2.3.1
+# GHSA-c859-jr93-m5j4 / CVE-2026-140006 moderate minimatch.escape() literal mismatch. Dev copy 9.0.5 under @typescript-eslint/typescript-estree (^9.0.4). escape() starts in 7.4.0; patched only in 11.0.8. Lockfile unchanged.
+direct-file/df-client/package-lock.json	GHSA-c859-jr93-m5j4	npm	minimatch	9.0.5
 direct-file/df-client/package-lock.json	GHSA-c83g-rgw3-j3cx	npm	browserslist	4.24.2
 direct-file/df-client/package-lock.json	GHSA-c8p4-j97h-3vg8	npm	happy-dom	15.10.2
 direct-file/df-client/package-lock.json	GHSA-f65p-4m7j-42xc	npm	fast-uri	3.0.3
@@ -126,6 +134,8 @@ direct-file/df-client/package-lock.json	GHSA-w5hq-g745-h8pq	npm	uuid	9.0.0
 direct-file/df-client/package-lock.json	GHSA-w74x-v6f9-j3xg	npm	fast-uri	3.0.3
 direct-file/df-client/package-lock.json	GHSA-wf6x-7x77-mvgw	npm	immutable	4.3.0
 direct-file/df-client/package-lock.json	GHSA-wrjc-x8rr-h8h6	npm	react-router	6.27.0
+# GHSA-x8j4-g9rr-8j87 / CVE-2026-139998 high ReDoS in matchPath and matchRoutes. Same lock as npm 1251043: react-router 6.27.0. Patched only in 7.18.3 and 8.3.1. Lockfile unchanged.
+direct-file/df-client/package-lock.json	GHSA-x8j4-g9rr-8j87	npm	react-router	6.27.0
 direct-file/df-client/package-lock.json	GHSA-xcj6-pq6g-qj4x	npm	vite	5.4.15
 direct-file/df-client/package-lock.json	GHSA-xhq7-xmqj-769h	npm	fast-uri	3.0.3
 direct-file/df-client/package-lock.json	GHSA-xvcm-6775-5m9r	npm	immutable	4.3.0
