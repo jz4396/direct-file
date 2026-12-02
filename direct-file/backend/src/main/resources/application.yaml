@@ -600,6 +600,14 @@ direct-file:
         configuration-location: pdf/2026/NYIT2/en/configuration.yml
         configuration-location-type: classpath
         cache-in-memory: true
+      - name: ME1040ME
+        year: 2026
+        language-code: en
+        location: pdf/2026/ME1040ME/en/2025_1040me.pdf
+        location-type: classpath
+        configuration-location: pdf/2026/ME1040ME/en/configuration.yml
+        configuration-location-type: classpath
+        cache-in-memory: true
       - name: DF1099R
         year: 2026
         language-code: es

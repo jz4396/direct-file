@@ -2586,6 +2586,25 @@
       </Derived>
     </Fact>
 
+    <Fact path="/livedInMe">
+      <Name>The filer(s) lives in Maine</Name>
+      <Description>#93 slice 13: /filerResidenceAndIncomeState is Maine. 36 M.R.S. section 5111 imposes the
+        individual income tax. Wired into stateReturn /stateReturnIsMe, /stateReturnComputed, and the state
+        Switches the way a computed return is wired. Maine is already in /scopedStateOptions. Form 1040ME has
+        no local return.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Equal>
+          <Left>
+            <Enum optionsPath="/scopedStateOptions">me</Enum>
+          </Left>
+          <Right>
+            <Dependency path="/filerResidenceAndIncomeState" />
+          </Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
     <Fact path="/livedInId">
       <Name>The filer(s) lives in Idaho</Name>
       <Description>#93 slice 7: /filerResidenceAndIncomeState is Idaho. Idaho Code § 63-3024 imposes the

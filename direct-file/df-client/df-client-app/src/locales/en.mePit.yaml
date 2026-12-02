@@ -1,0 +1,109 @@
+# Maine Form 1040ME strings (#93 slice 13). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    me-1040me: Maine return
+dataviews:
+  /flow/your-taxes/amount:
+    /meResidencyStatus: Where you lived for your Maine return
+    /meHasSchedule1AOr1S: Maine additions or subtractions
+    /meItemizes: Maine itemized deduction
+    /meHasCredits: Maine credits
+    /meHasUseTax: Maine use tax
+    /meHasOtherPayments: Maine estimated or other payments
+    enums:
+      /meResidencyOptions:
+        fullYear: I lived in Maine all year
+        safeHarbor: I am a safe harbor resident of Maine
+        partYear: I lived in Maine for part of the year
+        nonresident: I did not live in Maine
+        nonresidentAlienNonresident: I am a nonresident alien and a Maine nonresident
+        nonresidentAlienResident: I am a nonresident alien and a Maine resident
+fields:
+  /meResidencyOptions:
+    fullYear: I lived in Maine all year
+    safeHarbor: I am a safe harbor resident of Maine
+    partYear: I lived in Maine for part of the year
+    nonresident: I did not live in Maine
+    nonresidentAlienNonresident: I am a nonresident alien and a Maine nonresident
+    nonresidentAlienResident: I am a nonresident alien and a Maine resident
+headings:
+  /heading/your-taxes/amount/me-residency: Which of these describes your Maine return?
+  /heading/your-taxes/amount/me-adjustments: Do you have a Maine addition or subtraction?
+  /heading/your-taxes/amount/me-itemize: Do you itemize deductions on your Maine return?
+  /heading/your-taxes/amount/me-credits: Do you have a Maine credit this tool does not calculate?
+  /heading/your-taxes/amount/me-use-tax: Do you owe Maine sales or use tax?
+  /heading/your-taxes/amount/me-payments: Do you have a Maine estimated payment or another payment?
+  /heading/knockout/me-part-year: This tool doesn’t yet support this Maine residency
+  /heading/knockout/me-adjustments: This tool doesn’t yet support Maine additions or subtractions
+  /heading/knockout/me-dependents: This tool doesn’t yet support dependents on a Maine return
+  /heading/knockout/me-itemize: This tool doesn’t yet support Maine itemized deductions
+  /heading/knockout/me-credits: This tool doesn’t yet support these Maine credits
+  /heading/knockout/me-use-tax: This tool doesn’t yet support Maine use tax
+  /heading/knockout/me-payments: This tool doesn’t yet support these Maine payments
+  /heading/knockout/me-w2: This tool doesn’t yet support this W-2 on a Maine return
+  /heading/knockout/me-other-income: This tool doesn’t yet support Maine returns with income other than W-2 wages
+  /heading/knockout/me-phaseout: This tool doesn’t yet support a Maine return above this income
+  /heading/knockout/me-underpayment: This tool doesn’t yet support a Maine estimated tax penalty
+info:
+  /info/your-taxes/amount/me-residency:
+    body:
+      A full year means you, and your spouse if you file jointly, lived in Maine all year. Safe harbor residents, part-year residents, and nonresidents use a different return.
+  /info/your-taxes/amount/me-adjustments:
+    body:
+      Answer yes for an income addition on Maine Schedule 1A or an income subtraction on Maine Schedule 1S. The federal deduction for seniors does not count.
+  /info/your-taxes/amount/me-itemize:
+    body:
+      Answer yes if you will itemize deductions on your Maine return. A federal itemized deduction also needs a different return.
+  /info/your-taxes/amount/me-credits:
+    body:
+      Answer yes for a nonrefundable credit, a refundable credit, the property tax fairness credit, or the sales tax fairness credit.
+  /info/your-taxes/amount/me-use-tax:
+    body:
+      Answer yes if you owe sales or use tax on purchases where the seller did not collect Maine tax, or sales tax on a casual rental. Answer no if none is due. No is entered as zero.
+  /info/your-taxes/amount/me-payments:
+    body:
+      Answer yes for an estimated payment, a payment with an extension, real estate withholding, or an overpayment carried forward from last year.
+  /info/knockout/me-part-year:
+    alertText: This Maine residency is not supported yet
+    body:
+      You will need to file a different Maine return.
+  /info/knockout/me-adjustments:
+    alertText: Maine additions and subtractions are not supported
+    body:
+      Maine Schedule 1A and Schedule 1S are not calculated here.
+  /info/knockout/me-dependents:
+    alertText: Dependents are not supported on this Maine return
+    body:
+      Dependent credits are not calculated here.
+  /info/knockout/me-itemize:
+    alertText: Maine itemized deductions are not supported
+    body:
+      Maine itemized deductions are not calculated here.
+  /info/knockout/me-credits:
+    alertText: These Maine credits are not supported
+    body:
+      These credits are not calculated here.
+  /info/knockout/me-use-tax:
+    alertText: Maine use tax is not supported
+    body:
+      Maine use tax is not calculated here.
+  /info/knockout/me-payments:
+    alertText: These Maine payments are not supported
+    body:
+      These payments are not calculated here.
+  /info/knockout/me-w2:
+    alertText: This W-2 is not supported on a Maine return
+    body:
+      Every W-2 on this return needs Maine in box 15 and an amount in box 16.
+  /info/knockout/me-other-income:
+    alertText: This Maine return can include W-2 wages only
+    body:
+      This return calculates W-2 wages only.
+  /info/knockout/me-phaseout:
+    alertText: Maine income above the standard deduction phaseout is not supported
+    body:
+      The standard deduction phaseout is not calculated here.
+  /info/knockout/me-underpayment:
+    alertText: A Maine estimated tax penalty is not supported
+    body:
+      The estimated tax penalty is not calculated here.

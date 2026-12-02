@@ -1,0 +1,76 @@
+# #93 slice 13: Maine Form 1040ME. YEAR-BASED MAPPING: 2025 FORM AS THE INTERIM TAX YEAR 2026 TEMPLATE.
+# The 2026 Form 1040ME is not posted. This 2025 form stands in. It is already fillable, so the committed file is
+# the untouched download (6692450e683dc565a1f6605ce76eebb9244cbee7f02151943f603391593be197).
+# Preprinted text that still says 2025, and the line 18 multiplier of $5,150, are left as printed.
+# Amounts entered are tax year 2026 whole dollars, with no dollar signs, commas, or decimals.
+# Source: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040ME_fillable.pdf
+# Included when /stateReturnIsMe. Stops in mePit refuse the package, so the lines below are the supported entry.
+# The head-of-household oval's export value is "Qualifying widow(er)". Me1040MePdfForm fills the ~me* pseudo-facts.
+includeWhen: /stateReturnIsMe
+otherRequiredFacts:
+  - /filingStatus
+  - /address
+  - /primaryFiler/firstName
+  - /primaryFiler/writableMiddleInitial
+  - /primaryFiler/lastName
+  - /primaryFiler/tin
+  - /primaryFiler/age65OrOlder
+  - /primaryFiler/isBlind
+  - /meResidencyStatus
+  - /meLine18
+form:
+  "Form 1040ME Your First Name": /primaryFiler/firstName
+  "Form 1040ME Middle Initial": ~meMi
+  "Form 1040ME Last name": /primaryFiler/lastName
+  "Form 1040ME Spouse's first name": /secondaryFiler/firstName
+  "Form 1040 S M I": ~meSpouseMi
+  "Form 1040ME Spouse's last name": /secondaryFiler/lastName
+  "Form 1040ME Current mailing address": ~meStreet
+  "Form 1040ME City or town": ~meCity
+  "Form 1040ME State": ~meState
+  "Form 1040ME Zip code": ~meZip
+  "Form 1040ME Your social security number": /primaryFiler/tin
+  "Form 1040ME Spouse's social security number": /secondaryFiler/tin
+  "1040ME Your social security number again": /primaryFiler/tin
+  "1040ME First name last name": ~meNameLine
+  radStatus: ~meStatus
+  "Residency status": ~meResidency
+  "65 or over": ~meAge65
+  "Spouse 65 or over": ~meSpouseAge65
+  Blind: ~meBlind
+  "Spouse blind": ~meSpouseBlind
+  "1040ME Total number of exemptions": ~meExemptionCount
+  "1040ME Total qualifying children and dependents": ~meDependentCount
+  "1040ME Federal adjusted gross income": /meLine14
+  "1040ME Income modifications additions": /meLine15a
+  "1040ME Income modifications subtractions": /meLine15b
+  "1040ME Maine adjusted gross income": /meLine16
+  "Type of filing": ~meStandard
+  "1040ME Deduction": /meLine17
+  "Line 17a": ~meLine17a
+  "1040ME Exemption": /meLine18
+  "1040ME Taxable income": /meLine19
+  "1040ME Income tax": /meLine20
+  "1040ME Tax credit recapture": /meLine20a
+  "1040ME Nonresident credit": /meLine21
+  "1040ME Total tax": /meLine22
+  "1040ME Tax credits": /meLine23
+  "1040ME Net tax": /meLine24
+  "1040ME Tax payments": /meLine25a
+  "1040ME 2019 estimated payments and 2018 carry forwards, and real estate withholding payments": /meLine25b
+  "1040ME Refunable tax credit": /meLine25c
+  "1040ME Property tax fairness credit": /meLine25d
+  "1040ME Sales tax fairness credit": /meLine25e
+  "1040ME Total": /meLine25f
+  "1040ME If amended return, enter overpayment": /meLine26
+  "1040ME Line 25f minus line 26": /meLine27
+  "1040ME Income tax overpaid": /meLine28
+  "1040ME Income tax underpaid": /meLine29
+  "1040ME Use tax (sales tax)": /meLine30
+  "1040ME Sales tax on casual rentals of living quarters": /meLine30a
+  "1040ME Charitable contributions and park passes": /meLine31
+  "1040ME Underpayment of Estimated Tax": /meLine32
+  "Net overpayment": /meLine33
+  "1040ME Amount to be credited to 2019 estimated tax": /meLine34a
+  "1040ME Refund": /meLine34b
+  "Total amount due": /meLine35

@@ -67,6 +67,8 @@ import njPitEn from './en.njPit.yaml';
 import njPitEs from './es.njPit.yaml';
 import nyPitEn from './en.nyPit.yaml';
 import nyPitEs from './es.nyPit.yaml';
+import mePitEn from './en.mePit.yaml';
+import mePitEs from './es.mePit.yaml';
 
 type Tree = Record<string, unknown>;
 
@@ -175,6 +177,8 @@ for (const [locale, overlay] of [
   [esLocale, njPitEs],
   [enLocale, nyPitEn],
   [esLocale, nyPitEs],
+  [enLocale, mePitEn],
+  [esLocale, mePitEs],
 ] as const) {
   Object.assign(locale, deepMerge(locale as Tree, overlay as Tree));
 }

@@ -1463,6 +1463,111 @@ export const AmountSubcategory = (
         <SaveAndOrContinueButton />
       </Screen>
     </SubSubcategory>
+    {/* #93 slice 13: full-year Maine resident, W-2 wages only. No local return. */}
+    <SubSubcategory route='me-1040me'>
+      <Screen route='me-residency' condition='/stateReturnIsMe'>
+        <Heading i18nKey='/heading/your-taxes/amount/me-residency' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/me-residency' />
+        <Enum path='/meResidencyStatus' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='me-part-year-knockout' condition='/flowKnockoutMePartYearOrNonresident' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-part-year' />
+        <DFAlert i18nKey='/info/knockout/me-part-year' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-adjustments' condition='/stateReturnIsMe'>
+        <Heading i18nKey='/heading/your-taxes/amount/me-adjustments' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/me-adjustments' />
+        <Boolean path='/meHasSchedule1AOr1S' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='me-adjustments-knockout' condition='/flowKnockoutMeSchedule1AOr1S' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-adjustments' />
+        <DFAlert i18nKey='/info/knockout/me-adjustments' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-dependents-knockout' condition='/flowKnockoutMeDependents' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-dependents' />
+        <DFAlert i18nKey='/info/knockout/me-dependents' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-itemize' condition='/stateReturnIsMe'>
+        <Heading i18nKey='/heading/your-taxes/amount/me-itemize' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/me-itemize' />
+        <Boolean path='/meItemizes' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='me-itemize-knockout' condition='/flowKnockoutMeItemizedDeductions' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-itemize' />
+        <DFAlert i18nKey='/info/knockout/me-itemize' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-credits' condition='/stateReturnIsMe'>
+        <Heading i18nKey='/heading/your-taxes/amount/me-credits' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/me-credits' />
+        <Boolean path='/meHasCredits' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='me-credits-knockout' condition='/flowKnockoutMeCredits' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-credits' />
+        <DFAlert i18nKey='/info/knockout/me-credits' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-use-tax' condition='/stateReturnIsMe'>
+        <Heading i18nKey='/heading/your-taxes/amount/me-use-tax' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/me-use-tax' />
+        <Boolean path='/meHasUseTax' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='me-use-tax-knockout' condition='/flowKnockoutMeUseTax' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-use-tax' />
+        <DFAlert i18nKey='/info/knockout/me-use-tax' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-payments' condition='/stateReturnIsMe'>
+        <Heading i18nKey='/heading/your-taxes/amount/me-payments' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/me-payments' />
+        <Boolean path='/meHasOtherPayments' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='me-payments-knockout' condition='/flowKnockoutMeOtherPayments' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-payments' />
+        <DFAlert i18nKey='/info/knockout/me-payments' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-w2-knockout' condition='/flowKnockoutMeW2NotMaine' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-w2' />
+        <DFAlert i18nKey='/info/knockout/me-w2' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-other-income-knockout' condition='/flowKnockoutMeOtherFederalIncome' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-other-income' />
+        <DFAlert i18nKey='/info/knockout/me-other-income' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-phaseout-knockout' condition='/flowKnockoutMePhaseout' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-phaseout' />
+        <DFAlert i18nKey='/info/knockout/me-phaseout' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='me-underpayment-knockout' condition='/flowKnockoutMeUnderpayment' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/me-underpayment' />
+        <DFAlert i18nKey='/info/knockout/me-underpayment' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+    </SubSubcategory>
     {/* #77 Form 6251 cases this tool doesn't compute */}
     <Screen route='amt-mfs-add-back-knockout' condition='/flowKnockoutAmtMfsAddBack' isKnockout={true}>
       <IconDisplay name='ErrorOutline' size={9} isCentered />

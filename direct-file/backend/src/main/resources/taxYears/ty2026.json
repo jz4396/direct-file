@@ -381,6 +381,27 @@
       "medium": "pdf",
       "kind": "priorYear",
       "sha256": "47f4092f86b2262dbc967dbf1891bb3e3f4e5603c04bd7ecadedade3f8e853a8"
+    },
+    "me-rates-2026": {
+      "title": "2026 Maine Individual Income Tax Rate Schedules (Rev. May 20, 2026)",
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "medium": "pdf",
+      "kind": "final",
+      "sha256": "64946a135ef18e8a0085fb47b67e99968467fd0b8d8932ea68d9f3c7560d6d80"
+    },
+    "me-1040es-2026": {
+      "title": "2026 Maine Form 1040ES-ME worksheet",
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/26_1040es_fillable.pdf",
+      "medium": "pdf",
+      "kind": "final",
+      "sha256": "2b4a9b22a77d096a47fd4d4cb0b9fd2255d773ea7b9123a8a9b86d519730275c"
+    },
+    "me-1040me-2025": {
+      "title": "2025 Form 1040ME, used as the interim 2026 template until the 2026 form is posted",
+      "url": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040ME_fillable.pdf",
+      "medium": "pdf",
+      "kind": "priorYear",
+      "sha256": "6692450e683dc565a1f6605ce76eebb9244cbee7f02151943f603391593be197"
     }
   },
   "parameters": [
@@ -8348,6 +8369,366 @@
       "repinFrom": "2026 New York Form IT-2105.9 instructions",
       "tracking": "#91"
     }
+  },
+  {
+    "fact": "/meRate580",
+    "file": "mePit.xml",
+    "values": [
+      "Rational:58/1000"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "5.8% of Maine taxable income",
+        "section": "Single and married filing separately"
+      }
+    ]
+  },
+  {
+    "fact": "/meRate675",
+    "file": "mePit.xml",
+    "values": [
+      "Rational:675/10000"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "6.75% of excess over $27,400",
+        "section": "Single and married filing separately"
+      }
+    ]
+  },
+  {
+    "fact": "/meRate715",
+    "file": "mePit.xml",
+    "values": [
+      "Rational:715/10000"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "7.15% of excess over $64,850",
+        "section": "Single and married filing separately"
+      }
+    ]
+  },
+  {
+    "fact": "/meSingleLimit580",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:27400"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "Less than $27,400",
+        "section": "Single and married filing separately"
+      }
+    ]
+  },
+  {
+    "fact": "/meSingleLimit675",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:64850"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$64,850 or more",
+        "section": "Single and married filing separately"
+      }
+    ]
+  },
+  {
+    "fact": "/meSingleBase675",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:1589"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$1,589 plus 6.75% of excess over $27,400",
+        "section": "Single and married filing separately"
+      }
+    ]
+  },
+  {
+    "fact": "/meSingleBase715",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:4117"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$4,117 plus 7.15% of excess over $64,850",
+        "section": "Single and married filing separately"
+      }
+    ]
+  },
+  {
+    "fact": "/meHohLimit580",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:41100"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "Less than $41,100",
+        "section": "Head of household"
+      }
+    ]
+  },
+  {
+    "fact": "/meHohLimit675",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:97300"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$97,300 or more",
+        "section": "Head of household"
+      }
+    ]
+  },
+  {
+    "fact": "/meHohBase675",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:2384"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$2,384 plus 6.75% of excess over $41,100",
+        "section": "Head of household"
+      }
+    ]
+  },
+  {
+    "fact": "/meHohBase715",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:6178"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$6,178 plus 7.15% of excess over $97,300",
+        "section": "Head of household"
+      }
+    ]
+  },
+  {
+    "fact": "/meJointLimit580",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:54850"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "Less than $54,850",
+        "section": "Married filing jointly and surviving spouse"
+      }
+    ]
+  },
+  {
+    "fact": "/meJointLimit675",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:129750"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$129,750 or more",
+        "section": "Married filing jointly and surviving spouse"
+      }
+    ]
+  },
+  {
+    "fact": "/meJointBase675",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:3181"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$3,181 plus 6.75% of excess over $54,850",
+        "section": "Married filing jointly and surviving spouse"
+      }
+    ]
+  },
+  {
+    "fact": "/meJointBase715",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:8237"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$8,237 plus 7.15% of excess over $129,750",
+        "section": "Married filing jointly and surviving spouse"
+      }
+    ]
+  },
+  {
+    "fact": "/meStandardDeductionSingle",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:15700"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "Single - $15,700",
+        "section": "Standard deduction"
+      }
+    ]
+  },
+  {
+    "fact": "/meStandardDeductionJoint",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:31400"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "Married Filing Jointly - $31,400",
+        "section": "Standard deduction"
+      }
+    ]
+  },
+  {
+    "fact": "/meStandardDeductionHoh",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:23550"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "Head of Household - $23,550",
+        "section": "Standard deduction"
+      }
+    ]
+  },
+  {
+    "fact": "/meAdditionalMarried",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:1650"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$1,650 if married",
+        "section": "Additional amount for age or blindness"
+      }
+    ]
+  },
+  {
+    "fact": "/meAdditionalUnmarried",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:2050"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "$2,050 if unmarried",
+        "section": "Additional amount for age or blindness"
+      }
+    ]
+  },
+  {
+    "fact": "/mePersonalExemption",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:5300"
+    ],
+    "cite": [
+      {
+        "source": "me-rates-2026",
+        "page": 1,
+        "quote": "Personal Exemption: $5,300",
+        "section": "Personal exemption"
+      }
+    ]
+  },
+  {
+    "fact": "/mePhaseoutStart",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:102250"
+    ],
+    "cite": [
+      {
+        "source": "me-1040es-2026",
+        "page": 2,
+        "quote": "If your Maine adjusted gross income is over $102,250",
+        "section": "Line 6a"
+      }
+    ]
+  },
+  {
+    "fact": "/meUnderpaymentFloor",
+    "file": "mePit.xml",
+    "values": [
+      "Dollar:1000"
+    ],
+    "cite": [
+      {
+        "source": "me-1040es-2026",
+        "page": 1,
+        "quote": "is $1,000 or more",
+        "section": "Who must make estimated tax payments"
+      }
+    ]
+  },
+  {
+    "fact": "/meUnderpaymentRate",
+    "file": "mePit.xml",
+    "values": [
+      "Rational:90/100"
+    ],
+    "cite": [
+      {
+        "source": "me-1040es-2026",
+        "page": 1,
+        "quote": "90% of the tax liability for the current taxable year.",
+        "section": "How to calculate your estimated tax"
+      }
+    ]
   }
   ],
   "pendingReview": [

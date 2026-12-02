@@ -155,7 +155,9 @@ abstract class PdfTemplate {
             // #93 slice 12: IT-201. No local return. 2025 IT-201 is the interim template.
             // IT-2 repeats: one copy for each pair of W-2s.
             new NyIt201PdfForm("NYIT201"),
-            new NyIt2PdfForm("NYIT2"));
+            new NyIt2PdfForm("NYIT2"),
+            // #93 slice 13: Form 1040ME. No local return. 2025 Form 1040ME is the interim template.
+            new Me1040MePdfForm("ME1040ME"));
 
     protected PdfTemplate(
             final String templateName, final boolean shouldRemoveTinDashes, final boolean shouldRoundCurrency) {
