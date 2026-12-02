@@ -326,11 +326,114 @@ describe(`Form 8962 (2026) monthly and partial-year single policy`, () => {
 });
 
 describe(`Form 8962 (2026) knockouts`, () => {
-  it(`household income under 100% of the poverty line with APTC knocks out`, ({ task }) => {
-    task.meta.testedFactPaths = [`/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`];
-    const g = fg(ptcReturn(15000, 5000, 6000, 4000));
+  /**
+   * Treas. Reg. 1.36B-2(b)(6): household income under 100% of the federal poverty line is still an applicable taxpayer
+   * when advance payments were paid, the Marketplace estimated household income at least 100% but not more than 400%,
+   * and the taxpayer did not give incorrect information with intentional or reckless disregard. Treas. Reg.
+   * 1.36B-2(b)(7) uses the actual household income. Rev. Proc. 2025-25 sec. 3.01: less than 133% is 0.0210. 2026 draft
+   * Instructions for Form 8962, PDF pp. 10-11: check "No" on line 6 and continue to line 7. 26 U.S.C. 36B(c)(1)(B) stays
+   * repealed (Pub. L. 119-21 sec. 71302(a)). The income-based special enrollment period stop (sec. 71304(a)) is unchanged.
+   */
+  const estimate = (yes: boolean) => ({
+    '/writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl': createBooleanWrapper(yes),
+  });
+
+  it(`household income under 100% with a Marketplace estimate of yes computes at applicable figure 0.0210`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`,
+      `/householdIncomeAsPercent`,
+      `/applicableFigure`,
+      `/ptcAnnualContributionAmount`,
+      `/netPtcAmountWhenZeroOrPositive`,
+    ];
+    // $15,000 / $15,650 = 95.846...; line 5 drops the fraction (95). Less than 133% is 0.0210.
+    // Line 8a: round(15,000 x 0.0210) = 315. Line 8b: round(315 / 12) = 26.
+    // Line 11d: 6,000 - 315 = 5,685. Line 11e and line 24: lesser of 5,000 and 5,685 = 5,000.
+    // Line 25: 4,500. Line 26: 500.
+    const g = fg(ptcReturn(15000, 5000, 6000, 4500, estimate(true)));
+    expect(val(g, `/ptcAsksMarketplaceEstimatedIncomeAtLeast100PercentFpl`)).toBe(`true`);
+    expect(val(g, `/householdIncomeAsPercent`)).toBe(`95`);
+    expect(val(g, `/isBelow100PercentFederalPovertyLevel`)).toBe(`true`);
+    expect(val(g, `/formattedApplicableFigure`)).toBe(`0.0210`);
+    expect(val(g, `/form8962Line6No`)).toBe(`true`);
+    expect(val(g, `/isHouseholdIncome401PercentOfPovertyLine`)).toBe(`false`);
+    expect(val(g, `/ptcAnnualContributionAmount`)).toBe(`315.00`);
+    expect(val(g, `/ptcMontlyContributionAmount`)).toBe(`26.00`);
+    expect(val(g, `/annualMaxPremiumAssitance`)).toBe(`5685.00`);
+    expect(val(g, `/annualPtcAllowed`)).toBe(`5000.00`);
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`5000.00`);
+    expect(val(g, `/totalAptcAmountTaken`)).toBe(`4500.00`);
+    expect(val(g, `/netPtcAmountWhenZeroOrPositive`)).toBe(`500.00`);
+    expect(raw(g, `/netPtcAmountWhenNegative`).complete).toBe(false);
+    expect(val(g, `/schedule2Line1z`)).toBe(`0.00`);
+    expectNoPtcKnockout(g);
+    expect(val(g, `/ptcSectionIsComplete`)).toBe(`true`);
+    expect(knockedOut(g)).toBe(false);
+  });
+
+  it(`a no on the Marketplace estimate stops the return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`, `/flowIsKnockedOut`];
+    const g = fg(ptcReturn(15000, 5000, 6000, 4500, estimate(false)));
     expect(val(g, `/householdIncomeAsPercent`)).toBe(`95`);
     expect(val(g, `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`)).toBe(`true`);
+    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+  });
+
+  it(`an unanswered Marketplace estimate fails closed`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`,
+      `/ptcMarketplaceEstimatedIncomeQuestionIsComplete`,
+      `/ptcSectionIsComplete`,
+    ];
+    const g = fg(ptcReturn(15000, 5000, 6000, 4000));
+    expect(val(g, `/householdIncomeAsPercent`)).toBe(`95`);
+    expect(val(g, `/ptcAsksMarketplaceEstimatedIncomeAtLeast100PercentFpl`)).toBe(`true`);
+    expect(val(g, `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`)).toBe(`true`);
+    expect(val(g, `/ptcMarketplaceEstimatedIncomeQuestionIsComplete`)).toBe(`false`);
+    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+    const section = raw(g, `/ptcSectionIsComplete`);
+    expect(section.complete && section.get.toString() === `true`).toBe(false);
+  });
+
+  it(`no advance payments stops, including when the repealed lawfully-present answer is yes`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`,
+      `/ptcAsksMarketplaceEstimatedIncomeAtLeast100PercentFpl`,
+    ];
+    // 26 U.S.C. 36B(c)(1)(B) is repealed for taxable years beginning after 2025 (Pub. L. 119-21 sec. 71302(a)).
+    // The old immigration answer does not open Form 8962, and neither does a yes on the estimate without advance payments.
+    const noAptc = fg(
+      ptcReturn(15000, 5000, 6000, 0, {
+        ...estimate(true),
+        '/writableBelow100ThresholdAndNotEligibleForMedicaidBecauseOfImmigrationStatus': createBooleanWrapper(true),
+      })
+    );
+    expect(val(noAptc, `/hasAdvancedPtc`)).toBe(`false`);
+    expect(val(noAptc, `/ptcAsksMarketplaceEstimatedIncomeAtLeast100PercentFpl`)).toBe(`false`);
+    expect(val(noAptc, `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`)).toBe(`true`);
+    expect(val(noAptc, `/flowIsKnockedOut`)).toBe(`true`);
+    expect(val(noAptc, `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`)).toBe(`false`);
+  });
+
+  it(`an income-based special enrollment period still stops when the estimated-income exception applies`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`,
+      `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`,
+    ];
+    // 26 U.S.C. 36B(c)(3)(A)(iii), Pub. L. 119-21 sec. 71304(a). The below-100 exception does not turn this stop off.
+    const g = fg(
+      ptcReturn(15000, 5000, 6000, 4500, {
+        ...estimate(true),
+        '/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod': createBooleanWrapper(true),
+      })
+    );
+    expect(val(g, `/formattedApplicableFigure`)).toBe(`0.0210`);
+    expect(val(g, `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`)).toBe(`false`);
+    expect(val(g, `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`)).toBe(`true`);
     expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
   });
 

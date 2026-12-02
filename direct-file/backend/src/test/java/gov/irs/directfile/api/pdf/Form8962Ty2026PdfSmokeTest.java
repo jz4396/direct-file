@@ -30,6 +30,7 @@ import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.PTC_SCENARIO
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.SEP_ANSWER;
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.SEP_KNOCKOUT;
 import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.bool;
+import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.dollar;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -43,6 +44,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class Form8962Ty2026PdfSmokeTest {
     private static final String BELOW_100 = "/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl";
+    private static final String ESTIMATE = "/writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl";
+    /** Wages on {@link PrintRefusingKnockoutsTest#PTC_SCENARIO}. Interest on that return is $100. */
+    private static final String WAGES = "/formW2s/#636b63b5-845d-4f2d-98e7-d1f837be85c5/writableWages";
+
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     @Test
@@ -134,6 +139,60 @@ class Form8962Ty2026PdfSmokeTest {
                 SubmissionBlockingFactsResponseStatusException.class,
                 () -> CreditFormsTy2026PdfSmokeTest.pdfService(CreditFormsTy2026PdfSmokeTest.factGraphService())
                         .getTaxReturn("en", taxReturn, false));
+    }
+
+    /**
+     * Treas. Reg. 1.36B-2(b)(6) and (b)(7). Wages $14,000 plus the scenario's $100 of interest are under 100% of the
+     * $15,650 poverty line. Advance payments were paid, and the filer confirms the Marketplace estimate (at least 100%
+     * but not more than 400%, and no intentional or reckless disregard). Rev. Proc. 2025-25: line 7 is 0.0210. Line 6
+     * is No (2026 draft Instructions for Form 8962, PDF p. 11).
+     */
+    @Test
+    void householdIncomeBelow100PercentWithMarketplaceEstimatePrintsApplicableFigure0210() throws Exception {
+        Map<String, FactTypeWithItem> facts = below100WithEstimate(true);
+        FactGraphService fgs = CreditFormsTy2026PdfSmokeTest.factGraphService();
+        Graph graph = fgs.getGraph(facts);
+        assertEquals(Boolean.TRUE, graph.get("/needsToFileForm8962").get());
+        assertEquals(Boolean.TRUE, graph.get("/hasAdvancedPtc").get());
+        assertEquals(Boolean.TRUE, graph.get("/isBelow100PercentFederalPovertyLevel").get());
+        assertEquals("0.0210", graph.get("/formattedApplicableFigure").get().toString());
+        assertTrue(
+                new BigDecimal(graph.get("/householdIncomeAsPercent").get().toString()).compareTo(new BigDecimal("100"))
+                        < 0);
+        assertEquals(Boolean.FALSE, graph.get(BELOW_100).get());
+        assertEquals(Boolean.FALSE, graph.get(SEP_KNOCKOUT).get());
+        assertEquals(List.of(), PrintRefusingKnockouts.refusingPaths(graph));
+
+        byte[] bytes = CreditFormsTy2026PdfSmokeTest.generate(PTC_SCENARIO, facts);
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            List<Integer> pages = form8962Pages(doc);
+            assertEquals(2, pages.size(), "Form 8962 is two pages");
+            Map<String, String> fields = CreditFormsTy2026PdfSmokeTest.fieldsOn(doc, pages);
+            assertAmount(fields, graph, "f1_8[0]", "/householdIncomeAsPercent");
+            assertAmount(fields, graph, "f1_9[0]", "/formattedApplicableFigure");
+            assertEquals("0.0210", field(fields, "f1_9[0]"));
+            assertChecked(fields, graph, "c1_3[0]", "/form8962Line6No");
+            assertFalse(checked(fields, "c1_3[1]"), "line 6 Yes stays blank under 100% when the exception applies");
+        }
+    }
+
+    @Test
+    void householdIncomeBelow100PercentWithoutTheMarketplaceEstimateIsRefused() throws Exception {
+        for (Boolean estimate : new Boolean[] {false, null}) {
+            Map<String, FactTypeWithItem> facts = below100WithEstimate(estimate);
+            Graph graph = CreditFormsTy2026PdfSmokeTest.factGraphService().getGraph(facts);
+            assertEquals(Boolean.TRUE, graph.get("/isBelow100PercentFederalPovertyLevel").get(), String.valueOf(estimate));
+            assertEquals(Boolean.TRUE, graph.get(BELOW_100).get(), String.valueOf(estimate));
+            assertTrue(PrintRefusingKnockouts.refusingPaths(graph).contains(BELOW_100), String.valueOf(estimate));
+            TaxReturn taxReturn = new TaxReturn();
+            taxReturn.setTaxYear(2026);
+            taxReturn.setFactsWithoutDirtyingEntity(facts);
+            assertThrows(
+                    SubmissionBlockingFactsResponseStatusException.class,
+                    () -> CreditFormsTy2026PdfSmokeTest.pdfService(CreditFormsTy2026PdfSmokeTest.factGraphService())
+                            .getTaxReturn("en", taxReturn, false),
+                    String.valueOf(estimate));
+        }
     }
 
     /**
@@ -244,6 +303,19 @@ class Form8962Ty2026PdfSmokeTest {
     private static Map<String, FactTypeWithItem> withSepNo(String scenario) throws Exception {
         Map<String, FactTypeWithItem> facts = CreditFormsTy2026PdfSmokeTest.scenarioFacts(scenario);
         facts.put(SEP_ANSWER, MAPPER.readValue(bool(false), FactTypeWithItem.class));
+        return facts;
+    }
+
+    /**
+     * The annual scenario with wages lowered to $14,000 so line 5 is under 100, advance payments still paid, and the
+     * special enrollment period answered no. {@code estimate} null leaves the Marketplace question unanswered.
+     */
+    private static Map<String, FactTypeWithItem> below100WithEstimate(Boolean estimate) throws Exception {
+        Map<String, FactTypeWithItem> facts = withSepNo(PTC_SCENARIO);
+        facts.put(WAGES, MAPPER.readValue(dollar("14000.00"), FactTypeWithItem.class));
+        if (estimate != null) {
+            facts.put(ESTIMATE, MAPPER.readValue(bool(estimate), FactTypeWithItem.class));
+        }
         return facts;
     }
 

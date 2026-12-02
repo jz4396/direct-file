@@ -13711,11 +13711,23 @@ info:
           Dijiste que te inscribiste en un plan del Mercado durante un período de inscripción especial basado en el
           ingreso familiar que esperabas. El Crédito Tributario de Prima no se permite para ese plan, y Direct File aún
           no acepta esta situación.
+  /info/credits-and-deductions/credits/ptc-estimated-income-at-least-100:
+    body:
+      - p:
+          El ingreso de tu familia es menos del 100% del nivel federal de pobreza. Aún puedes calificar para el Crédito
+          Tributario de Prima si se hicieron pagos adelantados del crédito durante al menos un mes y el Mercado hizo esa
+          estimación cuando te inscribiste. No calificas si le diste al Mercado información incorrecta con indiferencia
+          intencional o temeraria de los hechos. Responde sí solo si ambas cosas son ciertas. Si respondes no, tendrás
+          que encontrar otra forma de presentar tus impuestos.
   /info/credits-and-deductions/credits/ptc-below-100-fpl-ko:
     body:
       - p:
           El ingreso de tu familia es menos del 100% del nivel federal de pobreza para el tamaño de tu familia
-          tributaria. Direct File aún no acepta el cálculo del Crédito Tributario de Prima en esta situación.
+          tributaria, y la excepción del ingreso estimado no aplica. El Crédito Tributario de Prima se permite en ese
+          caso solo cuando se hicieron pagos adelantados y, cuando te inscribiste, el Mercado estimó que el ingreso de
+          tu familia sería al menos el 100% pero no más del 400% del nivel federal de pobreza, y no le diste al Mercado
+          información incorrecta con indiferencia intencional o temeraria de los hechos. Direct File aún no acepta el
+          cálculo del crédito cuando no se cumplen esos requisitos.
   /info/credits-and-deductions/credits/ptc-se-health-insurance:
     body:
       - p:
@@ -18758,6 +18770,10 @@ fields:
     boolean:
       "yes": Sí
       "no": "No"
+  /writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl:
+    boolean:
+      "yes": Sí
+      "no": "No"
   /writablePtcClaimingSelfEmployedHealthInsuranceDeduction:
     boolean:
       "yes": Sí
@@ -22211,6 +22227,10 @@ headings:
   /heading/credits-and-deductions/credits/ptc-income-based-sep: >-
     ¿Te inscribiste en alguno de tus planes del Mercado durante un período de inscripción especial basado en el ingreso
     familiar que esperabas?
+  /heading/credits-and-deductions/credits/ptc-estimated-income-at-least-100: >-
+    Cuando te inscribiste, ¿el Mercado estimó que el ingreso de tu familia sería al menos el 100% pero no más del 400%
+    del nivel federal de pobreza para el tamaño de tu familia, y no le diste al Mercado información incorrecta con
+    indiferencia intencional o temeraria de los hechos?
   /heading/credits-and-deductions/credits/ptc-se-health-insurance: >-
     ¿Estás reclamando la deducción del seguro médico para trabajadores por cuenta propia (Anexo 1 (Formulario 1040),
     línea 17) en esta declaración?
@@ -24022,6 +24042,9 @@ dataviews:
     /writableWantsToUseAltCalculations: ¿Quieres usar el cálculo alternativo?
     /writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod:
       ¿Se inscribió durante un período de inscripción especial basado en el ingreso?
+    /writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl: >-
+      Cuando te inscribiste, ¿el Mercado estimó el ingreso de tu familia entre el 100% y el 400% del nivel federal de
+      pobreza, sin información incorrecta dada con indiferencia intencional o temeraria?
     /writablePtcClaimingSelfEmployedHealthInsuranceDeduction:
       ¿Estás reclamando la deducción del seguro médico para trabajadores por cuenta propia?
     /1095As/*/writableAptcAnnualAmount: Pago anual adelantado del PTC
