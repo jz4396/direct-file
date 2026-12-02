@@ -1989,16 +1989,44 @@
       </Derived>
     </Fact>
 
+    <Fact path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits">
+      <Description>
+        The primary filer's wages, plus that filer's signed Schedule C net, plus combat pay elected for
+        the credit, before the $0 floor. This amount is negative when the Schedule C loss is larger than
+        the wages and elected combat pay. Form 2441 line 4 adds allocated taxable dependent care benefits
+        to this amount and then floors. The MFJ split of those benefits compares this signed amount, not
+        the floored line. 2026 draft Instructions for Form 2441, PDF p. 5, lines 4 and 5.
+      </Description>
+      <Derived>
+        <Add>
+          <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
+          <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+          <Dependency path="/cdccPrimaryFilerCombatPayForCredits" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits">
+      <Description>
+        The spouse's wages, plus that filer's signed Schedule C net, plus combat pay elected for the
+        credit, before the $0 floor. Form 2441 line 5 adds allocated taxable dependent care benefits to
+        this amount and then floors. 2026 draft Instructions for Form 2441, PDF p. 5, lines 4 and 5.
+      </Description>
+      <Derived>
+        <Add>
+          <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+          <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
+          <Dependency path="/cdccSecondaryFilerCombatPayForCredits" />
+        </Add>
+      </Derived>
+    </Fact>
+
     <Fact path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits">
       <Export downstreamFacts="true" />
 
       <Derived>
         <GreaterOf>
-          <Add>
-            <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
-            <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
-            <Dependency path="/cdccPrimaryFilerCombatPayForCredits" />
-          </Add>
+          <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
           <Dollar>0</Dollar>
         </GreaterOf>
       </Derived>
@@ -2009,11 +2037,7 @@
 
       <Derived>
         <GreaterOf>
-          <Add>
-            <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
-            <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
-            <Dependency path="/cdccSecondaryFilerCombatPayForCredits" />
-          </Add>
+          <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
           <Dollar>0</Dollar>
         </GreaterOf>
       </Derived>
@@ -2024,10 +2048,10 @@
         <LesserOf>
           <Subtract>
             <Minuend>
-              <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+              <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
             </Minuend>
             <Subtrahends>
-              <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+              <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
             </Subtrahends>
           </Subtract>
         </LesserOf>
@@ -2038,10 +2062,10 @@
       <Derived>
         <Subtract>
           <Minuend>
-            <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+            <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
           </Minuend>
           <Subtrahends>
-            <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+            <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
           </Subtrahends>
         </Subtract>
       </Derived>
@@ -2090,7 +2114,7 @@
               </Left>
               <Right>
                 <Add>
-                  <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+                  <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                   <Dependency path="/cdccPrimaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                 </Add>
               </Right>
@@ -2099,19 +2123,19 @@
               <!-- Primary earned income is less than or equal to secondary earned income-->
               <LessThanOrEqual>
                 <Left>
-                  <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+                  <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                 </Left>
                 <Right>
-                  <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+                  <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
                 </Right>
               </LessThanOrEqual>
               <!-- Fully allocating the taxable dependent care benefits to the primary filer would ensure the maximim credit  -->
               <GreaterThanOrEqual>
                 <Left>
                   <LesserOf>
-                    <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+                    <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
                     <Add>
-                      <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+                      <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                       <Dependency path="/cdccPrimaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                     </Add>
                   </LesserOf>
@@ -2125,11 +2149,11 @@
               <Not>
                 <LessThan>
                   <Left>
-                    <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+                    <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
                   </Left>
                   <Right>
                     <Add>
-                      <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+                      <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                       <Dependency path="/cdccPrimaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                     </Add>
                   </Right>
@@ -2158,7 +2182,7 @@
               </Left>
               <Right>
                 <Add>
-                  <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+                  <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
                   <Dependency path="/cdccSecondaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                 </Add>
               </Right>
@@ -2167,19 +2191,19 @@
               <!-- Secondary earned income is less than primary earned income-->
               <LessThan>
                 <Left>
-                  <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+                  <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
                 </Left>
                 <Right>
-                  <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+                  <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                 </Right>
               </LessThan>
               <!-- Fully allocating the taxable dependent care benefits to the secondary filer would ensure the maximim credit  -->
               <GreaterThanOrEqual>
                 <Left>
                   <LesserOf>
-                    <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+                    <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                     <Add>
-                      <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+                      <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
                       <Dependency path="/cdccSecondaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                     </Add>
                   </LesserOf>
@@ -2192,11 +2216,11 @@
               <Not>
                 <LessThan>
                   <Left>
-                    <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+                    <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                   </Left>
                   <Right>
                     <Add>
-                      <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+                      <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
                       <Dependency path="/cdccSecondaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                     </Add>
                   </Right>
@@ -2329,9 +2353,7 @@
         <Round>
           <GreaterOf>
             <Add>
-              <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
-              <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
-              <Dependency path="/cdccPrimaryFilerCombatPayForCredits" />
+              <Dependency path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
               <Dependency path="/cdccPrimaryFilerTaxableBenefits" />
             </Add>
             <Dollar>0</Dollar>
@@ -2350,9 +2372,7 @@
         <Round>
           <GreaterOf>
             <Add>
-              <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
-              <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
-              <Dependency path="/cdccSecondaryFilerCombatPayForCredits" />
+              <Dependency path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
               <Dependency path="/cdccSecondaryFilerTaxableBenefits" />
             </Add>
             <Dollar>0</Dollar>

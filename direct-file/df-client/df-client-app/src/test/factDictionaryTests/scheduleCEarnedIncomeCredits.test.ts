@@ -1064,8 +1064,101 @@ describe(`Schedule C earned income for the EITC and CDCC (#117)`, () => {
     expect(wiped.str(`/cdccTaxableBenefits`)).toBe(`2000.00`);
     expect(wiped.str(`/cdccPrimaryFilerTaxableBenefits`)).toBe(`2000.00`);
     expect(wiped.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`0.00`);
+    expect(wiped.get(`/maybeEligibleForCdccBase`).get).toBe(false);
     expect(wiped.get(KO).complete).toBe(true);
     expect(wiped.get(KO).get).toBe(false);
+  });
+
+  it(`taxable benefits that exceed a Schedule C loss qualify the filer and count before the line 4 floor`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      `/maybeEligibleForCdccBase`,
+      `/cdccQualified`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccTaxableBenefits`,
+      `/cdccTotalCredit`,
+      `/flowShowCdccQualifyingPersonsLoop`,
+    ];
+    // W-2 $1,000, Schedule C −$2,000, box 10 $5,000. The floored base is $0, but line 18 is $0 so the
+    // $5,000 is taxable. Line 4 is max(0, 1,000 − 2,000 + 5,000) = $4,000, so the credit is allowed.
+    const qualified = graph({
+      ...single,
+      ...interest40k,
+      ...makeW2Data(1000, w2Id),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`5000.00`),
+      ...careFor(3000),
+      ...partIII,
+      ...scheduleC(0, 2000),
+    });
+    expect(qualified.str(`/primaryFilerEarnedIncomeForCdccBase`)).toBe(`0.00`);
+    expect(qualified.str(`/cdccEarnedIncomePrimaryFilerLine18`)).toBe(`0.00`);
+    expect(qualified.str(`/cdccTaxableBenefits`)).toBe(`5000.00`);
+    expect(qualified.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`4000.00`);
+    expect(qualified.get(`/maybeEligibleForCdccBase`).get).toBe(true);
+    expect(qualified.get(`/flowShowCdccQualifyingPersonsLoop`).get).toBe(true);
+    expect(qualified.get(`/cdccQualified`).get).toBe(true);
+    expect(qualified.str(`/cdccTotalCredit`)).not.toBe(`0.00`);
+    expect(qualified.get(KO).get).toBe(false);
+
+    // The same loss with only $500 of taxable benefits is still below $0 before the floor
+    // (1,000 − 2,000 + 500). Adding the $500 after the floor would show the persons loop.
+    const stillShort = graph({
+      ...single,
+      ...interest40k,
+      ...makeW2Data(1000, w2Id),
+      [`/formW2s/#${w2Id}/writableCombatPay`]: createDollarWrapper(`3000.00`),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`500.00`),
+      ...elect(`noCombatPay`),
+      ...careFor(3000),
+      ...partIII,
+      ...scheduleC(0, 2000),
+    });
+    expect(stillShort.get(`/maybeEligibleForCdccBase`).get).toBe(true);
+    expect(stillShort.get(`/flowShowCdccQualifyingPersonsLoop`).get).toBe(false);
+    expect(stillShort.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`0.00`);
+    expect(stillShort.get(`/cdccQualified`).get).toBe(false);
+  });
+
+  it(`an MFJ split of taxable benefits uses the signed pre-floor earned income`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/cdccPrimaryEarnedIncomeBeforeFloorForCredits`,
+      `/cdccAllTaxableDependentCareBenefitsShouldBeAddedtoPrimaryEarnedIncome`,
+      `/cdccPrimaryFilerTaxableBenefits`,
+      `/cdccSecondaryFilerTaxableBenefits`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/flowKnockoutBenefitsDistribution`,
+    ];
+    // Primary signed income is 2,000 − 5,000 = −3,000, with $8,000 in box 10.
+    // Spouse wages are $6,000 with $2,000 in box 10. Line 18 is $0, so none of the $10,000 is excluded.
+    // Comparing the floored $0 would not give the primary the full $8,000 and would stop the split.
+    // The signed gap does: line 4 is max(0, −3,000 + 8,000) = $5,000 and line 5 is $8,000.
+    const { get, str } = graph({
+      ...jointReturn,
+      ...interest40k,
+      ...makeMultipleW2s([
+        { income: 2000, w2Id, filerId: primaryFilerId },
+        { income: 6000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`8000.00`),
+      [`/formW2s/#${spouseW2Id}/writableDependentCareBenefits`]: createDollarWrapper(`2000.00`),
+      ...careFor(3000),
+      ...partIII,
+      '/writableSecondaryFilerDependentCarePlanMaximum': createDollarWrapper(`7500`),
+      ...scheduleC(0, 5000),
+    });
+    expect(str(`/cdccPrimaryEarnedIncomeBeforeFloorForCredits`)).toBe(`-3000.00`);
+    expect(str(`/cdccTaxableBenefits`)).toBe(`10000.00`);
+    expect(get(`/cdccAllTaxableDependentCareBenefitsShouldBeAddedtoPrimaryEarnedIncome`).get).toBe(true);
+    expect(get(`/cdccAllTaxableDependentCareBenefitsShouldBeAddedtoSecondaryEarnedIncome`).get).toBe(false);
+    expect(str(`/cdccPrimaryFilerTaxableBenefits`)).toBe(`8000.00`);
+    expect(str(`/cdccSecondaryFilerTaxableBenefits`)).toBe(`2000.00`);
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`5000.00`);
+    expect(str(`/cdccEarnedIncomeLine5`)).toBe(`8000.00`);
+    expect(get(`/flowKnockoutBenefitsDistribution`).get).toBe(false);
+    expect(get(`/cdccQualified`).get).toBe(true);
+    expect(get(KO).get).toBe(false);
   });
 
   it(`a spouse Schedule C loss with box 10 benefits on the other filer does not stop`, ({ task }) => {
