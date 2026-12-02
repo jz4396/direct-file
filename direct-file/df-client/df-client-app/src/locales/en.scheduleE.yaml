@@ -226,11 +226,12 @@ info:
     body: >-
       Answer yes to the first question if the K-1 includes a statement for box 20, code Z (Form 1065) or box 17, code V
       (Form 1120-S). Box 17 code V and box 20 code Z continue on the next screen. Answer yes to the
-      second question if any box other than box 1, box 4a, box 14 code A, the interest
-      and dividend boxes, and the net capital gain boxes has an amount. Those boxes are Form 1065 boxes 4a, 5, 6a, 6b,
-      8, and 9a, or Form 1120-S boxes 4, 5a, 5b, 7, and 8a. Box 4a guaranteed payments for services are the earlier
-      partnership question, not this one. Box 4b guaranteed payments for capital are a yes even when that amount is also
-      included in box 14 code A. Box 4c is the total and is not a separate yes when it equals box 4a plus box 4b. Box 6c
+      second question if any box other than box 1, box 4a, box 4b, box 14 code A, the interest
+      and dividend boxes, and the net capital gain boxes has an amount. Those boxes are Form 1065 boxes 4a, 4b, 5, 6a, 6b,
+      8, and 9a, or Form 1120-S boxes 4, 5a, 5b, 7, and 8a. Box 4a guaranteed payments for services and box 4b
+      guaranteed payments for capital are the earlier partnership question, not this one. Answer no for box 4b even
+      when that amount is also included in box 14 code A. Box 4c is the total and is not a separate yes when it equals
+      box 4a plus box 4b. Box 6c
       dividend equivalents are a yes. They are not reported on Form 1040. Form 1065 boxes 9b and 9c, and Form 1120-S
       boxes 8b and 8c, are a yes. The statement for clean renewable energy bond interest in box 5 is the earlier
       partnership question, not this one.
@@ -259,8 +260,10 @@ info:
   /info/income/schedule-e/k1-guaranteed-payments:
     body: >-
       Enter box 4a (guaranteed payments for services), box 4b (guaranteed payments for capital), and box 4c (total
-      guaranteed payments). Enter 0 if a box is blank. Box 4c must equal box 4a plus box 4b. Box 4a goes in column (k)
-      of Schedule E line 28. It is not qualified business income. Box 4b stops this return.
+      guaranteed payments). Enter 0 if a box is blank. Box 4c must equal box 4a plus box 4b. Box 4a and box 4b go in
+      column (k) of Schedule E line 28. Box 4a is not qualified business income. Box 4b is not self-employment income.
+      A negative box 4b stops this return. Box 4b also stops this return when your modified adjusted gross income is
+      over the net investment income tax threshold.
   /info/income/schedule-e/k1-box4-total:
     alertText:
       body: Box 4c must equal box 4a plus box 4b. Check the Schedule K-1 and update these amounts.
@@ -304,8 +307,9 @@ info:
             foreign-source long-term capital gain, farming, a reduction of that self-employment amount, a limited
             partner amount that is not only guaranteed payments for services,
             previously taxed earnings and profits, interest from the credit for holders of clean renewable energy bonds,
-            or any other K-1 amount needs forms this tool doesn’t support yet. You’ll need another way to file this
-            return.
+            a negative guaranteed payment for capital, a guaranteed payment for capital when your modified adjusted
+            gross income is over the net investment income tax threshold, or any other K-1 amount needs forms this tool
+            doesn’t support yet. You’ll need another way to file this return.
   /info/knockout/schedule-c-k1-box14:
     alertText:
       body:

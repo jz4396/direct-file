@@ -26,8 +26,11 @@
   box 14 code A as zero. Nonnegative Form 1065 box 4a (guaranteed payments for services) is added to that
   partnership's line 28 column (k) with nonnegative box 1. It is not Form 8995 line 1 (26 U.S.C.
   199A(c)(4)(B)) and not Form 8960 line 4a (26 U.S.C. 1411(c)(6)). Schedule SE is unchanged: box 14 code A
-  already includes it. Box 4b (guaranteed payments for capital) stays a stop. Box 4c must equal 4a plus 4b;
-  a mismatch is a validation, not a stop. Form 1065 box 20 code Z is Form 8995 line 1 when the
+  already includes it. Nonnegative box 4b (guaranteed payments for capital) is the same column (k) when
+  modified adjusted gross income is at or under the net investment income tax threshold. 26 U.S.C. 707(c).
+  26 U.S.C. 1402(a)(13): it is not Schedule SE. Treas. Reg. 1.1411-4(g)(10) reserves the net investment
+  income treatment, so a negative box 4b, or a positive box 4b over that threshold, stays a stop. Box 4c
+  must equal 4a plus 4b; a mismatch is a validation, not a stop. Form 1065 box 20 code Z is Form 8995 line 1 when the
   statement is one domestic trade, box 4a is zero, the QBI equals nonnegative box 1, qualified PTP
   income is zero, and box 14 code A is either zero or the owner's whole
   Schedule SE line 2. Qualified REIT dividends on that statement may be greater than zero and are
@@ -1632,12 +1635,19 @@
       <Name>Schedule K-1 (Form 1065) box 4b guaranteed payments for capital</Name>
       <Description>
         Partner's Instructions for Schedule K-1 (Form 1065) (2025), PDF p. 15, Box 4b: guaranteed payments
-        for capital also go in column (k) of Schedule E line 28. Treas. Reg. 1.1411-4(g)(10)
-        (https://www.law.cornell.edu/cfr/text/26/1.1411-4) reserves the net investment income treatment of
-        guaranteed payments for the use of capital. That treatment is not computed, so a nonzero amount
-        stops the return (/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital). It stays inside
-        /scheduleEK1s/*/hasOtherK1Amount as well. Enter zero when box 4b is blank. Asked only for a
-        partnership. No minimum: a negative amount is nonzero and stops.
+        for capital also go in column (k) of Schedule E line 28. 26 U.S.C. 707(c)
+        (https://www.law.cornell.edu/uscode/text/26/707): a payment for the use of capital, determined
+        without regard to partnership income, is gross income under 26 U.S.C. 61(a). 26 U.S.C. 1402(a)(13)
+        (https://www.law.cornell.edu/uscode/text/26/1402#a_13) excludes a limited partner's distributive
+        share from net earnings from self-employment except guaranteed payments for services actually
+        rendered. Box 4b is not that services amount, so it is not added to Schedule SE. Treas. Reg.
+        1.1411-4(g)(10) (https://www.law.cornell.edu/cfr/text/26/1.1411-4) reserves the net investment
+        income treatment of guaranteed payments for the use of capital. A nonnegative amount is column (k)
+        when modified adjusted gross income (form8960 /form8960Line13) is less than or equal to
+        /netInvestmentIncomeTaxThreshold. Above that threshold the reserved treatment could change Form
+        8960, so the return stops (/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital). A negative
+        amount stops on the same path. It is not /scheduleEK1s/*/hasOtherK1Amount. Enter zero when box 4b
+        is blank. Asked only for a partnership. No minimum, so a negative amount can be entered.
       </Description>
       <Writable>
         <Dollar />
@@ -3199,31 +3209,31 @@
     </Fact>
 
     <Fact path="/scheduleEK1s/*/hasOtherK1Amount">
-      <Name>Any Schedule K-1 amount other than box 1, box 4a, box 14 code A, interest, dividends, and net capital gain</Name>
+      <Name>Any Schedule K-1 amount other than box 1, boxes 4a and 4b, box 14 code A, interest, dividends, and net capital gain</Name>
       <Description>
-        Any box other than box 1, Form 1065 box 4a, box 14 code A, the interest and dividend boxes, and the
-        net capital gain boxes. The interest and dividend boxes are Form 1065 boxes 5, 6a, and 6b, or Form
-        1120-S boxes 4, 5a, and 5b, and they are reported on Form 1040 lines 2b, 3b, and 3a. The net capital
-        gain boxes are Form 1065 box 8 and box 9a, or Form 1120-S box 7 and box 8a, and they are Schedule D
-        lines 5 and 12. Previously taxed earnings and profits are a separate question
-        (/scheduleEK1s/*/dividendIncludesPtep), not this one. Interest from the credit for holders of clean
-        renewable energy bonds is /scheduleEK1s/*/box5IncludesCleanRenewableEnergyBondInterest, not this
-        one. A foreign-source long-term capital gain is
+        Any box other than box 1, Form 1065 box 4a, Form 1065 box 4b, box 14 code A, the interest and
+        dividend boxes, and the net capital gain boxes. The interest and dividend boxes are Form 1065
+        boxes 5, 6a, and 6b, or Form 1120-S boxes 4, 5a, and 5b, and they are reported on Form 1040 lines
+        2b, 3b, and 3a. The net capital gain boxes are Form 1065 box 8 and box 9a, or Form 1120-S box 7 and
+        box 8a, and they are Schedule D lines 5 and 12. Previously taxed earnings and profits are a separate
+        question (/scheduleEK1s/*/dividendIncludesPtep), not this one. Interest from the credit for holders
+        of clean renewable energy bonds is /scheduleEK1s/*/box5IncludesCleanRenewableEnergyBondInterest, not
+        this one. A foreign-source long-term capital gain is
         /scheduleEK1s/*/longTermCapitalGainIsForeignSource, not this one. Form 1065 box 4a guaranteed
         payments for services are /scheduleEK1s/*/form1065Box4a, not this question. Box 4b guaranteed
-        payments for capital are still included. Answer yes when box 4b has an amount, including when those
-        payments are also in box 14 code A. 26 U.S.C. 707(c) guaranteed payments are separately stated under
-        702(a). Box 14 code A is the self-employment amount under 26 U.S.C. 1402(a) and does not take the
-        place of box 4b. Box 4c is the total of box 4a and box 4b
+        payments for capital are /scheduleEK1s/*/form1065Box4b, not this question. Answer no when box 4b
+        has an amount, including when those payments are also in box 14 code A. 26 U.S.C. 707(c) guaranteed
+        payments are separately stated under 702(a). Box 14 code A is the self-employment amount under
+        26 U.S.C. 1402(a) and does not take the place of box 4b. Box 4c is the total of box 4a and box 4b
         (/scheduleEK1s/*/form1065Box4c) and is not a separate yes when it equals that sum. The same yes
         covers royalties, section 179, credits, and other separately stated items. Form 1065 boxes 9b
         and 9c, and Form 1120-S boxes 8b and 8c, are still a yes. Partner's Instructions (2025), PDF p. 16,
         Box 9b: collectibles (28%) gain goes on the 28% Rate Gain Worksheet line 4. Box 9c is unrecaptured
         section 1250 gain. Shareholder's Instructions (2025), PDF p. 7, Box 8b and Box 8c, are the same
-        worksheets. Those K-1 lines are not computed. Form 1099-DIV box 2d is not this question. Partner's Instructions (2025), PDF p. 15, Box 6c:
-        "Dividend equivalents aren't reported on Form 1040 or 1040-SR." Box 6c is a yes. 26 U.S.C. 702(a)
-        and 1366(a)(1)(A). Answer no only when every such box is blank or zero, even if box 4a, box 8, box
-        9a, box 7, or box 8a has an amount.
+        worksheets. Those K-1 lines are not computed. Form 1099-DIV box 2d is not this question. Partner's
+        Instructions (2025), PDF p. 15, Box 6c: "Dividend equivalents aren't reported on Form 1040 or
+        1040-SR." Box 6c is a yes. 26 U.S.C. 702(a) and 1366(a)(1)(A). Answer no only when every such box
+        is blank or zero, even if box 4a, box 4b, box 8, box 9a, box 7, or box 8a has an amount.
       </Description>
       <Writable>
         <Boolean />
@@ -3386,6 +3396,78 @@
             </Equal>
           </Not>
         </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/form1065Box4bIsNegative">
+      <Name>Box 4b guaranteed payments for capital are negative</Name>
+      <Description>
+        True when a partnership's box 4b is less than zero. An S corporation is false. A negative
+        guaranteed payment for capital stops the return. Partner's Instructions (2025), PDF p. 15, Box 4b.
+      </Description>
+      <Derived>
+        <All>
+          <Dependency path="../isPartnership" />
+          <LessThan>
+            <Left>
+              <Dependency path="../form1065Box4b" />
+            </Left>
+            <Right>
+              <Dollar>0</Dollar>
+            </Right>
+          </LessThan>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/form1065Box4bIsPositive">
+      <Name>Box 4b guaranteed payments for capital are greater than zero</Name>
+      <Description>
+        True when a partnership's box 4b is greater than zero. Zero and a negative amount are false. An
+        S corporation is false. Partner's Instructions (2025), PDF p. 15, Box 4b. A positive amount is
+        Schedule E line 28 column (k) when modified adjusted gross income is at or under
+        /netInvestmentIncomeTaxThreshold.
+      </Description>
+      <Derived>
+        <All>
+          <Dependency path="../isPartnership" />
+          <GreaterThan>
+            <Left>
+              <Dependency path="../form1065Box4b" />
+            </Left>
+            <Right>
+              <Dollar>0</Dollar>
+            </Right>
+          </GreaterThan>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1s/*/form1065Box4bAmount">
+      <Name>Guaranteed payments for capital from this K-1</Name>
+      <Description>
+        Form 1065 box 4b before rounding, including a negative amount, or $0 for an S corporation. Cites
+        on /scheduleEK1s/*/form1065Box4b. An unanswered partnership box leaves this incomplete.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="../isPartnership" />
+            </When>
+            <Then>
+              <Dependency path="../form1065Box4b" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
       </Derived>
     </Fact>
 
@@ -4393,17 +4475,19 @@
       <Description>
         Schedule E (2026) draft, PDF p. 3, column (k): "Nonpassive income from Schedule K-1". 2026 draft
         Instructions for Schedule E, PDF pp. 11-12: nonpassive income goes in columns (i) through (k). Column
-        (k) is box 1, plus Form 1065 box 4a for a partnership, rounded to whole dollars once, when the filer
-        materially participates and box 1 is zero or positive. Partner's Instructions for Schedule K-1
-        (Form 1065) (2025), PDF p. 15, Box 4a: guaranteed payments for services "aren't passive income, and
-        you should report them in column (k) of Schedule E (Form 1040), line 28." An S corporation has no
+        (k) is box 1, plus Form 1065 box 4a and box 4b for a partnership, rounded to whole dollars once, when
+        the filer materially participates and box 1 is zero or positive. Partner's Instructions for Schedule
+        K-1 (Form 1065) (2025), PDF p. 15, Box 4a: guaranteed payments for services "aren't passive income,
+        and you should report them in column (k) of Schedule E (Form 1040), line 28." The same page, Box 4b,
+        reports guaranteed payments for capital in that column. 26 U.S.C. 707(c). 26 U.S.C. 1402(a)(13): box
+        4b is not self-employment income and is not added again on Schedule SE. An S corporation has no
         box 4, so column (k) is box 1 only. Interest and dividends are not column (k). Partner's Instructions
         (2025), PDF p. 15, Box 5 and Boxes 6a and 6b, report them on Form 1040 lines 2b, 3b, and 3a.
         Shareholder's Instructions for Schedule K-1 (Form 1120-S) (2025), PDF p. 7, Boxes 4, 5a, and 5b, do
         the same. 26 U.S.C. 6102(a) (https://www.law.cornell.edu/uscode/text/26/6102): "the fractional part of
         a dollar shall be disregarded unless it amounts to one-half dollar or more, in which case it shall be
         increased to one dollar." Passive income and losses are not entered here; those returns stop. Box 4a
-        on a passive K-1 is not column (h).
+        and box 4b on a passive K-1 are not column (h).
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
@@ -4428,6 +4512,7 @@
                 <Add>
                   <Dependency path="../box1" />
                   <Dependency path="../form1065Box4a" />
+                  <Dependency path="../form1065Box4b" />
                 </Add>
               </Round>
             </Then>
@@ -4539,13 +4624,14 @@
       <Description>
         Domestic partnership or S corporation, column (c) unchecked, not a PTP, not a trading business, box 1
         at least zero, box 14 code A on the supported Schedule SE path, no section 199A statement unless Form 1120-S box 17 code V or Form 1065 box 20 code Z is supported, no K-1
-        amount other than box 1, Form 1065 box 4a, box 14 code A, the interest and dividend boxes, and the
-        net capital gain boxes, net capital gain at least zero, no foreign-source long-term capital gain, no
-        previously taxed earnings and profits, no clean renewable energy bond interest in Form 1065 box 5,
-        qualified dividends not larger than ordinary dividends, column (e) and column (f) unchecked, and
-        material participation yes. A partnership also needs box 4b at zero, box 4c equal to box 4a plus box
-        4b, and box 14 code A at least box 4a when box 4a is greater than zero. An S corporation is not asked
-        those questions.
+        amount other than box 1, Form 1065 box 4a, Form 1065 box 4b, box 14 code A, the interest and dividend
+        boxes, and the net capital gain boxes, net capital gain at least zero, no foreign-source long-term
+        capital gain, no previously taxed earnings and profits, no clean renewable energy bond interest in
+        Form 1065 box 5, qualified dividends not larger than ordinary dividends, column (e) and column (f)
+        unchecked, and material participation yes. A partnership also needs box 4b at least zero, and when
+        box 4b is greater than zero, modified adjusted gross income at or under
+        /netInvestmentIncomeTaxThreshold. Box 4c must equal box 4a plus box 4b, and box 14 code A must be at
+        least box 4a when box 4a is greater than zero. An S corporation is not asked those questions.
       </Description>
       <Derived>
         <All>
@@ -4614,8 +4700,23 @@
                 <Dependency path="../form1065Box4c" />
               </IsComplete>
               <Not>
-                <Dependency path="../form1065Box4bIsNonzero" />
+                <Dependency path="../form1065Box4bIsNegative" />
               </Not>
+              <Any>
+                <Not>
+                  <Dependency path="../form1065Box4bIsPositive" />
+                </Not>
+                <Not>
+                  <GreaterThan>
+                    <Left>
+                      <Dependency module="form8960" path="/form8960Line13" />
+                    </Left>
+                    <Right>
+                      <Dependency module="form8960" path="/netInvestmentIncomeTaxThreshold" />
+                    </Right>
+                  </GreaterThan>
+                </Not>
+              </Any>
               <Not>
                 <Dependency path="../form1065Box4cDoesNotMatch" />
               </Not>
@@ -4820,7 +4921,7 @@
       <Name>Schedule E line 28A column (k)</Name>
       <Description>
         Nonpassive income on line 28, row A. Same amount as that entity's column (k): box 1, plus Form 1065
-        box 4a for a partnership, when the supported path applies. Cite on /scheduleEK1s/*/columnK.
+        box 4a and box 4b for a partnership, when the supported path applies. Cite on /scheduleEK1s/*/columnK.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
@@ -6018,27 +6119,56 @@
     <Fact path="/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital">
       <Name>Knockout: Form 1065 box 4b guaranteed payments for capital</Name>
       <Description>
-        Any nonzero Form 1065 box 4b. Partner's Instructions for Schedule K-1 (Form 1065) (2025), PDF p. 15,
-        Box 4b: guaranteed payments for capital also go in column (k). Treas. Reg. 1.1411-4(g)(10)
-        (https://www.law.cornell.edu/cfr/text/26/1.1411-4) reserves the net investment income treatment of
-        guaranteed payments for the use of capital. That treatment is not computed. Complete false when
-        /scheduleEHasPartIIIncome is false. An S corporation is not asked.
+        A negative Form 1065 box 4b, or a box 4b greater than zero when modified adjusted gross income
+        (form8960 /form8960Line13) is greater than /netInvestmentIncomeTaxThreshold. Partner's Instructions
+        for Schedule K-1 (Form 1065) (2025), PDF p. 15, Box 4b: guaranteed payments for capital go in
+        column (k) of Schedule E line 28. 26 U.S.C. 707(c). 26 U.S.C. 1402(a)(13): not self-employment
+        income. Treas. Reg. 1.1411-4(g)(10) (https://www.law.cornell.edu/cfr/text/26/1.1411-4) reserves the
+        net investment income treatment. 26 U.S.C. 1411(a)(1) and 1411(b): the 3.8 percent tax applies only
+        to the excess of modified adjusted gross income over the threshold, so a nonnegative box 4b at or
+        under that threshold does not need the reserved treatment. Above the threshold that treatment is
+        not computed, and the return stops. A negative amount stops whether or not modified adjusted gross
+        income is over the threshold. Complete false when /scheduleEHasPartIIIncome is false, and when every
+        partnership box 4b is zero. An S corporation is not asked. Zero does not read modified adjusted
+        gross income.
       </Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
       <Derived>
         <All>
           <Dependency path="/scheduleEHasPartIIIncome" />
-          <GreaterThan>
-            <Left>
-              <Count>
-                <Dependency path="/scheduleEK1s/*/form1065Box4bIsNonzero" />
-              </Count>
-            </Left>
-            <Right>
-              <Int>0</Int>
-            </Right>
-          </GreaterThan>
+          <Any>
+            <GreaterThan>
+              <Left>
+                <Count>
+                  <Dependency path="/scheduleEK1s/*/form1065Box4bIsNegative" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>0</Int>
+              </Right>
+            </GreaterThan>
+            <All>
+              <GreaterThan>
+                <Left>
+                  <Count>
+                    <Dependency path="/scheduleEK1s/*/form1065Box4bIsPositive" />
+                  </Count>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+              <GreaterThan>
+                <Left>
+                  <Dependency module="form8960" path="/form8960Line13" />
+                </Left>
+                <Right>
+                  <Dependency module="form8960" path="/netInvestmentIncomeTaxThreshold" />
+                </Right>
+              </GreaterThan>
+            </All>
+          </Any>
         </All>
       </Derived>
     </Fact>
@@ -6073,7 +6203,7 @@
     <Fact path="/flowKnockoutScheduleEPartIIOtherK1Amount">
       <Name>Knockout: Schedule K-1 amount other than box 1</Name>
       <Description>
-        Any separately stated K-1 amount, including Form 1065 box 4b. Box 4a is not this stop. Cites on
+        Any separately stated K-1 amount. Form 1065 box 4a and box 4b are not this stop. Cites on
         /scheduleEK1s/*/hasOtherK1Amount. Complete false when /scheduleEHasPartIIIncome is false.
       </Description>
       <BlockSubmissionOnTrue />
@@ -10105,8 +10235,11 @@
         is Form 8995 line 1 column (c) when /form1120SBox17VSupported is true, and Schedule E line 28 column
         (k) stays box 1. Any other code V statement stops the return. Form 1065 box 4a is column (k) and is
         not Form 8995 line 1. 26 U.S.C. 199A(c)(4)(B). A code Z statement with box 4a greater than zero stops
-        the return. Box 4b stops the return. Box 4c must equal box 4a plus box 4b; a mismatch is not a
-        stop. Box 4a greater than box 14 code A stops the return.
+        the return. Nonnegative box 4b is column (k) when modified adjusted gross income is at or under
+        /netInvestmentIncomeTaxThreshold. 26 U.S.C. 707(c). 26 U.S.C. 1402(a)(13): box 4b is not Schedule SE.
+        Treas. Reg. 1.1411-4(g)(10) reserves the net investment income treatment, so box 4b stops the return
+        when modified adjusted gross income is over that threshold or box 4b is negative. Box 4c must equal
+        box 4a plus box 4b; a mismatch is not a stop. Box 4a greater than box 14 code A stops the return.
       </Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
@@ -11094,7 +11227,7 @@
         Sum of Form 1065 box 4a before rounding. Partner's Instructions (2025), PDF p. 15, Box 4a. $0 when
         Part II is unanswered or no, or the partnership list is not complete. An unanswered box 4a on a
         listed partnership leaves the sum incomplete. An S corporation contributes $0. Cents stay in the
-        sum. The printed line 28 column (k) rounds box 1 plus box 4a once. 26 U.S.C. 6102(a).
+        sum. The printed line 28 column (k) rounds box 1 plus box 4a plus box 4b once. 26 U.S.C. 6102(a).
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
@@ -11140,6 +11273,80 @@
             </Right>
           </Equal>
         </Not>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1GuaranteedPaymentsForCapital">
+      <Name>Partnership K-1 guaranteed payments for capital, unrounded</Name>
+      <Description>
+        Sum of Form 1065 box 4b before rounding, including a negative amount. Partner's Instructions
+        (2025), PDF p. 15, Box 4b. 26 U.S.C. 707(c). $0 when Part II is unanswered or no, or the
+        partnership list is not complete. An unanswered box 4b on a listed partnership leaves the sum
+        incomplete. An S corporation contributes $0. Cents stay in the sum. The printed line 28 column (k)
+        rounds box 1 plus box 4a plus box 4b once. 26 U.S.C. 6102(a).
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Dependency path="/scheduleEK1PortfolioReady" />
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/scheduleEK1s/*/form1065Box4bAmount" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1GuaranteedPaymentsForCapitalNonzero">
+      <Name>Partnership K-1 guaranteed payments for capital total is not zero</Name>
+      <Description>
+        True when the unrounded Form 1065 box 4b total is not zero, including a negative amount and
+        including cents that round to zero on Schedule E line 28. Incomplete when the total is incomplete,
+        so a PA-40 with an unanswered box 4b stays incomplete. Partner's Instructions (2025), PDF p. 15,
+        Box 4b.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Not>
+          <Equal>
+            <Left>
+              <Dependency path="/scheduleEK1GuaranteedPaymentsForCapital" />
+            </Left>
+            <Right>
+              <Dollar>0</Dollar>
+            </Right>
+          </Equal>
+        </Not>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEK1GuaranteedPaymentsNonzero">
+      <Name>Partnership K-1 guaranteed payments total is not zero</Name>
+      <Description>
+        True when the unrounded Form 1065 box 4a total or the unrounded box 4b total is not zero. Used by
+        the PA-40 stop. PA Schedule RK-1 is not produced, and federal Schedule E line 28 column (k) is not
+        a PA-40 line. Incomplete when either total is incomplete. Partner's Instructions (2025), PDF p. 15,
+        Box 4a and Box 4b. 72 P.S. §7303.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency path="/scheduleEK1GuaranteedPaymentsForServicesNonzero" />
+          <Dependency path="/scheduleEK1GuaranteedPaymentsForCapitalNonzero" />
+        </Any>
       </Derived>
     </Fact>
 

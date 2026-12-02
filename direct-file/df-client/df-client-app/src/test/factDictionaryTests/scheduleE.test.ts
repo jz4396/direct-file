@@ -2856,22 +2856,27 @@ describe(`Schedule K-1 (Form 1065) box 4a guaranteed payments for services`, () 
     expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(false);
   });
 
-  it(`stops on box 4b even when box 4c equals box 4a plus box 4b`, ({ task }) => {
+  it(`keeps a one-dollar box 4b when modified AGI is under the threshold and box 4c matches`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/scheduleEK1s/*/form1065Box4b`,
+      `/scheduleEK1s/*/form1065Box4cDoesNotMatch`,
+      `/scheduleEK1s/*/columnK`,
       `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`,
       `/flowIsKnockedOut`,
     ];
-    // Treas. Reg. 1.1411-4(g)(10). The other-amount question is still no; the numeric stop fires on its own.
+    // Partner's Instructions (2025), PDF p. 15, Box 4b is column (k). 26 U.S.C. 707(c). Box 4c is 4a plus 4b.
+    // Wages $50,000 plus column (k) $20,001 is under the $200,000 single threshold. Treas. Reg. 1.1411-4(g)(10).
     const g = gp({
       [`/scheduleEK1s/#${partnershipId}/form1065Box4b`]: createDollarWrapper(`1`),
       [`/scheduleEK1s/#${partnershipId}/form1065Box4c`]: createDollarWrapper(`20001`),
     });
     expect(get(g, `/scheduleEK1s/#${partnershipId}/hasOtherK1Amount`).get).toBe(false);
     expect(get(g, `/scheduleEK1s/#${partnershipId}/form1065Box4bIsNonzero`).get).toBe(true);
-    expect(get(g, `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`).get).toBe(true);
-    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(true);
-    expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/form1065Box4cDoesNotMatch`).get).toBe(false);
+    expect(money(g, `/scheduleEK1s/#${partnershipId}/columnK`)).toBe(`20001.00`);
+    expect(get(g, `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(false);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
   });
 
   it(`stops when box 14 code A is less than box 4a`, ({ task }) => {
@@ -2980,6 +2985,200 @@ describe(`Schedule K-1 (Form 1065) box 4a guaranteed payments for services`, () 
     expect(money(g, `/scheduleEK1s/#${sCorpId}/columnK`)).toBe(`12000.00`);
     expect(get(g, `/scheduleEK1s/#${sCorpId}/isSupportedOrdinaryIncome`).get).toBe(true);
     expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(false);
+  });
+});
+
+/**
+ * Form 1065 box 4b, guaranteed payments for capital. Partner's Instructions (2025), PDF p. 15: column (k).
+ * 26 U.S.C. 707(c). 26 U.S.C. 1402(a)(13): not Schedule SE. Treas. Reg. 1.1411-4(g)(10) reserves net
+ * investment income treatment, so a nonnegative amount is allowed only when modified AGI is at or under
+ * /netInvestmentIncomeTaxThreshold. Single threshold is $200,000. 26 U.S.C. 1411(b)(3).
+ */
+const capitalPayment = (box4b: string, wages: number, extra: Record<string, unknown> = {}) =>
+  guaranteedPaymentsFacts({
+    ...makeW2Data(wages),
+    [`/formW2s/#${w2Id}/writableOasdiWages`]: createDollarWrapper(`${wages}`),
+    [`/formW2s/#${w2Id}/writableMedicareWages`]: createDollarWrapper(`${wages}`),
+    [`/scheduleEK1s/#${partnershipId}/box1`]: createDollarWrapper(`0`),
+    [`/scheduleEK1s/#${partnershipId}/box14CodeA`]: createDollarWrapper(`0`),
+    [`/scheduleEK1s/#${partnershipId}/form1065Box4a`]: createDollarWrapper(`0`),
+    [`/scheduleEK1s/#${partnershipId}/form1065Box4b`]: createDollarWrapper(box4b),
+    [`/scheduleEK1s/#${partnershipId}/form1065Box4c`]: createDollarWrapper(box4b),
+    ...extra,
+  });
+const capitalGraph = (box4b: string, wages: number, extra: Record<string, unknown> = {}) =>
+  setupFactGraph(capitalPayment(box4b, wages, extra)).factGraph;
+const sePaths = [
+  `/scheduleEK1PrimaryFilerBox14CodeA`,
+  `/primaryFilerSeNetProfit`,
+  `/primaryFilerSeReportedLine4a`,
+  `/primaryFilerSeNetEarnings`,
+  `/primaryFilerSeSocialSecurityTax`,
+  `/primaryFilerSeMedicareTax`,
+  `/primaryFilerSelfEmploymentTax`,
+  `/selfEmploymentTax`,
+  `/primaryFilerDeductibleSelfEmploymentTax`,
+  `/deductibleSelfEmploymentTax`,
+];
+
+describe(`Schedule K-1 (Form 1065) box 4b guaranteed payments for capital`, () => {
+  it(`puts nonnegative box 4b on Schedule E line 28 column (k) below the NIIT threshold`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/scheduleEK1s/*/form1065Box4b`,
+      `/scheduleEK1s/*/columnK`,
+      `/scheduleEPartIILine28AColumnK`,
+      `/scheduleEPartIILine32`,
+      `/scheduleELine41`,
+      `/schedule1Line5`,
+      `/form8960Line13`,
+      `/netInvestmentIncomeTaxThreshold`,
+      `/form8960Line4a`,
+      `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`,
+      `/flowKnockoutScheduleEPartII`,
+      `/flowIsKnockedOut`,
+    ];
+    // Wages $50,000 and box 4b $5,000. Modified AGI $55,000 is under $200,000. Not Schedule SE. Not Form 8960
+    // line 4a. 26 U.S.C. 6102(a) rounds the column once.
+    const g = capitalGraph(`5000`, 50000);
+    expect(money(g, `/scheduleEK1s/#${partnershipId}/columnK`)).toBe(`5000.00`);
+    expect(money(g, `/scheduleEPartIILine28AColumnK`)).toBe(`5000.00`);
+    expect(money(g, `/scheduleEPartIILine32`)).toBe(`5000.00`);
+    expect(money(g, `/scheduleELine41`)).toBe(`5000.00`);
+    expect(money(g, `/schedule1Line5`)).toBe(`5000.00`);
+    expect(money(g, `/form8960Line13`)).toBe(`55000.00`);
+    expect(money(g, `/netInvestmentIncomeTaxThreshold`)).toBe(`200000.00`);
+    expect(money(g, `/agi`)).toBe(`55000.00`);
+    expect(money(g, `/form8960Line4a`)).toBe(`0.00`);
+    expect(money(g, `/selfEmploymentTax`)).toBe(`0.00`);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/form1065Box4cDoesNotMatch`).get).toBe(false);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/isSupportedOrdinaryIncome`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(false);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
+  });
+
+  it(`allows box 4b when modified AGI equals the NIIT threshold`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/form8960Line13`,
+      `/netInvestmentIncomeTaxThreshold`,
+      `/scheduleEK1s/*/columnK`,
+      `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`,
+      `/flowIsKnockedOut`,
+    ];
+    // Wages $150,000 plus box 4b $50,000. 26 U.S.C. 1411(a)(1) taxes only the excess over the threshold.
+    const g = capitalGraph(`50000`, 150000);
+    expect(money(g, `/scheduleEK1s/#${partnershipId}/columnK`)).toBe(`50000.00`);
+    expect(money(g, `/form8960Line13`)).toBe(`200000.00`);
+    expect(money(g, `/netInvestmentIncomeTaxThreshold`)).toBe(`200000.00`);
+    expect(money(g, `/scheduleEPartIILine32`)).toBe(`50000.00`);
+    expect(money(g, `/selfEmploymentTax`)).toBe(`0.00`);
+    expect(money(g, `/form8960Line4a`)).toBe(`0.00`);
+    expect(get(g, `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(false);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
+  });
+
+  it(`stops when modified AGI is over the NIIT threshold`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/form8960Line13`,
+      `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`,
+      `/flowKnockoutScheduleEPartII`,
+      `/flowIsKnockedOut`,
+      `/scheduleEK1s/*/columnK`,
+    ];
+    // One dollar over $200,000. Treas. Reg. 1.1411-4(g)(10) is reserved, so the return stops. Column (k)
+    // still includes the amount. It is not Schedule SE and not Form 8960 line 4a.
+    const g = capitalGraph(`50001`, 150000);
+    expect(money(g, `/form8960Line13`)).toBe(`200001.00`);
+    expect(money(g, `/scheduleEK1s/#${partnershipId}/columnK`)).toBe(`50001.00`);
+    expect(money(g, `/selfEmploymentTax`)).toBe(`0.00`);
+    expect(money(g, `/form8960Line4a`)).toBe(`0.00`);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/form1065Box4bIsPositive`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(true);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
+  });
+
+  it(`stops on a negative box 4b even when modified AGI is under the threshold`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/scheduleEK1s/*/form1065Box4bIsNegative`,
+      `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`,
+      `/flowIsKnockedOut`,
+    ];
+    const g = capitalGraph(`-100`, 50000);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/form1065Box4bIsNegative`).get).toBe(true);
+    expect(money(g, `/form8960Line13`)).toBe(`49900.00`);
+    expect(get(g, `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(true);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
+  });
+
+  it(`does not change Schedule SE when box 4b is added to box 4a`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/primaryFilerSeNetProfit`,
+      `/selfEmploymentTax`,
+      `/deductibleSelfEmploymentTax`,
+      `/scheduleEK1s/*/columnK`,
+    ];
+    // Box 14 code A stays $20,000. 26 U.S.C. 1402(a)(13). Box 4b $5,000 is column (k) only.
+    const without = gp();
+    const withCapital = gp({
+      [`/scheduleEK1s/#${partnershipId}/form1065Box4b`]: createDollarWrapper(`5000`),
+      [`/scheduleEK1s/#${partnershipId}/form1065Box4c`]: createDollarWrapper(`25000`),
+    });
+    for (const path of sePaths) {
+      expect(money(withCapital, path)).toBe(money(without, path));
+    }
+    expect(money(without, `/scheduleEK1s/#${partnershipId}/columnK`)).toBe(`20000.00`);
+    expect(money(withCapital, `/scheduleEK1s/#${partnershipId}/columnK`)).toBe(`25000.00`);
+    expect(get(withCapital, `/scheduleEK1s/#${partnershipId}/form1065Box4cDoesNotMatch`).get).toBe(false);
+    expect(get(withCapital, `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`).get).toBe(false);
+  });
+
+  it(`treats box 4c as the sum of box 4a and box 4b`, ({ task }) => {
+    task.meta.testedFactPaths = [`/scheduleEK1s/*/form1065Box4cDoesNotMatch`, `/scheduleEK1s/*/isComplete`];
+    const match = capitalGraph(`2500`, 40000, {
+      [`/scheduleEK1s/#${partnershipId}/form1065Box4a`]: createDollarWrapper(`1500`),
+      [`/scheduleEK1s/#${partnershipId}/form1065Box4c`]: createDollarWrapper(`4000`),
+    });
+    expect(get(match, `/scheduleEK1s/#${partnershipId}/form1065Box4cDoesNotMatch`).get).toBe(false);
+    expect(get(match, `/scheduleEK1s/#${partnershipId}/isComplete`).get).toBe(true);
+    const mismatch = capitalGraph(`2500`, 40000, {
+      [`/scheduleEK1s/#${partnershipId}/form1065Box4a`]: createDollarWrapper(`1500`),
+      [`/scheduleEK1s/#${partnershipId}/form1065Box4c`]: createDollarWrapper(`2500`),
+    });
+    expect(get(mismatch, `/scheduleEK1s/#${partnershipId}/form1065Box4cDoesNotMatch`).get).toBe(true);
+    expect(get(mismatch, `/scheduleEK1s/#${partnershipId}/isComplete`).get).toBe(false);
+    expect(get(mismatch, `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`).get).toBe(false);
+  });
+
+  it(`stops a full-year PA-40 when box 4b is not zero and stays false in Florida`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutPaK1GuaranteedPayments`,
+      `/scheduleEK1GuaranteedPaymentsForCapitalNonzero`,
+      `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`,
+    ];
+    // 72 P.S. §7303. PA Schedule RK-1 is not produced. Federal column (k) is not a PA-40 line.
+    const paid = capitalGraph(`1000`, 50000, residence(`pa`));
+    expect(get(paid, `/scheduleEK1GuaranteedPaymentsForCapitalNonzero`).get).toBe(true);
+    expect(get(paid, `/flowKnockoutPaK1GuaranteedPayments`).get).toBe(true);
+    expect(get(paid, `/flowKnockoutStateReturn`).get).toBe(true);
+    expect(get(paid, `/flowKnockoutScheduleEPartIIGuaranteedPaymentsForCapital`).get).toBe(false);
+    const cents = capitalGraph(`0.40`, 50000, residence(`pa`));
+    expect(money(cents, `/scheduleEK1s/#${partnershipId}/columnK`)).toBe(`0.00`);
+    expect(get(cents, `/scheduleEK1GuaranteedPaymentsForCapitalNonzero`).get).toBe(true);
+    expect(get(cents, `/flowKnockoutPaK1GuaranteedPayments`).get).toBe(true);
+    const zero = capitalGraph(`0`, 50000, residence(`pa`));
+    expect(get(zero, `/flowKnockoutPaK1GuaranteedPayments`).get).toBe(false);
+    expect(get(zero, `/flowKnockoutPaUnsupportedIncome`).get).toBe(true);
+    const florida = capitalGraph(`1000`, 50000);
+    expect(get(florida, `/flowKnockoutPaK1GuaranteedPayments`).get).toBe(false);
+    expect(get(florida, `/flowKnockoutScheduleEPartII`).get).toBe(false);
+    expect(money(florida, `/scheduleEPartIILine28AColumnK`)).toBe(`1000.00`);
+    const unanswered = capitalPayment(`1000`, 50000, residence(`pa`));
+    delete unanswered[`/scheduleEK1s/#${partnershipId}/form1065Box4b`];
+    const open = setupFactGraph(unanswered).factGraph;
+    expect(get(open, `/flowKnockoutPaK1GuaranteedPayments`).complete).toBe(false);
   });
 });
 

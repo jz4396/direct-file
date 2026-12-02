@@ -27,7 +27,9 @@ import type { ConditionString } from '../../Condition.js';
  * Previously taxed earnings and profits in those dividend boxes stop the return (26 U.S.C. 959(a)).
  * Nonfarm Form 1065 box 14 code A is Schedule SE line 2 (26 U.S.C. 1402(a)) except on a joint return.
  * Form 1065 box 4a (guaranteed payments for services) is Schedule E line 28 column (k) and is not QBI.
- * Box 4b stays a stop. Box 4c must equal box 4a plus box 4b.
+ * Nonnegative box 4b (guaranteed payments for capital) is the same column when modified AGI is at or under
+ * the net investment income tax threshold. It is not Schedule SE. A negative box 4b, or box 4b when that
+ * income is over the threshold, stops the return. Box 4c must equal box 4a plus box 4b.
  * Form 1120-S box 17 code V is a Form 8995 line 1 row on the supported path. Form 1065 box 20 code Z stays a stop.
  * Part III supported: domestic estate or trust, nonnegative box 6 in column (f), nonnegative box 7 in
  * column (d), material participation. A negative box 7 and a prior-year unallowed passive loss stop the return.

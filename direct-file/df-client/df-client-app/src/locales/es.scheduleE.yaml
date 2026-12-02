@@ -256,12 +256,14 @@ info:
       Conteste que sí a la primera pregunta si el K-1 incluye una declaración para la casilla 20, código Z (Formulario
       1065) o la casilla 17, código V (Formulario 1120-S). La casilla 17 código V y la casilla 20 código Z continúan en
       la pantalla siguiente. Conteste que sí a la segunda pregunta si alguna casilla
-      distinta de la casilla 1, de la casilla 4a, de la casilla 14 código A, de las casillas de intereses y dividendos y
-      de las casillas de ganancia neta de capital tiene una cantidad. Esas casillas son las casillas 4a, 5, 6a, 6b, 8 y
+      distinta de la casilla 1, de la casilla 4a, de la casilla 4b, de la casilla 14 código A, de las casillas de
+      intereses y dividendos y de las casillas de ganancia neta de capital tiene una cantidad. Esas casillas son las
+      casillas 4a, 4b, 5, 6a, 6b, 8 y
       9a del Formulario 1065, o las casillas 4, 5a, 5b, 7 y 8a del Formulario 1120-S. La casilla 4a, pagos garantizados
-      por servicios, es la pregunta anterior de la sociedad colectiva, no esta. La casilla 4b, pagos garantizados por
-      capital, es sí aunque esa cantidad también esté incluida en la casilla 14 código A. La casilla 4c es el total y no
-      es un sí aparte cuando es igual a la casilla 4a más la casilla 4b. La casilla 6c, equivalentes de dividendos, es
+      por servicios, y la casilla 4b, pagos garantizados por capital, son la pregunta anterior de la sociedad
+      colectiva, no esta. Conteste que no por la casilla 4b aunque esa cantidad también esté incluida en la casilla 14
+      código A. La casilla 4c es el total y no es un sí aparte cuando es igual a la casilla 4a más la casilla 4b. La
+      casilla 6c, equivalentes de dividendos, es
       sí. No se declaran en el Formulario 1040. Las casillas 9b y 9c del Formulario 1065, y las casillas 8b y 8c del
       Formulario 1120-S, son sí. La declaración de intereses de bonos de energía renovable limpia en la casilla 5 es la
       pregunta anterior de la sociedad colectiva, no esta.
@@ -293,8 +295,10 @@ info:
     body: >-
       Anote la casilla 4a (pagos garantizados por servicios), la casilla 4b (pagos garantizados por capital) y la
       casilla 4c (total de pagos garantizados). Anote 0 si una casilla está en blanco. La casilla 4c debe ser igual a la
-      casilla 4a más la casilla 4b. La casilla 4a va en la columna (k) de la línea 28 del Anexo E. No es ingreso
-      calificado de negocios. La casilla 4b detiene esta declaración.
+      casilla 4a más la casilla 4b. La casilla 4a y la casilla 4b van en la columna (k) de la línea 28 del Anexo E. La
+      casilla 4a no es ingreso calificado de negocios. La casilla 4b no es ingreso del trabajo por cuenta propia. Una
+      casilla 4b negativa detiene esta declaración. La casilla 4b también detiene esta declaración cuando su ingreso
+      bruto ajustado modificado supera el umbral del impuesto sobre el ingreso neto de inversión.
   /info/income/schedule-e/k1-box4-total:
     alertText:
       body: >-
@@ -408,7 +412,9 @@ info:
             fuente extranjera, la agricultura, una reducción de esa cantidad del trabajo por cuenta propia, una cantidad
             de socio comanditario que no es solo pagos garantizados por servicios,
             las ganancias y utilidades previamente gravadas, los intereses del crédito para tenedores de bonos
-            de energía renovable limpia u otra cantidad del Anexo K-1 necesitan formularios que esta herramienta todavía
+            de energía renovable limpia, un pago garantizado por capital negativo, un pago garantizado por capital
+            cuando su ingreso bruto ajustado modificado supera el umbral del impuesto sobre el ingreso neto de
+            inversión, u otra cantidad del Anexo K-1 necesitan formularios que esta herramienta todavía
             no acepta. Tendrá que usar otra manera de presentar esta declaración.
   /info/knockout/schedule-c-k1-box14:
     alertText:

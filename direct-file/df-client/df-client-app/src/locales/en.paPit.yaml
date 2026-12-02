@@ -79,7 +79,7 @@ headings:
   /heading/knockout/pa-k1-part-ii-capital-gain:
     This tool doesn’t yet support partnership or S corporation capital gain on a Pennsylvania return
   /heading/knockout/pa-k1-guaranteed-payments:
-    This tool doesn’t yet support guaranteed payments for services on a Pennsylvania return
+    This tool doesn’t yet support guaranteed payments on a Pennsylvania return
   /heading/knockout/pa-k1-1041-capital-gain:
     This tool doesn’t yet support estate or trust capital gain on a Pennsylvania return
   /heading/knockout/pa-k1-1041-box-7:
@@ -310,9 +310,9 @@ info:
     alertText:
       body:
         - p:
-            Form 1065 box 4a is guaranteed payments for services. On a federal return that amount goes in column (k) of
-            Schedule E line 28. On a PA-40 it is not copied from that federal line. Pennsylvania uses the PA Schedule
-            RK-1. This tool doesn’t fill out that RK-1 yet.
+            Form 1065 box 4a is guaranteed payments for services, and box 4b is guaranteed payments for capital. On a
+            federal return those amounts go in column (k) of Schedule E line 28. On a PA-40 they are not copied from
+            that federal line. Pennsylvania uses the PA Schedule RK-1. This tool doesn’t fill out that RK-1 yet.
         - p: You can still file your federal return here.
         - p: <Link1>Find other ways to file your Pennsylvania return.</Link1>
       urls:

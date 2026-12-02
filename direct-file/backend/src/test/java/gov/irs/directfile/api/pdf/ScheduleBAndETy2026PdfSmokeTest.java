@@ -513,6 +513,30 @@ class ScheduleBAndETy2026PdfSmokeTest {
         }
     }
 
+    /**
+     * Form 1065 box 4b is Schedule E line 28 column (k) with box 1. Partner's Instructions for Schedule K-1 (Form
+     * 1065) (2025), PDF p. 15. 26 U.S.C. 707(c). Wages stay at $50,000, so modified AGI is under the 26 U.S.C. 1411(b)
+     * threshold. Box 14 code A stays zero, so Schedule SE is not increased. 26 U.S.C. 1402(a)(13).
+     */
+    @Test
+    void scheduleEPartIIPrintsGuaranteedPaymentsForCapitalInColumnK() throws Exception {
+        Map<String, String> m = partIAndPartII();
+        String p = "/scheduleEK1s/#" + K1 + "/";
+        m.put(p + "form1065Box4b", dollar("3000.00"));
+        m.put(p + "form1065Box4c", dollar("3000.00"));
+        byte[] bytes = generate(m);
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> se = fieldsOnPages(doc, SE_FOOTER);
+            amount(se, "f2_22[0]", 15000, "column (k) is box 1 $12,000 plus box 4b $3,000");
+            amount(se, "f2_42[0]", 15000, "line 29a column (k)");
+            amount(se, "f2_48[0]", 15000, "line 30");
+            amount(se, "f2_50[0]", 15000, "line 32");
+            amount(se, "f3_4[0]", 23500, "line 41 = 8,500 + 15,000");
+            Map<String, String> s1 = fieldsOnPages(doc, "Schedule 1 (Form 1040) 2026");
+            amount(s1, "f1_09[0]", 23500, "Schedule 1 line 5 = line 41");
+        }
+    }
+
     @Test
     void scheduleEPartIIIPrintsColumnFAndFootsToLine41() throws Exception {
         byte[] bytes = generate(partIAndPartIII());
