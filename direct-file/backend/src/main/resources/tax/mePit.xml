@@ -1,0 +1,1467 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<FactDictionaryModule>
+  <Facts>
+    <!-- #93 slice 13: Form 1040ME, full-year Maine resident, W-2 wages only. 36 M.R.S. sections 5111,
+         5124-C, 5126-A, and 5403. The 2026 rate schedule (Rev. May 20, 2026) and the 2026 Form 1040ES-ME
+         worksheet are the amounts. The 2025 Form 1040ME is the interim template. Schedule 1A and Schedule 1S
+         are zero. The standard deduction is not phased out: Maine AGI over $102,250 stops. That stop is below
+         the $341,000 exemption phaseout and the 2 percent surcharge. -->
+    <Fact path="/meResidencyOptions">
+      <Name>Maine residency options</Name>
+      <Description>Full-year resident, safe harbor resident, part-year resident, nonresident, or nonresident alien. Only a full-year resident uses this return.</Description>
+      <Derived>
+        <EnumOptions>
+          <String>fullYear</String>
+          <String>safeHarbor</String>
+          <String>partYear</String>
+          <String>nonresident</String>
+          <String>nonresidentAlienNonresident</String>
+          <String>nonresidentAlienResident</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+    <Fact path="/meResidencyStatus">
+      <Name>Maine residency</Name>
+      <Description>Full-year resident is the only status this return calculates. 2025 Form 1040ME, residency status.</Description>
+      <Writable>
+        <Enum optionsPath="/meResidencyOptions" />
+      </Writable>
+    </Fact>
+    <Fact path="/meHasSchedule1AOr1S">
+      <Name>Maine Schedule 1A or Schedule 1S</Name>
+      <Description>Yes when the filer has an income addition on Maine Schedule 1A or an income subtraction on Maine Schedule 1S. Lines 15a and 15b are not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/meItemizes">
+      <Name>Maine itemized deduction</Name>
+      <Description>Yes when the filer itemizes on Maine Schedule 2. A federal itemizer also stops. Line 17 is the standard deduction.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/meHasCredits">
+      <Name>Maine credit</Name>
+      <Description>Yes for a nonrefundable credit, a refundable credit, the property tax fairness credit, or the sales tax fairness credit. Lines 23 and 25c through 25e are not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/meHasUseTax">
+      <Name>Maine use tax</Name>
+      <Description>Yes when sales or use tax, or sales tax on a casual rental, is owed. Lines 30 and 30a are zero when the answer is no.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/meHasOtherPayments">
+      <Name>Maine estimated or other payment</Name>
+      <Description>Yes for an estimated payment, a payment with an extension, a real estate withholding payment, or an overpayment carried forward. Line 25b is not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+
+    <Fact path="/meRate580">
+      <Name>5.8 percent</Name>
+      <Description>Lowest bracket rate, 5.8 percent. 36 M.R.S. section 5111, as adjusted for 2026. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>58/1000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/meRate675">
+      <Name>6.75 percent</Name>
+      <Description>Middle bracket rate, 6.75 percent. 36 M.R.S. section 5111, as adjusted for 2026. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>675/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/meRate715">
+      <Name>7.15 percent</Name>
+      <Description>Top bracket rate, 7.15 percent. 36 M.R.S. section 5111, as adjusted for 2026. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>715/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/meSingleLimit580">
+      <Name>Single and separate 5.8 percent top</Name>
+      <Description>Less than $27,400. Single and married filing separately. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>27400</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meSingleLimit675">
+      <Name>Single and separate 6.75 percent top</Name>
+      <Description>$27,400 but less than $64,850. $64,850 or more uses the top bracket. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>64850</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meSingleBase675">
+      <Name>Single and separate 6.75 percent base</Name>
+      <Description>$1,589 plus 6.75 percent of the excess over $27,400. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>1589</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meSingleBase715">
+      <Name>Single and separate 7.15 percent base</Name>
+      <Description>$4,117 plus 7.15 percent of the excess over $64,850. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>4117</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meHohLimit580">
+      <Name>Head of household 5.8 percent top</Name>
+      <Description>Less than $41,100. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>41100</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meHohLimit675">
+      <Name>Head of household 6.75 percent top</Name>
+      <Description>$41,100 but less than $97,300. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>97300</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meHohBase675">
+      <Name>Head of household 6.75 percent base</Name>
+      <Description>$2,384 plus 6.75 percent of the excess over $41,100. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>2384</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meHohBase715">
+      <Name>Head of household 7.15 percent base</Name>
+      <Description>$6,178 plus 7.15 percent of the excess over $97,300. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>6178</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meJointLimit580">
+      <Name>Joint and surviving spouse 5.8 percent top</Name>
+      <Description>Less than $54,850. Married filing jointly and qualifying surviving spouse. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>54850</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meJointLimit675">
+      <Name>Joint and surviving spouse 6.75 percent top</Name>
+      <Description>$54,850 but less than $129,750. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>129750</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meJointBase675">
+      <Name>Joint and surviving spouse 6.75 percent base</Name>
+      <Description>$3,181 plus 6.75 percent of the excess over $54,850. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>3181</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meJointBase715">
+      <Name>Joint and surviving spouse 7.15 percent base</Name>
+      <Description>$8,237 plus 7.15 percent of the excess over $129,750. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>8237</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meStandardDeductionSingle">
+      <Name>Single and separate standard deduction</Name>
+      <Description>$15,700 for single and for married filing separately. 36 M.R.S. section 5124-C, as adjusted for 2026. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>15700</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meStandardDeductionJoint">
+      <Name>Joint and surviving spouse standard deduction</Name>
+      <Description>$31,400 for married filing jointly and for qualifying surviving spouse. 36 M.R.S. section 5124-C, as adjusted for 2026. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>31400</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meStandardDeductionHoh">
+      <Name>Head of household standard deduction</Name>
+      <Description>$23,550 for head of household. 36 M.R.S. section 5124-C, as adjusted for 2026. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>23550</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meAdditionalMarried">
+      <Name>Additional standard deduction, married or surviving spouse</Name>
+      <Description>$1,650 for each age-65 or blind box when married, filing separately, or a qualifying surviving spouse. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>1650</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meAdditionalUnmarried">
+      <Name>Additional standard deduction, unmarried</Name>
+      <Description>$2,050 for each age-65 or blind box when single or head of household. 2026 Individual Income Tax Rate Schedules, Rev. May 20, 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>2050</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/mePersonalExemption">
+      <Name>Personal exemption</Name>
+      <Description>$5,300 for the taxpayer, and for the spouse on a joint return. Zero when that person can be claimed as a dependent. 36 M.R.S. section 5126-A, as adjusted for 2026. 2026 Form 1040ES-ME worksheet, line 6b.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>5300</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/mePhaseoutStart">
+      <Name>Standard deduction phaseout start</Name>
+      <Description>Maine adjusted gross income over $102,250 can reduce the standard deduction. This return stops there. The exemption phaseout and the surcharge are higher. 2026 Form 1040ES-ME worksheet, line 6a note.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>102250</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meUnderpaymentFloor">
+      <Name>Estimated tax floor</Name>
+      <Description>Estimated tax is required when the tax over withholding is $1,000 or more. Form 2210ME is not calculated. 2026 Form 1040ES-ME instructions.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>1000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/meUnderpaymentRate">
+      <Name>Estimated tax safe harbor rate</Name>
+      <Description>90 percent of the current-year tax. 2026 Form 1040ES-ME instructions.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>90/100</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/meZero">
+      <Name>Zero dollars</Name>
+      <Description>0.00 used on lines this return calculates as zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dollar>0</Dollar>
+      </Derived>
+    </Fact>
+
+    <Fact path="/meUsesJointSchedule">
+      <Name>Joint or surviving spouse rate schedule</Name>
+      <Description>Married filing jointly and qualifying surviving spouse use the joint schedule and the $31,400 standard deduction.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+          <Dependency module="filingStatus" path="/isFilingStatusQSS" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/meUsesMarriedAdditional">
+      <Name>Married additional standard deduction amount</Name>
+      <Description>Married filing jointly, married filing separately, and qualifying surviving spouse use $1,650. Single and head of household use $2,050.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+          <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+          <Dependency module="filingStatus" path="/isFilingStatusQSS" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/meAdditionalAmount">
+      <Name>Additional amount for one age or blind box</Name>
+      <Description>$1,650 when married or a qualifying surviving spouse. $2,050 when single or head of household.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/meUsesMarriedAdditional" /></When>
+            <Then><Dependency path="/meAdditionalMarried" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/meAdditionalUnmarried" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meBaseStandardDeduction">
+      <Name>Standard deduction before age or blindness</Name>
+      <Description>$31,400 joint or surviving spouse, $23,550 head of household, $15,700 single or married filing separately.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/meUsesJointSchedule" /></When>
+            <Then><Dependency path="/meStandardDeductionJoint" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusHOH" /></When>
+            <Then><Dependency path="/meStandardDeductionHoh" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/meStandardDeductionSingle" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/mePrimaryAgeAdditional">
+      <Name>Primary filer additional amount for age</Name>
+      <Description>One additional amount when the primary filer is 65 or older. Otherwise zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency module="filers" path="/primaryFiler/age65OrOlder" /></When>
+            <Then><Dependency path="/meAdditionalAmount" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/mePrimaryBlindAdditional">
+      <Name>Primary filer additional amount for blindness</Name>
+      <Description>One additional amount when the primary filer is blind. Otherwise zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency module="filers" path="/primaryFiler/isBlind" /></When>
+            <Then><Dependency path="/meAdditionalAmount" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meSpouseAgeAdditional">
+      <Name>Spouse additional amount for age</Name>
+      <Description>One married additional amount when a joint return's spouse is 65 or older. A separate return does not add the spouse. Otherwise zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Dependency module="filers" path="/secondaryFiler/age65OrOlder" />
+              </All>
+            </When>
+            <Then><Dependency path="/meAdditionalMarried" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meSpouseBlindAdditional">
+      <Name>Spouse additional amount for blindness</Name>
+      <Description>One married additional amount when a joint return's spouse is blind. A separate return does not add the spouse. Otherwise zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Dependency module="filers" path="/secondaryFiler/isBlind" />
+              </All>
+            </When>
+            <Then><Dependency path="/meAdditionalMarried" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meLine17">
+      <Name>Form 1040ME line 17 standard deduction</Name>
+      <Description>The base standard deduction plus one additional amount for each age-65 or blind box this return counts. The Standard oval is marked. 2025 Form 1040ME, line 17. Amounts are the 2026 figures.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Add>
+          <Dependency path="/meBaseStandardDeduction" />
+          <Dependency path="/mePrimaryAgeAdditional" />
+          <Dependency path="/mePrimaryBlindAdditional" />
+          <Dependency path="/meSpouseAgeAdditional" />
+          <Dependency path="/meSpouseBlindAdditional" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/meLine18">
+      <Name>Form 1040ME line 18 exemption</Name>
+      <Description>$5,300 for each filer who cannot be claimed as a dependent. A joint return with one spouse claimed is $5,300. Zero when the filer, or both spouses, can be claimed. 2026 Form 1040ES-ME worksheet, line 6b. The 2025 form still prints the prior multiplier.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Dependency module="filers" path="/primaryFiler/canBeClaimed" />
+                <Dependency module="filers" path="/secondaryFiler/canBeClaimed" />
+              </All>
+            </When>
+            <Then><Dollar>0</Dollar></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Any>
+                  <Dependency module="filers" path="/primaryFiler/canBeClaimed" />
+                  <Dependency module="filers" path="/secondaryFiler/canBeClaimed" />
+                </Any>
+              </All>
+            </When>
+            <Then><Dependency path="/mePersonalExemption" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When>
+            <Then>
+              <Add>
+                <Dependency path="/mePersonalExemption" />
+                <Dependency path="/mePersonalExemption" />
+              </Add>
+            </Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filers" path="/primaryFiler/canBeClaimed" /></When>
+            <Then><Dollar>0</Dollar></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/mePersonalExemption" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meExemptionCount">
+      <Name>Form 1040ME line 13 exemption count</Name>
+      <Description>Two on a joint return when neither spouse can be claimed, one when only one can be claimed or the filer cannot be claimed, otherwise zero. Line 13a is zero because a dependent stops.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Not><Dependency module="filers" path="/primaryFiler/canBeClaimed" /></Not>
+                <Not><Dependency module="filers" path="/secondaryFiler/canBeClaimed" /></Not>
+              </All>
+            </When>
+            <Then><Int>2</Int></Then>
+          </Case>
+          <Case>
+            <When>
+              <Any>
+                <All>
+                  <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                  <Not>
+                    <All>
+                      <Dependency module="filers" path="/primaryFiler/canBeClaimed" />
+                      <Dependency module="filers" path="/secondaryFiler/canBeClaimed" />
+                    </All>
+                  </Not>
+                </All>
+                <Not><Dependency module="filers" path="/primaryFiler/canBeClaimed" /></Not>
+              </Any>
+            </When>
+            <Then><Int>1</Int></Then>
+          </Case>
+          <Case><When><True /></When><Then><Int>0</Int></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/meLine14">
+      <Name>Form 1040ME line 14 federal adjusted gross income</Name>
+      <Description>Federal AGI, rounded to the dollar. W-2 wages only, so this is the wages. 2025 Form 1040ME, line 14.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round>
+          <Dependency module="taxCalculations" path="/agi" />
+        </Round>
+      </Derived>
+    </Fact>
+    <Fact path="/meLine15a">
+      <Name>Form 1040ME line 15a additions</Name>
+      <Description>Zero. A Maine Schedule 1A addition stops. 2025 Form 1040ME, line 15a.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine15b">
+      <Name>Form 1040ME line 15b subtractions</Name>
+      <Description>Zero. A Maine Schedule 1S subtraction stops. 2025 Form 1040ME, line 15b.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine16">
+      <Name>Form 1040ME line 16 Maine adjusted gross income</Name>
+      <Description>Line 14 plus line 15a minus line 15b. Both modifications are zero. 2025 Form 1040ME, line 16.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Add>
+              <Dependency path="/meLine14" />
+              <Dependency path="/meLine15a" />
+            </Add>
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/meLine15b" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+    <Fact path="/meAfterDeduction">
+      <Name>Maine AGI minus the standard deduction</Name>
+      <Description>Line 16 minus line 17, not below zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/meLine16" /></Minuend>
+            <Subtrahends><Dependency path="/meLine17" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/meLine19">
+      <Name>Form 1040ME line 19 taxable income</Name>
+      <Description>Line 16 minus lines 17 and 18, not below zero. 2025 Form 1040ME, line 19.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/meAfterDeduction" /></Minuend>
+            <Subtrahends><Dependency path="/meLine18" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/meLimit580">
+      <Name>5.8 percent bracket top for this filing status</Name>
+      <Description>The taxable income must be less than this amount to use 5.8 percent of the whole amount.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><Dependency path="/meUsesJointSchedule" /></When><Then><Dependency path="/meJointLimit580" /></Then></Case>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusHOH" /></When><Then><Dependency path="/meHohLimit580" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/meSingleLimit580" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meLimit675">
+      <Name>6.75 percent bracket top for this filing status</Name>
+      <Description>Taxable income at or above this amount uses the top bracket.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><Dependency path="/meUsesJointSchedule" /></When><Then><Dependency path="/meJointLimit675" /></Then></Case>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusHOH" /></When><Then><Dependency path="/meHohLimit675" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/meSingleLimit675" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meBase675">
+      <Name>6.75 percent base for this filing status</Name>
+      <Description>The printed base at the start of the middle bracket.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><Dependency path="/meUsesJointSchedule" /></When><Then><Dependency path="/meJointBase675" /></Then></Case>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusHOH" /></When><Then><Dependency path="/meHohBase675" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/meSingleBase675" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meBase715">
+      <Name>7.15 percent base for this filing status</Name>
+      <Description>The printed base at the start of the top bracket.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case><When><Dependency path="/meUsesJointSchedule" /></When><Then><Dependency path="/meJointBase715" /></Then></Case>
+          <Case><When><Dependency module="filingStatus" path="/isFilingStatusHOH" /></When><Then><Dependency path="/meHohBase715" /></Then></Case>
+          <Case><When><True /></When><Then><Dependency path="/meSingleBase715" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meBracketRate">
+      <Name>Rate for this taxable income</Name>
+      <Description>5.8 percent below the first threshold, 6.75 percent from that threshold until the top threshold, then 7.15 percent.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThan>
+                <Left><Dependency path="/meLine19" /></Left>
+                <Right><Dependency path="/meLimit580" /></Right>
+              </LessThan>
+            </When>
+            <Then><Dependency path="/meRate580" /></Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThan>
+                <Left><Dependency path="/meLine19" /></Left>
+                <Right><Dependency path="/meLimit675" /></Right>
+              </LessThan>
+            </When>
+            <Then><Dependency path="/meRate675" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/meRate715" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meBracketBase">
+      <Name>Printed base for this taxable income</Name>
+      <Description>Zero in the 5.8 percent bracket. The printed base in a later bracket.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThan>
+                <Left><Dependency path="/meLine19" /></Left>
+                <Right><Dependency path="/meLimit580" /></Right>
+              </LessThan>
+            </When>
+            <Then><Dollar>0</Dollar></Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThan>
+                <Left><Dependency path="/meLine19" /></Left>
+                <Right><Dependency path="/meLimit675" /></Right>
+              </LessThan>
+            </When>
+            <Then><Dependency path="/meBase675" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/meBase715" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meBracketThreshold">
+      <Name>Bracket threshold</Name>
+      <Description>Zero in the 5.8 percent bracket. The start of the middle or top bracket otherwise.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThan>
+                <Left><Dependency path="/meLine19" /></Left>
+                <Right><Dependency path="/meLimit580" /></Right>
+              </LessThan>
+            </When>
+            <Then><Dollar>0</Dollar></Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThan>
+                <Left><Dependency path="/meLine19" /></Left>
+                <Right><Dependency path="/meLimit675" /></Right>
+              </LessThan>
+            </When>
+            <Then><Dependency path="/meLimit580" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/meLimit675" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meBracketExcess">
+      <Name>Income above the bracket threshold</Name>
+      <Description>Line 19 minus the threshold for this bracket.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Subtract>
+          <Minuend><Dependency path="/meLine19" /></Minuend>
+          <Subtrahends><Dependency path="/meBracketThreshold" /></Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+    <Fact path="/meTaxRaw">
+      <Name>Tax before the dollar round</Name>
+      <Description>The printed base plus the rate times the excess over the threshold.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Dependency path="/meBracketBase" />
+          <Multiply>
+            <Dependency path="/meBracketExcess" />
+            <Dependency path="/meBracketRate" />
+          </Multiply>
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/meTaxCentRound">
+      <Name>Tax after the cent-then-dollar round</Name>
+      <Description>Round of the printed base plus the rate times the excess.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Round><Dependency path="/meTaxRaw" /></Round>
+      </Derived>
+    </Fact>
+    <Fact path="/meTimes100">
+      <Name>One hundred times the exact tax</Name>
+      <Description>One hundred times the printed base, plus the excess times one hundred times the rate.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Multiply><Dependency path="/meBracketBase" /><Int>100</Int></Multiply>
+          <Multiply>
+            <Dependency path="/meBracketExcess" />
+            <Multiply><Dependency path="/meBracketRate" /><Int>100</Int></Multiply>
+          </Multiply>
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/meRoundedTax">
+      <Name>Tax rounded once</Name>
+      <Description>One half-up round. Subtract $1 when the cent-then-dollar result exceeds the exact product by more than 50 cents.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Subtract>
+                    <Minuend><Multiply><Dependency path="/meTaxCentRound" /><Int>100</Int></Multiply></Minuend>
+                    <Subtrahends><Dependency path="/meTimes100" /></Subtrahends>
+                  </Subtract>
+                </Left>
+                <Right><Dollar>50</Dollar></Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Subtract>
+                <Minuend><Dependency path="/meTaxCentRound" /></Minuend>
+                <Subtrahends><Dollar>1</Dollar></Subtrahends>
+              </Subtract>
+            </Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/meTaxCentRound" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meLine20">
+      <Name>Form 1040ME line 20 income tax</Name>
+      <Description>The 2026 rate schedule applied to line 19, rounded once half up. 2025 Form 1040ME, line 20.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meRoundedTax" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine20a">
+      <Name>Form 1040ME line 20a tax credit recapture</Name>
+      <Description>Zero. 2025 Form 1040ME, line 20a.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine21">
+      <Name>Form 1040ME line 21 nonresident credit</Name>
+      <Description>Zero. A part-year resident or nonresident stops. 2025 Form 1040ME, line 21.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine22">
+      <Name>Form 1040ME line 22 total tax</Name>
+      <Description>Line 20 plus line 20a minus line 21. Lines 20a and 21 are zero, so this equals line 20. 2025 Form 1040ME, line 22.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meLine20" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine23">
+      <Name>Form 1040ME line 23 nonrefundable credits</Name>
+      <Description>Zero. A Maine credit stops. 2025 Form 1040ME, line 23.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine24">
+      <Name>Form 1040ME line 24 net tax</Name>
+      <Description>Line 22 minus line 23. Line 23 is zero, so this equals line 20. 2025 Form 1040ME, line 24.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meLine22" />
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/meWithholding">
+      <Name>This W-2 Maine withholding</Name>
+      <Description>Unrounded box 17 when box 15 is Maine. A blank box 15 or a blank box 17 contributes zero. The total is rounded once.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete><Dependency path="../writableState" /></IsComplete>
+                <Equal>
+                  <Left><Dependency path="../writableState" /></Left>
+                  <Right><Enum optionsPath="/incomeFormStateOptions">sameState</Enum></Right>
+                </Equal>
+                <IsComplete><Dependency path="../writableStateWithholding" /></IsComplete>
+              </All>
+            </When>
+            <Then><Dependency path="../writableStateWithholding" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meLine25a">
+      <Name>Form 1040ME line 25a Maine income tax withheld</Name>
+      <Description>Round of the sum of box 17 on Maine W-2s. 2025 Form 1040ME, line 25a.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round>
+          <CollectionSum><Dependency path="/formW2s/*/meWithholding" /></CollectionSum>
+        </Round>
+      </Derived>
+    </Fact>
+    <Fact path="/meLine25b">
+      <Name>Form 1040ME line 25b estimated payments</Name>
+      <Description>Zero. An estimated or other payment stops. 2025 Form 1040ME, line 25b.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine25c">
+      <Name>Form 1040ME line 25c refundable credits</Name>
+      <Description>Zero. A Maine credit stops. 2025 Form 1040ME, line 25c.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine25d">
+      <Name>Form 1040ME line 25d property tax fairness credit</Name>
+      <Description>Zero. A Maine credit stops. 2025 Form 1040ME, line 25d.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine25e">
+      <Name>Form 1040ME line 25e sales tax fairness credit</Name>
+      <Description>Zero. A Maine credit stops. 2025 Form 1040ME, line 25e.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine25f">
+      <Name>Form 1040ME line 25f total payments</Name>
+      <Description>Line 25a. Lines 25b through 25e are zero. 2025 Form 1040ME, line 25f.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meLine25a" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine26">
+      <Name>Form 1040ME line 26 amended overpayment</Name>
+      <Description>Zero. This is not an amended return. 2025 Form 1040ME, line 26.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine27">
+      <Name>Form 1040ME line 27 payments after line 26</Name>
+      <Description>Line 25f minus line 26. Line 26 is zero. 2025 Form 1040ME, line 27.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meLine25f" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine28">
+      <Name>Form 1040ME line 28 income tax overpaid</Name>
+      <Description>Line 27 minus line 24, when line 27 is more. Otherwise zero. 2025 Form 1040ME, line 28.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/meLine27" /></Minuend>
+            <Subtrahends><Dependency path="/meLine24" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/meLine29">
+      <Name>Form 1040ME line 29 income tax underpaid</Name>
+      <Description>Line 24 minus line 27, when line 24 is more. Otherwise zero. 2025 Form 1040ME, line 29.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/meLine24" /></Minuend>
+            <Subtrahends><Dependency path="/meLine27" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/meLine30">
+      <Name>Form 1040ME line 30 use tax</Name>
+      <Description>Zero. Use tax stops. 2025 Form 1040ME, line 30.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine30a">
+      <Name>Form 1040ME line 30a casual rental sales tax</Name>
+      <Description>Zero. Use tax stops. 2025 Form 1040ME, line 30a.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine31">
+      <Name>Form 1040ME line 31 contributions</Name>
+      <Description>Zero. 2025 Form 1040ME, line 31.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine32">
+      <Name>Form 1040ME line 32 underpayment penalty</Name>
+      <Description>Zero. An underpayment that may need Form 2210ME stops. 2025 Form 1040ME, line 32.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine33">
+      <Name>Form 1040ME line 33 net overpayment</Name>
+      <Description>Line 28. Lines 30, 30a, 31, and 32 are zero. 2025 Form 1040ME, line 33.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meLine28" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine34a">
+      <Name>Form 1040ME line 34a credit to next year</Name>
+      <Description>Zero. Nothing is applied to next year. 2025 Form 1040ME, line 34a.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine34b">
+      <Name>Form 1040ME line 34b refund</Name>
+      <Description>Line 33. Line 34a is zero. 2025 Form 1040ME, line 34b.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meLine33" />
+      </Derived>
+    </Fact>
+    <Fact path="/meLine35">
+      <Name>Form 1040ME line 35 amount due</Name>
+      <Description>Line 29. Lines 30, 30a, 31, and 32 are zero. 2025 Form 1040ME, line 35.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/meLine29" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/meResidencyOutOfScope">
+      <Name>Maine residency is not a full year</Name>
+      <Description>True for safe harbor, part-year, nonresident, or nonresident alien. Incomplete until residency is answered.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Not>
+          <Equal>
+            <Left><Dependency path="/meResidencyStatus" /></Left>
+            <Right><Enum optionsPath="/meResidencyOptions">fullYear</Enum></Right>
+          </Equal>
+        </Not>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/meBox15Stops">
+      <Name>This W-2 is outside the Maine wages this return calculates</Name>
+      <Description>Box 15 is blank or is not Maine, or box 1 is more than zero and box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><IsComplete><Dependency path="../writableState" /></IsComplete></Not></When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left><Dependency path="../writableState" /></Left>
+                <Right><Enum optionsPath="/incomeFormStateOptions">differentState</Enum></Right>
+              </Equal>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <GreaterThan><Left><Dependency path="../wages" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+                <Not><IsComplete><Dependency path="../writableStateWages" /></IsComplete></Not>
+              </All>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/meAnyW2Stops">
+      <Name>Any W-2 is outside the Maine wages this return calculates</Name>
+      <Description>Count of W-2s whose box 15 is blank or is not Maine, or whose box 1 is more than zero while box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Count><Dependency path="/formW2s/*/meBox15Stops" /></Count></Left>
+          <Right><Int>0</Int></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/meHasOtherFederalIncome">
+      <Name>Federal income other than W-2 wages, or a digital asset, or an adjustment</Name>
+      <Description>Interest, tax-exempt interest, Social Security, a sale, 1099-MISC, a 1099-R, Schedule C, Schedule E, a digital asset, or AGI that is not W-2 wages.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <All>
+            <IsComplete><Dependency module="income" path="/totalIncome" /></IsComplete>
+            <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+            <NotEqual>
+              <Left><Dependency module="income" path="/totalIncome" /></Left>
+              <Right><Dependency module="formW2s" path="/wages" /></Right>
+            </NotEqual>
+          </All>
+          <GreaterThan><Left><Dependency module="interest" path="/taxExemptInterest" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <GreaterThan><Left><Dependency module="socialSecurity" path="/socialSecurityBenefits" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <Dependency module="scheduleD" path="/soldCapitalAssets" />
+          <Dependency module="form1099Misc" path="/has1099Misc" />
+          <GreaterThan><Left><CollectionSize><Dependency module="form1099Rs" path="/form1099Rs" /></CollectionSize></Left><Right><Int>0</Int></Right></GreaterThan>
+          <Dependency module="scheduleC" path="/hasScheduleCBusinesses" />
+          <Dependency module="scheduleE" path="/hasScheduleEIncome" />
+          <Dependency module="scheduleE" path="/scheduleEHasPartIIIncome" />
+          <Dependency module="income" path="/receivedDigitalAssets" />
+          <Dependency module="income" path="/disposedDigitalAssets" />
+          <All>
+            <IsComplete><Dependency module="taxCalculations" path="/agi" /></IsComplete>
+            <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+            <NotEqual>
+              <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+              <Right><Dependency module="formW2s" path="/wages" /></Right>
+            </NotEqual>
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/meSchedule1ANonSenior">
+      <Name>Federal Schedule 1-A amount other than the senior deduction</Name>
+      <Description>Line 44 is greater than line 43. Tips, overtime, or car-loan interest on federal Schedule 1-A. The senior deduction on line 43 does not change Maine AGI. Maine Schedule 1A or 1S is a separate answer.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Dependency module="schedule1A" path="/schedule1ALine44" /></Left>
+          <Right><Dependency module="schedule1A" path="/schedule1ALine43" /></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/meSchedule1AOr1SStops">
+      <Name>Schedule 1A or Schedule 1S adjustment</Name>
+      <Description>A Maine addition or subtraction, or a federal Schedule 1-A deduction other than the enhanced deduction for seniors.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency path="/meHasSchedule1AOr1S" />
+          <Dependency path="/meSchedule1ANonSenior" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/meHasDependents">
+      <Name>Dependents or a qualifying person</Name>
+      <Description>Anyone in the household, or a filer who is a qualifying person for the child and dependent care credit. Dependent credits are not calculated. Line 13a is zero.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <GreaterThan>
+            <Left><CollectionSize><Dependency module="familyAndHousehold" path="/familyAndHousehold" /></CollectionSize></Left>
+            <Right><Int>0</Int></Right>
+          </GreaterThan>
+          <GreaterThan>
+            <Left><Dependency module="filers" path="/cdccQualifyingFilersCount" /></Left>
+            <Right><Int>0</Int></Right>
+          </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/meItemizedStops">
+      <Name>Federal or Maine itemized deduction</Name>
+      <Description>The federal return itemizes, or the Maine itemized-deduction answer is yes.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="scheduleA" path="/itemizesDeductions" />
+          <Dependency path="/meItemizes" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/meCreditStops">
+      <Name>Maine credit or federal earned income credit</Name>
+      <Description>The Maine credit answer is yes, or the federal earned income credit is more than zero. The Maine earned income credit is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency path="/meHasCredits" />
+          <GreaterThan>
+            <Left><Dependency module="eitc" path="/earnedIncomeCredit" /></Left>
+            <Right><Dollar>0</Dollar></Right>
+          </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/meAgiOverPhaseout">
+      <Name>Maine AGI is over the standard deduction phaseout start</Name>
+      <Description>Line 16 is greater than $102,250. The deduction is not reduced here. 2026 Form 1040ES-ME worksheet, line 6a note.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Dependency path="/meLine16" /></Left>
+          <Right><Dependency path="/mePhaseoutStart" /></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/meUnderpaymentStops">
+      <Name>Estimated tax penalty may be due</Name>
+      <Description>Line 29 is at least $1,000, and line 25a is under 90 percent of line 24. Form 2210ME is not calculated. 2026 Form 1040ES-ME instructions.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+          <GreaterThanOrEqual>
+            <Left><Dependency path="/meLine29" /></Left>
+            <Right><Dependency path="/meUnderpaymentFloor" /></Right>
+          </GreaterThanOrEqual>
+          <LessThan>
+            <Left><Dependency path="/meLine25a" /></Left>
+            <Right>
+              <Multiply>
+                <Dependency path="/meLine24" />
+                <Dependency path="/meUnderpaymentRate" />
+              </Multiply>
+            </Right>
+          </LessThan>
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutMePartYearOrNonresident">
+      <Name>Flow knockout: Maine residency is not a full year</Name>
+      <Description>Safe harbor, part-year, nonresident, or nonresident alien. Schedule NR or NRH. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meResidencyOutOfScope" /></IsComplete></Not></When>
+            <Then><Dependency path="/meResidencyOutOfScope" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meResidencyOutOfScope" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMeW2NotMaine">
+      <Name>Flow knockout: W-2 is not a Maine wage form</Name>
+      <Description>Box 15 is blank or is not Maine, or box 16 is blank while box 1 is more than zero. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meAnyW2Stops" /></IsComplete></Not></When>
+            <Then><Dependency path="/meAnyW2Stops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meAnyW2Stops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMeOtherFederalIncome">
+      <Name>Flow knockout: income other than W-2 wages</Name>
+      <Description>Interest, a sale, a retirement form, a business, a digital asset, or AGI that is not W-2 wages. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meHasOtherFederalIncome" /></IsComplete></Not></When>
+            <Then><Dependency path="/meHasOtherFederalIncome" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meHasOtherFederalIncome" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMeSchedule1AOr1S">
+      <Name>Flow knockout: Schedule 1A or Schedule 1S</Name>
+      <Description>A Maine Schedule 1A addition, a Maine Schedule 1S subtraction, or a federal Schedule 1-A deduction other than the senior deduction. Lines 15a and 15b. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meSchedule1AOr1SStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/meSchedule1AOr1SStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meSchedule1AOr1SStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMeDependents">
+      <Name>Flow knockout: dependents</Name>
+      <Description>A dependent or a qualifying person. Dependent credits are not calculated. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meHasDependents" /></IsComplete></Not></When>
+            <Then><Dependency path="/meHasDependents" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meHasDependents" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMeItemizedDeductions">
+      <Name>Flow knockout: itemized deductions</Name>
+      <Description>Federal or Maine itemized deductions. Maine Schedule 2. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meItemizedStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/meItemizedStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meItemizedStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMeCredits">
+      <Name>Flow knockout: Maine credits</Name>
+      <Description>A Maine credit, or a federal earned income credit. Schedule A and the fairness credits are not calculated. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meCreditStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/meCreditStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meCreditStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMeUseTax">
+      <Name>Flow knockout: Maine use tax</Name>
+      <Description>Sales or use tax, or sales tax on a casual rental. Lines 30 and 30a. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meHasUseTax" /></IsComplete></Not></When>
+            <Then><Dependency path="/meHasUseTax" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meHasUseTax" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMeOtherPayments">
+      <Name>Flow knockout: Maine estimated or other payment</Name>
+      <Description>An estimated payment, extension payment, real estate withholding, or carryforward. Line 25b. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meHasOtherPayments" /></IsComplete></Not></When>
+            <Then><Dependency path="/meHasOtherPayments" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meHasOtherPayments" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMePhaseout">
+      <Name>Flow knockout: Maine AGI over the standard deduction phaseout</Name>
+      <Description>Line 16 is greater than $102,250. The standard deduction phaseout, the exemption phaseout, and the surcharge are not calculated. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meAgiOverPhaseout" /></IsComplete></Not></When>
+            <Then><Dependency path="/meAgiOverPhaseout" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meAgiOverPhaseout" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutMeUnderpayment">
+      <Name>Flow knockout: Maine estimated tax penalty</Name>
+      <Description>Line 29 is at least $1,000 and withholding is under 90 percent of line 24. Form 2210ME. Complete false when this is not a Maine return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsMe" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/meUnderpaymentStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/meUnderpaymentStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/meUnderpaymentStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>

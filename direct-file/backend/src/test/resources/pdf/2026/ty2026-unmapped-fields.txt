@@ -1542,6 +1542,58 @@ pdf/2026/MAHC/en/2025_schedule-hc.pdf	12. Were you able to purchase affordable p
 pdf/2026/MAHC/en/2025_schedule-hc.pdf	12. Was your spouse able to purchase affordable private health insurance that met the minimum creditable coverage requirements as determined by completing the Schedule HC Worksheet for line 12?	Btn	12. Was your spouse able to purchase affordable private health insurance...
 pdf/2026/MAHC/en/2025_schedule-hc.pdf	I wish to appeal the penalty. I authorize D O R to share this tax return including this schedule with the Massachusetts Health Connector for purposes of deciding this appeal	Btn	I wish to appeal the penalty. I authorize D O R to share this tax return...
 pdf/2026/MAHC/en/2025_schedule-hc.pdf	My spouse wishes to appeal the penalty. I authorize D O R to share this tax return including this schedule with the Massachusetts Health Connector for purposes of deciding this appeal	Btn	My spouse wishes to appeal the penalty. I authorize D O R to share this ...
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040 month begin	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040 day begin	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME month	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME day	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME year	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Foreign country name	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Foreign province/state/county	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Check if Amended	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Home area code	Tx	Only enter numbers (do not enter parenthesis). Example: 123
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Home phone number	Tx	Home Phone Number must contain a space (do not enter a hyphen). Example:...
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040MEWork area code	Tx	Only enter numbers (do not enter parenthesis). Example: 123
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Work phone number	Tx	Work Phone Number must contain a space (do not enter a hyphen). Example:...
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Foreign postal code	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Maine property tax fairness credit/maine sales tax credit	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Maine clean election fund (you)	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Spouse	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Form 1040ME Check here if you were engaged in commercial farming or fishing during 2018	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	FORM1040ME Year spouse died	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	NRH	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Check Box1	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Rounting Number	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Foriegn account	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Account Number	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Checking	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Savings	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Taxpayer's day of death	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Taxpayer's yr of death	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Spouse's month of death1	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Spouse's day of death1	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Spouse's year of death1	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	Do you want someone else to discuss with MRS	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Designee's name	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME designee's phone number	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Personal identification number	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Taxpayer's month of death	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME your signature month	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME your signature day	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME your signature year	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Your occupation	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME spouse month	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME spouse day	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME spouse year	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Spouse's occupation	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Print preparer's name and name of business	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Preparer's SS# or PTIN	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME your email address	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME preparer month	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME preparer day	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME preparer year	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Preparer's phone number	Tx	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Payment Plan	Btn	
+pdf/2026/ME1040ME/en/2025_1040me.pdf	1040ME Injured spouse	Btn	
 pdf/2026/NCD400/en/2025_d-400.pdf	y_d400wf_datebeg	Tx	
 pdf/2026/NCD400/en/2025_d-400.pdf	y_d400wf_country	Tx	
 pdf/2026/NCD400/en/2025_d-400.pdf	y_d400wf_Out of Country	Btn	

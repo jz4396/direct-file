@@ -202,6 +202,14 @@ const EXCEPTIONS: Record<string, Exception> = {
     kind: `structural`,
     reason: `half-up guard for the IT-201 tax table and rate schedule. Refs #93.`,
   },
+  '/meTimes100': {
+    kind: `structural`,
+    reason: `one hundred times the exact Form 1040ME tax, so the half-up guard can compare cents. Refs #93.`,
+  },
+  '/meRoundedTax': {
+    kind: `structural`,
+    reason: `half-up guard for the Form 1040ME rate schedule. Refs #93.`,
+  },
 };
 for (const field of [
   `writablePtcAnnualPremium`,

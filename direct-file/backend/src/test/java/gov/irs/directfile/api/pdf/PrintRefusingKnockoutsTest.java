@@ -364,6 +364,17 @@ class PrintRefusingKnockoutsTest {
                 "/flowKnockoutNyCreditsAndPayments",
                 "/flowKnockoutNyUseTax",
                 "/flowKnockoutNyUnderpayment",
+                "/flowKnockoutMePartYearOrNonresident",
+                "/flowKnockoutMeW2NotMaine",
+                "/flowKnockoutMeOtherFederalIncome",
+                "/flowKnockoutMeSchedule1AOr1S",
+                "/flowKnockoutMeDependents",
+                "/flowKnockoutMeItemizedDeductions",
+                "/flowKnockoutMeCredits",
+                "/flowKnockoutMeUseTax",
+                "/flowKnockoutMeOtherPayments",
+                "/flowKnockoutMePhaseout",
+                "/flowKnockoutMeUnderpayment",
                 FORM_2210_KNOCKOUT)); // Form 2210 Part II box B, C, D, A or E
         expected.addAll(PTC_KNOCKOUTS); // Form 8962 unresolved, or a case the draft does not compute
         expected.addAll(List.of(
@@ -433,8 +444,9 @@ class PrintRefusingKnockoutsTest {
         // so there is no extra stop for a third W-2.
         // A supported Schedule K-1 (Form 1041) box 14 code I row with Form 8995 line 15 under $400 is
         // /flowKnockoutQbiEstateMinimumDeduction. 201 plus 1 is 202.
+        // #93 slice 13 adds the eleven Maine stops. 202 plus 11 is 213.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(202, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(213, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(

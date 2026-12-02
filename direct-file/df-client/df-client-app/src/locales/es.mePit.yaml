@@ -1,0 +1,109 @@
+# Cadenas del Formulario 1040ME de Maine (#93 slice 13). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    me-1040me: Declaración de Maine
+dataviews:
+  /flow/your-taxes/amount:
+    /meResidencyStatus: Dónde vivió para su declaración de Maine
+    /meHasSchedule1AOr1S: Sumas o restas de Maine
+    /meItemizes: Deducción detallada de Maine
+    /meHasCredits: Créditos de Maine
+    /meHasUseTax: Impuesto de uso de Maine
+    /meHasOtherPayments: Pagos estimados u otros pagos de Maine
+    enums:
+      /meResidencyOptions:
+        fullYear: Viví en Maine todo el año
+        safeHarbor: Soy residente de puerto seguro de Maine
+        partYear: Viví en Maine parte del año
+        nonresident: No viví en Maine
+        nonresidentAlienNonresident: Soy extranjero no residente y no residente de Maine
+        nonresidentAlienResident: Soy extranjero no residente y residente de Maine
+fields:
+  /meResidencyOptions:
+    fullYear: Viví en Maine todo el año
+    safeHarbor: Soy residente de puerto seguro de Maine
+    partYear: Viví en Maine parte del año
+    nonresident: No viví en Maine
+    nonresidentAlienNonresident: Soy extranjero no residente y no residente de Maine
+    nonresidentAlienResident: Soy extranjero no residente y residente de Maine
+headings:
+  /heading/your-taxes/amount/me-residency: ¿Cuál de estas opciones describe su declaración de Maine?
+  /heading/your-taxes/amount/me-adjustments: ¿Tiene una suma o una resta de Maine?
+  /heading/your-taxes/amount/me-itemize: ¿Detalla deducciones en su declaración de Maine?
+  /heading/your-taxes/amount/me-credits: ¿Tiene un crédito de Maine que esta herramienta no calcula?
+  /heading/your-taxes/amount/me-use-tax: ¿Debe impuesto de ventas o de uso de Maine?
+  /heading/your-taxes/amount/me-payments: ¿Tiene un pago estimado de Maine u otro pago?
+  /heading/knockout/me-part-year: Esta herramienta todavía no admite esta residencia de Maine
+  /heading/knockout/me-adjustments: Esta herramienta todavía no admite sumas o restas de Maine
+  /heading/knockout/me-dependents: Esta herramienta todavía no admite dependientes en una declaración de Maine
+  /heading/knockout/me-itemize: Esta herramienta todavía no admite deducciones detalladas de Maine
+  /heading/knockout/me-credits: Esta herramienta todavía no admite estos créditos de Maine
+  /heading/knockout/me-use-tax: Esta herramienta todavía no admite el impuesto de uso de Maine
+  /heading/knockout/me-payments: Esta herramienta todavía no admite estos pagos de Maine
+  /heading/knockout/me-w2: Esta herramienta todavía no admite este W-2 en una declaración de Maine
+  /heading/knockout/me-other-income: Esta herramienta todavía no admite declaraciones de Maine con ingresos distintos de los salarios del W-2
+  /heading/knockout/me-phaseout: Esta herramienta todavía no admite una declaración de Maine por encima de este ingreso
+  /heading/knockout/me-underpayment: Esta herramienta todavía no admite una multa por impuesto estimado de Maine
+info:
+  /info/your-taxes/amount/me-residency:
+    body:
+      Un año completo significa que usted, y su cónyuge si presentan juntos, vivieron en Maine todo el año. Los residentes de puerto seguro, los residentes parciales y los no residentes usan otra declaración.
+  /info/your-taxes/amount/me-adjustments:
+    body:
+      Responda sí si tiene una suma de ingresos en el Anexo 1A de Maine o una resta de ingresos en el Anexo 1S de Maine. La deducción federal para personas mayores no cuenta.
+  /info/your-taxes/amount/me-itemize:
+    body:
+      Responda sí si va a detallar deducciones en su declaración de Maine. Una deducción detallada federal también necesita otra declaración.
+  /info/your-taxes/amount/me-credits:
+    body:
+      Responda sí si tiene un crédito no reembolsable, un crédito reembolsable, el crédito de equidad del impuesto sobre la propiedad o el crédito de equidad del impuesto sobre las ventas.
+  /info/your-taxes/amount/me-use-tax:
+    body:
+      Responda sí si debe impuesto de ventas o de uso por compras en las que el vendedor no cobró el impuesto de Maine, o impuesto sobre las ventas de un alquiler ocasional. Responda no si no debe nada. No se anota como cero.
+  /info/your-taxes/amount/me-payments:
+    body:
+      Responda sí si hizo un pago estimado, un pago con una prórroga, una retención sobre bienes inmuebles o si arrastró un pago en exceso del año pasado.
+  /info/knockout/me-part-year:
+    alertText: Esta residencia de Maine todavía no se admite
+    body:
+      Tendrá que presentar otra declaración de Maine.
+  /info/knockout/me-adjustments:
+    alertText: Las sumas y restas de Maine no se admiten
+    body:
+      El Anexo 1A y el Anexo 1S de Maine no se calculan aquí.
+  /info/knockout/me-dependents:
+    alertText: Los dependientes no se admiten en esta declaración de Maine
+    body:
+      Los créditos por dependientes no se calculan aquí.
+  /info/knockout/me-itemize:
+    alertText: Las deducciones detalladas de Maine no se admiten
+    body:
+      Las deducciones detalladas de Maine no se calculan aquí.
+  /info/knockout/me-credits:
+    alertText: Estos créditos de Maine no se admiten
+    body:
+      Estos créditos no se calculan aquí.
+  /info/knockout/me-use-tax:
+    alertText: El impuesto de uso de Maine no se admite
+    body:
+      El impuesto de uso de Maine no se calcula aquí.
+  /info/knockout/me-payments:
+    alertText: Estos pagos de Maine no se admiten
+    body:
+      Estos pagos no se calculan aquí.
+  /info/knockout/me-w2:
+    alertText: Este W-2 no se admite en una declaración de Maine
+    body:
+      Cada W-2 de esta declaración necesita Maine en el recuadro 15 y un importe en el recuadro 16.
+  /info/knockout/me-other-income:
+    alertText: Esta declaración de Maine solo puede incluir salarios del W-2
+    body:
+      Esta declaración calcula solo salarios del W-2.
+  /info/knockout/me-phaseout:
+    alertText: El ingreso de Maine por encima de la reducción de la deducción estándar no se admite
+    body:
+      La reducción de la deducción estándar no se calcula aquí.
+  /info/knockout/me-underpayment:
+    alertText: Una multa por impuesto estimado de Maine no se admite
+    body:
+      La multa por impuesto estimado no se calcula aquí.

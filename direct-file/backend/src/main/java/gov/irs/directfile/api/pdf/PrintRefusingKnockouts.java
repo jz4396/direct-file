@@ -300,6 +300,18 @@ public final class PrintRefusingKnockouts {
             "/flowKnockoutNyCreditsAndPayments",
             "/flowKnockoutNyUseTax",
             "/flowKnockoutNyUnderpayment",
+            // #93 slice 13: Form 1040ME full-year resident W-2 only. 36 M.R.S. sections 5111, 5124-C, 5126-A, and 5403.
+            "/flowKnockoutMePartYearOrNonresident",
+            "/flowKnockoutMeW2NotMaine",
+            "/flowKnockoutMeOtherFederalIncome",
+            "/flowKnockoutMeSchedule1AOr1S",
+            "/flowKnockoutMeDependents",
+            "/flowKnockoutMeItemizedDeductions",
+            "/flowKnockoutMeCredits",
+            "/flowKnockoutMeUseTax",
+            "/flowKnockoutMeOtherPayments",
+            "/flowKnockoutMePhaseout",
+            "/flowKnockoutMeUnderpayment",
             // Form 2210 Part II box applies: Form 2210 (2026) draft, p. 1, "If box B, C, or D applies, you must figure
             // your penalty and file Form 2210." and "If box A or E applies (but not B, C, or D), file only page 1 of
             // Form 2210." There is no Form 2210 template, so the package would omit it and leave line 38 blank.
