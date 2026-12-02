@@ -1,10 +1,13 @@
 package gov.irs.directfile.api.pdf;
 
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -27,6 +30,7 @@ import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.yaml.snakeyaml.Yaml;
 
 import gov.irs.directfile.api.config.PdfServiceProperties;
 import gov.irs.directfile.api.errors.SubmissionBlockingFactsResponseStatusException;
@@ -37,6 +41,7 @@ import gov.irs.directfile.models.FactTypeWithItem;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -90,7 +95,13 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals("15000", digits(byName, "Row8b[0].f1_27[0]"), "Sch D line 8b (d)");
             assertEquals("10000", digits(byName, "Row8b[0].f1_28[0]"), "Sch D line 8b (e)");
             // Lines 15 and 16 are both gains: line 17 Yes, line 20 Yes (QDCG worksheet), line 22 not answered.
+            // Lines 18 and 19 are blank (no 1099-DIV box 2d or 2b). Line 21 is blank on a gain.
             assertEquals(List.of("17 Yes", "20 Yes"), scheduleDBoxes(doc), values::toString);
+            assertEquals("", value(byName, "Page2[0].f2_2[0]"), "Sch D line 18 blank");
+            assertEquals("", value(byName, "Page2[0].f2_3[0]"), "Sch D line 19 blank");
+            assertEquals("", value(byName, "Page2[0].f2_4[0]"), "Sch D line 21 blank on a gain");
+            assertDigitalAssetQuestion(doc, false);
+            assertQofUnchecked(doc);
             // Form 1040 line 7a (#65: 2026 draft layout, field f1_70).
             assertEquals(1, count(byName, "Page1[0].f1_70[0]", "9000"), "1040 line 7a");
             assertTrue(doc.getNumberOfPages() >= 6, "1040 (2) + Sch D (2) + 8949 x2 (4)");
@@ -130,6 +141,206 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals(1, count(byName, "Page1[0].f1_22[0]", "4000"), "Sch D line 7");
             assertEquals(1, count(byName, "Page1[0].f1_43[0]", "5000"), "Sch D line 15");
             assertEquals(1, count(byName, "Page2[0].f2_1[0]", "9000"), "Sch D line 16");
+        }
+    }
+
+    /**
+     * Field-map audit against the committed 2026 drafts (irs.gov/pub/irs-dft, Created 4/1/26). Tooltips are the line
+     * captions. Boxes G–L are the digital-asset boxes (Schedule D instr. (2025) p. D-1). Schedule D lines 1b, 2, 3,
+     * 8b, 9, and 10 pair A/G, B/H, C/I, D/J, E/K, and F/L. Line 18 is the 28% Rate Gain Worksheet. Line 19 is the
+     * Unrecaptured Section 1250 Gain Worksheet. Line 20 No is the Schedule D Tax Worksheet. Form 1040's digital-asset
+     * Yes box is /hasDigitalAssets. The qualified opportunity fund question and Form 8949 line 2 column (f) stay
+     * unmapped.
+     */
+    @Test
+    void draftAcroFormTooltipsMatchDigitalAssetAndRateGainFields() throws Exception {
+        Map<String, String> scheduleD = loadFormMap(SD_CONFIG);
+        Map<String, String> form8949 = loadFormMap(F8949_CONFIG);
+        Map<String, String> form1040 = loadFormMap(F1040_CONFIG);
+        assertFalse(scheduleD.containsKey("topmostSubform[0].Page1[0].c1_1[0]"), "QOF Yes has no input");
+        assertFalse(scheduleD.containsKey("topmostSubform[0].Page1[0].c1_1[1]"), "QOF No has no input");
+        assertFalse(form8949.containsKey("topmostSubform[0].Page1[0].f1_93[0]"), "line 2 column (f) is not totaled");
+        assertFalse(form8949.containsKey("topmostSubform[0].Page2[0].f2_93[0]"), "line 2 column (f) is not totaled");
+        try (PDDocument sd = Loader.loadPDF(new File(SD_PDF));
+                PDDocument f8949 = Loader.loadPDF(new File(F8949_PDF));
+                PDDocument f1040 = Loader.loadPDF(new File(F1040_PDF))) {
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row1b[0].f1_7[0]", "/scheduleDLine1bProceeds", "Box A or Box G");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row1b[0].f1_8[0]", "/scheduleDLine1bCostBasis", "Box A or Box G");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row1b[0].f1_9[0]", "/scheduleDLine1bAdjustment", "Box A or Box G");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row1b[0].f1_10[0]", "/scheduleDLine1b", "Box A or Box G");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row2[0].f1_11[0]", "/scheduleDLine2Proceeds", "Box B or Box H");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row2[0].f1_14[0]", "/scheduleDLine2", "Box B or Box H");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row3[0].f1_15[0]", "/scheduleDLine3Proceeds", "Box C or Box I");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row3[0].f1_18[0]", "/scheduleDLine3", "Box C or Box I");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartII[0].Row8b[0].f1_27[0]", "/scheduleDLine8bProceeds", "Box D or Box J");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartII[0].Row8b[0].f1_30[0]", "/scheduleDLine8b", "Box D or Box J");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartII[0].Row9[0].f1_31[0]", "/scheduleDLine9Proceeds", "Box E or Box K");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartII[0].Row9[0].f1_34[0]", "/scheduleDLine9", "Box E or Box K");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartII[0].Row10[0].f1_35[0]", "/scheduleDLine10Proceeds", "Box F or Box L");
+            assertMapped(sd, scheduleD, "Page1[0].Table_PartII[0].Row10[0].f1_38[0]", "/scheduleDLine10", "Box F or Box L");
+            assertMapped(sd, scheduleD, "Page2[0].f2_2[0]", "/scheduleDLine18", "28% Rate Gain");
+            assertMapped(sd, scheduleD, "Page2[0].f2_3[0]", "/scheduleDLine19", "Unrecaptured Section 1250");
+            assertMapped(sd, scheduleD, "Page2[0].c2_2[0]", "/scheduleDLine20Yes", "Qualified Dividends");
+            assertMapped(sd, scheduleD, "Page2[0].c2_2[1]", "/scheduleDLine20No", "Schedule D Tax Worksheet");
+            assertMapped(f8949, form8949, "Page1[0].c1_1[0]", "/form8949Transactions/*/printBoxA", "(A)");
+            assertMapped(f8949, form8949, "Page1[0].c1_1[1]", "/form8949Transactions/*/printBoxB", "(B)");
+            assertMapped(f8949, form8949, "Page1[0].c1_1[2]", "/form8949Transactions/*/printBoxC", "(C)");
+            assertMapped(f8949, form8949, "Page1[0].c1_1[3]", "/form8949Transactions/*/printBoxG", "(G)");
+            assertMapped(f8949, form8949, "Page1[0].c1_1[4]", "/form8949Transactions/*/printBoxH", "(H)");
+            assertMapped(f8949, form8949, "Page1[0].c1_1[5]", "/form8949Transactions/*/printBoxI", "(I)");
+            assertMapped(f8949, form8949, "Page2[0].c2_1[0]", "/form8949Transactions/*/printBoxD", "(D)");
+            assertMapped(f8949, form8949, "Page2[0].c2_1[1]", "/form8949Transactions/*/printBoxE", "(E)");
+            assertMapped(f8949, form8949, "Page2[0].c2_1[2]", "/form8949Transactions/*/printBoxF", "(F)");
+            assertMapped(f8949, form8949, "Page2[0].c2_1[3]", "/form8949Transactions/*/printBoxJ", "(J)");
+            assertMapped(f8949, form8949, "Page2[0].c2_1[4]", "/form8949Transactions/*/printBoxK", "(K)");
+            assertMapped(f8949, form8949, "Page2[0].c2_1[5]", "/form8949Transactions/*/printBoxL", "(L)");
+            assertMapped(f1040, form1040, "Page1[0].c1_10[0]", "/hasDigitalAssets", "digital asset");
+            assertMapped(f1040, form1040, "Page1[0].c1_10[1]", "/notDigitalAssets", "No");
+        }
+    }
+
+    /**
+     * One row in each digital-asset box. G/H/I are Part I and total to Schedule D lines 1b, 2, and 3. J/K/L are Part
+     * II and total to lines 8b, 9, and 10. 2026 draft Form 8949 box captions; Schedule D lines say "Box A or Box G"
+     * and the matching pairs. Box I includes a column (g) adjustment of 50 (code B), so line 3 is (d) 3,000 − (e) 300
+     * + (g) 50 = (h) 2,750. Lines 7, 15, and 16 are 5,450, 13,500, and 18,950. Lines 15 and 16 are both gains, so
+     * line 17 Yes and line 20 Yes. Form 1040's digital-asset question is Yes.
+     */
+    @Test
+    void digitalAssetBoxesGThroughLPrintOnTheirOwnFormsAndScheduleDLines() throws Exception {
+        byte[] bytes = render(facts -> replace8949(facts, digitalAssetRows()), "schedule-d-8949-digital-assets.pdf");
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            List<Map<String, PDField>> forms = form8949s(acroGroups(doc));
+            assertEquals(6, forms.size(), "one Form 8949 per box");
+            Map<String, Map<String, PDField>> byDescription = new LinkedHashMap<>();
+            for (Map<String, PDField> form : forms) {
+                String description = firstNonBlank(cell(form, "Row1[0].f1_03[0]"), cell(form, "Row1[0].f2_03[0]"));
+                byDescription.put(description, form);
+            }
+            assert8949Row(byDescription.get("0.5 BTC"), true, "G", "02/02/2026", "05/05/2026", "1000", "100", "", "900");
+            assert8949Row(byDescription.get("1.0 ETH"), true, "H", "02/03/2026", "05/06/2026", "2000", "200", "", "1800");
+            assert8949Row(byDescription.get("10 SOL"), true, "I", "02/04/2026", "05/07/2026", "3000", "300", "50", "2750");
+            assert8949Row(byDescription.get("2.0 BTC"), false, "J", "03/03/2024", "06/06/2026", "4000", "400", "", "3600");
+            assert8949Row(byDescription.get("3.0 ETH"), false, "K", "03/04/2024", "06/07/2026", "5000", "500", "", "4500");
+            assert8949Row(byDescription.get("20 SOL"), false, "L", "03/05/2024", "06/08/2026", "6000", "600", "", "5400");
+
+            Map<String, PDField> sd = scheduleD(acroGroups(doc));
+            assertSdColumns(sd, "Row1b[0]", "1000", "100", "", "900", "Box A or Box G");
+            assertSdColumns(sd, "Row2[0]", "2000", "200", "", "1800", "Box B or Box H");
+            assertSdColumns(sd, "Row3[0]", "3000", "300", "50", "2750", "Box C or Box I");
+            assertSdColumns(sd, "Row8b[0]", "4000", "400", "", "3600", "Box D or Box J");
+            assertSdColumns(sd, "Row9[0]", "5000", "500", "", "4500", "Box E or Box K");
+            assertSdColumns(sd, "Row10[0]", "6000", "600", "", "5400", "Box F or Box L");
+            assertEquals("5450", whole(cell(sd, "Page1[0].f1_22[0]")), "line 7");
+            assertEquals("13500", whole(cell(sd, "Page1[0].f1_43[0]")), "line 15");
+            assertEquals("18950", whole(cell(sd, "Page2[0].f2_1[0]")), "line 16");
+            assertEquals("", cell(sd, "Page2[0].f2_2[0]"), "line 18 blank");
+            assertEquals("", cell(sd, "Page2[0].f2_3[0]"), "line 19 blank");
+            assertEquals("", cell(sd, "Page2[0].f2_4[0]"), "line 21 blank");
+            assertEquals(List.of("17 Yes", "20 Yes"), scheduleDBoxes(doc));
+            assertEquals(1, count(fields(doc), "Page1[0].f1_70[0]", "18950"), "1040 line 7a");
+            assertDigitalAssetQuestion(doc, true);
+            assertQofUnchecked(doc);
+            assertTrue(doc.getNumberOfPages() >= 16, "1040 + Schedule D + six Form 8949 copies");
+            String text = new PDFTextStripper().getText(doc);
+            assertTrue(text.contains("Form 8949 (2026)"), "2026 Form 8949 draft printed");
+            assertFalse(text.contains("The draft you are looking for begins on the next page"), "draft cover dropped");
+        }
+    }
+
+    /**
+     * Twelve Box G rows. Each Part holds 11 rows (2026 draft Form 8949, Row1 through Row11), so the twelfth row is a
+     * second form with the same box checked. Form 8949 (2025) p. 1: "If you have more short-term transactions than
+     * will fit on this page for one or more of the boxes, complete as many forms with the same box checked as you
+     * need." Each row is (d) 10 − (e) 4 + (g) 1 = (h) 7. The first form's line 2 is 110, 44, 11, and 77. The
+     * continuation is 10, 4, 1, and 7. Schedule D line 1b adds both pages: 120, 48, 12, and 84. Lines 2, 3, 8b, 9,
+     * and 10 stay at zero in column (h). Line 15 is zero, so line 17 is No and line 22 is No.
+     */
+    @Test
+    void twelveBoxGRowsPaginateAndTotalOnScheduleDLine1b() throws Exception {
+        List<Row> rows = new ArrayList<>();
+        for (int i = 1; i <= 12; i++) {
+            rows.add(new Row(
+                    id(i), "G", "shortTerm", String.format("DA-%02d", i), "2026-01-15", "2026-06-15", "10", "4", "1"));
+        }
+        byte[] bytes = render(facts -> replace8949(facts, rows), "schedule-d-8949-box-g-pages.pdf");
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            List<Map<String, PDField>> forms = form8949s(acroGroups(doc));
+            assertEquals(2, forms.size(), "11 rows, then a continuation page");
+            Map<String, PDField> full = null;
+            Map<String, PDField> rest = null;
+            for (Map<String, PDField> form : forms) {
+                String line2h = whole(cell(form, "Page1[0].f1_95[0]"));
+                if ("77".equals(line2h)) {
+                    full = form;
+                } else if ("7".equals(line2h)) {
+                    rest = form;
+                }
+            }
+            assertNotNull(full, "11-row form");
+            assertNotNull(rest, "continuation form");
+            assertBoxGPage(full, 11, "DA-01", "DA-11");
+            assertBoxGPage(rest, 1, "DA-12", "DA-12");
+
+            Map<String, PDField> sd = scheduleD(acroGroups(doc));
+            assertSdColumns(sd, "Row1b[0]", "120", "48", "12", "84", "Box A or Box G");
+            assertEquals("", cell(sd, "Row2[0].f1_11[0]"), "line 2 (d) blank");
+            assertEquals("0", whole(cell(sd, "Row2[0].f1_14[0]")), "line 2 (h)");
+            assertEquals("0", whole(cell(sd, "Row3[0].f1_18[0]")), "line 3 (h)");
+            assertEquals("0", whole(cell(sd, "Row8b[0].f1_30[0]")), "line 8b (h)");
+            assertEquals("0", whole(cell(sd, "Row9[0].f1_34[0]")), "line 9 (h)");
+            assertEquals("0", whole(cell(sd, "Row10[0].f1_38[0]")), "line 10 (h)");
+            assertEquals("84", whole(cell(sd, "Page1[0].f1_22[0]")), "line 7");
+            assertEquals("0", whole(cell(sd, "Page1[0].f1_43[0]")), "line 15");
+            assertEquals("84", whole(cell(sd, "Page2[0].f2_1[0]")), "line 16");
+            assertEquals("", cell(sd, "Page2[0].f2_2[0]"), "line 18 blank");
+            assertEquals("", cell(sd, "Page2[0].f2_3[0]"), "line 19 blank");
+            assertEquals("", cell(sd, "Page2[0].f2_4[0]"), "line 21 blank");
+            assertEquals(List.of("17 No", "22 No"), scheduleDBoxes(doc));
+            assertEquals(1, count(fields(doc), "Page1[0].f1_70[0]", "84"), "1040 line 7a");
+            assertDigitalAssetQuestion(doc, true);
+            assertTrue(doc.getNumberOfPages() >= 8, "1040 + Schedule D + two Form 8949 copies");
+            assertFalse(
+                    new PDFTextStripper().getText(doc).contains("The draft you are looking for begins on the next page"),
+                    "draft cover dropped on the continuation too");
+        }
+    }
+
+    /**
+     * Schedule D lines 18, 19, and 20. The base return already has gains on lines 15 and 16 (line 17 Yes). Form
+     * 1099-DIV box 2a is 8,000, of which box 2d is 800 (28% rate gain, line 18) and box 2b is 1,500 (unrecaptured
+     * section 1250 gain, line 19). Box 2b and box 2d are already inside box 2a, so line 13 is 8,000, line 15 is
+     * 13,000, and line 16 is 17,000. Line 20 No is checked and lines 21 and 22 are not filled. 2025 Instructions for
+     * Schedule D, 28% Rate Gain Worksheet line 4 and line 7; 2026 draft Unrecaptured Section 1250 Gain Worksheet
+     * line 18. 26 U.S.C. 1(h)(1)(E), 1(h)(1)(F), 1(h)(4), 1(h)(5), 1(h)(6).
+     */
+    @Test
+    void scheduleDLines18And19PrintAndLine20NoUsesTheTaxWorksheet() throws Exception {
+        byte[] bytes = render(ScheduleDForm8949PdfSmokeTest::addRateGainDividends, "schedule-d-8949-lines-18-19.pdf");
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, PDField> sd = scheduleD(acroGroups(doc));
+            assertEquals("8000", whole(cell(sd, "Page1[0].f1_41[0]")), "line 13 box 2a");
+            assertSdColumns(sd, "Row1b[0]", "10000", "6000", "", "4000", "Box A or Box G");
+            assertSdColumns(sd, "Row8b[0]", "15000", "10000", "", "5000", "Box D or Box J");
+            assertEquals("4000", whole(cell(sd, "Page1[0].f1_22[0]")), "line 7");
+            assertEquals("13000", whole(cell(sd, "Page1[0].f1_43[0]")), "line 15");
+            assertEquals("17000", whole(cell(sd, "Page2[0].f2_1[0]")), "line 16");
+            PDField line18 = field(sd, "Page2[0].f2_2[0]");
+            PDField line19 = field(sd, "Page2[0].f2_3[0]");
+            assertTrue(tooltip(line18).contains("28% Rate Gain"), tooltip(line18));
+            assertTrue(tooltip(line19).contains("Unrecaptured Section 1250"), tooltip(line19));
+            assertEquals("800", whole(line18.getValueAsString()), "line 18 is box 2d");
+            assertEquals("1500", whole(line19.getValueAsString()), "line 19 is box 2b");
+            PDField line20No = field(sd, "Page2[0].c2_2[1]");
+            PDField line20Yes = field(sd, "Page2[0].c2_2[0]");
+            assertTrue(line20No instanceof PDCheckBox && ((PDCheckBox) line20No).isChecked(), "line 20 No");
+            assertTrue(tooltip(line20No).contains("Schedule D Tax Worksheet"), tooltip(line20No));
+            assertFalse(((PDCheckBox) line20Yes).isChecked(), "line 20 Yes clear");
+            assertEquals(List.of("17 Yes", "20 No"), scheduleDBoxes(doc));
+            assertEquals("", cell(sd, "Page2[0].f2_4[0]"), "line 21 not completed");
+            assertEquals(1, count(fields(doc), "Page1[0].f1_70[0]", "17000"), "1040 line 7a");
+            assertDigitalAssetQuestion(doc, false);
+            assertQofUnchecked(doc);
         }
     }
 
@@ -667,5 +878,373 @@ class ScheduleDForm8949PdfSmokeTest {
             }
         }
         return n;
+    }
+
+    private static final String PDF_ROOT = "src/main/resources/pdf/2026/";
+    private static final String SD_PDF = PDF_ROOT + "IRS1040SD/en/f1040sd--dft.pdf";
+    private static final String SD_CONFIG = PDF_ROOT + "IRS1040SD/en/configuration.yml";
+    private static final String F8949_PDF = PDF_ROOT + "IRS8949/en/f8949--dft.pdf";
+    private static final String F8949_CONFIG = PDF_ROOT + "IRS8949/en/configuration.yml";
+    private static final String F1040_PDF = PDF_ROOT + "IRS1040/en/f1040--dft.pdf";
+    private static final String F1040_CONFIG = PDF_ROOT + "IRS1040/en/configuration.yml";
+    private static final String PART_I_BOXES = "ABCGHI";
+    private static final String PART_II_BOXES = "DEFJKL";
+    private static final String PRIMARY = "959c03d1-af4a-447f-96aa-d19397048a44";
+    private static final String DIVIDEND = "d1111111-1111-4111-8111-111111111111";
+
+    private record Row(
+            String id,
+            String box,
+            String holding,
+            String description,
+            String acquired,
+            String sold,
+            String proceeds,
+            String basis,
+            String adjustment) {}
+
+    private static String id(int n) {
+        return String.format("c1111111-1111-4111-8111-%012d", n);
+    }
+
+    private static List<Row> digitalAssetRows() {
+        return List.of(
+                new Row(id(1), "G", "shortTerm", "0.5 BTC", "2026-02-02", "2026-05-05", "1000", "100", ""),
+                new Row(id(2), "H", "shortTerm", "1.0 ETH", "2026-02-03", "2026-05-06", "2000", "200", ""),
+                new Row(id(3), "I", "shortTerm", "10 SOL", "2026-02-04", "2026-05-07", "3000", "300", "50"),
+                new Row(id(4), "J", "longTerm", "2.0 BTC", "2024-03-03", "2026-06-06", "4000", "400", ""),
+                new Row(id(5), "K", "longTerm", "3.0 ETH", "2024-03-04", "2026-06-07", "5000", "500", ""),
+                new Row(id(6), "L", "longTerm", "20 SOL", "2024-03-05", "2026-06-08", "6000", "600", ""));
+    }
+
+    private static void replace8949(ObjectNode facts, List<Row> rows) {
+        var items = ((ObjectNode) facts.get("/form8949Transactions").get("item")).putArray("items");
+        for (Row row : rows) {
+            items.add(row.id());
+            String p = "/form8949Transactions/#" + row.id() + "/";
+            string(facts, p + "description", row.description());
+            day(facts, p + "dateAcquired", row.acquired());
+            day(facts, p + "dateSold", row.sold());
+            dollar(facts, p + "proceeds", row.proceeds());
+            dollar(facts, p + "costBasis", row.basis());
+            if (!row.adjustment().isEmpty()) {
+                dollar(facts, p + "writableAdjustment", row.adjustment());
+                string(facts, p + "adjustmentCode", "B");
+            }
+            enumFact(facts, p + "box", row.box(), "/form8949BoxOptions");
+            enumFact(facts, p + "holdingPeriod", row.holding(), "/form8949HoldingPeriodOptions");
+            bool(facts, p + "hasSeenLastAvailableScreen", true);
+        }
+        bool(facts, "/receivedDigitalAssets", false);
+        bool(facts, "/disposedDigitalAssets", true);
+    }
+
+    private static void addRateGainDividends(ObjectNode facts) {
+        setCollection(facts, "/dividendReports", DIVIDEND);
+        String p = "/dividendReports/#" + DIVIDEND + "/";
+        collectionItem(facts, p + "filer", PRIMARY);
+        string(facts, p + "payer", "Harbor Index Fund");
+        dollar(facts, p + "ordinaryDividends", "0.00");
+        dollar(facts, p + "writableCapitalGainDistributions", "8000");
+        dollar(facts, p + "writableUnrecapturedSection1250Gain", "1500");
+        dollar(facts, p + "writableCollectibles28RateGain", "800");
+        bool(facts, p + "hasUnsupportedBoxes", false);
+        bool(facts, p + "receivedAsNominee", false);
+        bool(facts, p + "fatcaFilingRequirement", false);
+        bool(facts, p + "hasSeenLastAvailableScreen", true);
+        bool(facts, "/dividendReportsIsDone", true);
+        bool(facts, "/soldCollectibles", false);
+        bool(facts, "/hasUnrecapturedSection1250Gain", false);
+    }
+
+    private static void setCollection(ObjectNode facts, String path, String... ids) {
+        ObjectNode col = facts.putObject(path);
+        col.put("$type", "gov.irs.factgraph.persisters.CollectionWrapper");
+        var items = col.putObject("item").putArray("items");
+        for (String itemId : ids) {
+            items.add(itemId);
+        }
+    }
+
+    private static void collectionItem(ObjectNode facts, String path, String itemId) {
+        facts.putObject(path)
+                .put("$type", "gov.irs.factgraph.persisters.CollectionItemWrapper")
+                .putObject("item")
+                .put("id", itemId);
+    }
+
+    private static void day(ObjectNode facts, String path, String iso) {
+        facts.putObject(path)
+                .put("$type", "gov.irs.factgraph.persisters.DayWrapper")
+                .putObject("item")
+                .put("date", iso);
+    }
+
+    /**
+     * One merged copy is one AcroForm root. The first template keeps {@code topmostSubform[0]}; later copies are
+     * renamed {@code dummyFieldNameN} and the page fields hang directly off that root.
+     */
+    private static Map<String, Map<String, PDField>> acroGroups(PDDocument doc) {
+        Map<String, Map<String, PDField>> groups = new LinkedHashMap<>();
+        for (PDField f : doc.getDocumentCatalog().getAcroForm().getFieldTree()) {
+            String name = f.getFullyQualifiedName();
+            int page = name.indexOf(".Page");
+            if (page < 0) {
+                continue;
+            }
+            String rest = name.substring(page + 1);
+            groups.computeIfAbsent(name.substring(0, page), k -> new LinkedHashMap<>()).put(rest, f);
+        }
+        return groups;
+    }
+
+    private static List<Map<String, PDField>> form8949s(Map<String, Map<String, PDField>> groups) {
+        List<Map<String, PDField>> out = new ArrayList<>();
+        for (Map<String, PDField> group : groups.values()) {
+            PDField boxA = fieldOrNull(group, "Page1[0].c1_1[0]");
+            if (boxA != null && tooltip(boxA).contains("(A)")) {
+                out.add(group);
+            }
+        }
+        return out;
+    }
+
+    private static Map<String, PDField> scheduleD(Map<String, Map<String, PDField>> groups) {
+        for (Map<String, PDField> group : groups.values()) {
+            PDField line18 = fieldOrNull(group, "Page2[0].f2_2[0]");
+            if (line18 != null && tooltip(line18).contains("28% Rate Gain")) {
+                return group;
+            }
+        }
+        throw new AssertionError("Schedule D missing");
+    }
+
+    private static void assertOnlyBox(Map<String, PDField> form, String box) {
+        int partI = PART_I_BOXES.indexOf(box);
+        int partII = PART_II_BOXES.indexOf(box);
+        assertTrue(partI >= 0 || partII >= 0, box);
+        for (int i = 0; i < 6; i++) {
+            assertEquals(i == partI, checked(form, "Page1[0].c1_1[" + i + "]"), "Part I " + PART_I_BOXES.charAt(i));
+            assertEquals(
+                    i == partII, checked(form, "Page2[0].c2_1[" + i + "]"), "Part II " + PART_II_BOXES.charAt(i));
+        }
+        String suffix = partI >= 0 ? "Page1[0].c1_1[" + partI + "]" : "Page2[0].c2_1[" + partII + "]";
+        assertTrue(tooltip(field(form, suffix)).contains("(" + box + ")"), tooltip(field(form, suffix)));
+    }
+
+    private static void assert8949Row(
+            Map<String, PDField> form,
+            boolean shortTerm,
+            String box,
+            String acquired,
+            String sold,
+            String proceeds,
+            String basis,
+            String adjustment,
+            String gain) {
+        assertNotNull(form, box);
+        assertOnlyBox(form, box);
+        String part = shortTerm ? "1" : "2";
+        String table = shortTerm ? "Table_Line1_Part1[0]" : "Table_Line1_Part2[0]";
+        String otherTable = shortTerm ? "Table_Line1_Part2[0]" : "Table_Line1_Part1[0]";
+        String otherPart = shortTerm ? "2" : "1";
+        assertEquals(acquired, cell(form, table + ".Row1[0].f" + part + "_04[0]"), box + " acquired");
+        assertEquals(sold, cell(form, table + ".Row1[0].f" + part + "_05[0]"), box + " sold");
+        assertEquals(proceeds, whole(cell(form, table + ".Row1[0].f" + part + "_06[0]")), box + " (d)");
+        assertEquals(basis, whole(cell(form, table + ".Row1[0].f" + part + "_07[0]")), box + " (e)");
+        assertEquals(adjustment, whole(cell(form, table + ".Row1[0].f" + part + "_09[0]")), box + " (g)");
+        assertEquals(gain, whole(cell(form, table + ".Row1[0].f" + part + "_10[0]")), box + " (h)");
+        String code = cell(form, table + ".Row1[0].f" + part + "_08[0]");
+        assertEquals(adjustment.isEmpty() ? "" : "B", code, box + " code");
+        String page = shortTerm ? "Page1[0].f1_9" : "Page2[0].f2_9";
+        assertEquals(proceeds, whole(cell(form, page + "1[0]")), box + " line 2 (d)");
+        assertEquals(basis, whole(cell(form, page + "2[0]")), box + " line 2 (e)");
+        assertEquals("", cell(form, page + "3[0]"), box + " line 2 (f)");
+        assertEquals(adjustment.isEmpty() ? "0" : adjustment, whole(cell(form, page + "4[0]")), box + " line 2 (g)");
+        assertEquals(gain, whole(cell(form, page + "5[0]")), box + " line 2 (h)");
+        String otherLine2 = shortTerm ? "Page2[0].f2_95[0]" : "Page1[0].f1_95[0]";
+        assertEquals("", cell(form, otherLine2), box + " other part line 2");
+        assertEquals(
+                "", cell(form, otherTable + ".Row1[0].f" + otherPart + "_03[0]"), box + " other part stays blank");
+        String row2 = Irs8949PdfForm.rowFieldName(
+                "topmostSubform[0]." + (shortTerm ? "Page1[0]." : "Page2[0].") + table + ".Row1[0].f" + part
+                        + "_03[0]",
+                2);
+        assertEquals("", cell(form, row2.substring(row2.indexOf("Row"))), box + " no second row");
+        String name = shortTerm ? "Page1[0].f1_01[0]" : "Page2[0].f2_01[0]";
+        assertTrue(cell(form, name).contains("Fakey"), cell(form, name));
+    }
+
+    private static void assertBoxGPage(Map<String, PDField> form, int rows, String first, String last) {
+        assertOnlyBox(form, "G");
+        assertEquals(first, cell(form, "Row1[0].f1_03[0]"));
+        assertEquals("01/15/2026", cell(form, "Row1[0].f1_04[0]"));
+        assertEquals("06/15/2026", cell(form, "Row1[0].f1_05[0]"));
+        assertTrue(cell(form, "Page1[0].f1_01[0]").contains("Fakey"), cell(form, "Page1[0].f1_01[0]"));
+        assertEquals("", cell(form, "Page2[0].f2_95[0]"), "Part II line 2 blank");
+        assertEquals("", cell(form, "Page1[0].f1_93[0]"), "line 2 column (f) has no total");
+        int filled = 0;
+        for (int r = 1; r <= Irs8949PdfForm.ROWS_PER_PART; r++) {
+            String desc = rowCell(form, r, "f1_03[0]");
+            if (desc.isEmpty()) {
+                assertEquals("", rowCell(form, r, "f1_10[0]"), "blank row " + r);
+                continue;
+            }
+            filled++;
+            assertEquals("10", whole(rowCell(form, r, "f1_06[0]")), desc + " (d)");
+            assertEquals("4", whole(rowCell(form, r, "f1_07[0]")), desc + " (e)");
+            assertEquals("B", rowCell(form, r, "f1_08[0]"), desc + " code");
+            assertEquals("1", whole(rowCell(form, r, "f1_09[0]")), desc + " (g)");
+            assertEquals("7", whole(rowCell(form, r, "f1_10[0]")), desc + " (h)");
+        }
+        assertEquals(rows, filled);
+        assertEquals(last, rowCell(form, rows, "f1_03[0]"));
+        assertEquals(String.valueOf(rows * 10), whole(cell(form, "Page1[0].f1_91[0]")), "line 2 (d)");
+        assertEquals(String.valueOf(rows * 4), whole(cell(form, "Page1[0].f1_92[0]")), "line 2 (e)");
+        assertEquals(String.valueOf(rows), whole(cell(form, "Page1[0].f1_94[0]")), "line 2 (g)");
+        assertEquals(String.valueOf(rows * 7), whole(cell(form, "Page1[0].f1_95[0]")), "line 2 (h)");
+    }
+
+    private static String rowCell(Map<String, PDField> form, int row, String col) {
+        String name = Irs8949PdfForm.rowFieldName(
+                "topmostSubform[0].Page1[0].Table_Line1_Part1[0].Row1[0]." + col, row);
+        return cell(form, name.substring(name.indexOf("Row")));
+    }
+
+    private static void assertSdColumns(
+            Map<String, PDField> sd, String row, String d, String e, String g, String gain, String tip) {
+        PDField gainField = null;
+        for (var entry : sd.entrySet()) {
+            if (entry.getKey().contains(row)
+                    && tooltip(entry.getValue()).contains(tip)
+                    && tooltip(entry.getValue()).contains("Gain or (loss)")) {
+                gainField = entry.getValue();
+                break;
+            }
+        }
+        assertNotNull(gainField, row + " " + tip);
+        assertEquals(gain, whole(gainField.getValueAsString()), row + " (h)");
+        String name = gainField.getFullyQualifiedName();
+        int n = Integer.parseInt(name.replaceAll(".*f1_(\\d+)\\[0\\]$", "$1"));
+        assertEquals(d, whole(sibling(sd, name, n - 3)), row + " (d)");
+        assertEquals(e, whole(sibling(sd, name, n - 2)), row + " (e)");
+        assertEquals(g, whole(sibling(sd, name, n - 1)), row + " (g)");
+    }
+
+    private static String sibling(Map<String, PDField> form, String gainName, int number) {
+        String wanted = gainName.replaceAll("f1_\\d+\\[0\\]$", "f1_" + number + "[0]");
+        String suffix = wanted.substring(wanted.indexOf("Row"));
+        for (var entry : form.entrySet()) {
+            if (entry.getKey().endsWith(suffix)) {
+                String value = entry.getValue().getValueAsString();
+                return value == null ? "" : value;
+            }
+        }
+        throw new AssertionError("missing " + suffix);
+    }
+
+    private static void assertDigitalAssetQuestion(PDDocument doc, boolean yes) {
+        PDField yesField = null;
+        for (PDField f : doc.getDocumentCatalog().getAcroForm().getFieldTree()) {
+            if (f.getFullyQualifiedName().endsWith("Page1[0].c1_10[0]") && tooltip(f).contains("digital asset")) {
+                yesField = f;
+                break;
+            }
+        }
+        assertNotNull(yesField, "digital asset Yes");
+        assertEquals(yes, yesField instanceof PDCheckBox cb && cb.isChecked(), "digital asset Yes");
+        String noName = yesField.getFullyQualifiedName().replace("c1_10[0]", "c1_10[1]");
+        PDField noField = doc.getDocumentCatalog().getAcroForm().getField(noName);
+        assertNotNull(noField, noName);
+        assertEquals(!yes, noField instanceof PDCheckBox cb && cb.isChecked(), "digital asset No");
+    }
+
+    private static void assertQofUnchecked(PDDocument doc) {
+        PDField yes = null;
+        for (PDField f : doc.getDocumentCatalog().getAcroForm().getFieldTree()) {
+            if (tooltip(f).toLowerCase().contains("qualified opportunity fund")) {
+                yes = f;
+                break;
+            }
+        }
+        assertNotNull(yes, "QOF question");
+        assertFalse(yes instanceof PDCheckBox cb && cb.isChecked(), "QOF Yes");
+        PDField no = doc.getDocumentCatalog().getAcroForm().getField(yes.getFullyQualifiedName().replace("c1_1[0]", "c1_1[1]"));
+        assertNotNull(no, "QOF No");
+        assertFalse(no instanceof PDCheckBox cb && cb.isChecked(), "QOF No");
+    }
+
+    private static boolean checked(Map<String, PDField> form, String suffix) {
+        PDField f = field(form, suffix);
+        return f instanceof PDCheckBox cb && cb.isChecked();
+    }
+
+    private static String cell(Map<String, PDField> form, String suffix) {
+        String value = field(form, suffix).getValueAsString();
+        return value == null ? "" : value;
+    }
+
+    private static PDField field(Map<String, PDField> form, String suffix) {
+        PDField found = fieldOrNull(form, suffix);
+        assertNotNull(found, "missing " + suffix);
+        return found;
+    }
+
+    private static PDField fieldOrNull(Map<String, PDField> form, String suffix) {
+        PDField found = null;
+        for (var entry : form.entrySet()) {
+            if (entry.getKey().endsWith(suffix)) {
+                if (found != null) {
+                    throw new AssertionError("two fields end with " + suffix);
+                }
+                found = entry.getValue();
+            }
+        }
+        return found;
+    }
+
+    private static String whole(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return "";
+        }
+        return raw.replaceAll("\\.00$", "").replaceAll("[^0-9]", "");
+    }
+
+    private static String firstNonBlank(String a, String b) {
+        return a == null || a.isBlank() ? b : a;
+    }
+
+    private static String tooltip(PDField f) {
+        String tip = f.getAlternateFieldName();
+        return tip == null ? "" : tip.replaceAll("\\s+", " ");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, String> loadFormMap(String configPath) throws Exception {
+        Map<String, String> fields = new LinkedHashMap<>();
+        try (InputStream in = new FileInputStream(configPath)) {
+            Map<String, Object> yaml = new Yaml().load(in);
+            flattenForm("", (Map<?, ?>) yaml.get("form"), fields);
+        }
+        return fields;
+    }
+
+    private static void flattenForm(String prefix, Map<?, ?> node, Map<String, String> out) {
+        node.forEach((k, v) -> {
+            String name = prefix.isEmpty() ? k.toString() : prefix + "." + k;
+            if (v instanceof Map<?, ?> child) {
+                flattenForm(name, child, out);
+            } else {
+                out.put(name, String.valueOf(v));
+            }
+        });
+    }
+
+    private static void assertMapped(PDDocument doc, Map<String, String> map, String fieldName, String fact, String tip) {
+        String full = "topmostSubform[0]." + fieldName;
+        assertTrue(map.containsKey(full) && map.get(full).contains(fact), full + " maps " + map.get(full));
+        PDField pdfField = doc.getDocumentCatalog().getAcroForm().getField(full);
+        assertNotNull(pdfField, full);
+        assertTrue(tooltip(pdfField).contains(tip), full + " tooltip " + tooltip(pdfField));
     }
 }

@@ -398,10 +398,10 @@
       <Description>If line 16 is a loss, the deductible amount against ordinary income is the lesser of
         the loss or the
         §1211(b) limit ($3,000 / $1,500 MFS). Schedule D instr. (2025) p.14 (Line 21);
-        IRC §1211(b). Shown as a positive
-        amount on the form.</Description>
+        IRC §1211(b). Shown as a positive amount on the form. 2026 draft Schedule D line 20: "Don't complete lines 21
+        and 22 below." Line 21's own instruction enters an amount only when line 16 is a loss. No ExportZero: $0
+        (line 16 is a gain or zero) prints blank.</Description>
       <Export downstreamFacts="true" mef="true" />
-      <ExportZero />
       <Derived>
         <Round>
           <Switch>
