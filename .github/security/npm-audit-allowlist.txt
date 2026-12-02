@@ -17,7 +17,8 @@ direct-file/df-client	minimatch	high	1113459,1113461,1113465,1113538,1113540,111
 direct-file/df-client	nanoid	high	1138811,1139427,1153189
 direct-file/df-client	picomatch	high	1115552
 direct-file/df-client	postcss	high	1124252,1139510
-direct-file/df-client	react-router	high	via:@remix-run/router
+# npm 1251043 / GHSA-x8j4-g9rr-8j87 / CVE-2026-139998 high ReDoS in matchPath and matchRoutes. Locked react-router 6.27.0 via react-router-dom ^6.27.0. Patched only in 7.18.3 and 8.3.1; latest 6.x is 6.30.6 and still affected. Lockfile unchanged.
+direct-file/df-client	react-router	high	1251043,via:@remix-run/router
 direct-file/df-client	react-router-dom	high	via:@remix-run/router,via:react-router
 direct-file/df-client	rollup	high	1113515
 direct-file/df-client	source-map-js	high	1241209
@@ -26,4 +27,8 @@ direct-file/df-client	tmp	high	1120654
 direct-file/df-client	vite	high	1242658,via:esbuild
 direct-file/df-client	vitest	critical	1139528,via:@vitest/ui,via:tinypool
 direct-file/df-client	zod	high	1243066
+# miniflare 5.20261006.1-alpha is high only via exact pins undici 7.29.1 and ws 8.21.0. wrangler 4.149.0 pins that miniflare. miniflare 5.20261129.0-beta still pins ws 8.21.0, so a wrangler bump does not clear this row. Lockfile unchanged.
+direct-file/df-client/cloudflare-pages	miniflare	high	via:undici,via:ws
 direct-file/df-client/cloudflare-pages	undici	high	1243113,1243473,1243475,1243478
+# npm 1251030 / GHSA-37g9-w4hg-h9qr / CVE-2026-140009 high memory-exhaustion DoS via unbounded automatic pong responses. ws 8.21.0 is an exact pin of miniflare. Patched in 8.23.0; no published miniflare through 5.20261129.0-beta accepts it. Lockfile unchanged.
+direct-file/df-client/cloudflare-pages	ws	high	1251030
