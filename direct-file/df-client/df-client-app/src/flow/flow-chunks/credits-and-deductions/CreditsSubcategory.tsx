@@ -2118,6 +2118,26 @@ export const CreditsSubcategory = (
                 <KnockoutButton i18nKey='button.knockout' />
               </Screen>
               <Screen
+                route='ptc-estimated-income-at-least-100'
+                condition='/ptcAsksMarketplaceEstimatedIncomeAtLeast100PercentFpl'
+              >
+                <ContextHeading
+                  displayOnlyOn='edit'
+                  i18nKey='/heading/credits-and-deductions/credits/ptc'
+                  batches={[`ptc-2`]}
+                />
+                <Heading
+                  i18nKey='/heading/credits-and-deductions/credits/ptc-estimated-income-at-least-100'
+                  batches={[`ptc-2`]}
+                />
+                <InfoDisplay
+                  i18nKey='/info/credits-and-deductions/credits/ptc-estimated-income-at-least-100'
+                  batches={[`ptc-2`]}
+                />
+                <Boolean path='/writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl' batches={[`ptc-2`]} />
+                <SaveAndOrContinueButton />
+              </Screen>
+              <Screen
                 route='ptc-below-100-fpl-ko'
                 condition='/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl'
                 isKnockout

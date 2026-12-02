@@ -2502,6 +2502,10 @@ headings:
   /heading/credits-and-deductions/credits/ptc-income-based-sep: >-
     Did you enroll in any of your Marketplace plans during a special enrollment period based on your expected household
     income?
+  /heading/credits-and-deductions/credits/ptc-estimated-income-at-least-100: >-
+    When you enrolled, did the Marketplace estimate that your household income would be at least 100% but not more than
+    400% of the federal poverty line for your family size, and you did not give the Marketplace incorrect information
+    with intentional or reckless disregard for the facts?
   /heading/credits-and-deductions/credits/ptc-se-health-insurance: >-
     Are you claiming the self-employed health insurance deduction (Schedule 1 (Form 1040), line 17) on this return?
   /heading/credits-and-deductions/credits/ptc-not-qualified-has-aptc:
@@ -10797,11 +10801,23 @@ info:
           You said you enrolled in a Marketplace plan during a special enrollment period based on your expected
           household income. The Premium Tax Credit isn’t allowed for that plan, and Direct File doesn’t support this
           situation yet.
+  /info/credits-and-deductions/credits/ptc-estimated-income-at-least-100:
+    body:
+      - p:
+          Your household income is less than 100% of the federal poverty line. You can still qualify for the Premium Tax
+          Credit if advance payments of the credit were paid for at least one month and the Marketplace made that
+          estimate when you enrolled. You do not qualify if you gave the Marketplace incorrect information with
+          intentional or reckless disregard for the facts. Answer yes only if both are true. If you answer no, you will
+          need another way to file.
   /info/credits-and-deductions/credits/ptc-below-100-fpl-ko:
     body:
       - p:
-          Your household income is less than 100% of the federal poverty line for your tax family size. Direct File
-          doesn’t support figuring the Premium Tax Credit in this situation yet.
+          Your household income is less than 100% of the federal poverty line for your tax family size, and the
+          estimated-income exception does not apply. The Premium Tax Credit is allowed in that case only when advance
+          payments were paid and, when you enrolled, the Marketplace estimated your household income would be at least
+          100% but not more than 400% of the federal poverty line, and you did not give the Marketplace incorrect
+          information with intentional or reckless disregard for the facts. Direct File doesn’t support figuring the
+          credit when those requirements are not met.
   /info/credits-and-deductions/credits/ptc-se-health-insurance:
     body:
       - p:
@@ -19985,6 +20001,10 @@ fields:
     boolean:
       "yes": Yes
       "no": "No"
+  /writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl:
+    boolean:
+      "yes": Yes
+      "no": "No"
   /writablePtcClaimingSelfEmployedHealthInsuranceDeduction:
     boolean:
       "yes": Yes
@@ -24113,6 +24133,9 @@ dataviews:
     /writableWantsToUseAltCalculations: Do you want to use the alternative calculation?
     /writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod:
       Enrolled during an income-based special enrollment period?
+    /writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl: >-
+      When you enrolled, did the Marketplace estimate your household income at 100% to 400% of the federal poverty line,
+      without incorrect information given with intentional or reckless disregard?
     /writablePtcClaimingSelfEmployedHealthInsuranceDeduction:
       Are you claiming the self-employed health insurance deduction?
     /receivedImproperClaims: >-

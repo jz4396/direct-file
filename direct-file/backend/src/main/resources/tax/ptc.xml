@@ -328,28 +328,124 @@
       </Derived>
     </Fact>
 
+    <Fact path="/writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl">
+      <Description>(writable) When you enrolled, did the Marketplace estimate that your household income would be at
+        least 100% but not more than 400% of the federal poverty line for your family size, and you did not give the
+        Marketplace incorrect information with intentional or reckless disregard for the facts? Treas. Reg.
+        1.36B-2(b)(6)(i)(B) and (b)(6)(ii) (https://www.ecfr.gov/current/title-26/section-1.36B-2): the Exchange
+        "estimates at the time of enrollment that the taxpayer's household income will be at least 100 percent but not
+        more than 400 percent of the Federal poverty line", and the special rule "does not apply for an individual who,
+        with intentional or reckless disregard for the facts, provides incorrect information to an Exchange". 2026 draft
+        Instructions for Form 8962 (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, Created Oct 20 2026, mod. Nov 5
+        2026, SHA-256 06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 10: "The Marketplace
+        estimated at the time of enrollment that your household income would be at least 100% but no more than 400% of
+        the federal poverty line for your family size for 2026." PDF p. 11: "You do not meet the requirements ... if:
+        ... You, with intentional or reckless disregard for the facts, provided incorrect information to a Marketplace
+        for the year of coverage." Yes is that confirmation. Advance payments are /hasAdvancedPtc, not this answer.
+      </Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/ptcAsksMarketplaceEstimatedIncomeAtLeast100PercentFpl">
+      <Description>#88: the Marketplace estimated-income question is shown when Form 8962 is needed
+        (/needsToFileForm8962 complete true), household income is under 100% of the federal poverty line, and advance
+        payments of the premium tax credit were paid. No advance payments, or household income of at least 100%, is not
+        asked. 26 U.S.C. 36B(c)(1)(B), the lawfully-present path, stays repealed (Pub. L. 119-21 sec. 71302(a)) and is
+        not this question.</Description>
+      <Derived>
+        <All>
+          <IsComplete>
+            <Dependency path="/needsToFileForm8962" />
+          </IsComplete>
+          <Dependency path="/needsToFileForm8962" />
+          <Dependency path="/isBelow100PercentFederalPovertyLevel" />
+          <IsComplete>
+            <Dependency path="/hasAdvancedPtc" />
+          </IsComplete>
+          <Dependency path="/hasAdvancedPtc" />
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ptcMarketplaceEstimatedIncomeQuestionIsComplete">
+      <Description>#88: the Marketplace estimated-income question is answered whenever it is asked.</Description>
+      <Derived>
+        <Any>
+          <Not>
+            <All>
+              <IsComplete>
+                <Dependency path="/ptcAsksMarketplaceEstimatedIncomeAtLeast100PercentFpl" />
+              </IsComplete>
+              <Dependency path="/ptcAsksMarketplaceEstimatedIncomeAtLeast100PercentFpl" />
+            </All>
+          </Not>
+          <IsComplete>
+            <Dependency path="/writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl" />
+          </IsComplete>
+        </Any>
+      </Derived>
+    </Fact>
+
     <Fact path="/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl">
       <Name>Knockout: Form 8962 line 5 below 100%</Name>
       <Description>#88: 26 U.S.C. 36B(c)(1)(A) (https://www.law.cornell.edu/uscode/text/26/36B): an applicable
-        taxpayer's
-        household income "equals or exceeds 100 percent but does not exceed 400 percent" of the poverty line.
-        The
-        exceptions for income under 100% (the estimated-income rule of Treas. Reg. 1.36B-2(b)(6), and 36B(c)(1)(B)
-        for
-        lawfully present aliens, "[(B) Repealed. Pub. L. 119-21, § 71302(a)]" for taxable years beginning after
-        2025)
-        are not computed; Form 8962 (2026) draft, PDF p. 1, line 6: "(See instructions if you entered less than
-        100%.)".
-        True when Form 8962 is needed, or unresolved on a return with a Form 1095-A (/form8962NeededOrUnresolved),
-        and
-        line 5 is less than 100; complete false otherwise.</Description>
+        taxpayer's household income "equals or exceeds 100 percent but does not exceed 400 percent" of the poverty line.
+        Treas. Reg. 1.36B-2(b)(6) (https://www.ecfr.gov/current/title-26/section-1.36B-2) treats a taxpayer whose
+        household income is less than 100 percent of the federal poverty line as an applicable taxpayer when an Exchange
+        estimated at enrollment that household income would be at least 100 percent but not more than 400 percent, advance
+        credit payments were paid, the taxpayer would otherwise be an applicable taxpayer, and the taxpayer did not
+        provide incorrect information to the Exchange with intentional or reckless disregard for the facts. Treas. Reg.
+        1.36B-2(b)(7): the actual household income is then used to compute the premium assistance amount. Rev. Proc.
+        2025-25 sec. 3.01: household income less than 133 percent uses applicable figure 0.0210. 2026 draft Instructions
+        for Form 8962 (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF pp. 10-11: if those requirements are met,
+        "check No on line 6 and continue to line 7." Form 8962 (2026) draft
+        (https://www.irs.gov/pub/irs-dft/f8962--dft.pdf), PDF p. 1, line 6: "(See instructions if you entered less than
+        100%.)". 26 U.S.C. 36B(c)(1)(B) (lawfully present aliens under 100 percent) is repealed by Pub. L. 119-21 sec.
+        71302(a) for taxable years beginning after 2025 and is not an exception. The income-based special enrollment
+        period stop (36B(c)(3)(A)(iii), Pub. L. 119-21 sec. 71304(a)) is unchanged. Fails closed: true when Form 8962 is
+        needed or unresolved and line 5 is less than 100, unless advance payments were paid and the taxpayer confirms
+        the Marketplace estimate and that they did not provide incorrect information with intentional or reckless
+        disregard. Unanswered or No stays true. No advance payments stays true. Complete false when line 5 is not under
+        100, when Form 8962 is not in play, and when the exception is confirmed. Line 5 still incomplete leaves this
+        incomplete.</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
       <Derived>
-        <All>
-          <Dependency path="/form8962NeededOrUnresolved" />
-          <Dependency path="/isBelow100PercentFederalPovertyLevel" />
-        </All>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/form8962NeededOrUnresolved" />
+                <Dependency path="/isBelow100PercentFederalPovertyLevel" />
+                <IsComplete>
+                  <Dependency path="/hasAdvancedPtc" />
+                </IsComplete>
+                <Dependency path="/hasAdvancedPtc" />
+                <IsComplete>
+                  <Dependency path="/writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl" />
+                </IsComplete>
+                <Dependency path="/writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl" />
+              </All>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <All>
+                <Dependency path="/form8962NeededOrUnresolved" />
+                <Dependency path="/isBelow100PercentFederalPovertyLevel" />
+              </All>
+            </Then>
+          </Case>
+        </Switch>
       </Derived>
     </Fact>
 
@@ -588,6 +684,7 @@
           </Any>
           <Dependency path="/uniqueCircumstancesIsComplete" />
           <Dependency path="/enrolledDuringIncomeBasedSpecialEnrollmentPeriodIsComplete" />
+          <Dependency path="/ptcMarketplaceEstimatedIncomeQuestionIsComplete" />
           <Dependency path="/ptcSelfEmployedHealthInsuranceQuestionIsComplete" />
         </All>
       </Derived>
