@@ -7475,7 +7475,6 @@ info:
                 - li: >-
                     You received a 1099-INT for U.S. savings bond interest that includes an amount you reported in a
                     previous tax year
-                - li: You received, as a nominee, interest that actually belongs to someone else
                 - li: You received a 1099-INT for interest on frozen deposits
                 - li: You received a 1099-INT for interest on a bond you bought between interest payment dates
                 - li: >-
@@ -7512,7 +7511,6 @@ info:
                 - li: >-
                     You received a 1099-INT for U.S. savings bond interest that includes an amount you reported in a
                     previous tax year
-                - li: You received, as a nominee, interest that actually belongs to someone else
                 - li: You received a 1099-INT for interest on frozen deposits
                 - li: You received a 1099-INT for interest on a bond you bought between interest payment dates
                 - li: >-
@@ -7556,16 +7554,17 @@ info:
           header: What if you received interest as a nominee?
           body:
             - p: >-
-                Direct File can’t be used to report nominee interest yet. You must report all of your income to the IRS,
-                even if you’re not able to do so with Direct File. <LinkFindOtherWaysToFile>Find other ways to file your
-                taxes.</LinkFindOtherWaysToFile>.
+                This tool subtracts the nominee amount on Schedule B line 1 and Form 1040 line 2b, and does not add it
+                for a state return computed here.
             - p: <strong>What is nominee interest?</strong>
             - p: >-
                 If you receive a Form 1099 for interest in your name that actually belongs to someone else, IRS
                 considers you to be a nominee recipient of that interest.
             - p: >-
-                If you received a Form 1099-INT that includes an amount you received as a nominee for the real owner,
-                you can’t use Direct File.
+                You’ll need another way to file if the nominee amount is more than box 1, if box 3 is more than $0, if
+                you paid accrued interest, if savings-bond interest was already reported, or if the subtotal and Nominee
+                Distribution rows do not fit on Schedule B line 1.
+                <LinkFindOtherWaysToFile>Find other ways to file your taxes.</LinkFindOtherWaysToFile>.
   /info/income/interest/exclude-under-ed-savings-bonds:
     helpText:
       modals:

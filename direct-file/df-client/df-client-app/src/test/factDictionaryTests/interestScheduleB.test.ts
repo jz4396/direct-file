@@ -5,7 +5,9 @@
 // "follow the rules earlier under Nominees to see how to report the accrued interest. But identify the amount to be
 // subtracted as “Accrued Interest.”" Pub. 550 (2025) https://www.irs.gov/pub/irs-pdf/p550.pdf p. 25: "Below the
 // subtotal, enter “U.S. Savings Bond Interest Previously Reported” and enter amounts previously reported or interest
-// accrued before you received the bond." The tool doesn't produce the subtraction, so each yes is a knockout.
+// accrued before you received the bond." A nominee amount that is part of box 1 is subtracted (#86,
+// interestNominee.test.ts). Accrued interest and savings-bond interest previously reported still stop the return.
+// Box 3 greater than $0 on a nominee form still stops it.
 import { describe, it, expect } from 'vitest';
 import { ConcretePath } from '@irs/js-factgraph-scala';
 import { createBooleanWrapper, createCollectionWrapper, createDollarWrapper } from '../persistenceWrappers.js';
@@ -20,7 +22,7 @@ const i1 = `7d4b70b2-5e80-46be-a387-24d22e6fad46`;
 const i2 = `8e5c81c3-6f91-47cf-b498-35e33f7abe57`;
 const KO = `/flowKnockoutInterestScheduleBSubtraction`;
 
-type Answers = { nominee?: boolean; accrued?: boolean; savingsBond?: boolean; box3?: number };
+type Answers = { nominee?: boolean; nomineeAmount?: string; accrued?: boolean; savingsBond?: boolean; box3?: number };
 const report = (id: string, a: Answers) => ({
   [`/interestReports/#${id}/has1099`]: createBooleanWrapper(true),
   [`/interestReports/#${id}/writable1099Amount`]: createDollarWrapper(`500`),
@@ -28,6 +30,9 @@ const report = (id: string, a: Answers) => ({
   ...(a.nominee === undefined
     ? {}
     : { [`/interestReports/#${id}/receivedAsNominee`]: createBooleanWrapper(a.nominee) }),
+  ...(a.nomineeAmount === undefined
+    ? {}
+    : { [`/interestReports/#${id}/writableNomineeInterest`]: createDollarWrapper(a.nomineeAmount) }),
   ...(a.accrued === undefined
     ? {}
     : { [`/interestReports/#${id}/paidAccruedInterest`]: createBooleanWrapper(a.accrued) }),
@@ -50,13 +55,22 @@ describe(`#144 Schedule B Part I subtraction knockouts (1099-INT)`, () => {
     task.meta.testedFactPaths = [KO];
     expect(submissionBlockingFacts).toContain(KO);
   });
-  it(`nominee interest stops the return`, ({ task }) => {
+  it(`a supported nominee amount does not stop the return`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/interestReports/*/receivedAsNominee`,
+      `/interestReports/*/nomineeInterest`,
       `/interestReports/*/hasScheduleBSubtraction`,
       KO,
     ];
-    const g = build([i1, { ...allNo, nominee: true }]);
+    const g = build([i1, { nominee: true, nomineeAmount: `100`, accrued: false, savingsBond: false, box3: 0 }]);
+    expect(get(g, `/interestReports/#${i1}/nomineeInterest`).get.toString()).toBe(`100.00`);
+    expect(get(g, `/interestReports/#${i1}/hasScheduleBSubtraction`).get).toBe(false);
+    expect(get(g, KO).get).toBe(false);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
+  });
+  it(`box 3 on a nominee form still stops the return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/interestReports/*/hasScheduleBSubtraction`, KO];
+    const g = build([i1, { ...allNo, nominee: true, nomineeAmount: `100` }]);
     expect(get(g, `/interestReports/#${i1}/hasScheduleBSubtraction`).get).toBe(true);
     expect(get(g, KO).get).toBe(true);
     expect(get(g, `/flowIsKnockedOut`).get).toBe(true);

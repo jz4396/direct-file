@@ -2286,8 +2286,6 @@ info:
                     Recibiste un Formulario 1099-INT por intereses sobre bonos de ahorros estadounidenses que incluye
                     una cantidad que declaraste en un año tributario anterior
                 - li: >-
-                    Recibiste, como nominatario, intereses que en realidad pertenecen a otra persona
-                - li: >-
                     Recibiste un Formulario 1099-INT por intereses sobre depósitos congelados
                 - li: >-
                     Recibiste un 1099-INT por intereses sobre un bono que compraste entre fechas de pago de intereses
@@ -2328,8 +2326,6 @@ info:
                 - li: >-
                     Recibiste un Formulario 1099-INT por intereses sobre bonos de ahorros estadounidenses que incluye
                     una cantidad que declaraste en un año tributario anterior
-                - li: >-
-                    Recibiste, como nominatario, intereses que en realidad pertenecen a otra persona
                 - li: >-
                     Recibiste un Formulario 1099-INT por intereses sobre depósitos congelados
                 - li: >-
@@ -9449,16 +9445,17 @@ info:
           header: ¿Qué pasa si recibiste intereses como un nominatario?
           body:
             - p: >-
-                Direct File aún no se puede usar para reportar intereses de nominatarios. Debes reportar todos tus
-                ingresos al IRS, aun si no puedes hacerlo a través de Direct File. <LinkFindOtherWaysToFile>Encuentra
-                otras maneras de presentar tus impuestos</LinkFindOtherWaysToFile>.
+                Esta herramienta resta la cantidad de nominatario en la línea 1 del Anexo B y en la línea 2b del
+                Formulario 1040, y no la suma en una declaración estatal que se calcula aquí.
             - p: <strong>¿Qué son los intereses de nominatarios?</strong>
             - p: >-
                 Si recibes un Formulario 1099 para intereses a nombre tuyo que realmente le pertenecen a otra persona,
                 el IRS te considera ser un receptor nominatario de esos intereses.
             - p: >-
-                Si recibes un Formulario 1099-INT que incluye una cantidad que recibiste como nominatario del dueño
-                verdadero, no puedes usar Direct File.
+                Necesitarás otra manera de presentar si la cantidad de nominatario es mayor que el encasillado 1, si el
+                encasillado 3 es mayor que $0, si pagaste intereses acumulados, si los intereses de bonos de ahorro ya
+                se declararon, o si el subtotal y la fila Nominee Distribution no caben en la línea 1 del Anexo B.
+                <LinkFindOtherWaysToFile>Encuentra otras maneras de presentar tus impuestos</LinkFindOtherWaysToFile>.
   /info/knockout/foreign-accounts-trusts:
     body: >-
       Direct File todavía no acepta el Formulario 8938, el Formulario 3520 de un fideicomiso extranjero ni una
