@@ -1605,8 +1605,8 @@
         the total. If the total is zero or less, the result is -0-. 2026 draft Instructions for
         Schedule 8812 (https://www.irs.gov/pub/irs-dft/i1040s8--dft.pdf), PDF p. 8, Earned Income
         Chart, line 18a, and PDF p. 9, Earned Income Worksheet, line 2b and line 3 ("If zero or less,
-        stop ... enter -0- ... on line 18a"). The CDCC does not use this fact. It keeps the floored
-        /scheduleCNetProfitForEarnedIncome.</Description>
+        stop ... enter -0- ... on line 18a"). The CDCC does not use this fact. It adds each filer's
+        signed net to that filer's wages and elected combat pay and floors that total at $0.</Description>
       <Export downstreamFacts="true" mef="true" />
 
       <Derived>
@@ -1948,8 +1948,11 @@
         figure your and your spouse’s earned income separately." and "2. The amount shown on Schedule SE (Form 1040),
         line 3, minus any deduction you claim on Schedule 1 (Form 1040), line 15." and "Caution: You must reduce your
         earned income by any loss from self-employment." A loss reduces this filer's amount and does not reduce the
-        spouse's line. Dependent care benefits, a prior-year carryover, or combat pay for the filer who has the loss
-        still stop the return (scheduleC /flowKnockoutScheduleCEarnedIncomeCredits).</Description>
+        spouse's line. This fact floors wages plus the signed net before the combat-pay election and before taxable
+        dependent care benefits. Form 2441 lines 4 and 18 apply the signed net to wages plus elected combat pay, and
+        line 4 also includes taxable benefits, before that $0 floor. A Form 2441 line 13 prior-year carryover still
+        stops the return (scheduleC /flowKnockoutScheduleCEarnedIncomeCredits). W-2 box 10 benefits and elected
+        combat pay do not.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <GreaterOf>
@@ -1990,10 +1993,14 @@
       <Export downstreamFacts="true" />
 
       <Derived>
-        <Add>
-          <Dependency path="/primaryFilerEarnedIncomeForCdccBase" />
-          <Dependency path="/cdccPrimaryFilerCombatPayForCredits" />
-        </Add>
+        <GreaterOf>
+          <Add>
+            <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
+            <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+            <Dependency path="/cdccPrimaryFilerCombatPayForCredits" />
+          </Add>
+          <Dollar>0</Dollar>
+        </GreaterOf>
       </Derived>
     </Fact>
 
@@ -2001,10 +2008,14 @@
       <Export downstreamFacts="true" />
 
       <Derived>
-        <Add>
-          <Dependency path="/secondaryFilerEarnedIncomeForCdccBase" />
-          <Dependency path="/cdccSecondaryFilerCombatPayForCredits" />
-        </Add>
+        <GreaterOf>
+          <Add>
+            <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+            <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
+            <Dependency path="/cdccSecondaryFilerCombatPayForCredits" />
+          </Add>
+          <Dollar>0</Dollar>
+        </GreaterOf>
       </Derived>
     </Fact>
 
@@ -2316,10 +2327,15 @@
 
       <Derived>
         <Round>
-          <Add>
-            <Dependency path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
-            <Dependency path="/cdccPrimaryFilerTaxableBenefits" />
-          </Add>
+          <GreaterOf>
+            <Add>
+              <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
+              <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+              <Dependency path="/cdccPrimaryFilerCombatPayForCredits" />
+              <Dependency path="/cdccPrimaryFilerTaxableBenefits" />
+            </Add>
+            <Dollar>0</Dollar>
+          </GreaterOf>
         </Round>
       </Derived>
     </Fact>
@@ -2332,10 +2348,15 @@
 
       <Derived>
         <Round>
-          <Add>
-            <Dependency path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
-            <Dependency path="/cdccSecondaryFilerTaxableBenefits" />
-          </Add>
+          <GreaterOf>
+            <Add>
+              <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+              <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
+              <Dependency path="/cdccSecondaryFilerCombatPayForCredits" />
+              <Dependency path="/cdccSecondaryFilerTaxableBenefits" />
+            </Add>
+            <Dollar>0</Dollar>
+          </GreaterOf>
         </Round>
       </Derived>
     </Fact>
@@ -2382,16 +2403,21 @@
 
       <Derived>
         <Round>
-          <Add>
-            <Dependency path="/primaryFilerEarnedIncomeForCdccBase" />
-            <Dependency path="/cdccPrimaryFilerCombatPayForBenefits" />
-            <!-- OUT OF SCOPE: earned income calculations when student/disabled -->
-            <!-- #84: wages plus the primary filer's signed Schedule C net (Schedule SE line 3 minus that filer's Schedule 1 line 15), floored at $0, are in /primaryFilerEarnedIncomeForCdccBase. Dependent care benefits are not included. -->
-            <!--
+          <GreaterOf>
+            <Add>
+              <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
+              <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+              <Dependency path="/cdccPrimaryFilerCombatPayForBenefits" />
+            </Add>
+            <Dollar>0</Dollar>
+          </GreaterOf>
+          <!-- #84: wages plus elected combat pay plus the signed Schedule C net, then the $0 floor.
+               Dependent care benefits (Form 2441 line 12) are not included. 2026 draft Instructions
+               for Form 2441, PDF p. 7, line 18. -->
+          <!--
             OUT OF SCOPE: earned income calculations when student/disabled
             <Dependency path="/primaryFilerIncomeForMonthsDisabledOrInSchool" />
           -->
-          </Add>
         </Round>
       </Derived>
     </Fact>
@@ -2407,16 +2433,20 @@
 
       <Derived>
         <Round>
-          <Add>
-            <Dependency path="/secondaryFilerEarnedIncomeForCdccBase" />
-            <Dependency path="/cdccSecondaryFilerCombatPayForBenefits" />
-            <!-- OUT OF SCOPE: earned income calculations when student/disabled -->
-            <!-- #84: wages plus the spouse's signed Schedule C net (Schedule SE line 3 minus that filer's Schedule 1 line 15), floored at $0, are in /secondaryFilerEarnedIncomeForCdccBase. Dependent care benefits are not included. -->
+          <GreaterOf>
+            <Add>
+              <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
+              <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
+              <Dependency path="/cdccSecondaryFilerCombatPayForBenefits" />
+            </Add>
+            <Dollar>0</Dollar>
+          </GreaterOf>
+          <!-- #84: the spouse's wages plus elected combat pay plus that filer's signed Schedule C net,
+               then the $0 floor. Dependent care benefits (Form 2441 line 12) are not included. -->
           <!--
             OUT OF SCOPE: earned income calculations when student/disabled
             <Dependency path="/secondaryFilerIncomeForMonthsDisabledOrInSchool" />
           -->
-          </Add>
         </Round>
       </Derived>
     </Fact>

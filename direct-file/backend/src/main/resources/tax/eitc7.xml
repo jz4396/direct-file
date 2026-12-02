@@ -208,8 +208,10 @@
         the credit is $0. The CDCC adds each filer's signed amount (scheduleC
         /scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome and
         /scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome) to that filer's wages and floors the total at $0. A
-        loss with dependent care benefits, a prior-year carryover, or combat pay for the filer who has the loss
-        still stops the return (scheduleC /flowKnockoutScheduleCEarnedIncomeCredits).
+        loss with a Form 2441 line 13 prior-year dependent care benefits carryover still stops the return
+        (scheduleC /flowKnockoutScheduleCEarnedIncomeCredits). W-2 box 10 benefits and elected nontaxable
+        combat pay do not: each filer's signed net is applied to that filer's wages plus elected combat
+        pay before the $0 floor.
         Schedule 8812 line 18a uses this signed net. TY2026 amounts: Rev. Proc. 2025-32, p. 15 (no
         qualifying child: earned income amount $8,680, 7.65%, maximum $664; phaseout starts at $10,860 single /
         $18,140 MFJ and is complete at $19,540 / $26,820).</Description>
