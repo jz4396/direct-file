@@ -32,7 +32,7 @@ abstract class PdfTemplate {
             // ASN 01
             new PdfForm("IRS1040S1"),
 
-            // ASN 1A (#66: 2026 draft Schedule 1-A)
+            // ASN 1A (#66: 2026 Schedule 1-A)
             new PdfForm("IRS1040S1A"),
 
             // ASN 02

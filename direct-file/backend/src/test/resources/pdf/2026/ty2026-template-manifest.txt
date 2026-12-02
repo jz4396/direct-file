@@ -30,7 +30,7 @@ f07d1e2b435f4476f0c0bba76099466331bda668e11dd85fa297365cf601298c  pdf/2026/DEPEN
 e044e765ace334c76bda7910bd3193fc813c7789d06340124359b885c98d58d0  pdf/2026/IRS1040/en/f1040--dft.pdf  pages=3  mapped=148  unmapped=59
 fc9784fd1f64b2ea53e86d9a23a2b946f317c1bb92885e18f8a614252dcf7ef3  pdf/2026/IRS1040EIC/en/f1040sei--dft.pdf  pages=3  mapped=35  unmapped=3
 a017a1b717d1c70ff8d831ef8b73c730e5b24f147c394c37f792035a9df22fad  pdf/2026/IRS1040S1/en/f1040s1--dft.pdf  pages=3  mapped=16  unmapped=56
-e22aec7feb2f5b734e16ee74d70acfdfdc0d66a5292f69cf0ced3b87543d95ac  pdf/2026/IRS1040S1A/en/f1040s1a--dft.pdf  pages=4  mapped=47  unmapped=138
+d9fa8bcd087b92d10cad7be644b7369e18ecd719d9524f5b0849d2a9a2840b54  pdf/2026/IRS1040S1A/en/f1040s1a.pdf  pages=3  mapped=47  unmapped=138
 0e3d4faa4b96f692bc31119d2c86189c3d8b9263e8f3aaaf7c3da371887ebc56  pdf/2026/IRS1040S2/en/f1040s2--dft.pdf  pages=3  mapped=16  unmapped=52
 5feb6f8d0f08191a2da153573d195fc354f385e26915b99b57d4588893b7cef0  pdf/2026/IRS1040S3/en/f1040s3--dft.pdf  pages=2  mapped=10  unmapped=26
 787e1ae1eaa3e23a184074d0f437f6b2a8fe3f01290f366201f14eeecc82b8db  pdf/2026/IRS1040S3A/en/f1040s3a--dft.pdf  pages=2  mapped=16  unmapped=0

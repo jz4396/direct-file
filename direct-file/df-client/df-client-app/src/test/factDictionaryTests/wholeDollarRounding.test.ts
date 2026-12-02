@@ -23,8 +23,8 @@ import {
  * 26 CFR 301.6102-1(a) rounds half up. Instructions for Form 1040 (2025), p. 23: "If you do round to whole dollars,
  * you must round all amounts."
  * Senior deduction: 26 U.S.C. 151(d)(5)(C) (https://www.law.cornell.edu/uscode/text/26/151): "$6,000 for each
- * qualified individual", reduced by 6% of MAGI over $75,000; 2026 draft Schedule 1-A
- * (https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf) line 38 "Enter $75,000 ($150,000 if married filing jointly)",
+ * qualified individual", reduced by 6% of MAGI over $75,000; 2026 Schedule 1-A
+ * (https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf) line 38 "Enter $75,000 ($150,000 if married filing jointly)",
  * line 40 "Multiply line 39 by 6% (0.06)", line 41 "Subtract line 40 from $6,000".
  * Golden end-to-end scenario (synthetic data): Single, age 66, wages $87,325, Schedule A 5a $4,321.40,
  * 5b $3,210.40, mortgage interest $12,000.00.
@@ -145,7 +145,7 @@ describe(`#202 whole-dollar rounding: Schedule 1-A line 40 and Schedule A lines 
 });
 
 /**
- * Schedule 1-A Part IV (car loan interest), 2026 draft Schedule 1-A (https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf):
+ * Schedule 1-A Part IV (car loan interest), 2026 Schedule 1-A (https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf):
  * line 28a/28b column (iii) per vehicle, line 29 "Add lines 28a and 28b, column (iii)", line 30 "Enter the smaller of
  * the amount on line 29 or $10,000", line 36 deduction, line 44 total. Instructions for Form 1040 (2025), p. 23,
  * Rounding Off to Whole Dollars: "To round, drop amounts under 50 cents and increase amounts from 50 to 99 cents to the

@@ -6,7 +6,7 @@ import { baseFilerData, makeW2Data, mfjFilerData, mfsFilerData, primaryFilerId, 
 
 /**
  * #50 Schedule 1-A Part V, enhanced deduction for seniors — IRC §151(d)(5)(C) (P.L. 119-21).
- * 2026 draft Schedule 1-A lines 37–44: line 41 = $6,000 − 6% × (MAGI − $75,000/$150,000 MFJ), not below 0;
+ * 2026 Schedule 1-A lines 37–44: line 41 = $6,000 − 6% × (MAGI − $75,000/$150,000 MFJ), not below 0;
  * 42a/42b require age 65 (born before January 2, 1962) and a valid SSN; line 44 → Form 1040 line 13a.
  */
 const SENIOR = `1960-03-03`;
