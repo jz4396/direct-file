@@ -20,6 +20,11 @@
     "facts": "submission-blocking/golden-profileAA-complete.json"
   },
   {
+    "profile": "profileABPaHohAmtNiit",
+    "residence": "pa",
+    "facts": "submission-blocking/golden-profileAB-complete.json"
+  },
+  {
     "profile": "profileADividendsNiit",
     "residence": "fl",
     "facts": "golden-print/profileADividendsNiit.json"

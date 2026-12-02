@@ -47,7 +47,11 @@
 // alternative minimum tax, with Form 8960 and Form 8959 at the married-filing-separately thresholds), and profile AA
 // (Golden AA: full-year Pennsylvania resident, married filing jointly, under 65, no dependents, standard deduction,
 // two W-2s and Form 1099-DIV boxes 1a and 1b, so the joint AMT exemption phases out and Form 6251 Part III produces
-// alternative minimum tax, with Form 8960 and Form 8959, including Part V withholding, at the joint thresholds).
+// alternative minimum tax, with Form 8960 and Form 8959, including Part V withholding, at the joint thresholds), and
+// profile AB
+// (Golden AB: full-year Pennsylvania resident, head of household, one qualifying child under 17, standard deduction,
+// one W-2 and Form 1099-DIV boxes 1a and 1b equal, so the unmarried AMT exemption phases out and Form 6251 Part III
+// produces alternative minimum tax, with Form 8960 at the $200,000 threshold and a fully phased-out child tax credit).
 // Every name, SSN, address, EIN and payer
 // in this file is made up. SSNs use the 900-999 area (never issued by SSA), with group numbers outside the ITIN
 // ranges, or group 00 (never issued by SSA either), so no fixture can match a real person. The expected figures are
@@ -116,6 +120,8 @@ export const GOLDEN_SSN_ALLOWLIST: readonly string[] = [
   `444-00-2024`,
   `444-00-2025`,
   `444-00-2026`,
+  `444-00-2027`,
+  `444-00-2028`,
 ];
 
 export const isGoldenTestTin = (tin: string) => GOLDEN_SSN_PATTERN.test(tin) || GOLDEN_SSN_ALLOWLIST.includes(tin);
@@ -2155,6 +2161,129 @@ export const profileAAPaMfjAmtPhaseout = {
   ...qualifiedDividends(profileAADividendId, `Example Dividend Fund`, 800000, 798800),
 };
 
+/**
+ * Profile AB (Golden AB, #135): full-year Pennsylvania resident, head of household, under 65, not blind, standard
+ * deduction. One qualifying child under 17 who lived in the home all year. One W-2 and one Form 1099-DIV. AMTI is
+ * inside the unmarried exemption phaseout, so Form 6251 Part III produces alternative minimum tax. Form 8960 applies
+ * at the $200,000 head-of-household threshold. The child tax credit is fully phased out. Medicare wages are under
+ * $200,000, so Form 8959 is not filed.
+ *
+ * W-2, Example Susquehanna Payroll LLC: boxes 1, 3, 5, and 16 $150,000; box 2 $100,000; box 4 $9,300; box 6 $2,175;
+ * box 15 PA; box 17 $17,000. Box 2 is extra withholding (Form W-4 Step 4(c)). 26 U.S.C. 6654(g)(1) treats withholding
+ * as paid ratably, so Form 2210 is not filed. Box 4 is 6.2% × 150,000 = 9,300. 26 U.S.C. 3101(a). The wage is under
+ * the OASDI wage base. Box 6 is 1.45% × 150,000 = 2,175. 26 U.S.C. 3101(b)(1). No 0.9% in box 6, because this
+ * employer paid under $200,000. 26 U.S.C. 3102(f)(1). Box 17 is the cite's $17,000, more than 3.07% of the wage.
+ * 72 P.S. §7302(a). The nonstandard/corrected answer is `neither` on /w2NonstandardCorrectedOptions.
+ *
+ * Form 1099-DIV, Example Dividend Fund: box 1a $400,000 and box 1b $400,000. No other boxes, so there is no box 2a,
+ * no box 6, and no Schedule D. /paHasExemptObligationDividends is no, so PA Schedule B lines 2 through 10 are $0 and
+ * the schedule is not filed. PA-40 line 3 is still the line 12 amount, box 1a. PA-40 IN (2025) p. 15, LINE 3, and
+ * p. 32. There are no PA estimated installment payments. /paHasSpNontaxableIncome is no.
+ *
+ * SSNs are 444-00-2027 and 444-00-2028, group 00, the next pair after Golden AA. Group 00 is never assigned by SSA.
+ * A 9xx area is not an SSN (Tin.isSSN), and IRC §24(h)(7) allows no child tax credit without an SSN. Fixed ids in
+ * the 13500000-0000-4000-8000-0000000031xx range. School code 22275. Address 123 Example St, Harrisburg, PA 17101.
+ * The child was born August 20, 2016, so age 10 on December 31, 2026, under 17.
+ *
+ * Federal, Rev. Proc. 2025-32. Line 1a and line 1z are $150,000. Line 3a and line 3b are $400,000. Lines 9 and 11 are
+ * $550,000. Line 12e is the head-of-household standard deduction $24,150 (§4.14(1), PDF p. 18). Line 15 is
+ * 550,000 − 24,150 = 525,850.
+ *
+ * Line 16, Qualified Dividends and Capital Gain Tax Worksheet (2025 Form 1040 instructions p. 38). Head-of-household
+ * breakpoints are $66,200 and $579,600 (§4.03, PDF p. 13). Line 1 is 525,850. Lines 2 and 4 are 400,000. Line 5 is
+ * 125,850. Lines 6, 7, and 8 are 66,200. Line 9 is 0. Lines 10 and 12 are 400,000. Line 13 is 579,600. Line 14 is
+ * 525,850. Line 15 is 125,850. Lines 16 and 17 are 400,000. Line 18 is 15% × 400,000 = 60,000. Line 20 is 0. Line 22
+ * is the tax on 125,850: Table 2, over $105,700 but not over $201,750, 16,155 + 24% × (125,850 − 105,700) = 16,155 +
+ * 4,836 = 20,991. Line 23 is 60,000 + 20,991 = 80,991. Line 24 is the regular tax on 525,850: Table 2, over $256,200
+ * but not over $640,600, 56,631 + 35% × (525,850 − 256,200) = 56,631 + 94,377.50 = 151,008.50 before rounding.
+ * 26 U.S.C. 6102(a) and 26 CFR 301.6102-1(a) increase a fractional part of one-half dollar or more, so /qdcgLine24
+ * stores $151,009. Line 25, and Form 1040 line 16, are the smaller amount, $80,991.
+ *
+ * Form 6251 (2026 draft). Line 1a and line 2a are the $24,150 standard deduction. Line 1b is $525,850. Line 2g is $0.
+ * Line 4 AMTI is $550,000. The reduction is 50% × (550,000 − 500,000) = 25,000. 26 U.S.C. 55(d)(2),
+ * 55(d)(4)(A)(ii)(IV). The head-of-household exemption is the unmarried amount, $90,100. Line 5 is 90,100 − 25,000 =
+ * 65,100. Line 6 and line 12 are 484,900. Lines 13, 15, and 16 are 400,000. Line 14 is $0. Line 17 is 84,900, which
+ * is not over the $244,500 breakpoint, so line 18 is 26% × 84,900 = 22,074. Line 19 is 66,200. Line 20 is QDCG line
+ * 5, 125,850. Lines 21 and 23 are $0. Lines 22 and 24 are 400,000. Line 25 is 579,600. Lines 27 and 28 are 125,850.
+ * Line 29 is 453,750. Line 30 is 400,000. Line 31 is 15% × 400,000 = 60,000. Line 33 is $0. Line 34 is $0. Line 35
+ * is 484,900. Lines 36 and 37 are $0. Line 38 is 22,074 + 60,000 = 82,074. Line 39 is 28% × 484,900 − 4,890 =
+ * 130,882. Lines 40, 7, and 9 are the smaller amount, $82,074. Line 10 is the regular tax $80,991. Line 11 is
+ * 82,074 − 80,991 = 1,083. AMTI $550,000 is between the $500,000 unmarried threshold and the $680,200 complete
+ * phaseout (§4.10, PDF pp. 16–17).
+ *
+ * Form 8960. Line 2 is $400,000. Lines 8 and 12 are $400,000. Line 13 MAGI is $550,000. Line 14 is $200,000.
+ * 26 U.S.C. 1411(b)(3). Line 15 is 350,000. Line 16 is 350,000. Line 17 is 350,000 × 3.8% = $13,300. No Schedule C,
+ * Schedule E, or Schedule A, so /flowKnockoutForm8960Unsupported is false.
+ *
+ * Child tax credit. One qualifying child under 17. The potential credit is $2,200. The phaseout threshold is
+ * $200,000. IRC §24(b). The reduction is 5% × $350,000 = $17,500, which exceeds the credit, so the credit is $0.
+ * Schedule 8812 is not attached.
+ *
+ * Form 1040 line 18 and line 22 are 80,991 + 1,083 = 82,074. Schedule 2 line 21 is $13,300. Line 24 total tax is
+ * 95,374. Line 25a and line 33 are $100,000. The refund is 100,000 − 95,374 = 4,626. Withholding exceeds the tax, so
+ * Form 2210 is not filed. 26 U.S.C. 6654(g)(1).
+ *
+ * PA-40, full-year resident, residency oval R (export value 1), filing status oval S (export value 1). Pennsylvania
+ * has no head-of-household oval: an unmarried filer is S. PA-40 IN (2025) pp. 6–7. Line 1a and line 1c are $150,000.
+ * Line 2 is $0. Line 3 is $400,000. Lines
+ * 9 and 11 are $550,000. Line 12 is 550,000 × 307/10000 = $16,885.00. 72 P.S. §7302(a). Line 13 is $17,000. Line 15
+ * is $0. Line 24 is $17,000. Line 26 is $0. Line 29, and line 30 the refund, are 17,000 − 16,885 = $115.00.
+ * /paSpCouldQualify is false, so /flowKnockoutPaSpUnsupported is complete and false. PA-40 Schedule SP's includeWhen
+ * key is /stateReturnPaFiled, so that key is true on this return. The credit on line 21 is $0. PA-40 C is
+ * includeForEach /scheduleCBusinesses, and there is no business.
+ */
+const maren: Person = { first: `Maren`, last: `Example`, ssn: [`444`, `00`, `2027`], dob: `1984-02-14` };
+export const profileABChildId = `13500000-0000-4000-8000-000000003103`;
+export const profileABDividendId = `13500000-0000-4000-8000-000000003102`;
+export const profileABW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003101`,
+  employer: `Example Susquehanna Payroll LLC`,
+  ein: [`00`, `0003101`],
+  box1: 150000,
+  box2: 100000,
+  box3: 150000,
+  // 6.2% × 150,000 = 9,300. 26 U.S.C. 3101(a). Under the wage base.
+  box4: 9300,
+  box5: 150000,
+  // 1.45% × 150,000 = 2,175. 26 U.S.C. 3101(b)(1). No 0.9% (this employer paid under $200,000, 26 U.S.C. 3102(f)(1)).
+  box6: 2175,
+  // PA-40 line 1a is box 16. Box 17 is PA-40 line 13. The cite's withholding is $17,000.
+  box16: 150000,
+  box17: 17000,
+  filerId: primaryFilerId,
+  tin: maren.ssn,
+};
+export const profileABPaHohAmtNiit = {
+  ...single(maren, { street: `123 Example St`, city: `Harrisburg`, zip: `17101`, state: `PA` }),
+  [`/filers/#${primaryFilerId}/dateOfBirth`]: createDayWrapper(maren.dob),
+  '/maritalStatus': createEnumWrapper(`single`, `/maritalStatusOptions`),
+  '/filingStatus': createEnumWrapper(`headOfHousehold`, `/filingStatusOptions`),
+  '/filerResidenceAndIncomeState': createEnumWrapper(`pa`, `/scopedStateOptions`),
+  '/paSchoolDistrictCode': createStringWrapper(`22275`),
+  '/paHasSpNontaxableIncome': createBooleanWrapper(false),
+  '/paHasExemptObligationDividends': createBooleanWrapper(false),
+  '/familyAndHousehold': createCollectionWrapper([profileABChildId]),
+  ...makeChildData(profileABChildId, `2016-08-20`),
+  [`/familyAndHousehold/#${profileABChildId}/firstName`]: createStringWrapper(`Jude`),
+  [`/familyAndHousehold/#${profileABChildId}/writableMiddleInitial`]: createStringWrapper(``),
+  [`/familyAndHousehold/#${profileABChildId}/lastName`]: createStringWrapper(`Example`),
+  [`/familyAndHousehold/#${profileABChildId}/monthsLivedWithTPInUS`]: createEnumWrapper(
+    `twelve`,
+    `/monthsLivedWithTPInUSOptions`
+  ),
+  [`/familyAndHousehold/#${profileABChildId}/tin`]: createTinWrapper({ area: `444`, group: `00`, serial: `2028` }),
+  [`/familyAndHousehold/#${profileABChildId}/hasIpPin`]: createBooleanWrapper(false),
+  [`/familyAndHousehold/#${profileABChildId}/unableToCareForSelf`]: createBooleanWrapper(false),
+  [`/familyAndHousehold/#${profileABChildId}/tpPaidMostOfHomeUpkeep`]: createBooleanWrapper(true),
+  '/hohQualifyingPerson': createCollectionItemWrapper(profileABChildId),
+  '/writableCdccHasQualifyingExpenses': createBooleanWrapper(false),
+  '/receivedImproperClaims': createBooleanWrapper(false),
+  '/eitcQcOfAnother': createBooleanWrapper(false),
+  '/eitcHadImproperClaims': createBooleanWrapper(false),
+  ...w2s(maren.ssn, profileABW2),
+  ...qualifiedDividends(profileABDividendId, `Example Dividend Fund`, 400000, 400000),
+};
+
 export const goldenProfiles = {
   profileADividendsNiit,
   profileADividendsNiitMfj,
@@ -2189,4 +2318,5 @@ export const goldenProfiles = {
   profileYFlMfsPabAmt,
   profileZPaMfsAmtPhaseout,
   profileAAPaMfjAmtPhaseout,
+  profileABPaHohAmtNiit,
 };
