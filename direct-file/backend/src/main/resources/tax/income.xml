@@ -1617,12 +1617,18 @@
       <Description>Earned income plus all combat pay. Reported on Schedule 8812 line 18a and used to
         calculate the additional child tax credit. Wages (/employerIncomeSubtotal) plus nontaxable
         combat pay plus the signed Schedule C net (scheduleC /scheduleCNetProfitOrLossForEitc: line
-        31 minus notary net profit minus the deductible part of self-employment tax). A loss reduces
-        the total. If the total is zero or less, the result is -0-. 2026 draft Instructions for
-        Schedule 8812 (https://www.irs.gov/pub/irs-dft/i1040s8--dft.pdf), PDF p. 8, Earned Income
-        Chart, line 18a, and PDF p. 9, Earned Income Worksheet, line 2b and line 3 ("If zero or less,
-        stop ... enter -0- ... on line 18a"). The CDCC does not use this fact. It adds each filer's
-        signed net to that filer's wages and elected combat pay and floors that total at $0.</Description>
+        31 minus notary net profit minus the deductible part of self-employment tax) plus each
+        filer's Form 1065 box 14 code A (scheduleE /scheduleEK1PrimaryFilerBox14CodeA and
+        /scheduleEK1SecondaryFilerBox14CodeA). That Schedule C net already subtracts each filer's
+        Schedule SE line 13, and line 13 is the deductible half of self-employment tax on that
+        filer's Schedule C and box 14 code A together, so Schedule 1 line 15 is not subtracted
+        again. A loss reduces the total. If the total is zero or less, the result is -0-. 2026
+        draft Instructions for Schedule 8812 (https://www.irs.gov/pub/irs-dft/i1040s8--dft.pdf),
+        PDF p. 8, Earned Income Chart, line 18a, and PDF p. 9, Earned Income Worksheet, line 2b
+        and line 3 ("If zero or less, stop ... enter -0- ... on line 18a"). 26 U.S.C.
+        32(c)(2)(A)(ii), used by 24(d). The CDCC does not use this fact. It adds each filer's
+        signed net and that filer's box 14 code A to that filer's wages and elected combat pay
+        and floors that total at $0. The EITC stays on scheduleE /flowKnockoutScheduleEEitc.</Description>
       <Export downstreamFacts="true" mef="true" />
 
       <Derived>
@@ -1631,8 +1637,12 @@
             <Add>
               <Dependency path="/employerIncomeSubtotal" />
               <Dependency module="formW2s" path="/allCombatPay" />
-              <!-- Signed Schedule C net profit or (loss) for Schedule 8812 line 18a -->
+              <!-- Signed Schedule C net profit or (loss) for Schedule 8812 line 18a. That amount
+                   already subtracts each filer's Schedule SE line 13, including the half of
+                   self-employment tax on box 14 code A, so the K-1 amounts are added once. -->
               <Dependency module="scheduleC" path="/scheduleCNetProfitOrLossForEitc" />
+              <Dependency module="scheduleE" path="/scheduleEK1PrimaryFilerBox14CodeA" />
+              <Dependency module="scheduleE" path="/scheduleEK1SecondaryFilerBox14CodeA" />
             </Add>
             <Dollar>0</Dollar>
           </GreaterOf>
@@ -1949,8 +1959,11 @@
       <Name>Primary filer earned income for the CDCC, before combat pay and dependent care benefits</Name>
       <Description>#117: the greater of $0 and the primary filer's line 1 earned income
         (/primaryFilerEmployerIncomeSubtotalBase) plus that filer's own signed net earnings from self-employment
-        (scheduleC /scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome: Schedule C net profit or (loss), minus that
-        filer's notary net profit, minus that filer's Schedule SE line 13). The floor is on the total. The spouse's
+        (scheduleC /scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome plus scheduleE
+        /scheduleEK1PrimaryFilerBox14CodeA). The Schedule C amount is Schedule C net profit or (loss), minus that
+        filer's notary net profit, minus that filer's Schedule SE line 13. Line 13 already includes the deductible
+        half of self-employment tax on Form 1065 box 14 code A, so the box 14 amount is added once. The sum is
+        that filer's Schedule SE line 3 minus that filer's Schedule 1 line 15. The floor is on the total. The spouse's
         amount is /secondaryFilerEarnedIncomeForCdccBase. One spouse-owned business is allowed on a joint return.
         Form 2441 line 4 is this filer's amount and line 5 is the spouse's. 2026 draft Form 2441, PDF p. 2, line 6:
         "If zero or less, enter -0-".
@@ -1975,6 +1988,7 @@
           <Add>
             <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
             <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+            <Dependency module="scheduleE" path="/scheduleEK1PrimaryFilerBox14CodeA" />
           </Add>
           <Dollar>0</Dollar>
         </GreaterOf>
@@ -1985,7 +1999,10 @@
       <Name>Secondary filer earned income for the CDCC, before combat pay and dependent care benefits</Name>
       <Description>
         The greater of $0 and the spouse's wages (/secondaryFilerEmployerIncomeSubtotalBase) plus that filer's
-        signed Schedule C net (scheduleC /scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome). The floor is on
+        signed Schedule C net (scheduleC /scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome) plus that
+        filer's Form 1065 box 14 code A (scheduleE /scheduleEK1SecondaryFilerBox14CodeA). The Schedule C net
+        already subtracts that filer's Schedule SE line 13, which includes the deductible half of
+        self-employment tax on the box 14 amount, so Schedule 1 line 15 is not subtracted again. The floor is on
         the total. Form 2441 line 5, before combat pay and dependent care benefits. 2026 draft Instructions for
         Form 2441, PDF p. 5, lines 4 and 5: figure each spouse's earned income separately. Item 2 is that spouse's
         Schedule SE line 3 minus that spouse's Schedule 1 line 15. "Caution: You must reduce your earned income by
@@ -1999,6 +2016,7 @@
           <Add>
             <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
             <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
+            <Dependency module="scheduleE" path="/scheduleEK1SecondaryFilerBox14CodeA" />
           </Add>
           <Dollar>0</Dollar>
         </GreaterOf>
@@ -2007,9 +2025,10 @@
 
     <Fact path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits">
       <Description>
-        The primary filer's wages, plus that filer's signed Schedule C net, plus combat pay elected for
-        the credit, before the $0 floor. This amount is negative when the Schedule C loss is larger than
-        the wages and elected combat pay. Form 2441 line 4 adds allocated taxable dependent care benefits
+        The primary filer's wages, plus that filer's signed Schedule C net, plus that filer's Form 1065
+        box 14 code A, plus combat pay elected for the credit, before the $0 floor. The Schedule C net
+        already subtracts Schedule SE line 13. This amount is negative when the self-employment loss is
+        larger than the wages and elected combat pay. Form 2441 line 4 adds allocated taxable dependent care benefits
         to this amount and then floors. The MFJ split of those benefits compares this signed amount, not
         the floored line. 2026 draft Instructions for Form 2441, PDF p. 5, lines 4 and 5.
       </Description>
@@ -2017,6 +2036,7 @@
         <Add>
           <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
           <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+          <Dependency module="scheduleE" path="/scheduleEK1PrimaryFilerBox14CodeA" />
           <Dependency path="/cdccPrimaryFilerCombatPayForCredits" />
         </Add>
       </Derived>
@@ -2024,14 +2044,16 @@
 
     <Fact path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits">
       <Description>
-        The spouse's wages, plus that filer's signed Schedule C net, plus combat pay elected for the
-        credit, before the $0 floor. Form 2441 line 5 adds allocated taxable dependent care benefits to
+        The spouse's wages, plus that filer's signed Schedule C net, plus that filer's Form 1065 box 14
+        code A, plus combat pay elected for the credit, before the $0 floor. The Schedule C net already
+        subtracts that filer's Schedule SE line 13. Form 2441 line 5 adds allocated taxable dependent care benefits to
         this amount and then floors. 2026 draft Instructions for Form 2441, PDF p. 5, lines 4 and 5.
       </Description>
       <Derived>
         <Add>
           <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
           <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
+          <Dependency module="scheduleE" path="/scheduleEK1SecondaryFilerBox14CodeA" />
           <Dependency path="/cdccSecondaryFilerCombatPayForCredits" />
         </Add>
       </Derived>
@@ -2443,11 +2465,13 @@
             <Add>
               <Dependency path="/primaryFilerEmployerIncomeSubtotalBase" />
               <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+              <Dependency module="scheduleE" path="/scheduleEK1PrimaryFilerBox14CodeA" />
               <Dependency path="/cdccPrimaryFilerCombatPayForBenefits" />
             </Add>
             <Dollar>0</Dollar>
           </GreaterOf>
-          <!-- #84: wages plus elected combat pay plus the signed Schedule C net, then the $0 floor.
+          <!-- #84: wages plus elected combat pay plus the signed Schedule C net plus Form 1065 box 14
+               code A, then the $0 floor. The Schedule C net already subtracts Schedule SE line 13.
                Dependent care benefits (Form 2441 line 12) are not included. 2026 draft Instructions
                for Form 2441, PDF p. 7, line 18. -->
           <!--
@@ -2473,12 +2497,15 @@
             <Add>
               <Dependency path="/secondaryFilerEmployerIncomeSubtotalBase" />
               <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
+              <Dependency module="scheduleE" path="/scheduleEK1SecondaryFilerBox14CodeA" />
               <Dependency path="/cdccSecondaryFilerCombatPayForBenefits" />
             </Add>
             <Dollar>0</Dollar>
           </GreaterOf>
-          <!-- #84: the spouse's wages plus elected combat pay plus that filer's signed Schedule C net,
-               then the $0 floor. Dependent care benefits (Form 2441 line 12) are not included. -->
+          <!-- #84: the spouse's wages plus elected combat pay plus that filer's signed Schedule C net
+               plus that filer's Form 1065 box 14 code A, then the $0 floor. The Schedule C net already
+               subtracts that filer's Schedule SE line 13. Dependent care benefits (Form 2441 line 12)
+               are not included. -->
           <!--
             OUT OF SCOPE: earned income calculations when student/disabled
             <Dependency path="/secondaryFilerIncomeForMonthsDisabledOrInSchool" />
