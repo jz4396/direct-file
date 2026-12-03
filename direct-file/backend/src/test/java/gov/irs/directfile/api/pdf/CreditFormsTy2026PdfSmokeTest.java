@@ -676,6 +676,157 @@ class CreditFormsTy2026PdfSmokeTest {
         }
     }
 
+    /**
+     * #84. A Schedule C loss reduces Form 2441 earned income before the $0 floor. 2026 draft Instructions for Form
+     * 2441 (https://www.irs.gov/pub/irs-dft/i2441--dft.pdf, SHA-256 prefix 7fdecfe193df4355), PDF p. 5, lines 4 and 5:
+     * "Caution: You must reduce your earned income by any loss from self-employment." Item 4 includes nontaxable
+     * combat pay only when elected. PDF p. 7, lines 18 and 19, use that same earned income and do not include
+     * dependent care benefits shown on line 12. 2026 draft Form 2441 (SHA-256 prefix 67eca7567ce5ff06), line 6:
+     * "If zero or less, enter -0-". 26 U.S.C. 21(d)(1)(B), 21(e)(1), and 32(c)(2).
+     */
+    @Test
+    void scheduleCLossWithDependentCareBenefitsOrElectedCombatPayPrintsForm2441() throws Exception {
+        // hoh-cdcc.json wages are $50,000 and line 4 is $50,000. A $4,000 Schedule C loss makes line 4 $46,000.
+        Map<String, FactTypeWithItem> lossOnly = hohCdcc();
+        scheduleC(lossOnly, "1000.00", "5000.00");
+        assertFalse(boolFact(lossOnly, "/flowKnockoutScheduleCEarnedIncomeCredits"), "a loss alone does not stop");
+        try (PDDocument doc = Loader.loadPDF(generate("hoh-cdcc-sch-c-loss.json", lossOnly))) {
+            Map<String, String> f = form2441(doc);
+            assertEquals(4600000, amt(f, "Page1[0].f1_28[0]"), "4 = 50,000 wages − 4,000 Schedule C loss");
+            assertEquals(4600000, amt(f, "Page1[0].f1_29[0]"), "5 = line 4 (not MFJ)");
+        }
+
+        // Wages $2,000, Schedule C −$5,000, elected combat pay $6,000, box 10 $1,000.
+        // Line 4 and line 18 are max(0, 2,000 − 5,000 + 6,000) = $3,000. Adding combat pay after the floor
+        // would print $6,000. Line 18 does not include the $1,000 of benefits.
+        Map<String, FactTypeWithItem> combat = hohCdcc();
+        scheduleC(combat, "0.00", "5000.00");
+        w2(combat, "/writableWages", "2000.00");
+        w2(combat, "/writableCombatPay", "6000.00");
+        w2(combat, "/writableDependentCareBenefits", "1000.00");
+        // Unearned interest keeps a tax liability, so the combat-pay election is asked. Wages plus the
+        // loss alone are below the head-of-household standard deduction.
+        interest(combat, "40000.00");
+        put(combat, "/cdccCombatPayElection", enumChoice("usePrimaryCombatPay"));
+        put(combat, "/cdccCombatPayElectionForBenefits", enumChoice("usePrimaryCombatPay"));
+        put(combat, "/writableCdccTotalQualifiedDependentCareExpenses", ScheduleATy2026PdfSmokeTest.dollar("4000.00"));
+        put(combat, "/writablePrimaryFilerDependentCarePlanMaximum", ScheduleATy2026PdfSmokeTest.dollar("7500.00"));
+        put(combat, "/writableHasCdccForfeitedCredits", ScheduleATy2026PdfSmokeTest.bool(false));
+        assertFalse(boolFact(combat, "/flowKnockoutScheduleCEarnedIncomeCredits"), "elected combat pay does not stop");
+        try (PDDocument doc = Loader.loadPDF(generate("hoh-cdcc-sch-c-combat.json", combat))) {
+            Map<String, String> f = form2441(doc);
+            assertEquals(300000, amt(f, "Page1[0].f1_28[0]"), "4 floors wages + elected combat pay + the loss");
+            assertEquals(200000, amt(f, "Page1[0].f1_30[0]"), "6 = the $2,000 of expenses, below line 4");
+            assertEquals(100000, amt(f, "Page2[0].f2_1[0]"), "12 box 10");
+            assertEquals(300000, amt(f, "Page2[0].f2_7[0]"), "18 floors wages + elected combat pay + the loss");
+            assertEquals(300000, amt(f, "Page2[0].f2_8[0]"), "19 = line 18 (not MFJ)");
+        }
+
+        // Wages $20,000, Schedule C −$5,000, box 10 $1,000. Line 18 is $15,000 and does not include the $1,000.
+        // The $1,000 is excluded, so line 26 is $0 and line 4 stays $15,000. Interest keeps the exclusion complete.
+        Map<String, FactTypeWithItem> benefits = hohCdcc();
+        scheduleC(benefits, "0.00", "5000.00");
+        w2(benefits, "/writableWages", "20000.00");
+        w2(benefits, "/writableDependentCareBenefits", "1000.00");
+        interest(benefits, "40000.00");
+        put(benefits, "/writableCdccTotalQualifiedDependentCareExpenses", ScheduleATy2026PdfSmokeTest.dollar("4000.00"));
+        put(benefits, "/writablePrimaryFilerDependentCarePlanMaximum", ScheduleATy2026PdfSmokeTest.dollar("7500.00"));
+        put(benefits, "/writableHasCdccForfeitedCredits", ScheduleATy2026PdfSmokeTest.bool(false));
+        assertFalse(
+                boolFact(benefits, "/flowKnockoutScheduleCEarnedIncomeCredits"), "box 10 benefits do not stop");
+        try (PDDocument doc = Loader.loadPDF(generate("hoh-cdcc-sch-c-benefits.json", benefits))) {
+            Map<String, String> f = form2441(doc);
+            assertEquals(1500000, amt(f, "Page1[0].f1_28[0]"), "4 = 20,000 − 5,000");
+            assertEquals(100000, amt(f, "Page2[0].f2_1[0]"), "12 box 10");
+            assertEquals(1500000, amt(f, "Page2[0].f2_7[0]"), "18 excludes line 12 benefits");
+            assertEquals(1500000, amt(f, "Page2[0].f2_8[0]"), "19 = line 18 (not MFJ)");
+            assertEquals(0, amt(f, "Page2[0].f2_15[0]"), "26 taxable benefits are $0");
+        }
+
+        // The same loss with a Form 2441 line 13 carryover still stops. Line 9b (Worksheet A) is a separate stop.
+        Map<String, FactTypeWithItem> carryover = hohCdcc();
+        scheduleC(carryover, "1000.00", "5000.00");
+        put(carryover, "/hasCdccCarryoverAmountFromPriorTaxYear", ScheduleATy2026PdfSmokeTest.bool(true));
+        put(carryover, "/writableCdccCarryoverAmountFromPriorTaxYear", ScheduleATy2026PdfSmokeTest.dollar("500.00"));
+        assertTrue(boolFact(carryover, "/hasReportedCarryOverAmountFromPriorTaxYear"), "line 13 carryover");
+        assertTrue(boolFact(carryover, "/flowKnockoutScheduleCEarnedIncomeCredits"), "line 13 carryover still stops");
+    }
+
+    private static Map<String, FactTypeWithItem> hohCdcc() throws Exception {
+        return Ty2026PdfPackageTest.filedFromCalifornia(scenarioFactsWithCtcSsns("hoh-cdcc.json"));
+    }
+
+    private static final String HOH_FILER = "304ae232-4e05-4a26-8394-b583ef1c55aa";
+    private static final String HOH_W2 = "8c559aec-9f61-444c-8a4c-e07d522ddf4a";
+    private static final String HOH_BIZ = "b2441000-0000-4000-8000-000000000084";
+
+    /** One primary-owned Schedule C on the single-expense path. Net is gross receipts minus expenses. */
+    private static void scheduleC(Map<String, FactTypeWithItem> facts, String gross, String expenses) throws Exception {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("/hadSelfEmploymentIncome", ScheduleATy2026PdfSmokeTest.bool(true));
+        m.put("/wantsQbiDeduction", ScheduleATy2026PdfSmokeTest.bool(false));
+        m.put("/scheduleCBusinesses", ScheduleATy2026PdfSmokeTest.collection(HOH_BIZ));
+        String b = "/scheduleCBusinesses/#" + HOH_BIZ + "/";
+        m.put(b + "filer", Form8959Form8960Ty2026PdfSmokeTest.collectionItem(HOH_FILER));
+        m.put(b + "businessName", ScheduleATy2026PdfSmokeTest.string("Sample Services"));
+        m.put(b + "writableGrossReceipts", ScheduleATy2026PdfSmokeTest.dollar(gross));
+        m.put(b + "writableTotalExpenses", ScheduleATy2026PdfSmokeTest.dollar(expenses));
+        ScheduleSETy2026PdfSmokeTest.qbiAnswers(m, HOH_BIZ);
+        m.put(b + "materiallyParticipates", ScheduleATy2026PdfSmokeTest.bool(true));
+        m.put(b + "allInvestmentAtRisk", ScheduleATy2026PdfSmokeTest.bool(true));
+        m.put("/scheduleCBusinessesIsDone", ScheduleATy2026PdfSmokeTest.bool(true));
+        overlay(facts, m);
+    }
+
+    private static void w2(Map<String, FactTypeWithItem> facts, String field, String dollars) throws Exception {
+        put(facts, "/formW2s/#" + HOH_W2 + field, ScheduleATy2026PdfSmokeTest.dollar(dollars));
+    }
+
+    private static final String HOH_INT = "b2441000-0000-4000-8000-000000000085";
+
+    /** Taxable interest that is not earned income, so Form 2441 lines 4 and 18 do not include it. */
+    private static void interest(Map<String, FactTypeWithItem> facts, String dollars) throws Exception {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("/interestReports", ScheduleATy2026PdfSmokeTest.collection(HOH_INT));
+        String p = "/interestReports/#" + HOH_INT + "/";
+        m.put(p + "payer", ScheduleATy2026PdfSmokeTest.string("Example Savings Bank"));
+        m.put(p + "filer", Form8959Form8960Ty2026PdfSmokeTest.collectionItem(HOH_FILER));
+        m.put(p + "has1099", ScheduleATy2026PdfSmokeTest.bool(true));
+        m.put(p + "writable1099Amount", ScheduleATy2026PdfSmokeTest.dollar(dollars));
+        m.put(p + "writableInterestOnGovernmentBonds", ScheduleATy2026PdfSmokeTest.dollar("0.00"));
+        m.put(p + "receivedAsNominee", ScheduleATy2026PdfSmokeTest.bool(false));
+        m.put(p + "hasSeenLastAvailableScreen", ScheduleATy2026PdfSmokeTest.bool(true));
+        m.put("/interestReportsIsDone", ScheduleATy2026PdfSmokeTest.bool(true));
+        overlay(facts, m);
+    }
+
+    private static String enumChoice(String value) {
+        return PaPit40ScheduleSpTy2026PdfSmokeTest.enumValue(value, "/combatPayOptions");
+    }
+
+    private static void put(Map<String, FactTypeWithItem> facts, String path, String json) throws Exception {
+        facts.put(path, new ObjectMapper().readValue(json, FactTypeWithItem.class));
+    }
+
+    private static void overlay(Map<String, FactTypeWithItem> facts, Map<String, String> extra) throws Exception {
+        for (var e : extra.entrySet()) {
+            put(facts, e.getKey(), e.getValue());
+        }
+    }
+
+    private static boolean boolFact(Map<String, FactTypeWithItem> facts, String path) throws Exception {
+        var r = factGraphService().getGraph(facts).get(path);
+        assertTrue(r.complete(), path + " complete");
+        return Boolean.TRUE.equals(r.get());
+    }
+
+    private static Map<String, String> form2441(PDDocument doc) throws Exception {
+        List<String> texts = pageTexts(doc);
+        List<Integer> pages = pages(texts, CreditFormsTy2026PdfSmokeTest::is2441);
+        assertEquals(2, pages.size(), "Form 2441 prints both pages");
+        return fieldsOn(doc, pages);
+    }
+
     /** Every field named in the four 2026 configurations exists in the committed draft it points at. */
     @Test
     void everyMappedFieldExistsInTheCommittedDraft() throws Exception {

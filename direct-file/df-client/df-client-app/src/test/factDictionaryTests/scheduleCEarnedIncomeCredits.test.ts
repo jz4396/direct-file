@@ -13,9 +13,12 @@
 // Schedule 8812, PDF p. 9: if the Earned Income Worksheet line 3 is zero or less, line 18a is -0-. A loss on
 // either filer's own Schedule C reduces that filer's Form 2441 line 4 or line 5. The floor is on the filer's
 // total, so wages and that filer's signed Schedule C net (minus that filer's Schedule SE line 13) are added
-// and then floored at $0. A loss on one filer does not reduce the other filer's line. The return still stops
-// when that loss comes with dependent care benefits, a prior-year carryover, or combat pay for the filer who
-// has the loss. A joint return with a profit on each filer's Schedule C does not stop. Form 2441 line 10 is
+// and then floored at $0. Elected nontaxable combat pay is inside that floor, in Part II and in Part III.
+// Part II also includes that filer's taxable dependent care benefits before the floor. Part III lines 18 and
+// 19 do not include Form 2441 line 12 benefits. A loss on one filer does not reduce the other filer's line.
+// The return still stops when that loss comes with a Form 2441 line 13 prior-year dependent care benefits
+// carryover. W-2 box 10 benefits and elected combat pay do not stop. A joint return with a profit on each
+// filer's Schedule C does not stop. Form 2441 line 10 is
 // the Credit Limit Worksheet amount, Form 1040 line 18, which is the tax on line 15 after the Form 8995
 // qualified business income deduction. A Schedule C loss makes Form 8995 line 2 negative, so the deduction is
 // $0. Test SSNs are group 00.
@@ -879,27 +882,296 @@ describe(`Schedule C earned income for the EITC and CDCC (#117)`, () => {
     expect(combinedProfit.get(KO).get).toBe(false);
   });
 
-  it(`a primary Schedule C loss with combat pay on that filer's W-2 still stops the CDCC`, ({ task }) => {
-    task.meta.testedFactPaths = [KO];
-    // The primary-loss return above, plus $1,000 of combat pay on the primary W-2.
-    const { get } = graph({
-      ...jointReturn,
-      ...makeMultipleW2s([
-        { income: 6000, w2Id, filerId: primaryFilerId },
-        { income: 50000, w2Id: spouseW2Id, filerId: spouseId },
-      ]),
-      [`/formW2s/#${w2Id}/writableCombatPay`]: createDollarWrapper(`1000.00`),
-      ...careFor(3000),
-      ...scheduleC(1000, 5000),
-    });
-    expect(get(KO).complete).toBe(true);
-    expect(get(KO).get).toBe(true);
+  const elect = (choice: string) => ({
+    '/cdccCombatPayElection': createEnumWrapper(choice, `/combatPayOptions`),
+    '/cdccCombatPayElectionForBenefits': createEnumWrapper(choice, `/combatPayOptions`),
   });
 
-  it(`a spouse Schedule C loss with dependent care benefits on the other filer's W-2 still stops`, ({ task }) => {
-    task.meta.testedFactPaths = [KO];
-    // The spouse-loss return above, plus $1,000 in box 10 on the primary W-2, the filer without the loss.
-    const { get } = graph({
+  it(`a primary Schedule C loss with elected combat pay is applied before the $0 floor and does not stop`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      KO,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/cdccEarnedIncomePrimaryFilerLine18`,
+      `/cdccPrimaryEarnedIncomeWithCombatPayForCredits`,
+    ];
+    // Primary W-2 $2,000, Schedule C −$5,000, combat pay $6,000 elected for the credit.
+    // Line 4 is max(0, 2,000 − 5,000 + 6,000) = $3,000. Adding combat pay after the floor would leave $6,000.
+    // There are no dependent care benefits, so the exclusion election does not apply and line 18 is
+    // max(0, 2,000 − 5,000) = $0. Line 5 is the spouse's $50,000.
+    const { get, str } = graph({
+      ...jointReturn,
+      ...makeMultipleW2s([
+        { income: 2000, w2Id, filerId: primaryFilerId },
+        { income: 50000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      [`/formW2s/#${w2Id}/writableCombatPay`]: createDollarWrapper(`6000.00`),
+      ...elect(`usePrimaryCombatPay`),
+      ...careFor(3000),
+      ...scheduleC(0, 5000),
+    });
+    expect(str(`/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome`)).toBe(`-5000.00`);
+    expect(str(`/cdccPrimaryEarnedIncomeWithCombatPayForCredits`)).toBe(`3000.00`);
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`3000.00`);
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine18`)).toBe(`0.00`);
+    expect(str(`/cdccEarnedIncomeLine5`)).toBe(`50000.00`);
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(false);
+  });
+
+  it(`combat pay the filer does not elect is left out, and a loss past wages plus combat pay floors at $0`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      KO,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/cdccEarnedIncomeSecondaryFilerPartIII`,
+    ];
+    const declined = graph({
+      ...jointReturn,
+      ...makeMultipleW2s([
+        { income: 2000, w2Id, filerId: primaryFilerId },
+        { income: 50000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      [`/formW2s/#${w2Id}/writableCombatPay`]: createDollarWrapper(`6000.00`),
+      ...elect(`noCombatPay`),
+      ...careFor(3000),
+      ...scheduleC(0, 5000),
+    });
+    // 2,000 − 5,000, with the $6,000 left out, floors at $0. The spouse's line is unchanged.
+    expect(declined.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`0.00`);
+    expect(declined.str(`/cdccEarnedIncomeLine5`)).toBe(`50000.00`);
+    expect(declined.get(KO).complete).toBe(true);
+    expect(declined.get(KO).get).toBe(false);
+
+    const floored = graph({
+      ...jointReturn,
+      ...makeMultipleW2s([
+        { income: 40000, w2Id, filerId: primaryFilerId },
+        { income: 1000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      [`/formW2s/#${spouseW2Id}/writableCombatPay`]: createDollarWrapper(`2000.00`),
+      ...elect(`useSpouseCombatPay`),
+      ...careFor(3000),
+      ...scheduleC(0, 8000, spouseId),
+    });
+    // Spouse: max(0, 1,000 − 8,000 + 2,000) = $0. The primary loss is none, so line 4 stays $40,000.
+    expect(floored.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`40000.00`);
+    expect(floored.str(`/cdccEarnedIncomeLine5`)).toBe(`0.00`);
+    expect(floored.str(`/cdccEarnedIncomeSecondaryFilerPartIII`)).toBe(`0.00`);
+    expect(floored.get(KO).complete).toBe(true);
+    expect(floored.get(KO).get).toBe(false);
+  });
+
+  const partIII = {
+    '/writableHasCdccForfeitedCredits': createBooleanWrapper(false),
+    '/writableCdccTotalQualifiedDependentCareExpenses': createDollarWrapper(`4000`),
+    '/writablePrimaryFilerDependentCarePlanMaximum': createDollarWrapper(`7500`),
+  };
+
+  it(`a Schedule C loss with W-2 box 10 benefits fills Part III lines 18 and 19 and does not stop`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      KO,
+      `/cdccEarnedIncomePrimaryFilerLine18`,
+      `/cdccEarnedIncomeLine19`,
+      `/cdccExcludedBenefitsAmount`,
+      `/cdccTaxableBenefits`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/form2441Line18Income`,
+      `/form2441Line19Income`,
+    ];
+    // Single. W-2 $20,000, Schedule C −$5,000, box 10 $1,000, qualified expenses $4,000, plan max $7,500.
+    // Line 18 = max(0, 20,000 − 5,000) = $15,000. Line 12 benefits are not in that line.
+    // Line 20 is $1,000, so the $1,000 is excluded and line 26 is $0. Line 4 is $15,000.
+    const { get, str } = graph({
+      ...single,
+      ...interest40k,
+      ...makeW2Data(20000, w2Id),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`1000.00`),
+      ...careFor(3000),
+      ...partIII,
+      ...scheduleC(0, 5000),
+    });
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine18`)).toBe(`15000.00`);
+    expect(str(`/form2441Line18Income`)).toBe(`15000.00`);
+    expect(str(`/form2441Line19Income`)).toBe(`15000.00`);
+    expect(str(`/cdccExcludedBenefitsAmount`)).toBe(`1000.00`);
+    expect(str(`/cdccTaxableBenefits`)).toBe(`0.00`);
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`15000.00`);
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(false);
+
+    // Same shape, with $6,000 of combat pay elected for the exclusion. Line 18 is
+    // max(0, 2,000 − 5,000 + 6,000) = $3,000, not $0 and not the $6,000 from adding combat pay after the floor.
+    // A loss past wages plus that combat pay floors line 18 at $0 rather than leaving the combat pay.
+    const withCombat = graph({
+      ...single,
+      ...interest40k,
+      ...makeW2Data(2000, w2Id),
+      [`/formW2s/#${w2Id}/writableCombatPay`]: createDollarWrapper(`6000.00`),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`1000.00`),
+      ...elect(`usePrimaryCombatPay`),
+      ...careFor(3000),
+      ...partIII,
+      ...scheduleC(0, 5000),
+    });
+    expect(withCombat.str(`/cdccEarnedIncomePrimaryFilerLine18`)).toBe(`3000.00`);
+    expect(withCombat.str(`/form2441Line18Income`)).toBe(`3000.00`);
+    expect(withCombat.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`3000.00`);
+    expect(withCombat.get(KO).complete).toBe(true);
+    expect(withCombat.get(KO).get).toBe(false);
+
+    const combatFloored = graph({
+      ...single,
+      ...interest40k,
+      ...makeW2Data(1000, w2Id),
+      [`/formW2s/#${w2Id}/writableCombatPay`]: createDollarWrapper(`2000.00`),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`500.00`),
+      ...elect(`usePrimaryCombatPay`),
+      ...careFor(3000),
+      ...partIII,
+      ...scheduleC(0, 8000),
+    });
+    expect(combatFloored.str(`/cdccEarnedIncomePrimaryFilerLine18`)).toBe(`0.00`);
+    expect(combatFloored.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`0.00`);
+    expect(combatFloored.get(KO).get).toBe(false);
+  });
+
+  it(`a loss that exceeds wages reduces taxable dependent care benefits before the line 4 floor`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      KO,
+      `/cdccEarnedIncomePrimaryFilerLine18`,
+      `/cdccTaxableBenefits`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccPrimaryFilerTaxableBenefits`,
+    ];
+    // W-2 $1,000, Schedule C −$4,000, box 10 $2,000. Line 18 floors at $0, so none of the $2,000 is excluded.
+    // Line 4 is max(0, 1,000 − 4,000 + 2,000) = $0, not the $2,000 that adding benefits after the floor would give.
+    const wiped = graph({
+      ...single,
+      ...interest40k,
+      ...makeW2Data(1000, w2Id),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`2000.00`),
+      ...careFor(3000),
+      ...partIII,
+      '/writableCdccTotalQualifiedDependentCareExpenses': createDollarWrapper(`2000`),
+      ...scheduleC(0, 4000),
+    });
+    expect(wiped.str(`/cdccEarnedIncomePrimaryFilerLine18`)).toBe(`0.00`);
+    expect(wiped.str(`/cdccTaxableBenefits`)).toBe(`2000.00`);
+    expect(wiped.str(`/cdccPrimaryFilerTaxableBenefits`)).toBe(`2000.00`);
+    expect(wiped.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`0.00`);
+    expect(wiped.get(`/maybeEligibleForCdccBase`).get).toBe(false);
+    expect(wiped.get(KO).complete).toBe(true);
+    expect(wiped.get(KO).get).toBe(false);
+  });
+
+  it(`taxable benefits that exceed a Schedule C loss qualify the filer and count before the line 4 floor`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      `/maybeEligibleForCdccBase`,
+      `/cdccQualified`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccTaxableBenefits`,
+      `/cdccTotalCredit`,
+      `/flowShowCdccQualifyingPersonsLoop`,
+    ];
+    // W-2 $1,000, Schedule C −$2,000, box 10 $5,000. The floored base is $0, but line 18 is $0 so the
+    // $5,000 is taxable. Line 4 is max(0, 1,000 − 2,000 + 5,000) = $4,000, so the credit is allowed.
+    const qualified = graph({
+      ...single,
+      ...interest40k,
+      ...makeW2Data(1000, w2Id),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`5000.00`),
+      ...careFor(3000),
+      ...partIII,
+      ...scheduleC(0, 2000),
+    });
+    expect(qualified.str(`/primaryFilerEarnedIncomeForCdccBase`)).toBe(`0.00`);
+    expect(qualified.str(`/cdccEarnedIncomePrimaryFilerLine18`)).toBe(`0.00`);
+    expect(qualified.str(`/cdccTaxableBenefits`)).toBe(`5000.00`);
+    expect(qualified.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`4000.00`);
+    expect(qualified.get(`/maybeEligibleForCdccBase`).get).toBe(true);
+    expect(qualified.get(`/flowShowCdccQualifyingPersonsLoop`).get).toBe(true);
+    expect(qualified.get(`/cdccQualified`).get).toBe(true);
+    expect(qualified.str(`/cdccTotalCredit`)).not.toBe(`0.00`);
+    expect(qualified.get(KO).get).toBe(false);
+
+    // The same loss with only $500 of taxable benefits is still below $0 before the floor
+    // (1,000 − 2,000 + 500). Adding the $500 after the floor would show the persons loop.
+    const stillShort = graph({
+      ...single,
+      ...interest40k,
+      ...makeW2Data(1000, w2Id),
+      [`/formW2s/#${w2Id}/writableCombatPay`]: createDollarWrapper(`3000.00`),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`500.00`),
+      ...elect(`noCombatPay`),
+      ...careFor(3000),
+      ...partIII,
+      ...scheduleC(0, 2000),
+    });
+    expect(stillShort.get(`/maybeEligibleForCdccBase`).get).toBe(true);
+    expect(stillShort.get(`/flowShowCdccQualifyingPersonsLoop`).get).toBe(false);
+    expect(stillShort.str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`0.00`);
+    expect(stillShort.get(`/cdccQualified`).get).toBe(false);
+  });
+
+  it(`an MFJ split of taxable benefits uses the signed pre-floor earned income`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/cdccPrimaryEarnedIncomeBeforeFloorForCredits`,
+      `/cdccAllTaxableDependentCareBenefitsShouldBeAddedtoPrimaryEarnedIncome`,
+      `/cdccPrimaryFilerTaxableBenefits`,
+      `/cdccSecondaryFilerTaxableBenefits`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/flowKnockoutBenefitsDistribution`,
+    ];
+    // Primary signed income is 2,000 − 5,000 = −3,000, with $8,000 in box 10.
+    // Spouse wages are $6,000 with $2,000 in box 10. Line 18 is $0, so none of the $10,000 is excluded.
+    // Comparing the floored $0 would not give the primary the full $8,000 and would stop the split.
+    // The signed gap does: line 4 is max(0, −3,000 + 8,000) = $5,000 and line 5 is $8,000.
+    const { get, str } = graph({
+      ...jointReturn,
+      ...interest40k,
+      ...makeMultipleW2s([
+        { income: 2000, w2Id, filerId: primaryFilerId },
+        { income: 6000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`8000.00`),
+      [`/formW2s/#${spouseW2Id}/writableDependentCareBenefits`]: createDollarWrapper(`2000.00`),
+      ...careFor(3000),
+      ...partIII,
+      '/writableSecondaryFilerDependentCarePlanMaximum': createDollarWrapper(`7500`),
+      ...scheduleC(0, 5000),
+    });
+    expect(str(`/cdccPrimaryEarnedIncomeBeforeFloorForCredits`)).toBe(`-3000.00`);
+    expect(str(`/cdccTaxableBenefits`)).toBe(`10000.00`);
+    expect(get(`/cdccAllTaxableDependentCareBenefitsShouldBeAddedtoPrimaryEarnedIncome`).get).toBe(true);
+    expect(get(`/cdccAllTaxableDependentCareBenefitsShouldBeAddedtoSecondaryEarnedIncome`).get).toBe(false);
+    expect(str(`/cdccPrimaryFilerTaxableBenefits`)).toBe(`8000.00`);
+    expect(str(`/cdccSecondaryFilerTaxableBenefits`)).toBe(`2000.00`);
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine4`)).toBe(`5000.00`);
+    expect(str(`/cdccEarnedIncomeLine5`)).toBe(`8000.00`);
+    expect(get(`/flowKnockoutBenefitsDistribution`).get).toBe(false);
+    expect(get(`/cdccQualified`).get).toBe(true);
+    expect(get(KO).get).toBe(false);
+  });
+
+  it(`a spouse Schedule C loss with box 10 benefits on the other filer does not stop`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      KO,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
+      `/cdccEarnedIncomeLine5`,
+      `/cdccEarnedIncomePrimaryFilerLine18`,
+      `/cdccEarnedIncomeSecondaryFilerPartIII`,
+    ];
+    // Spouse W-2 $8,000 plus Schedule C −$2,500. Primary W-2 $60,000 with $1,000 in box 10.
+    // Line 5 and line 19 are max(0, 8,000 − 2,500) = $5,500. The primary line is not reduced by that loss.
+    const { get, str } = graph({
       ...jointReturn,
       ...makeMultipleW2s([
         { income: 60000, w2Id, filerId: primaryFilerId },
@@ -907,10 +1179,44 @@ describe(`Schedule C earned income for the EITC and CDCC (#117)`, () => {
       ]),
       [`/formW2s/#${w2Id}/writableDependentCareBenefits`]: createDollarWrapper(`1000.00`),
       ...careForTwo(3000, 3000),
+      ...partIII,
       ...scheduleC(500, 3000, spouseId),
     });
+    expect(str(`/cdccEarnedIncomePrimaryFilerLine18`)).toBe(`60000.00`);
+    expect(str(`/cdccEarnedIncomeSecondaryFilerPartIII`)).toBe(`5500.00`);
+    expect(str(`/cdccEarnedIncomeLine5`)).toBe(`5500.00`);
+    expect(get(`/cdccTaxableBenefits`).complete).toBe(true);
+    expect(get(KO).complete).toBe(true);
+    expect(get(KO).get).toBe(false);
+  });
+
+  it(`a Schedule C loss with a Form 2441 line 13 carryover still stops`, ({ task }) => {
+    task.meta.testedFactPaths = [KO, `/hasReportedCarryOverAmountFromPriorTaxYear`];
+    const { get } = graph({
+      ...jointReturn,
+      ...makeMultipleW2s([
+        { income: 6000, w2Id, filerId: primaryFilerId },
+        { income: 50000, w2Id: spouseW2Id, filerId: spouseId },
+      ]),
+      ...careFor(3000),
+      '/hasCdccCarryoverAmountFromPriorTaxYear': createBooleanWrapper(true),
+      '/writableCdccCarryoverAmountFromPriorTaxYear': createDollarWrapper(`500.00`),
+      ...scheduleC(1000, 5000),
+    });
+    expect(get(`/hasReportedCarryOverAmountFromPriorTaxYear`).get).toBe(true);
     expect(get(KO).complete).toBe(true);
     expect(get(KO).get).toBe(true);
+
+    const noLoss = graph({
+      ...jointReturn,
+      ...makeW2Data(40000, w2Id),
+      ...careFor(3000),
+      '/hasCdccCarryoverAmountFromPriorTaxYear': createBooleanWrapper(true),
+      '/writableCdccCarryoverAmountFromPriorTaxYear': createDollarWrapper(`500.00`),
+      ...scheduleC(5000, 0),
+    });
+    expect(noLoss.get(KO).complete).toBe(true);
+    expect(noLoss.get(KO).get).toBe(false);
   });
 
   it(`an election of the nonfarm optional method that applies still stops the CDCC on a joint return`, ({ task }) => {

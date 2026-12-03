@@ -679,10 +679,11 @@
         filer, and any secondary-filer business on a return that is not married filing jointly (that net is not
         reported on a Schedule SE). A qualified joint venture that is not the supported one-each election,
         and a community-property state, stop on the facts below. A loss on either filer's own Schedule C
-        with the CDCC and dependent care benefits or combat pay for that filer stays on
-        /flowKnockoutScheduleCEarnedIncomeCredits. A profit on each filer's Schedule C does not stop a
-        joint return there. A loss without those benefits or that combat pay does not stop there. The
-        CTC/ACTC and a childless EITC use the signed Schedule C loss and do not stop there.
+        with the CDCC and a Form 2441 line 13 prior-year dependent care benefits carryover stays on
+        /flowKnockoutScheduleCEarnedIncomeCredits. W-2 box 10 benefits and elected combat pay do not.
+        A profit on each filer's Schedule C does not stop a joint return there. A loss without that
+        carryover does not stop there. The CTC/ACTC and a childless EITC use the signed Schedule C
+        loss and do not stop there.
       </Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
@@ -1472,14 +1473,19 @@
     </Fact>
 
     <Fact path="/flowKnockoutScheduleCEarnedIncomeCredits">
-      <Name>Schedule C loss with the CDCC and dependent care benefits or combat pay</Name>
+      <Name>Schedule C loss with a prior-year dependent care benefits carryover</Name>
       <Description>
-        #84. Form 2441 line 4 (income /primaryFilerEarnedIncomeForCdccBase) is the greater of $0 and
-        the primary filer's wages plus /scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome. Line 5
-        is the same for the spouse (/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome). Each
-        signed amount is that filer's Schedule C net profit or (loss), minus that filer's notary net
-        profit, minus that filer's Schedule SE line 13. The floor is on the filer's total, not on the
-        Schedule C term. A loss on one filer does not reduce the other filer's line. 2026 draft Form
+        #84. Form 2441 line 4 (income /cdccEarnedIncomePrimaryFilerLine4) is the greater of $0 and the
+        primary filer's wages, plus that filer's taxable dependent care benefits, plus nontaxable
+        combat pay that filer elects, plus /scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome. Line 5
+        is the same for the spouse (/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome and
+        income /cdccEarnedIncomeLine5). Part III line 18 (income /cdccEarnedIncomePrimaryFilerLine18)
+        is the greater of $0 and that filer's wages plus the combat pay elected for the exclusion,
+        plus the same signed net, and it does not include dependent care benefits. Line 19 is the
+        same for the spouse. Each signed amount is that filer's Schedule C net profit or (loss),
+        minus that filer's notary net profit, minus that filer's Schedule SE line 13. The floor is
+        on the filer's total, after wages and elected combat pay, not on the Schedule C term. A loss
+        on one filer does not reduce the other filer's line. 2026 draft Form
         2441 (https://www.irs.gov/pub/irs-dft/f2441--dft.pdf, SHA-256 prefix 67eca7567ce5ff06), PDF
         p. 2, line 4: "Enter your earned income. See instructions"; line 6: "Enter the smallest of
         line 3, 4, or 5. If zero or less, enter -0-". 2026 draft Instructions for Form 2441
@@ -1511,21 +1517,25 @@
         Still stopped:
         - A loss on either filer's own Schedule C when the CDCC applies (cdcc /cdccQualified),
         or when the filer answered yes to qualifying expenses
-        (cdcc /writableCdccHasQualifyingExpenses), and any of these is also true. Dependent care
-        benefits or a prior-year carryover (cdcc /hasReportedDependentCareBenefits: W-2 box 10 for
-        either filer, or a carryover). Combat pay for the primary filer when that filer's own
-        Schedule C is a loss (formW2s /primaryFilerHasCombatPay). Combat pay for the spouse when
-        the spouse's own Schedule C is a loss (formW2s /MFJSpouseHasCombatPay). Part III lines 18
-        and 19, and the taxable-benefit allocation, add benefits to a base that is floored. When
-        wages minus the loss are below $0, that order overstates earned income. The combat-pay
-        election is added after the floor for the same reason. 2026 draft Instructions for Form
-        2441, PDF p. 7, line 18: earned income for the exclusion is determined the same way as for
-        the credit, except lines 18 and 19 do not include dependent care benefits shown on line 12.
-        An unanswered expenses question is not a yes. The test is
+        (cdcc /writableCdccHasQualifyingExpenses), and the return has a prior-year dependent care
+        benefits carryover (cdcc /hasReportedCarryOverAmountFromPriorTaxYear, Form 2441 line 13:
+        "Enter the amount, if any, you carried over from 2025 and used in 2026 during the grace
+        period"). That carryover is still stopped. W-2 box 10 dependent care benefits are not a
+        stop: Part III lines 18 and 19 are that filer's wages plus elected combat pay plus the
+        signed Schedule C net, floored at $0, and they do not include benefits from line 12.
+        2026 draft Instructions for Form 2441, PDF p. 7, line 18: "Earned income for figuring the
+        amount of dependent care benefits you are able to exclude or deduct from your income is
+        determined in the same way as earned income for figuring the credit is determined, as
+        described earlier in the instructions for lines 4 and 5; however, for purposes of lines 18
+        and 19, earned income doesn’t include any dependent care benefits shown on line 12."
+        Elected nontaxable combat pay is not a stop. Lines 4 and 5 and lines 18 and 19 add it
+        before the $0 floor. PDF p. 5, lines 4 and 5, item 4: "Nontaxable combat pay if you elect
+        to include it in earned income." An election not to include it leaves that amount out.
+        Form 2441 line 9b (Worksheet A, prior-year expenses paid this year) stays on
+        cdcc /knockoutCdccWorksheetA. An unanswered expenses question is not a yes. The test is
         /scheduleCPrimaryFilerNetProfitOrLoss or /scheduleCSecondaryFilerNetProfitOrLoss, not the
-        combined net. A loss without those benefits and without combat pay for the filer who has
-        the loss does not stop. A loss does not stop the CTC/ACTC. A childless EITC does not stop
-        on the loss.
+        combined net. A loss with W-2 box 10 benefits, or with combat pay, does not stop. A loss
+        does not stop the CTC/ACTC. A childless EITC does not stop on the loss.
         Stopped elsewhere: more than one spouse-owned business, a spouse business off a
         joint return
         (/flowKnockoutScheduleCSpouseBusiness), a qualified joint venture that does not meet the
@@ -1549,8 +1559,8 @@
         there is no Schedule C, when each filer's Schedule C
         result is zero or a profit, when a filer's result is a loss and the CDCC does not apply
         (the credit is not received and qualifying expenses are not yes), or when a filer's result
-        is a loss and the CDCC applies but there are no dependent care benefits, no prior-year
-        carryover, and no combat pay for the filer who has the loss.
+        is a loss and the CDCC applies but there is no Form 2441 line 13 carryover. W-2 box 10
+        benefits and elected or unelected combat pay do not make it true.
       </Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
@@ -1583,31 +1593,7 @@
               <Dependency module="cdcc" path="/writableCdccHasQualifyingExpenses" />
             </All>
           </Any>
-          <Any>
-            <Dependency module="cdcc" path="/hasReportedDependentCareBenefits" />
-            <All>
-              <LessThan>
-                <Left>
-                  <Dependency path="/scheduleCPrimaryFilerNetProfitOrLoss" />
-                </Left>
-                <Right>
-                  <Dollar>0</Dollar>
-                </Right>
-              </LessThan>
-              <Dependency module="formW2s" path="/primaryFilerHasCombatPay" />
-            </All>
-            <All>
-              <LessThan>
-                <Left>
-                  <Dependency path="/scheduleCSecondaryFilerNetProfitOrLoss" />
-                </Left>
-                <Right>
-                  <Dollar>0</Dollar>
-                </Right>
-              </LessThan>
-              <Dependency module="formW2s" path="/MFJSpouseHasCombatPay" />
-            </All>
-          </Any>
+          <Dependency module="cdcc" path="/hasReportedCarryOverAmountFromPriorTaxYear" />
         </All>
       </Derived>
     </Fact>
@@ -8546,8 +8532,9 @@
         the earned income credit, the additional child tax credit, or the child and dependent care credit
         stops the return (scheduleSE /flowKnockoutScheduleSENonfarmOptionalMethodCredits). Floored at $0
         for each filer. A loss on either filer's own Schedule C stops the return when the CDCC applies and
-        the return has dependent care benefits, a prior-year carryover, or combat pay for the filer who
-        has the loss (/flowKnockoutScheduleCEarnedIncomeCredits). The EITC and Schedule 8812 line 18a use
+        the return has a Form 2441 line 13 prior-year dependent care benefits carryover
+        (/flowKnockoutScheduleCEarnedIncomeCredits). W-2 box 10 benefits and elected combat pay do not.
+        The EITC and Schedule 8812 line 18a use
         /scheduleCNetProfitOrLossForEitc, which is this amount without the floor.
       </Description>
       <Export downstreamFacts="true" />
@@ -8564,8 +8551,11 @@
       <Description>
         The primary filer's signed earned income from self-employment. Schedule C net profit or (loss)
         minus that filer's notary net profit minus that filer's Schedule SE line 13. No floor. Form 2441
-        line 4 adds this amount to wages and then floors the total at $0 (income
-        /primaryFilerEarnedIncomeForCdccBase). The EITC and Schedule 8812 line 18a add it through
+        line 4 adds this amount to wages, taxable dependent care benefits, and elected combat pay, and
+        then floors that total at $0 (income /cdccEarnedIncomePrimaryFilerLine4). Line 18 adds it to
+        wages and the combat pay elected for the exclusion, and then floors that total, and does not
+        include line 12 benefits (income /cdccEarnedIncomePrimaryFilerLine18). The EITC and Schedule
+        8812 line 18a add it through
         /scheduleCNetProfitOrLossForEitc. 2026 draft Instructions for Form 2441, PDF p. 5, lines 4 and 5:
         "If filing jointly, figure your and your spouse's earned income separately. Enter your earned
         income on line 4 and your spouse's earned income on line 5." Item 2: "The amount shown on
@@ -8594,9 +8584,11 @@
         The secondary filer's signed earned income from self-employment. That filer's Schedule C net
         profit or (loss) minus that filer's notary net profit minus that filer's Schedule SE line 13
         (scheduleSE /secondaryFilerDeductibleSelfEmploymentTax). No floor. Form 2441 line 5 adds this
-        amount to wages and then floors the total at $0 (income /secondaryFilerEarnedIncomeForCdccBase).
-        $0 when that filer has no Schedule C. 2026 draft Instructions for Form 2441, PDF p. 5, lines 4
-        and 5. The nonfarm optional method's line 4b is not added.
+        amount to the spouse's wages, taxable dependent care benefits, and elected combat pay, and then
+        floors that total at $0 (income /cdccEarnedIncomeLine5). Line 19 does the same without line 12
+        benefits (income /cdccEarnedIncomeSecondaryFilerPartIII). $0 when that filer has no Schedule C.
+        2026 draft Instructions for Form 2441, PDF p. 5, lines 4 and 5, and PDF p. 7, lines 18 and 19.
+        The nonfarm optional method's line 4b is not added.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
@@ -8628,10 +8620,11 @@
         Schedule SE line 3 loss. 2026 draft Instructions for Schedule 8812, PDF p. 9, Earned Income
         Worksheet, line 2b, uses this signed Schedule C net. The CDCC adds each filer's signed amount
         (/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome and
-        /scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome) to that filer's wages and floors the
-        total at $0. A loss with dependent care benefits, a prior-year carryover, or combat pay for the
-        filer who has the loss still stops the return
-        (/flowKnockoutScheduleCEarnedIncomeCredits). It does not stop the CTC/ACTC.
+        /scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome) to that filer's wages and elected
+        combat pay and then floors the total at $0. A loss with a Form 2441 line 13 prior-year
+        dependent care benefits carryover still stops the return
+        (/flowKnockoutScheduleCEarnedIncomeCredits). W-2 box 10 benefits and elected combat pay do
+        not. It does not stop the CTC/ACTC.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>

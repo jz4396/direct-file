@@ -122,8 +122,11 @@
 
     <Fact path="/maybeEligibleForCdccBase">
       <Description>
-        Whether the filer could potentially have qualifying earned income that can be used to qualify for the
-        CDCC
+        Whether the filer could potentially have qualifying earned income for the CDCC. A filer qualifies
+        when wages plus that filer's signed Schedule C net plus the taxable dependent care benefits that
+        can be added to that filer's line are greater than $0, before the $0 floor. Wages of $1,000 and a
+        Schedule C loss of $2,000 are not a zero when $5,000 of taxable benefits make Form 2441 line 4
+        $4,000. 26 U.S.C. 21(d)(1). Combat pay still qualifies the filer to be asked the election.
       </Description>
 
       <Derived>
@@ -142,7 +145,19 @@
                     <Dependency module="income" path="/primaryFilerEarnedIncomeForCdccBase" />
                   </Left>
                   <Right>
-                    <Dollar> 0 </Dollar>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+                <GreaterThan>
+                  <Left>
+                    <Add>
+                      <Dependency module="income" path="/primaryFilerEmployerIncomeSubtotalBase" />
+                      <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+                      <Dependency module="income" path="/cdccPrimaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
+                    </Add>
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
                   </Right>
                 </GreaterThan>
               </Any>
@@ -162,7 +177,19 @@
                       <Dependency module="income" path="/primaryFilerEarnedIncomeForCdccBase" />
                     </Left>
                     <Right>
-                      <Dollar> 0 </Dollar>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </GreaterThan>
+                  <GreaterThan>
+                    <Left>
+                      <Add>
+                        <Dependency module="income" path="/primaryFilerEmployerIncomeSubtotalBase" />
+                        <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+                        <Dependency module="income" path="/cdccPrimaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
+                      </Add>
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
                     </Right>
                   </GreaterThan>
                 </Any>
@@ -174,7 +201,19 @@
                       <Dependency module="income" path="/secondaryFilerEarnedIncomeForCdccBase" />
                     </Left>
                     <Right>
-                      <Dollar> 0 </Dollar>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </GreaterThan>
+                  <GreaterThan>
+                    <Left>
+                      <Add>
+                        <Dependency module="income" path="/secondaryFilerEmployerIncomeSubtotalBase" />
+                        <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
+                        <Dependency module="income" path="/cdccSecondaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
+                      </Add>
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
                     </Right>
                   </GreaterThan>
                 </Any>
@@ -240,8 +279,10 @@
               </Not>
               <GreaterThan>
                 <Left>
+                  <!-- Signed wages + Schedule C + elected combat pay + taxable benefits, then compare to $0.
+                       Do not add the benefits after the floor. -->
                   <Add>
-                    <Dependency module="income" path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+                    <Dependency module="income" path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                     <Dependency module="income"
                       path="/cdccPrimaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                   </Add>
@@ -258,12 +299,12 @@
                 <Left>
                   <LesserOf>
                     <Add>
-                      <Dependency module="income" path="/cdccPrimaryEarnedIncomeWithCombatPayForCredits" />
+                      <Dependency module="income" path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                       <Dependency module="income"
                         path="/cdccPrimaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                     </Add>
                     <Add>
-                      <Dependency module="income" path="/cdccSecondaryEarnedIncomeWithCombatPayForCredits" />
+                      <Dependency module="income" path="/cdccSecondaryEarnedIncomeBeforeFloorForCredits" />
                       <Dependency module="income"
                         path="/cdccSecondaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                     </Add>
