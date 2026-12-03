@@ -51,7 +51,12 @@
 // profile AB
 // (Golden AB: full-year Pennsylvania resident, head of household, one qualifying child under 17, standard deduction,
 // one W-2 and Form 1099-DIV boxes 1a and 1b equal, so the unmarried AMT exemption phases out and Form 6251 Part III
-// produces alternative minimum tax, with Form 8960 at the $200,000 threshold and a fully phased-out child tax credit).
+// produces alternative minimum tax, with Form 8960 at the $200,000 threshold and a fully phased-out child tax credit), and
+// profile AC
+// (Golden AC: full-year Pennsylvania resident, married filing jointly, under 65, no dependents, standard deduction,
+// two W-2s each at or under $200,000, Form 1099-INT box 1, and Form 1099-DIV boxes 1a and 1b, so the joint AMT
+// exemption phases out and Form 6251 Part III produces alternative minimum tax, with Form 8960 and Form 8959 at the
+// joint thresholds and no employer 0.9% withholding).
 // Every name, SSN, address, EIN and payer
 // in this file is made up. SSNs use the 900-999 area (never issued by SSA), with group numbers outside the ITIN
 // ranges, or group 00 (never issued by SSA either), so no fixture can match a real person. The expected figures are
@@ -122,6 +127,8 @@ export const GOLDEN_SSN_ALLOWLIST: readonly string[] = [
   `444-00-2026`,
   `444-00-2027`,
   `444-00-2028`,
+  `444-00-2029`,
+  `444-00-2030`,
 ];
 
 export const isGoldenTestTin = (tin: string) => GOLDEN_SSN_PATTERN.test(tin) || GOLDEN_SSN_ALLOWLIST.includes(tin);
@@ -2284,6 +2291,146 @@ export const profileABPaHohAmtNiit = {
   ...qualifiedDividends(profileABDividendId, `Example Dividend Fund`, 400000, 400000),
 };
 
+/**
+ * Profile AC (Golden AC, #135): full-year Pennsylvania resident, married filing jointly, both under 65, not blind,
+ * no dependents, standard deduction. Two W-2s, one Form 1099-INT, and one Form 1099-DIV. AMTI is inside the joint
+ * exemption phaseout, so Form 6251 Part III produces alternative minimum tax. Form 8960 and Form 8959 both apply at
+ * the $250,000 joint thresholds. Neither employer paid over $200,000, so neither withholds the 0.9% and Form 8959
+ * line 24 is $0.
+ *
+ * A Form 8949 sale stops a joint PA-40 (/flowKnockoutPaUnsupportedIncome: PA-40 IN (2025) p. 7, joint property sales
+ * are not modeled; /flowKnockoutPaScheduleD also stops any full-year Form 8949). Form 1099-DIV box 2a stops a joint
+ * PA-40 because PA Schedule B line 10 is not printed for married filing jointly (/paScheduleBSupported is false, so
+ * /flowKnockoutPaScheduleB is true). The preferential-rate income is qualified dividends. Form 6251 (2026 draft)
+ * line 7 completes Part III when Form 1040 line 3a is set. 26 U.S.C. 1(h), 55(b)(3).
+ *
+ * Primary W-2, Example Schuylkill Payroll LLC: boxes 1, 3, 5, and 16 $180,000; box 2 $160,000; box 4 $11,160; box 6
+ * $2,610; box 15 PA; box 17 $20,000. Box 2 is extra withholding (Form W-4 Step 4(c)). 26 U.S.C. 6654(g)(1) treats
+ * withholding as paid ratably, so Form 2210 is not filed. Box 4 is 6.2% × 180,000 = 11,160. 26 U.S.C. 3101(a). The
+ * wage is under the $184,500 OASDI wage base. Box 6 is 1.45% × 180,000 = 2,610. 26 U.S.C. 3101(b)(1). No 0.9%,
+ * because this employer did not pay over $200,000. 26 U.S.C. 3102(f)(1). Box 17 is extra Pennsylvania withholding.
+ *
+ * Spouse W-2, Example Lehigh Payroll LLC: boxes 1, 3, 5, and 16 $120,000; box 2 $72,000; box 4 $7,440; box 6 $1,740;
+ * box 15 PA; box 17 $13,000. Box 4 is 6.2% × 120,000 = 7,440. Under the wage base. Box 6 is 1.45% × 120,000 = 1,740.
+ * No 0.9%, because this employer paid under $200,000. Each spouse has one employer, so there is no excess Social
+ * Security credit. The nonstandard/corrected answer is `neither` on /w2NonstandardCorrectedOptions. Both box 15
+ * amounts are PA, so /spouseIncomeFormsInScopedState is onlySame.
+ *
+ * Form 1099-INT, Example Brandywine Bank: box 1 $20,000. Box 3 and box 8 are $0, so PA Schedule A is not required.
+ * PA-40 IN (2025) p. 31. Form 1099-DIV, Example Growth Fund: box 1a $750,000; box 1b $650,000. No other boxes, so
+ * there is no box 2a and no Schedule D. /paHasExemptObligationDividends is no, so PA Schedule B lines 2 through 10
+ * are $0 and the schedule is not filed. PA-40 line 3 is still the line 12 amount, box 1a. There are no PA estimated
+ * installment payments. /paHasSpNontaxableIncome is no.
+ *
+ * SSNs are 444-00-2029 and 444-00-2030, group 00, the next pair after Golden AB. Group 00 is never assigned by SSA.
+ * Fixed ids in the 13500000-0000-4000-8000-0000000032xx range. School code 22275. Address 123 Example St, Harrisburg,
+ * PA 17101.
+ *
+ * Federal, Rev. Proc. 2025-32. Line 1a and line 1z are 180,000 + 120,000 = 300,000. Line 2b is $20,000. Line 3a is
+ * $650,000. Line 3b is $750,000. Lines 9 and 11 are $1,070,000. Line 12e is the joint standard deduction $32,200
+ * (§4.14(1), PDF p. 18). Line 15 is 1,070,000 − 32,200 = 1,037,800.
+ *
+ * Line 16, Qualified Dividends and Capital Gain Tax Worksheet (2025 Form 1040 instructions p. 38). Joint breakpoints
+ * are $98,900 and $613,700 (§4.03, PDF p. 13). Line 1 is 1,037,800. Lines 2 and 4 are 650,000. Line 3 is 0. Line 5 is
+ * 387,800. Lines 6, 7, and 8 are 98,900. Line 9 is 0. Lines 10 and 12 are 650,000. Line 11 is 0. Lines 13 and 14 are
+ * 613,700. Line 15 is 387,800. Lines 16 and 17 are 225,900. Line 18 is 15% × 225,900 = 33,885. Line 19 is 225,900.
+ * Line 20 is 424,100. Line 21 is 20% × 424,100 = 84,820. Line 22 is the tax on 387,800: Table 1, over $211,400 but
+ * not over $403,550, 35,932 + 24% × (387,800 − 211,400) = 35,932 + 42,336 = 78,268. Line 23 is
+ * 33,885 + 84,820 + 78,268 = 196,973. Line 24 is the regular tax on 1,037,800: Table 1, over $768,700, 206,583.50 +
+ * 37% × (1,037,800 − 768,700) = 206,583.50 + 99,567 = 306,150.50 before rounding. 26 U.S.C. 6102(a) and 26 CFR
+ * 301.6102-1(a) increase a fractional part of one-half dollar or more, so /qdcgLine24 stores $306,151. Line 25, and
+ * Form 1040 line 16, are the smaller amount, $196,973.
+ *
+ * Form 6251 (2026 draft). Line 1a and line 2a are the $32,200 standard deduction. Line 1b is $1,037,800. Line 2g is
+ * $0. Line 4 AMTI is $1,070,000. The reduction is 50% × (1,070,000 − 1,000,000) = 35,000. 26 U.S.C. 55(d)(2),
+ * 55(d)(4)(A)(ii)(IV). Line 5 is 140,200 − 35,000 = 105,200. Line 6 and line 12 are 964,800. Lines 13, 15, and 16
+ * are 650,000. Line 14 is $0. Line 17 is 314,800, over the $244,500 28% breakpoint, so line 18 is
+ * 28% × 314,800 − 4,890 = 83,254. Line 19 is 98,900. Line 20 is QDCG line 5, 387,800. Lines 21 and 23 are $0.
+ * Lines 22 and 24 are 650,000. Line 25 is 613,700. Lines 27 and 28 are 387,800. Lines 29, 30, and 32 are 225,900.
+ * Line 31 is 15% × 225,900 = 33,885. Line 33 is 424,100. Line 34 is 20% × 424,100 = 84,820. Line 35 is 964,800.
+ * Lines 36 and 37 are $0. Line 38 is 83,254 + 33,885 + 84,820 = 201,959. Line 39 is 28% × 964,800 − 4,890 = 265,254.
+ * Lines 40, 7, and 9 are the smaller amount, $201,959. Line 10 is the regular tax $196,973. Line 11 is
+ * 201,959 − 196,973 = 4,986. The 15% and 20% slices match the regular-tax worksheet. The alternative minimum tax is
+ * the excess of the 28% tax on the ordinary AMT base over the 24% tax on QDCG line 5. AMTI $1,070,000 is between the
+ * $1,000,000 joint threshold and the $1,280,400 complete phaseout (§4.10, PDF pp. 16–17).
+ *
+ * Form 8959. Lines 1, 4, and 20 are $300,000. There is no separate line 20 fact: f8959 line 20 is the amount from
+ * line 1. Line 5 is the $250,000 joint threshold. 26 U.S.C. 3101(b)(2). Line 6 is 50,000. Line 7 and line 12 are
+ * 50,000 × 0.9% = $450. Line 18 is $0. Line 19 is 2,610 + 1,740 = $4,350. Line 21 is 300,000 × 1.45% = $4,350.
+ * Line 22 and line 24 are $0. Line 12 is Schedule 2 line 17b.
+ *
+ * Form 8960. Line 1 is $20,000. Line 2 is $750,000. Lines 8 and 12 are $770,000. Line 13 MAGI is $1,070,000. Line 14
+ * is $250,000. 26 U.S.C. 1411(b). Line 15 is 820,000. Line 16 is 770,000. Line 17 is 770,000 × 3.8% = $29,260. No
+ * Schedule C, Schedule E, or Schedule A, so /flowKnockoutForm8960Unsupported is false.
+ *
+ * Form 1040 line 18 and line 22 are 196,973 + 4,986 = 201,959. Schedule 2 line 21 is 450 + 29,260 = 29,710. Line 24
+ * total tax is 231,669. Line 25a is 160,000 + 72,000 = 232,000. Line 25c is $0. Line 25d and line 33 are 232,000.
+ * The refund is 232,000 − 231,669 = 331.
+ *
+ * PA-40, full-year resident, residency oval R, filing status oval J. PA-40 IN (2025) p. 6. Line 1a and line 1c are
+ * $300,000. Line 2 is $20,000. Line 3 is $750,000. Lines 9 and 11 are $1,070,000. Line 12 is
+ * 1,070,000 × 307/10000 = $32,849.00. 72 P.S. §7302(a). PA-40 IN (2025) p. 21, LINE 12. Line 13 is
+ * 20,000 + 13,000 = $33,000. Line 15 is $0. Line 24 is $33,000. Line 26 is $0. Line 29, and line 30 the refund, are
+ * 33,000 − 32,849 = $151.00. /paSpCouldQualify is false, so /flowKnockoutPaSpUnsupported is complete and false.
+ */
+const indra: Person = { first: `Indra`, last: `Example`, ssn: [`444`, `00`, `2029`], dob: `1986-04-11` };
+const keir: Person = { first: `Keir`, last: `Example`, ssn: [`444`, `00`, `2030`], dob: `1988-09-02` };
+export const profileACInterestId = `13500000-0000-4000-8000-000000003203`;
+export const profileACDividendId = `13500000-0000-4000-8000-000000003204`;
+export const profileACPrimaryW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003201`,
+  employer: `Example Schuylkill Payroll LLC`,
+  ein: [`00`, `0003201`],
+  box1: 180000,
+  box2: 160000,
+  box3: 180000,
+  // 6.2% × 180,000 = 11,160. 26 U.S.C. 3101(a). Under the wage base.
+  box4: 11160,
+  box5: 180000,
+  // 1.45% × 180,000 = 2,610. 26 U.S.C. 3101(b)(1). No 0.9% (this employer did not pay over $200,000, 26 U.S.C. 3102(f)(1)).
+  box6: 2610,
+  // PA-40 line 1a is box 16. Box 17 is part of PA-40 line 13. Extra Pennsylvania withholding.
+  box16: 180000,
+  box17: 20000,
+  filerId: primaryFilerId,
+  tin: indra.ssn,
+};
+export const profileACSpouseW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003202`,
+  employer: `Example Lehigh Payroll LLC`,
+  ein: [`00`, `0003202`],
+  box1: 120000,
+  box2: 72000,
+  box3: 120000,
+  // 6.2% × 120,000 = 7,440. 26 U.S.C. 3101(a). Under the wage base.
+  box4: 7440,
+  box5: 120000,
+  // 1.45% × 120,000 = 1,740. 26 U.S.C. 3101(b)(1). No 0.9% (this employer paid under $200,000, 26 U.S.C. 3102(f)(1)).
+  box6: 1740,
+  box16: 120000,
+  box17: 13000,
+  filerId: spouseId,
+  tin: keir.ssn,
+};
+export const profileACPaMfjAmtPartIii = {
+  ...single(indra, { street: `123 Example St`, city: `Harrisburg`, zip: `17101`, state: `PA` }),
+  ...mfjFilerData,
+  ...spouse(keir),
+  [`/filers/#${primaryFilerId}/dateOfBirth`]: createDayWrapper(indra.dob),
+  [`/filers/#${spouseId}/canBeClaimed`]: createBooleanWrapper(false),
+  '/filerResidenceAndIncomeState': createEnumWrapper(`pa`, `/scopedStateOptions`),
+  '/paSchoolDistrictCode': createStringWrapper(`22275`),
+  '/paHasSpNontaxableIncome': createBooleanWrapper(false),
+  '/paHasExemptObligationDividends': createBooleanWrapper(false),
+  '/spouseLivesInTPState': createEnumWrapper(`sameState`, `/spouseScopedStateOptions`),
+  '/spouseReceivedAlaskaPfd': createBooleanWrapper(false),
+  // Both W-2s have box 15 Pennsylvania, the residence state.
+  '/spouseIncomeFormsInScopedState': createEnumWrapper(`onlySame`, `/primaryFilerW2And1099IntStateOptions`),
+  ...w2s(indra.ssn, profileACPrimaryW2, profileACSpouseW2),
+  ...interest(profileACInterestId, `Example Brandywine Bank`, 20000),
+  ...qualifiedDividends(profileACDividendId, `Example Growth Fund`, 750000, 650000),
+};
+
 export const goldenProfiles = {
   profileADividendsNiit,
   profileADividendsNiitMfj,
@@ -2319,4 +2466,5 @@ export const goldenProfiles = {
   profileZPaMfsAmtPhaseout,
   profileAAPaMfjAmtPhaseout,
   profileABPaHohAmtNiit,
+  profileACPaMfjAmtPartIii,
 };
