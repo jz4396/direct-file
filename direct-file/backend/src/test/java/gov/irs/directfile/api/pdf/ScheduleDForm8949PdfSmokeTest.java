@@ -101,7 +101,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals("", value(byName, "Page2[0].f2_3[0]"), "Sch D line 19 blank");
             assertEquals("", value(byName, "Page2[0].f2_4[0]"), "Sch D line 21 blank on a gain");
             assertDigitalAssetQuestion(doc, false);
-            assertQofUnchecked(doc);
+            assertQofNo(doc);
             // Form 1040 line 7a (#65: 2026 draft layout, field f1_70).
             assertEquals(1, count(byName, "Page1[0].f1_70[0]", "9000"), "1040 line 7a");
             assertTrue(doc.getNumberOfPages() >= 6, "1040 (2) + Sch D (2) + 8949 x2 (4)");
@@ -141,6 +141,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals(1, count(byName, "Page1[0].f1_22[0]", "4000"), "Sch D line 7");
             assertEquals(1, count(byName, "Page1[0].f1_43[0]", "5000"), "Sch D line 15");
             assertEquals(1, count(byName, "Page2[0].f2_1[0]", "9000"), "Sch D line 16");
+            assertQofNo(doc);
         }
     }
 
@@ -149,21 +150,40 @@ class ScheduleDForm8949PdfSmokeTest {
      * captions. Boxes G–L are the digital-asset boxes (Schedule D instr. (2025) p. D-1). Schedule D lines 1b, 2, 3,
      * 8b, 9, and 10 pair A/G, B/H, C/I, D/J, E/K, and F/L. Line 18 is the 28% Rate Gain Worksheet. Line 19 is the
      * Unrecaptured Section 1250 Gain Worksheet. Line 20 No is the Schedule D Tax Worksheet. Form 1040's digital-asset
-     * Yes box is /hasDigitalAssets. The qualified opportunity fund question and Form 8949 line 2 column (f) stay
-     * unmapped.
+     * Yes box is /hasDigitalAssets. The qualified opportunity fund question checks No (c1_1[1], on-value 2) and leaves
+     * Yes (c1_1[0], on-value 1) unchecked. Form 8949 line 2 column (f) stays unmapped.
      */
     @Test
     void draftAcroFormTooltipsMatchDigitalAssetAndRateGainFields() throws Exception {
         Map<String, String> scheduleD = loadFormMap(SD_CONFIG);
         Map<String, String> form8949 = loadFormMap(F8949_CONFIG);
         Map<String, String> form1040 = loadFormMap(F1040_CONFIG);
-        assertFalse(scheduleD.containsKey("topmostSubform[0].Page1[0].c1_1[0]"), "QOF Yes has no input");
-        assertFalse(scheduleD.containsKey("topmostSubform[0].Page1[0].c1_1[1]"), "QOF No has no input");
+        assertTrue(
+                scheduleD.get("topmostSubform[0].Page1[0].c1_1[0]").contains("/scheduleDQualifiedOpportunityFundYes"),
+                "QOF Yes");
+        assertTrue(
+                scheduleD.get("topmostSubform[0].Page1[0].c1_1[1]").contains("/scheduleDQualifiedOpportunityFundNo"),
+                "QOF No");
         assertFalse(form8949.containsKey("topmostSubform[0].Page1[0].f1_93[0]"), "line 2 column (f) is not totaled");
         assertFalse(form8949.containsKey("topmostSubform[0].Page2[0].f2_93[0]"), "line 2 column (f) is not totaled");
         try (PDDocument sd = Loader.loadPDF(new File(SD_PDF));
                 PDDocument f8949 = Loader.loadPDF(new File(F8949_PDF));
                 PDDocument f1040 = Loader.loadPDF(new File(F1040_PDF))) {
+            assertMapped(
+                    sd, scheduleD, "Page1[0].c1_1[0]", "/scheduleDQualifiedOpportunityFundYes", "qualified opportunity fund");
+            assertMapped(sd, scheduleD, "Page1[0].c1_1[1]", "/scheduleDQualifiedOpportunityFundNo", "No.");
+            PDCheckBox qofYes =
+                    (PDCheckBox) sd.getDocumentCatalog().getAcroForm().getField("topmostSubform[0].Page1[0].c1_1[0]");
+            PDCheckBox qofNo =
+                    (PDCheckBox) sd.getDocumentCatalog().getAcroForm().getField("topmostSubform[0].Page1[0].c1_1[1]");
+            assertEquals(List.of("1"), List.copyOf(qofYes.getOnValues()), "QOF Yes on-value");
+            assertEquals("1", qofYes.getOnValue(), "QOF Yes on-value");
+            assertEquals(List.of("2"), List.copyOf(qofNo.getOnValues()), "QOF No on-value");
+            assertEquals("2", qofNo.getOnValue(), "QOF No on-value");
+            assertTrue(PrintRefusingKnockouts.FACT_PATHS.contains("/flowKnockoutForm8949CodeQ"), "code Q still refuses the print");
+            assertTrue(
+                    PrintRefusingKnockouts.FACT_PATHS.contains("/flowKnockoutCollectibles28RateGainNetting"),
+                    "28% rate gain netting still refuses the print");
             assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row1b[0].f1_7[0]", "/scheduleDLine1bProceeds", "Box A or Box G");
             assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row1b[0].f1_8[0]", "/scheduleDLine1bCostBasis", "Box A or Box G");
             assertMapped(sd, scheduleD, "Page1[0].Table_PartI[0].Row1b[0].f1_9[0]", "/scheduleDLine1bAdjustment", "Box A or Box G");
@@ -240,7 +260,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals(List.of("17 Yes", "20 Yes"), scheduleDBoxes(doc));
             assertEquals(1, count(fields(doc), "Page1[0].f1_70[0]", "18950"), "1040 line 7a");
             assertDigitalAssetQuestion(doc, true);
-            assertQofUnchecked(doc);
+            assertQofNo(doc);
             assertTrue(doc.getNumberOfPages() >= 16, "1040 + Schedule D + six Form 8949 copies");
             String text = new PDFTextStripper().getText(doc);
             assertTrue(text.contains("Form 8949 (2026)"), "2026 Form 8949 draft printed");
@@ -297,6 +317,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals("", cell(sd, "Page2[0].f2_3[0]"), "line 19 blank");
             assertEquals("", cell(sd, "Page2[0].f2_4[0]"), "line 21 blank");
             assertEquals(List.of("17 No", "22 No"), scheduleDBoxes(doc));
+            assertQofNo(doc);
             assertEquals(1, count(fields(doc), "Page1[0].f1_70[0]", "84"), "1040 line 7a");
             assertDigitalAssetQuestion(doc, true);
             assertTrue(doc.getNumberOfPages() >= 8, "1040 + Schedule D + two Form 8949 copies");
@@ -340,7 +361,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals("", cell(sd, "Page2[0].f2_4[0]"), "line 21 not completed");
             assertEquals(1, count(fields(doc), "Page1[0].f1_70[0]", "17000"), "1040 line 7a");
             assertDigitalAssetQuestion(doc, false);
-            assertQofUnchecked(doc);
+            assertQofNo(doc);
         }
     }
 
@@ -376,6 +397,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals(1, count(byName, "Page2[0].f2_1[0]", "3500"), "Sch D line 16");
             assertEquals(1, count(byName, "Page2[0].f2_4[0]", "3000"), "Sch D line 21");
             assertEquals(List.of("22 No"), scheduleDBoxes(doc), byName::toString);
+            assertQofNo(doc);
         }
     }
 
@@ -433,6 +455,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals(1, count(byName, "Page1[0].f1_22[0]", "9"), "Sch D line 7");
             assertEquals(1, count(byName, "Page1[0].f1_43[0]", "9"), "Sch D line 15");
             assertEquals(1, count(byName, "Page2[0].f2_1[0]", "18"), "Sch D line 16");
+            assertQofNo(doc);
         }
     }
 
@@ -486,6 +509,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals(1, count(byName, "Page1[0].f1_22[0]", "1200"), "Sch D line 7");
             assertEquals(1, count(byName, "Page2[0].f2_1[0]", "1200"), "Sch D line 16");
             assertEquals(1, count(byName, "Page1[0].f1_70[0]", "1200"), "1040 line 7a");
+            assertQofNo(doc);
         }
     }
 
@@ -499,6 +523,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals("3400", digits(byName, "Page1[0].f1_40[0]"), "Sch D line 12");
             assertEquals(1, count(byName, "Page1[0].f1_43[0]", "3400"), "Sch D line 15");
             assertEquals(1, count(byName, "Page2[0].f2_1[0]", "3400"), "Sch D line 16");
+            assertQofNo(doc);
         }
     }
 
@@ -513,6 +538,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals(1, count(byName, "Page1[0].f1_22[0]", "1200"), "Sch D line 7");
             assertEquals(1, count(byName, "Page1[0].f1_43[0]", "3400"), "Sch D line 15");
             assertEquals(1, count(byName, "Page2[0].f2_1[0]", "4600"), "Sch D line 16");
+            assertQofNo(doc);
         }
     }
 
@@ -526,6 +552,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals("2000", digits(byName, "Page1[0].f1_20[0]"), "Sch D line 5");
             assertEquals(1, count(byName, "Page1[0].f1_22[0]", "2000"), "Sch D line 7");
             assertEquals(1, count(byName, "Page2[0].f2_4[0]", "2000"), "Sch D line 21");
+            assertQofNo(doc);
         }
     }
 
@@ -572,6 +599,7 @@ class ScheduleDForm8949PdfSmokeTest {
             assertEquals(1, count(byName, "Page1[0].f1_22[0]", "1000"), "Sch D line 7");
             assertEquals(1, count(byName, "Page1[0].f1_43[0]", "5000"), "Sch D line 15");
             assertEquals(1, count(byName, "Page2[0].f2_1[0]", "6000"), "Sch D line 16");
+            assertQofNo(doc);
         }
     }
 
@@ -1159,7 +1187,11 @@ class ScheduleDForm8949PdfSmokeTest {
         assertEquals(!yes, noField instanceof PDCheckBox cb && cb.isChecked(), "digital asset No");
     }
 
-    private static void assertQofUnchecked(PDDocument doc) {
+    /**
+     * 2026 draft Schedule D form page 1. Yes is {@code c1_1[0]} with on-value {@code 1}. No is {@code c1_1[1]} with
+     * on-value {@code 2}. A printable return checks No and leaves Yes off.
+     */
+    private static void assertQofNo(PDDocument doc) throws java.io.IOException {
         PDField yes = null;
         for (PDField f : doc.getDocumentCatalog().getAcroForm().getFieldTree()) {
             if (tooltip(f).toLowerCase().contains("qualified opportunity fund")) {
@@ -1168,10 +1200,20 @@ class ScheduleDForm8949PdfSmokeTest {
             }
         }
         assertNotNull(yes, "QOF question");
-        assertFalse(yes instanceof PDCheckBox cb && cb.isChecked(), "QOF Yes");
-        PDField no = doc.getDocumentCatalog().getAcroForm().getField(yes.getFullyQualifiedName().replace("c1_1[0]", "c1_1[1]"));
+        assertTrue(yes instanceof PDCheckBox, "QOF Yes is a checkbox");
+        PDCheckBox yesBox = (PDCheckBox) yes;
+        assertEquals("1", yesBox.getOnValue(), "QOF Yes on-value");
+        assertFalse(yesBox.isChecked(), "QOF Yes");
+        assertEquals("Off", yesBox.getValueAsString(), "QOF Yes export");
+        PDField no = doc.getDocumentCatalog()
+                .getAcroForm()
+                .getField(yes.getFullyQualifiedName().replace("c1_1[0]", "c1_1[1]"));
         assertNotNull(no, "QOF No");
-        assertFalse(no instanceof PDCheckBox cb && cb.isChecked(), "QOF No");
+        assertTrue(no instanceof PDCheckBox, "QOF No is a checkbox");
+        PDCheckBox noBox = (PDCheckBox) no;
+        assertEquals("2", noBox.getOnValue(), "QOF No on-value");
+        assertTrue(noBox.isChecked(), "QOF No");
+        assertEquals("2", noBox.getValueAsString(), "QOF No export");
     }
 
     private static boolean checked(Map<String, PDField> form, String suffix) {

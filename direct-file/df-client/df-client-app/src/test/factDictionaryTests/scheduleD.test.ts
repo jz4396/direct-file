@@ -644,7 +644,11 @@ describe(`Schedule D — special capital gains knockouts (#21)`, () => {
     expect(factGraph.get(`/totalTax` as ConcretePath).complete).toBe(true);
   });
   it(`ordinary LT stock sale still computes: line 16 = $2,000`, ({ task }) => {
-    task.meta.testedFactPaths = [`/scheduleDLine16`];
+    task.meta.testedFactPaths = [
+      `/scheduleDLine16`,
+      `/scheduleDQualifiedOpportunityFundYes`,
+      `/scheduleDQualifiedOpportunityFundNo`,
+    ];
     const { factGraph } = setupFactGraph({
       ...singleFilerData,
       '/form8949Transactions': createCollectionWrapper([tx1]),
@@ -658,6 +662,10 @@ describe(`Schedule D — special capital gains knockouts (#21)`, () => {
       '/form8949TransactionsIsDone': createBooleanWrapper(true),
     });
     expect(factGraph.get(`/scheduleDLine16` as ConcretePath).get.toString()).toBe(`2000.00`);
+    // 2026 draft Schedule D form page 1. A supported sale checks No and leaves Yes unchecked.
+    expect(factGraph.get(`/scheduleDQualifiedOpportunityFundYes` as ConcretePath).complete).toBe(true);
+    expect(factGraph.get(`/scheduleDQualifiedOpportunityFundYes` as ConcretePath).get).toBe(false);
+    expect(factGraph.get(`/scheduleDQualifiedOpportunityFundNo` as ConcretePath).get).toBe(true);
   });
 });
 
@@ -690,7 +698,13 @@ describe(`Schedule D — Form 8949 code Q (section 1202 gain) knockout`, () => {
 
   for (const code of [`Q`, `q`, `BQ`, `QW`, `b,q`, `B Q`]) {
     it(`code "${code}" knocks out, blocks submission and leaves line 20 unchecked`, ({ task }) => {
-      task.meta.testedFactPaths = [KNOCKOUT, `/flowIsKnockedOut`, `/scheduleDLine20Yes`];
+      task.meta.testedFactPaths = [
+        KNOCKOUT,
+        `/flowIsKnockedOut`,
+        `/scheduleDLine20Yes`,
+        `/scheduleDQualifiedOpportunityFundYes`,
+        `/scheduleDQualifiedOpportunityFundNo`,
+      ];
       const { factGraph } = setupFactGraph(ltGain(code));
       expect(result(factGraph, rowQ).complete).toBe(true);
       expect(result(factGraph, rowQ).get).toBe(true);
@@ -699,12 +713,20 @@ describe(`Schedule D — Form 8949 code Q (section 1202 gain) knockout`, () => {
       expect(result(factGraph, `/flowIsKnockedOut`).get).toBe(true);
       expect(result(factGraph, `/scheduleDLine17Yes`).get).toBe(true);
       expect(result(factGraph, `/scheduleDLine20Yes`).get).toBe(false);
+      // The print is refused, so the QOF question is not answered No and Yes stays unchecked.
+      expect(result(factGraph, `/scheduleDQualifiedOpportunityFundYes`).get).toBe(false);
+      expect(result(factGraph, `/scheduleDQualifiedOpportunityFundNo`).get).toBe(false);
     });
   }
 
   for (const code of [`B`, `BW`, `L`, `H`, undefined]) {
     it(`code ${code === undefined ? `left blank` : `"${code}"`} is complete and false; line 20 Yes`, ({ task }) => {
-      task.meta.testedFactPaths = [KNOCKOUT, `/scheduleDLine20Yes`];
+      task.meta.testedFactPaths = [
+        KNOCKOUT,
+        `/scheduleDLine20Yes`,
+        `/scheduleDQualifiedOpportunityFundYes`,
+        `/scheduleDQualifiedOpportunityFundNo`,
+      ];
       const { factGraph } = setupFactGraph(ltGain(code));
       expect(result(factGraph, rowQ).complete).toBe(true);
       expect(result(factGraph, rowQ).get).toBe(false);
@@ -713,6 +735,8 @@ describe(`Schedule D — Form 8949 code Q (section 1202 gain) knockout`, () => {
       expect(result(factGraph, `/scheduleDLine17Yes`).get).toBe(true);
       expect(result(factGraph, `/scheduleDLine20Yes`).complete).toBe(true);
       expect(result(factGraph, `/scheduleDLine20Yes`).get).toBe(true);
+      expect(result(factGraph, `/scheduleDQualifiedOpportunityFundYes`).get).toBe(false);
+      expect(result(factGraph, `/scheduleDQualifiedOpportunityFundNo`).get).toBe(true);
     });
   }
 
