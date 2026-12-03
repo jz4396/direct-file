@@ -378,7 +378,7 @@ class PrintRefusingKnockoutsTest {
                 FORM_2210_KNOCKOUT)); // Form 2210 Part II box B, C, D, A or E
         expected.addAll(PTC_KNOCKOUTS); // Form 8962 unresolved, or a case the draft does not compute
         expected.addAll(List.of(
-                INTEREST_SUBTRACTION_KNOCKOUT, // Schedule B line 1 subtraction not computed
+                INTEREST_SUBTRACTION_KNOCKOUT, // Schedule B line 1 subtraction this tool does not compute
                 SCHEDULE_B_PART_III_PRINT_REFUSE, // Schedule B Part III blank or Yes; not /flowIsKnockedOut
                 SCHEDULE_E_LOSS_KNOCKOUT, // Schedule E Part I loss
                 SCHEDULE_E_DEPRECIATION_KNOCKOUT, // Form 4562
@@ -445,6 +445,7 @@ class PrintRefusingKnockoutsTest {
         // A supported Schedule K-1 (Form 1041) box 14 code I row with Form 8995 line 15 under $400 is
         // /flowKnockoutQbiEstateMinimumDeduction. 201 plus 1 is 202.
         // #93 slice 13 adds the eleven Maine stops. 202 plus 11 is 213.
+        // A supported accrued-interest subtraction prints on the same path. 213 plus 0 is 213.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
         assertEquals(213, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());

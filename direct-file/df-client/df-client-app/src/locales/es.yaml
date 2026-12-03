@@ -9453,8 +9453,10 @@ info:
                 el IRS te considera ser un receptor nominatario de esos intereses.
             - p: >-
                 Necesitarás otra manera de presentar si la cantidad de nominatario es mayor que el encasillado 1, si el
-                encasillado 3 es mayor que $0, si pagaste intereses acumulados, si los intereses de bonos de ahorro ya
-                se declararon, o si el subtotal y la fila Nominee Distribution no caben en la línea 1 del Anexo B.
+                encasillado 3 es mayor que $0, si la misma declaración también resta intereses acumulados pagados al
+                vendedor, si los intereses de bonos de ahorro ya se declararon, o si el subtotal y la fila Nominee
+                Distribution no caben en la línea 1 del Anexo B. Los intereses acumulados por sí solos se restan como
+                “Accrued Interest”.
                 <LinkFindOtherWaysToFile>Encuentra otras maneras de presentar tus impuestos</LinkFindOtherWaysToFile>.
   /info/knockout/foreign-accounts-trusts:
     body: >-

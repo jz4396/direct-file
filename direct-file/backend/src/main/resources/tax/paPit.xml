@@ -117,7 +117,13 @@
       <Name>PA-taxable interest for the whole year</Name>
       <Description>#78 line 2 rule for the whole year: federal taxable interest minus 1099-INT box 3. #80: a part-year
         resident reports only the PA-residency-period part (/paPartYearResidentInterest, capped at this amount); PA-40
-        IN (2025) p. 43, nonresidents "do not pay PA income tax on ordinary interest".</Description>
+        IN (2025) p. 43, nonresidents "do not pay PA income tax on ordinary interest". Accrued interest paid to a
+        seller is not subtracted here. A positive amount stops the federal return when stateReturn
+        /stateReturnComputed is true (interest /flowKnockoutInterestScheduleBSubtraction), so a PA-40 is not filed
+        with that interest still in line 2. 2026 draft Instructions for Schedule B (Form 1040)
+        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1,
+        Accrued interest.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <GreaterOf>
@@ -1605,7 +1611,10 @@
         Line 2a of your federal return"; also /flowKnockoutPaUnsupportedIncome); (3) a PA/FL part-year resident with
         PA-taxable interest, whose PA interest (PA residency period only, /paLine2) is not "equal to the amount reported
         on your federal return". The booklet ties the requirement to those cases, not to a dollar amount, so ordinary
-        interest that matches the federal amount does not require PA Schedule A. Other Schedule A lines
+        interest that matches the federal amount does not require PA Schedule A. Accrued interest paid to a seller
+        is not a line of this schedule. The federal return stops when that amount is more than $0 and
+        /stateReturnComputed is true (interest /flowKnockoutInterestScheduleBSubtraction), so PA line 2 is not filed
+        from the gross federal interest. Other Schedule A lines
         (K-1 interest, annuities and life insurance, charitable gift annuities, 529 and MSA/HSA distributions, PA S
         corporation and partnership interest) come from income that already stops the PA return or that this tool
         doesn't collect. The box 2 early withdrawal penalty is /flowKnockoutPaUnsupportedIncome. PA-only: gated on

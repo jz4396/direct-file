@@ -3744,6 +3744,9 @@ describe(`1099-INT interest that Schedule B subtracts (#144)`, () => {
     [`/interestReports/#${id}/writableNomineeInterest`]: createDollarWrapper(amount),
   });
   const accrued = (v: boolean) => ({ [`/interestReports/#${id}/paidAccruedInterest`]: createBooleanWrapper(v) });
+  const accruedAmount = (amount: string) => ({
+    [`/interestReports/#${id}/writableAccruedInterest`]: createDollarWrapper(amount),
+  });
   const savings = (v: boolean) => ({
     [`/interestReports/#${id}/savingsBondInterestPreviouslyReported`]: createBooleanWrapper(v),
   });
@@ -3774,12 +3777,25 @@ describe(`1099-INT interest that Schedule B subtracts (#144)`, () => {
       `${path}/1099-int-add-boxes-15-17?%2FinterestReports=${id}`
     );
   });
-  it(`accrued interest Yes routes to the knockout`, ({ task }) => {
-    const g = facts({ ...nominee(false), ...accrued(true) }, 50);
+  it(`accrued interest Yes asks the amount, then stops when box 3 is greater than zero`, ({ task }) => {
+    const g = facts({ ...nominee(false), ...accrued(true), ...accruedAmount(`10.00`) }, 50);
     expect(givenFacts(g).atPath(`${path}/1099-int-nominee`, id, task)).toRouteNextTo(
       `${path}/1099-int-accrued-interest?%2FinterestReports=${id}`
     );
-    expect(givenFacts(g).atPath(`${path}/1099-int-accrued-interest`, id, task)).toRouteNextTo(ko);
+    expect(givenFacts(g).atPath(`${path}/1099-int-accrued-interest`, id, task)).toRouteNextTo(
+      `${path}/1099-int-accrued-interest-amount?%2FinterestReports=${id}`
+    );
+    expect(givenFacts(g).atPath(`${path}/1099-int-accrued-interest-amount`, id, task)).toRouteNextTo(ko);
+  });
+  it(`a supported accrued amount continues to state tax information`, ({ task }) => {
+    const g = facts({ ...nominee(false), ...accrued(true), ...accruedAmount(`10.00`) }, 0);
+    expect(givenFacts(g).atPath(`${path}/1099-int-accrued-interest-amount`, id, task)).toRouteNextTo(
+      `${path}/1099-int-add-boxes-15-17?%2FinterestReports=${id}`
+    );
+  });
+  it(`an accrued amount greater than box 1 routes to the knockout`, ({ task }) => {
+    const g = facts({ ...nominee(false), ...accrued(true), ...accruedAmount(`101.00`) }, 0);
+    expect(givenFacts(g).atPath(`${path}/1099-int-accrued-interest-amount`, id, task)).toRouteNextTo(ko);
   });
   it(`savings bond interest previously reported Yes routes to the knockout`, ({ task }) => {
     const g = facts({ ...nominee(false), ...accrued(false), ...savings(true) }, 50);
