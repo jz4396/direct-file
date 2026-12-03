@@ -375,6 +375,20 @@ class PrintRefusingKnockoutsTest {
                 "/flowKnockoutMeOtherPayments",
                 "/flowKnockoutMePhaseout",
                 "/flowKnockoutMeUnderpayment",
+                "/flowKnockoutOrPartYearOrNonresident",
+                "/flowKnockoutOrW2NotOregon",
+                "/flowKnockoutOrOtherFederalIncome",
+                "/flowKnockoutOrAdditionsOrSubtractions",
+                "/flowKnockoutOrDependents",
+                "/flowKnockoutOrItemizedDeductions",
+                "/flowKnockoutOrCredits",
+                "/flowKnockoutOrOtherPayments",
+                "/flowKnockoutOrPhaseout",
+                "/flowKnockoutOrUnderpayment",
+                "/flowKnockoutOrClaimedAsDependent",
+                "/flowKnockoutOrSevereDisability",
+                "/flowKnockoutOrMfsSpouseItemizes",
+                "/flowKnockoutOrFederalTaxWorksheet",
                 FORM_2210_KNOCKOUT)); // Form 2210 Part II box B, C, D, A or E
         expected.addAll(PTC_KNOCKOUTS); // Form 8962 unresolved, or a case the draft does not compute
         expected.addAll(List.of(
@@ -445,8 +459,9 @@ class PrintRefusingKnockoutsTest {
         // A supported Schedule K-1 (Form 1041) box 14 code I row with Form 8995 line 15 under $400 is
         // /flowKnockoutQbiEstateMinimumDeduction. 201 plus 1 is 202.
         // #93 slice 13 adds the eleven Maine stops. 202 plus 11 is 213.
+        // #93 slice 14 adds the fourteen Oregon stops. 213 plus 14 is 227.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(213, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(227, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
@@ -1093,6 +1108,19 @@ class PrintRefusingKnockoutsTest {
                     }
                 }
             }
+            // #93 slice 14: an Oregon resident return refuses while an Oregon stop is unanswered or true.
+            Result<Object> orReturn = graph.get("/stateReturnIsOr");
+            if (orReturn.complete() && Boolean.TRUE.equals(orReturn.get())) {
+                for (String path : PrintRefusingKnockouts.FACT_PATHS) {
+                    if (!path.startsWith("/flowKnockoutOr")) {
+                        continue;
+                    }
+                    Result<Object> knock = graph.get(path);
+                    if (!(knock.complete() && Boolean.FALSE.equals(knock.get()))) {
+                        expected.add(path);
+                    }
+                }
+            }
             // #93 slice 7: an Idaho resident return refuses the same way.
             Result<Object> idReturn = graph.get("/stateReturnIsId");
             if (idReturn.complete() && Boolean.TRUE.equals(idReturn.get())) {
@@ -1181,7 +1209,9 @@ class PrintRefusingKnockoutsTest {
         // #93 slice 12: 25 New York resident scenarios that previously printed now refuse, because an IT-201 stop is
         // true or an IT-201 question is unanswered. 110 minus 25 is 85. The in-scope full-year W-2 scenarios that
         // answer those questions still print.
-        assertEquals(85, printed, "scenarios that print");
+        // #93 slice 14: ticket-11416.json is an Oregon resident. Its Oregon stops are unanswered, so it refuses.
+        // 85 minus 1 is 84.
+        assertEquals(84, printed, "scenarios that print");
     }
 
     /**

@@ -2594,6 +2594,78 @@ pdf/2026/NYIT201/en/2025_it-201.pdf	Line54b	Tx
 pdf/2026/NYIT201/en/2025_it-201.pdf	Line54e	Tx	
 pdf/2026/NYIT201/en/2025_it-201.pdf	Line54d	Tx	
 pdf/2026/NYIT201/en/2025_it-201.pdf	Line54c	Tx	
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-1	Tx	Date: 2-digit Month: 2-digit Day: 4-digit Year:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-2	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-3	Tx	4-digit Year:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-4	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-5	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-6	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-7	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-8	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-9	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-10a	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-10b	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-16	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-17	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-18	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-21	Tx	Date of birth (MM/DD/YYYY)
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-23	Tx	Social Security number (SSN)
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-24	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-25	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-26	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-30b	Tx	ZIP code 4 digits:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-31	Tx	Country
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p1-32	Tx	Telephone number: 10 digits:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-3	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-7	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-11	Tx	First name
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-12	Tx	Initial
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-13	Tx	Last name
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-14	Tx	Date: 2-digit Month: 2-digit Day: 4-digit Year:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-15	Tx	Social Security number (S S N): 9 digits:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-16	Tx	2-digit code:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-17	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-18	Tx	First name
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-19	Tx	Initial
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-20	Tx	Last name
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-21	Tx	Date: 2-digit Month: 2-digit Day: 4-digit Year:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-22	Tx	Social Security number (S S N): 9 digits:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-23	Tx	2-digit code:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-24	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-25	Tx	First name
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-26	Tx	Initial
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-27	Tx	Last name
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-28	Tx	Date: 2-digit Month: 2-digit Day: 4-digit Year:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-29	Tx	Social Security number (S S N): 9 digits:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-30	Tx	2-digit code:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p2-31	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p4-2a	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p4-2b	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p4-2c	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p5-14	Tx	Exception number
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p5-15	Btn	Checkbox:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p6-6	Tx	3-digit code:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p6-7	Tx	3-digit code:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p6-12	Btn	Checkbox
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p6-14	Tx	Routing number
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p6-15	Tx	Account number
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-1	Tx	Date: 2-digit Month: 2-digit Day: 4-digit Year:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-2	Tx	Date: 2-digit Month: 2-digit Day: 4-digit Year:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-3	Tx	Date: 2-digit Month: 2-digit Day: 4-digit Year:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-4	Tx	Telephone number: 10 digits:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-5	Tx	Preparer license number
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-6	Tx	first name
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-7	Tx	Initial
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-8	Tx	last name
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-9	Tx	address
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-10	Tx	City
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-11	Tx	2-character State Code:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-13	Tx	ZIP code 5 digits:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p7-14	Tx	ZIP code 4 digits:
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p8-1	Tx	Amended statement.
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p6-11	Btn	Checkbox
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p6-16	Btn	
+pdf/2026/OR40/en/2025_or-40.pdf	or-40-p6-17	Tx	Dollar amount in whole dollars:
 pdf/2026/PA40/en/2025_pa-40.pdf	Extension	Btn	Click on oval if an extension was filed for the return
 pdf/2026/PA40/en/2025_pa-40.pdf	Amended Return	Btn	Click on Oval if this is an Amended PA-40 Return
 pdf/2026/PA40/en/2025_pa-40.pdf	Final Return	Tx	Final Return. Indicate reason:

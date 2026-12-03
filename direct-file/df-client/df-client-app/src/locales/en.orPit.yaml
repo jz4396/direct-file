@@ -1,0 +1,123 @@
+# Oregon Form OR-40 strings (#93 slice 14). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    or-40: Oregon return
+dataviews:
+  /flow/your-taxes/amount:
+    /orResidencyStatus: Where you lived for your Oregon return
+    /orHasAdditionsOrSubtractions: Oregon additions or other subtractions
+    /orItemizes: Oregon itemized deduction
+    /orHasCredits: Oregon credits
+    /orHasOtherPayments: Oregon estimated or other payments
+    /orSeverelyDisabled: Oregon severe disability exemption
+    /orMfsSpouseItemizes: Spouse itemizes on a separate Oregon return
+    enums:
+      /orResidencyOptions:
+        fullYear: I lived in Oregon all year
+        partYear: I lived in Oregon for part of the year
+        nonresident: I did not live in Oregon
+fields:
+  /orResidencyOptions:
+    fullYear: I lived in Oregon all year
+    partYear: I lived in Oregon for part of the year
+    nonresident: I did not live in Oregon
+headings:
+  /heading/your-taxes/amount/or-residency: Which of these describes your Oregon return?
+  /heading/your-taxes/amount/or-adjustments: Do you have an Oregon addition or another subtraction?
+  /heading/your-taxes/amount/or-itemize: Do you itemize deductions on your Oregon return?
+  /heading/your-taxes/amount/or-credits: Do you have an Oregon credit this tool does not calculate?
+  /heading/your-taxes/amount/or-payments: Do you have an Oregon estimated payment or another payment?
+  /heading/your-taxes/amount/or-disability: Do you qualify for the severe disability exemption?
+  /heading/your-taxes/amount/or-mfs-spouse: Does your spouse itemize deductions?
+  /heading/knockout/or-part-year: This tool doesn’t yet support this Oregon residency
+  /heading/knockout/or-adjustments: This tool doesn’t yet support Oregon additions or other subtractions
+  /heading/knockout/or-dependents: This tool doesn’t yet support dependents on an Oregon return
+  /heading/knockout/or-itemize: This tool doesn’t yet support Oregon itemized deductions
+  /heading/knockout/or-credits: This tool doesn’t yet support these Oregon credits
+  /heading/knockout/or-payments: This tool doesn’t yet support these Oregon payments
+  /heading/knockout/or-disability: This tool doesn’t yet support the severe disability exemption
+  /heading/knockout/or-mfs-spouse: This tool doesn’t yet support a spouse who itemizes
+  /heading/knockout/or-claimed: This tool doesn’t yet support an Oregon return for someone who can be claimed
+  /heading/knockout/or-w2: This tool doesn’t yet support this W-2 on an Oregon return
+  /heading/knockout/or-other-income: This tool doesn’t yet support Oregon returns with income other than W-2 wages
+  /heading/knockout/or-federal-tax: This tool doesn’t yet support this federal tax subtraction
+  /heading/knockout/or-phaseout: This tool doesn’t yet support an Oregon return above this income
+  /heading/knockout/or-underpayment: This tool doesn’t yet support Oregon underpayment interest
+info:
+  /info/your-taxes/amount/or-residency:
+    body:
+      A full year means you, and your spouse if you file jointly, lived in Oregon all year. Part-year residents and nonresidents use a different return.
+  /info/your-taxes/amount/or-adjustments:
+    body:
+      Answer yes for an Oregon addition or a subtraction other than the federal income tax subtraction. The federal deduction for seniors does not count.
+  /info/your-taxes/amount/or-itemize:
+    body:
+      Answer yes if you will itemize deductions on your Oregon return. A federal itemized deduction also needs a different return.
+  /info/your-taxes/amount/or-credits:
+    body:
+      Answer yes for a credit other than the personal exemption credit. That includes the kicker, a political contribution, the earned income credit, the Oregon Kids Credit, or another credit.
+  /info/your-taxes/amount/or-payments:
+    body:
+      Answer yes for an estimated payment, a payment with an extension, a refund applied from last year, or pass-through entity tax.
+  /info/your-taxes/amount/or-disability:
+    body:
+      Answer yes if you or your spouse qualifies for the severe disability exemption. Blindness by itself is not that exemption.
+  /info/your-taxes/amount/or-mfs-spouse:
+    body:
+      Answer yes if your spouse itemizes deductions on a separate Oregon return. Your standard deduction would then be zero.
+  /info/knockout/or-part-year:
+    alertText: This Oregon residency is not supported yet
+    body:
+      You will need to file a different Oregon return.
+  /info/knockout/or-adjustments:
+    alertText: Oregon additions and other subtractions are not supported
+    body:
+      Those Oregon adjustments are not calculated here.
+  /info/knockout/or-dependents:
+    alertText: Dependents are not supported on this Oregon return
+    body:
+      Dependent credits are not calculated here.
+  /info/knockout/or-itemize:
+    alertText: Oregon itemized deductions are not supported
+    body:
+      The Oregon itemized deduction schedule is not calculated here.
+  /info/knockout/or-credits:
+    alertText: These Oregon credits are not supported
+    body:
+      Credits other than the personal exemption credit are not calculated here.
+  /info/knockout/or-payments:
+    alertText: These Oregon payments are not supported
+    body:
+      Estimated payments and other payments are not calculated here.
+  /info/knockout/or-disability:
+    alertText: The severe disability exemption is not supported
+    body:
+      That extra exemption is not calculated here.
+  /info/knockout/or-mfs-spouse:
+    alertText: A spouse who itemizes is not supported
+    body:
+      The standard deduction is zero when your spouse itemizes, and that return is not calculated here.
+  /info/knockout/or-claimed:
+    alertText: This Oregon return is not supported
+    body:
+      The limited standard deduction for someone who can be claimed as a dependent is not calculated here.
+  /info/knockout/or-w2:
+    alertText: This W-2 is not supported on an Oregon return
+    body:
+      Oregon wages need an Oregon state line on the W-2.
+  /info/knockout/or-other-income:
+    alertText: This Oregon return needs income other than W-2 wages
+    body:
+      Income other than W-2 wages is not calculated on this Oregon return.
+  /info/knockout/or-federal-tax:
+    alertText: This federal tax subtraction is not supported
+    body:
+      The worksheet that adjusts the federal income tax subtraction is not calculated here.
+  /info/knockout/or-phaseout:
+    alertText: This Oregon income is above the supported range
+    body:
+      The federal tax subtraction phaseout is not calculated here.
+  /info/knockout/or-underpayment:
+    alertText: Oregon underpayment interest is not supported
+    body:
+      The underpayment interest form is not calculated here.

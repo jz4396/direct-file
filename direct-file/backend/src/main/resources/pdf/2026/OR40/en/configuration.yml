@@ -1,0 +1,97 @@
+# #93 slice 14: Oregon Form OR-40. YEAR-BASED MAPPING: 2025 FORM AS THE INTERIM TAX YEAR 2026 TEMPLATE.
+# The 2026 Form OR-40 is not posted. This 2025 form stands in. It is already fillable, so the committed file is
+# the untouched download (eaa5ca450083c7717e46846ce69d1b71ea64bcc58ae48d7f9c25ed9c8e9a56e6).
+# Preprinted text that still says 2025, and the preprinted standard deduction and exemption credit, are left as printed.
+# Amounts entered are tax year 2026 whole dollars, with no dollar signs, commas, or decimals.
+# Source: https://www.oregon.gov/dor/forms/FormsPubs/form-or-40_101-040_2025.pdf
+# Included when /stateReturnIsOr. Stops in orPit refuse the package, so the lines below are the supported entry.
+# Filing status export values are Choice1 through Choice5. Or40PdfForm fills the ~or* pseudo-facts.
+includeWhen: /stateReturnIsOr
+otherRequiredFacts:
+  - /filingStatus
+  - /address
+  - /primaryFiler/firstName
+  - /primaryFiler/writableMiddleInitial
+  - /primaryFiler/lastName
+  - /primaryFiler/tin
+  - /primaryFiler/age65OrOlder
+  - /primaryFiler/isBlind
+  - /primaryFiler/canBeClaimed
+  - /orResidencyStatus
+  - /orExemptionYourself
+  - /orExemptionSpouse
+  - /orExemptionTotal
+form:
+  or-40-p1-11: /primaryFiler/firstName
+  or-40-p1-12: ~orMi
+  or-40-p1-13: /primaryFiler/lastName
+  or-40-p1-14: /primaryFiler/lastName
+  or-40-p1-15: /primaryFiler/tin
+  or-40-p1-19: /secondaryFiler/firstName
+  or-40-p1-20: ~orSpouseMi
+  or-40-p1-22: /secondaryFiler/lastName
+  or-40-p1-27: ~orStreet
+  or-40-p1-28: ~orCity
+  or-40-p1-29: ~orState
+  or-40-p1-30a: ~orZip
+  or-40_p1_33: ~orStatus
+  or-40-p2-1: ~orYouCount
+  or-40-p2-2: ~orYouRegular
+  or-40-p2-4: ~orYouClaimed
+  or-40-p2-5: ~orSpouseCount
+  or-40-p2-6: ~orSpouseRegular
+  or-40-p2-8: ~orSpouseClaimed
+  or-40-p2-32: ~orDepCount
+  or-40-p2-33: ~orDisabledDepCount
+  or-40-p2-34: ~orTotalCount
+  or-40-p3-1: /orLine7
+  or-40-p3-2: /orLine8
+  or-40-p3-3: /orLine9
+  or-40-p3-4: /orLine10
+  or-40-p3-5: /orLine11
+  or-40-p3-6: /orLine12
+  or-40-p3-7: /orLine13
+  or-40-p3-8: /orLine14
+  or-40-p3-9: /orLine15
+  or-40-p3-10: /orLine16
+  or-40-p3-11: /orLine17
+  or-40-p3-12: ~orAge65
+  or-40-p3-13: ~orBlind
+  or-40-p3-14: ~orSpouseAge65
+  or-40-p3-15: ~orSpouseBlind
+  or-40-p3-16: /orLine18
+  or-40-p3-17: /orLine19
+  or-40-p4-1: /orLine20
+  or-40-p4-4: /orLine21
+  or-40-p4-5: /orLine22
+  or-40-p4-6: /orLine23
+  or-40-p4-7: /orLine24
+  or-40-p4-8: /orLine25
+  or-40-p4-9: /orLine26
+  or-40-p4-10: /orLine27
+  or-40-p4-11: /orLine28
+  or-40-p4-12: /orLine29
+  or-40-p4-13: /orLine30
+  or-40-p4-14: /orLine31
+  or-40-p5-1: /orLine32
+  or-40-p5-2: /orLine33
+  or-40-p5-3: /orLine34
+  or-40-p5-4: /orLine35
+  or-40-p5-5: /orLine36
+  or-40-p5-6: /orLine37
+  or-40-p5-7: /orLine38
+  or-40-p5-8: /orLine39
+  or-40-p5-9: /orLine40
+  or-40-p5-10: /orLine41
+  or-40-p5-11: /orLine42
+  or-40-p5-12: /orLine43
+  or-40-p5-13: /orLine44
+  or-40-p6-1a: /orLine45
+  or-40-p6-1b: /orLine46
+  or-40-p6-2: /orLine47
+  or-40-p6-3: /orLine48
+  or-40-p6-4: /orLine49
+  or-40-p6-5: /orLine50
+  or-40-p6-8: /orLine51
+  or-40-p6-9: /orLine52
+  or-40-p6-10: /orLine53
