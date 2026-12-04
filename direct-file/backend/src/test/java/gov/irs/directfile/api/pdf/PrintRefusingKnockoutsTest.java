@@ -108,9 +108,6 @@ class PrintRefusingKnockoutsTest {
     static final String SCHEDULE_SE_NONFARM_OPTIONAL_KNOCKOUT = "/flowKnockoutScheduleSENonfarmOptionalMethod";
     static final String SCHEDULE_SE_NONFARM_OPTIONAL_CREDITS_KNOCKOUT =
             "/flowKnockoutScheduleSENonfarmOptionalMethodCredits";
-    /** Box 14 code A on Schedule SE together with the CDCC or the CTC/ACTC. */
-    static final String SCHEDULE_E_K1_BOX14_EARNED_INCOME_CREDITS_KNOCKOUT =
-            "/flowKnockoutScheduleEK1Box14CodeAEarnedIncomeCredits";
     static final String FORM_8995_KNOCKOUT = "/flowKnockoutForm8995WithoutTy2026Template";
     /**
      * Form 6251 lines 2c-2f, 2h-2i, 2k-2t, 3 and 8 are not computed (26 U.S.C. 55(b)(2), 56, 57). Lines 2g and 2j are
@@ -413,7 +410,6 @@ class PrintRefusingKnockoutsTest {
                 SCHEDULE_SE_OUT_OF_SCOPE_KNOCKOUT, // Schedule SE line this tool does not compute
                 SCHEDULE_SE_NONFARM_OPTIONAL_KNOCKOUT, // nonfarm optional method not allowed on this return
                 SCHEDULE_SE_NONFARM_OPTIONAL_CREDITS_KNOCKOUT, // election with the EITC, ACTC, or CDCC
-                SCHEDULE_E_K1_BOX14_EARNED_INCOME_CREDITS_KNOCKOUT, // box 14 code A with the CDCC or ACTC
                 AMT_PREFERENCE_KNOCKOUT, // Form 6251 lines 2c-2f, 2h-2i, 2k-2t, 3 and 8 (not lines 2g and 2j)
                 AMT_PREFERENCE_UNANSWERED_KNOCKOUT, // required Form 6251, preference question not complete
                 AMT_MFS_ADD_BACK_KNOCKOUT, // MFS AMTI over $640,200, add-back not computed
@@ -458,11 +454,14 @@ class PrintRefusingKnockoutsTest {
         // A supported Schedule K-1 (Form 1041) box 14 code I row with Form 8995 line 15 under $400 is
         // /flowKnockoutQbiEstateMinimumDeduction. 201 plus 1 is 202.
         // #93 slice 13 adds the eleven Maine stops. 202 plus 11 is 213.
+        // Form 1065 box 14 code A is earned income for the CDCC and the ACTC, so
+        // /flowKnockoutScheduleEK1Box14CodeAEarnedIncomeCredits is no longer a print-refusing path.
+        // 213 minus 1 is 212. The EITC stays on /flowKnockoutScheduleEEitc.
         // Worksheet 1-2, line 3 (a dependent's Form 2555, lines 45 and 50) is Form 8962 line 2b, so
-        // /flowKnockoutPtcDependentForm2555 is not a print refusal. 213 minus 1 is 212.
-        // #93 slice 14 adds the fourteen Oregon stops. 212 plus 14 is 226.
+        // /flowKnockoutPtcDependentForm2555 is not a print refusal. 212 minus 1 is 211.
+        // #93 slice 14 adds the fourteen Oregon stops. 211 plus 14 is 225.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(226, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(225, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
