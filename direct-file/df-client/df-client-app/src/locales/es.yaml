@@ -13707,12 +13707,22 @@ info:
           Algunos Mercados permiten que las personas con un ingreso familiar esperado más bajo se inscriban fuera del
           período de inscripción abierta. Esto es diferente de un período de inscripción especial después de un evento
           de vida, como mudarte, casarte o perder otra cobertura médica.
+      - p:
+          Si respondes sí, la siguiente pregunta pide los meses. El crédito tributario de prima de esos meses es $0.
+          Cualquier pago adelantado de esos meses igual se concilia.
+  /info/credits-and-deductions/credits/ptc-income-based-sep-months:
+    body:
+      - p:
+          Un mes de ese plan no es un mes de cobertura. En el Formulario 8962, el crédito tributario de prima de la
+          columna (e) es $0 para ese mes. El pago adelantado de la columna (f) igual se concilia. Si todos los meses
+          vinieron de ese plan, necesitarás otra manera de presentar.
   /info/credits-and-deductions/credits/ptc-income-based-sep-ko:
     body:
       - p:
-          Dijiste que te inscribiste en un plan del Mercado durante un período de inscripción especial basado en el
-          ingreso familiar que esperabas. El Crédito Tributario de Prima no se permite para ese plan, y Direct File aún
-          no acepta esta situación.
+          Todos los meses vinieron de un plan en el que te inscribiste durante un período de inscripción especial
+          basado en el ingreso familiar que esperabas. Esos meses no son meses de cobertura, así que el Crédito
+          Tributario de Prima no se permite para ellos. Direct File no puede calcular este crédito cuando todos los
+          meses quedan excluidos.
   /info/credits-and-deductions/credits/ptc-estimated-income-at-least-100:
     body:
       - p:
@@ -18772,6 +18782,8 @@ fields:
     boolean:
       "yes": Sí
       "no": "No"
+  /writablePtcIncomeBasedSepMonths:
+    name: "Elige cada mes que vino de ese plan:"
   /writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl:
     boolean:
       "yes": Sí
@@ -22234,6 +22246,9 @@ headings:
   /heading/credits-and-deductions/credits/ptc-income-based-sep: >-
     ¿Te inscribiste en alguno de tus planes del Mercado durante un período de inscripción especial basado en el ingreso
     familiar que esperabas?
+  /heading/credits-and-deductions/credits/ptc-income-based-sep-months: >-
+    ¿Qué meses vinieron de un plan en el que te inscribiste durante un período de inscripción especial basado en el
+    ingreso?
   /heading/credits-and-deductions/credits/ptc-estimated-income-at-least-100: >-
     Cuando te inscribiste, ¿el Mercado estimó que el ingreso de tu familia sería al menos el 100% pero no más del 400%
     del nivel federal de pobreza para el tamaño de tu familia, y no le diste al Mercado información incorrecta con
@@ -24049,6 +24064,7 @@ dataviews:
     /writableWantsToUseAltCalculations: ¿Quieres usar el cálculo alternativo?
     /writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod:
       ¿Se inscribió durante un período de inscripción especial basado en el ingreso?
+    /writablePtcIncomeBasedSepMonths: ¿Qué meses vinieron de un período de inscripción especial basado en el ingreso?
     /writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl: >-
       Cuando te inscribiste, ¿el Mercado estimó el ingreso de tu familia entre el 100% y el 400% del nivel federal de
       pobreza, sin información incorrecta dada con indiferencia intencional o temeraria?

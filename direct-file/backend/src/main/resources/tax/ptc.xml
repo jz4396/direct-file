@@ -504,13 +504,604 @@
       </Derived>
     </Fact>
 
+    <Fact path="/ptcAsksIncomeBasedSepMonths">
+      <Description>#88: ask which months came from a plan enrolled in during an income-based special enrollment
+        period when Form 8962 is needed and /writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod is yes.
+        26 U.S.C. 36B(c)(3)(A)(iii).</Description>
+      <Derived>
+        <All>
+          <IsComplete>
+            <Dependency path="/needsToFileForm8962" />
+          </IsComplete>
+          <Dependency path="/needsToFileForm8962" />
+          <IsComplete>
+            <Dependency path="/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod" />
+          </IsComplete>
+          <Dependency path="/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod" />
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/writablePtcIncomeBasedSepMonths">
+      <Description>#88: (writable) Months that came from a Marketplace plan enrolled in during a special enrollment
+        period offered on the basis of expected household income. 26 U.S.C. 36B(c)(3)(A)(iii)
+        (https://www.law.cornell.edu/uscode/text/26/36B): such a plan is not a qualified health plan, so those months
+        are not coverage months. Form 8962 Part II column (e) is $0 for them. Column (f) is still reconciled.</Description>
+      <Writable>
+        <MultiEnum optionsPath="/monthOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/ptcIncomeBasedSepMonthsIsComplete">
+      <Description>#88: the income-based special enrollment period month answer is complete when it is not asked, or
+        when the months are answered.</Description>
+      <Derived>
+        <Any>
+          <Not>
+            <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+          </Not>
+          <IsComplete>
+            <Dependency path="/writablePtcIncomeBasedSepMonths" />
+          </IsComplete>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthJan">
+      <Description>#88: January came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">jan</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthFeb">
+      <Description>#88: February came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">feb</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthMar">
+      <Description>#88: March came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">mar</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthApr">
+      <Description>#88: April came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">apr</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthMay">
+      <Description>#88: May came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">may</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthJun">
+      <Description>#88: June came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">jun</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthJul">
+      <Description>#88: July came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">jul</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthAug">
+      <Description>#88: August came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">aug</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthSep">
+      <Description>#88: September came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">sep</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthOct">
+      <Description>#88: October came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">oct</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthNov">
+      <Description>#88: November came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">nov</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/isIncomeBasedSepMonthDec">
+      <Description>#88: December came from a plan enrolled in during an income-based special enrollment period.
+        26 U.S.C. 36B(c)(3)(A)(iii) (https://www.law.cornell.edu/uscode/text/26/36B): that month is not a coverage
+        month, so Form 8962 column (e) is $0. Complete false when the month question is not asked or is
+        unanswered.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
+                <IsComplete>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </IsComplete>
+              </All>
+            </When>
+            <Then>
+              <EnumOptionsContains>
+                <Options>
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
+                </Options>
+                <Value>
+                  <Enum optionsPath="/monthOptions">dec</Enum>
+                </Value>
+              </EnumOptionsContains>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/hasAnyIncomeBasedSepMonth">
+      <Description>#88: at least one month is excluded under 26 U.S.C. 36B(c)(3)(A)(iii). Any excluded month forces
+        Form 8962 lines 12 through 23. Line 11 is not used. Complete false when no month is excluded.</Description>
+      <Derived>
+        <Any>
+          <Dependency path="/isIncomeBasedSepMonthJan" />
+          <Dependency path="/isIncomeBasedSepMonthFeb" />
+          <Dependency path="/isIncomeBasedSepMonthMar" />
+          <Dependency path="/isIncomeBasedSepMonthApr" />
+          <Dependency path="/isIncomeBasedSepMonthMay" />
+          <Dependency path="/isIncomeBasedSepMonthJun" />
+          <Dependency path="/isIncomeBasedSepMonthJul" />
+          <Dependency path="/isIncomeBasedSepMonthAug" />
+          <Dependency path="/isIncomeBasedSepMonthSep" />
+          <Dependency path="/isIncomeBasedSepMonthOct" />
+          <Dependency path="/isIncomeBasedSepMonthNov" />
+          <Dependency path="/isIncomeBasedSepMonthDec" />
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/incomeBasedSepMonthCount">
+      <Description>#88: how many months are excluded under 26 U.S.C. 36B(c)(3)(A)(iii).</Description>
+      <Derived>
+        <Add>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthJan" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthFeb" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthMar" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthApr" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthMay" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthJun" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthJul" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthAug" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthSep" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthOct" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthNov" />
+          </Count>
+          <Count>
+            <Dependency path="/isIncomeBasedSepMonthDec" />
+          </Count>
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/allTwelveMonthsAreIncomeBasedSep">
+      <Description>#88: every month is marked as an income-based special enrollment period month. That return still
+        stops. A smaller set is computed on lines 12 through 23.</Description>
+      <Derived>
+        <Equal>
+          <Left>
+            <Dependency path="/incomeBasedSepMonthCount" />
+          </Left>
+          <Right>
+            <Int>12</Int>
+          </Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
     <Fact path="/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod">
-      <Name>Knockout: plan enrolled in during an income-based special enrollment period</Name>
-      <Description>#88: 26 U.S.C. 36B(c)(3)(A)(iii), see /enrolledDuringIncomeBasedSpecialEnrollmentPeriod. Such a plan
-        is not a qualified health plan, so its months are not coverage months; separating those months from the rest of
-        the Form 1095-A is not supported. Fails closed: true on "yes" and true while the question is unanswered on a
-        return that needs Form 8962; complete false only on "no" or when Form 8962 is not needed
-        (/form8962NeededOrUnresolved is false).</Description>
+      <Name>Knockout: every month is an income-based special enrollment period month</Name>
+      <Description>#88: 26 U.S.C. 36B(c)(3)(A)(iii), see /writablePtcIncomeBasedSepMonths. A marked month is not a
+        coverage month, so Form 8962 column (e) is $0 for it and line 11 is not used. The return still stops when all
+        12 months are marked, while that month answer is unanswered after a yes, and while the yes/no question is
+        unanswered on a return that needs Form 8962. Complete false on "no", on a partial set of months, or when
+        Form 8962 is not needed (/form8962NeededOrUnresolved is false).</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
       <Derived>
@@ -519,18 +1110,31 @@
             <When>
               <All>
                 <Dependency path="/form8962NeededOrUnresolved" />
+                <Dependency path="/ptcAsksIncomeBasedSepMonths" />
                 <IsComplete>
-                  <Dependency path="/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod" />
+                  <Dependency path="/writablePtcIncomeBasedSepMonths" />
                 </IsComplete>
               </All>
             </When>
             <Then>
-              <Dependency path="/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod" />
+              <Dependency path="/allTwelveMonthsAreIncomeBasedSep" />
             </Then>
           </Case>
           <Case>
             <When>
-              <Dependency path="/form8962NeededOrUnresolved" />
+              <All>
+                <Dependency path="/form8962NeededOrUnresolved" />
+                <Not>
+                  <All>
+                    <IsComplete>
+                      <Dependency path="/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod" />
+                    </IsComplete>
+                    <Not>
+                      <Dependency path="/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod" />
+                    </Not>
+                  </All>
+                </Not>
+              </All>
             </When>
             <Then>
               <True />
@@ -739,6 +1343,7 @@
           </Any>
           <Dependency path="/uniqueCircumstancesIsComplete" />
           <Dependency path="/enrolledDuringIncomeBasedSpecialEnrollmentPeriodIsComplete" />
+          <Dependency path="/ptcIncomeBasedSepMonthsIsComplete" />
           <Dependency path="/ptcMarketplaceEstimatedIncomeQuestionIsComplete" />
           <Dependency path="/ptcSelfEmployedHealthInsuranceQuestionIsComplete" />
         </All>
@@ -7386,27 +7991,35 @@
     <!-- It's unclear how we should actually be calculating this when we support multiple 1095-As -->
     <!-- TODO: Update to check if any 1095 has the opposite -->
     <Fact path="/ptcCanReportAnnualTotals">
-      <Description>Whether the TP can report annual totals</Description>
+      <Description>#88: Form 8962 line 10 Yes (line 11) only when a policy can use annual totals and no month is
+        excluded as an income-based special enrollment period month. 26 U.S.C. 36B(c)(3)(A)(iii): that month is not a
+        coverage month. Instructions for Form 8962 (2025), https://www.irs.gov/pub/irs-pdf/i8962.pdf, PDF p. 14, Line
+        10: fewer than 12 coverage months uses lines 12 through 23. See /hasAnyIncomeBasedSepMonth.</Description>
       <Export mef="true" />
       <Derived>
-        <GreaterThanOrEqual>
-          <Left>
-            <CollectionSize>
-              <Filter path="/1095As">
-                <Any>
-                  <Dependency path="noChangesAnd12MonthPolicy" />
-                  <All>
-                    <Dependency path="hasZeroCoverageMonths" />
-                    <Dependency path="/hasAdvancedPtc" />
-                  </All>
-                </Any>
-              </Filter>
-            </CollectionSize>
-          </Left>
-          <Right>
-            <Int>1</Int>
-          </Right>
-        </GreaterThanOrEqual>
+        <All>
+          <Not>
+            <Dependency path="/hasAnyIncomeBasedSepMonth" />
+          </Not>
+          <GreaterThanOrEqual>
+            <Left>
+              <CollectionSize>
+                <Filter path="/1095As">
+                  <Any>
+                    <Dependency path="noChangesAnd12MonthPolicy" />
+                    <All>
+                      <Dependency path="hasZeroCoverageMonths" />
+                      <Dependency path="/hasAdvancedPtc" />
+                    </All>
+                  </Any>
+                </Filter>
+              </CollectionSize>
+            </Left>
+            <Right>
+              <Int>1</Int>
+            </Right>
+          </GreaterThanOrEqual>
+        </All>
       </Derived>
     </Fact>
 
@@ -9288,11 +9901,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForJan">
-      <Description>The monthly PTC allowed for Jan</Description>
+      <Description>#88: Form 8962 column (e) for Jan. $0 when /isIncomeBasedSepMonthJan is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInJan" />
+                <Dependency path="/isIncomeBasedSepMonthJan" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9312,11 +9939,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForFeb">
-      <Description>The monthly PTC allowed for Feb</Description>
+      <Description>#88: Form 8962 column (e) for Feb. $0 when /isIncomeBasedSepMonthFeb is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInFeb" />
+                <Dependency path="/isIncomeBasedSepMonthFeb" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9336,11 +9977,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForMar">
-      <Description>The monthly PTC allowed for Mar</Description>
+      <Description>#88: Form 8962 column (e) for Mar. $0 when /isIncomeBasedSepMonthMar is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInMar" />
+                <Dependency path="/isIncomeBasedSepMonthMar" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9360,11 +10015,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForApr">
-      <Description>The monthly PTC allowed for Apr</Description>
+      <Description>#88: Form 8962 column (e) for Apr. $0 when /isIncomeBasedSepMonthApr is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInApr" />
+                <Dependency path="/isIncomeBasedSepMonthApr" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9384,11 +10053,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForMay">
-      <Description>The monthly PTC allowed for May</Description>
+      <Description>#88: Form 8962 column (e) for May. $0 when /isIncomeBasedSepMonthMay is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInMay" />
+                <Dependency path="/isIncomeBasedSepMonthMay" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9408,11 +10091,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForJun">
-      <Description>The monthly PTC allowed for Jun</Description>
+      <Description>#88: Form 8962 column (e) for Jun. $0 when /isIncomeBasedSepMonthJun is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInJun" />
+                <Dependency path="/isIncomeBasedSepMonthJun" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9432,11 +10129,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForJul">
-      <Description>The monthly PTC allowed for Jul</Description>
+      <Description>#88: Form 8962 column (e) for Jul. $0 when /isIncomeBasedSepMonthJul is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInJul" />
+                <Dependency path="/isIncomeBasedSepMonthJul" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9456,11 +10167,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForAug">
-      <Description>The monthly PTC allowed for Aug</Description>
+      <Description>#88: Form 8962 column (e) for Aug. $0 when /isIncomeBasedSepMonthAug is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInAug" />
+                <Dependency path="/isIncomeBasedSepMonthAug" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9480,11 +10205,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForSep">
-      <Description>The monthly PTC allowed for Sep</Description>
+      <Description>#88: Form 8962 column (e) for Sep. $0 when /isIncomeBasedSepMonthSep is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInSep" />
+                <Dependency path="/isIncomeBasedSepMonthSep" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9504,11 +10243,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForOct">
-      <Description>The monthly PTC allowed for Oct</Description>
+      <Description>#88: Form 8962 column (e) for Oct. $0 when /isIncomeBasedSepMonthOct is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInOct" />
+                <Dependency path="/isIncomeBasedSepMonthOct" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9528,11 +10281,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForNov">
-      <Description>The monthly PTC allowed for Nov</Description>
+      <Description>#88: Form 8962 column (e) for Nov. $0 when /isIncomeBasedSepMonthNov is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInNov" />
+                <Dependency path="/isIncomeBasedSepMonthNov" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>
@@ -9552,11 +10319,25 @@
     </Fact>
 
     <Fact path="/monthlyPtcAllowedForDec">
-      <Description>The monthly PTC allowed for Dec</Description>
+      <Description>#88: Form 8962 column (e) for Dec. $0 when /isIncomeBasedSepMonthDec is true, because that
+        month is not a coverage month under 26 U.S.C. 36B(c)(3)(A)(iii). Otherwise the lesser of the monthly
+        enrollment premium and the monthly maximum premium assistance. Column (f) is unchanged.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
         <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/needsToFileForm8962Monthly" />
+                <Dependency path="/hasActive1095APolicyInDec" />
+                <Dependency path="/isIncomeBasedSepMonthDec" />
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
           <Case>
             <When>
               <All>

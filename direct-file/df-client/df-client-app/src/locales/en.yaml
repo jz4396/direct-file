@@ -2504,6 +2504,8 @@ headings:
   /heading/credits-and-deductions/credits/ptc-income-based-sep: >-
     Did you enroll in any of your Marketplace plans during a special enrollment period based on your expected household
     income?
+  /heading/credits-and-deductions/credits/ptc-income-based-sep-months: >-
+    Which months came from a plan you enrolled in through an income-based special enrollment period?
   /heading/credits-and-deductions/credits/ptc-estimated-income-at-least-100: >-
     When you enrolled, did the Marketplace estimate that your household income would be at least 100% but not more than
     400% of the federal poverty line for your family size, and you did not give the Marketplace incorrect information
@@ -10799,12 +10801,21 @@ info:
           Some Marketplaces let people with lower expected household income enroll outside of open enrollment. This is
           different from a special enrollment period after a life event, such as moving, getting married, or losing
           other health coverage.
+      - p:
+          If you answer yes, the next question asks which months. The premium tax credit for those months is $0. Any
+          advance payment for those months is still reconciled.
+  /info/credits-and-deductions/credits/ptc-income-based-sep-months:
+    body:
+      - p:
+          A month from that plan is not a coverage month. On Form 8962, the premium tax credit in column (e) is $0 for
+          that month. The advance payment in column (f) is still reconciled. If every month came from that plan, you
+          will need another way to file.
   /info/credits-and-deductions/credits/ptc-income-based-sep-ko:
     body:
       - p:
-          You said you enrolled in a Marketplace plan during a special enrollment period based on your expected
-          household income. The Premium Tax Credit isn’t allowed for that plan, and Direct File doesn’t support this
-          situation yet.
+          Every month came from a plan you enrolled in during a special enrollment period based on your expected
+          household income. Those months are not coverage months, so the premium tax credit is not allowed for them.
+          Direct File can’t figure this credit when every month is excluded.
   /info/credits-and-deductions/credits/ptc-estimated-income-at-least-100:
     body:
       - p:
@@ -20005,6 +20016,8 @@ fields:
     boolean:
       "yes": Yes
       "no": "No"
+  /writablePtcIncomeBasedSepMonths:
+    name: "Select each month that came from that plan:"
   /writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl:
     boolean:
       "yes": Yes
@@ -24139,6 +24152,7 @@ dataviews:
     /writableWantsToUseAltCalculations: Do you want to use the alternative calculation?
     /writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod:
       Enrolled during an income-based special enrollment period?
+    /writablePtcIncomeBasedSepMonths: Which months came from an income-based special enrollment period?
     /writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl: >-
       When you enrolled, did the Marketplace estimate your household income at 100% to 400% of the federal poverty line,
       without incorrect information given with intentional or reckless disregard?
