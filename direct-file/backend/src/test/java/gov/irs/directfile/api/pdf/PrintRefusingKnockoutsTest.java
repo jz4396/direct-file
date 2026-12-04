@@ -65,7 +65,6 @@ class PrintRefusingKnockoutsTest {
             "/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl",
             "/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod",
             "/flowKnockoutPtcSelfEmployedHealthInsurance",
-            "/flowKnockoutPtcDependentForm2555",
             "/flowKnockoutPtcForm8814");
     static final int FORM_8962_SCENARIO_COUNT = 7;
     /** Negative modified AGI, so Form 8962 line 5 is under 100%. */
@@ -459,9 +458,11 @@ class PrintRefusingKnockoutsTest {
         // A supported Schedule K-1 (Form 1041) box 14 code I row with Form 8995 line 15 under $400 is
         // /flowKnockoutQbiEstateMinimumDeduction. 201 plus 1 is 202.
         // #93 slice 13 adds the eleven Maine stops. 202 plus 11 is 213.
-        // #93 slice 14 adds the fourteen Oregon stops. 213 plus 14 is 227.
+        // Worksheet 1-2, line 3 (a dependent's Form 2555, lines 45 and 50) is Form 8962 line 2b, so
+        // /flowKnockoutPtcDependentForm2555 is not a print refusal. 213 minus 1 is 212.
+        // #93 slice 14 adds the fourteen Oregon stops. 212 plus 14 is 226.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(227, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(226, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(

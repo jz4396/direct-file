@@ -2,13 +2,16 @@
 
 Generated at main `8b8084f9b56352e1d7406d60ceb5422becc0b743` on 2026-11-26 from the synthetic golden profiles. Test-only. No real taxpayer data, no real identifiers, and no credentials.
 
-| File                      | Export                              | Profile                                  |
-| ------------------------- | ----------------------------------- | ---------------------------------------- |
-| `golden-t.json`           | Plaintext `df-save-state`           | Golden T, `profileTFlMfjSpouseScheduleC` |
-| `golden-x.encrypted.json` | Encrypted `df-save-state-encrypted` | Golden X, `profileXPaMfj8959`            |
-| `golden-o.encrypted.json` | Encrypted `df-save-state-encrypted` | Golden O, `profileOFlQdcgK1`             |
-| `golden-l.json`           | Plaintext `df-save-state`           | Golden L, `profileLFlSinglePabInterest`  |
-| `golden-aa.json`          | Plaintext `df-save-state`           | Golden AA, `profileAAPaMfjAmtPhaseout`   |
+| File                          | Export                              | Profile                                         |
+| ----------------------------- | ----------------------------------- | ----------------------------------------------- |
+| `golden-t.json`               | Plaintext `df-save-state`           | Golden T, `profileTFlMfjSpouseScheduleC`        |
+| `golden-x.encrypted.json`     | Encrypted `df-save-state-encrypted` | Golden X, `profileXPaMfj8959`                   |
+| `golden-o.encrypted.json`     | Encrypted `df-save-state-encrypted` | Golden O, `profileOFlQdcgK1`                    |
+| `golden-l.json`               | Plaintext `df-save-state`           | Golden L, `profileLFlSinglePabInterest`         |
+| `golden-aa.json`              | Plaintext `df-save-state`           | Golden AA, `profileAAPaMfjAmtPhaseout`          |
+| `golden-ab.json`              | Plaintext `df-save-state`           | Golden AB, `profileABPaHohAmtNiit`              |
+| `me-1040me-full-year-w2.json` | Plaintext `df-save-state`           | Maine Form 1040ME, full-year W-2 (#408)         |
+| `form8962-below-100-fpl.json` | Plaintext `df-save-state`           | Form 8962 below 100% of the poverty line (#401) |
 
 `golden-t.json` and `golden-x.encrypted.json` are what `exportSaveFile` wrote at that commit, pretty-printed with two-space JSON. `savedAt` is `2026-11-26T00:00:00.000Z`, the generation date.
 
@@ -22,6 +25,14 @@ Golden O (`profileOFlQdcgK1`, Florida QDCG and Schedule E / K-1) is the encrypte
 
 Golden L and Golden AA import with complete headline lines. Golden O's AGI is complete. Its total tax (`27134.00`), refund (`866.00`), and amount owed (`0.00`) are the golden amounts, and `complete` is false for those three: the profile leaves `/scheduleEEstates/*/hasPriorYearUnallowedPassiveLoss` unanswered, so `/totalTax` stays incomplete. The import validator accepts the file.
 
+`golden-ab.json`, `me-1040me-full-year-w2.json`, and `form8962-below-100-fpl.json` were generated at main `bd081e8cb7bf9f9a3cf44615983eeb4505efedff` on 2026-12-03, the same way. They are what `exportSaveFile` wrote at that commit, pretty-printed with two-space JSON. `savedAt` is `2026-12-03T00:00:00.000Z`, the generation date. That commit's save-state version is 3, so these three files are version 3. All three are plaintext.
+
+Golden AB (`profileABPaHohAmtNiit`, Pennsylvania head of household, Form 6251 Part III, and Form 8960) imports with complete headline lines. AGI is `550000.00`, total tax is `95374.00`, the refund is `4626.00`, and the amount owed is `0.00`. Alternative minimum tax is `1083.00`. Form 6251 line 31 is `60000.00`. Form 8960 line 17 is `13300.00`. The Pennsylvania refund is `115.00`.
+
+The Maine file is the #408 full-year resident W-2 slice: single, wages $60,000, Maine withholding $2,000. AGI is `60000.00` and federal total tax is `5023.00`, both complete, with federal amount owed `5023.00` and refund `0.00`. Form 1040ME line 20 is `2372.00`. The Maine amount owed is `372.00` and the Maine refund is `0.00`. The W-2 nonstandard choice is stored on `/w2NonstandardCorrectedOptions` with value `neither`. `makeW2Data` writes that choice on `/form1099RsNonstandardCorrectedOptions`, which import rejects, so the graph passed to `exportSaveFile` uses the dictionary path. The tax lines are the #408 amounts.
+
+The Form 8962 file is the #401 exception: household income $15,000, which is 95% of the federal poverty line, advance payments of $4,500, and a yes on the Marketplace estimate. Annual contribution is `315.00`, PTC allowed is `5000.00`, and net PTC is `500.00`. The below-100% knockout is false, and Form 8962 line 6 is No. The #401 graph sets `/filerResidenceAndIncomeState` to `al`. That value is not in `/scopedStateOptions`, so import would reject it. This file uses Florida, an in-scope state on the 48-state poverty line, and the Form 8962 lines match the #401 case. `/totalPayments` stays incomplete, so the refund (`500.00`) and the amount owed (`0.00`) keep those amounts while `complete` is false. AGI (`15000.00`) and total tax (`0.00`) are complete. The W-2 nonstandard choice uses `/w2NonstandardCorrectedOptions`, the same correction as the Maine file.
+
 `frozenSaveFixtures.test.ts` imports each file with the current build and checks the headline lines the golden scenario checks: AGI (`/agi`), total tax (`/totalTax`), and refund (`/overpayment`) or amount owed (`/balanceDue`).
 
 ## Do not edit these files
@@ -29,6 +40,8 @@ Golden L and Golden AA import with complete headline lines. Golden O's AGI is co
 `importSaveFile` rejects a fact path this build's dictionary does not have. If a later change renames or removes a path that is stored here, that test fails. The fix is a reviewed save-state migration. Do not edit a fixture to make the test pass. Editing the fixture would hide the break for someone who saved a return at this build.
 
 The same rule covers the files generated at `028b14c99106e13027757a4c429e926420e44181`. Do not edit `golden-o.encrypted.json`, `golden-l.json`, or `golden-aa.json` to make the test pass. If a path those files store is renamed or removed, the fix is a reviewed save-state migration.
+
+The same rule covers the files generated at `bd081e8cb7bf9f9a3cf44615983eeb4505efedff`. Do not edit `golden-ab.json`, `me-1040me-full-year-w2.json`, or `form8962-below-100-fpl.json` to make the test pass. If a path those files store is renamed or removed, the fix is a reviewed save-state migration.
 
 ## Contracts
 
