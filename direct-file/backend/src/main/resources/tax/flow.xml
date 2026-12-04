@@ -146,7 +146,8 @@
           <Dependency module="ptc" path="/flowKnockoutPtcAllocationOfPolicyAmounts" />
           <Dependency module="ptc" path="/flowKnockoutPtcAlternativeCalculationForYearOfMarriage" />
           <Dependency module="ptc" path="/flowKnockoutPtcSelfEmployedHealthInsurance" />
-          <Dependency module="ptc" path="/flowKnockoutPtcDependentForm2555" />
+          <!-- 26 U.S.C. 36B(d)(2)(B)(i): a dependent's Form 2555, lines 45 and 50, is Worksheet 1-2, line 3
+               (/ptcDependentsForm2555Exclusion), an addend of Form 8962 line 2b, not a stop. -->
           <Dependency module="ptc" path="/flowKnockoutPtcForm8814" />
           <Dependency module="ptc" path="/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl" />
           <Dependency module="ptc" path="/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod" />

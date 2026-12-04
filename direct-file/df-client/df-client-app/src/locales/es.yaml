@@ -11852,12 +11852,14 @@ info:
       - p: >-
           La línea 3 de la Hoja de trabajo 1-2 es cualquier cantidad en las líneas 45 y 50 del Formulario 2555 de un
           dependiente que deba presentar una declaración. Ese es ingreso excluido del ingreso bruto conforme a la
-          sección 911, y es parte del AGI modificado.
-  /info/credits-and-deductions/credits/ptc-dependent-form-2555-ko:
+          sección 911, y es parte del AGI modificado. Si respondes que sí, la siguiente pregunta pide la cantidad
+          combinada.
+  /info/credits-and-deductions/credits/ptc-dependents-worksheet-form-2555:
     body:
       - p: >-
-          Dijiste que un dependiente que debe presentar una declaración tiene una cantidad en las líneas 45 y 50 del
-          Formulario 2555. Ese ingreso excluido es parte del AGI modificado. Direct File aún no acepta esta situación.
+          Esta es la línea 3 de la Hoja de trabajo 1-2. Suma las líneas 45 y 50 del Formulario 2555 de cada dependiente
+          que deba presentar una declaración, e ingresa el total. Esas líneas son la exclusión del ingreso del trabajo
+          en el extranjero y la exclusión de la vivienda conforme a la sección 911. Ingresa 0 si esas líneas son cero.
   /info/credits-and-deductions/credits/ptc-dependents-worksheet-social-security:
     body:
       - p: >-
@@ -19139,6 +19141,8 @@ fields:
     boolean:
       "yes": Sí
       "no": "No"
+  /writablePtcDependentsForm2555Exclusion:
+    name: Exclusión del Formulario 2555 de los dependientes (Hoja de trabajo 1-2, línea 3)
   /writablePtcDependentsNontaxableSocialSecurity:
     name: Seguro Social no tributable de los dependientes (Hoja de trabajo 1-2, línea 4)
   /writableSeparationAgreement:
@@ -21724,6 +21728,9 @@ headings:
     ¿Estás presentando el Formulario 8814, Elección de los padres de informar los intereses y dividendos de un hijo?
   /heading/credits-and-deductions/credits/ptc-dependent-form-2555: >-
     ¿Algún dependiente que deba presentar una declaración tiene una cantidad en las líneas 45 y 50 del Formulario 2555?
+  /heading/credits-and-deductions/credits/ptc-dependents-worksheet-form-2555: >-
+    ¿Cuál es la cantidad combinada de las líneas 45 y 50 del Formulario 2555 de los dependientes que deben presentar
+    una declaración?
   /heading/credits-and-deductions/credits/ptc-dependents-worksheet-social-security: >-
     ¿Cuál es el Seguro Social no tributable combinado (línea 6a menos línea 6b del Formulario 1040 o 1040-SR)?
   /heading/credits-and-deductions/credits/ptc-dep-tp-keep-going:

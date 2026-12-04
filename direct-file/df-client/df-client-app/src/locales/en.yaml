@@ -2400,6 +2400,8 @@ headings:
     Are you filing Form 8814, Parents’ Election to Report Child’s Interest and Dividends?
   /heading/credits-and-deductions/credits/ptc-dependent-form-2555:
     Did any dependent who must file have an amount on Form 2555, lines 45 and 50?
+  /heading/credits-and-deductions/credits/ptc-dependents-worksheet-form-2555:
+    What is the combined amount on Form 2555, lines 45 and 50, for the dependents who must file?
   /heading/credits-and-deductions/credits/ptc-dependents-worksheet-social-security:
     What is their combined nontaxable social security (Form 1040 or Form 1040-SR, line 6a minus line 6b)?
   /heading/credits-and-deductions/credits/ptc-multiple-form-check:
@@ -9495,12 +9497,14 @@ info:
     body:
       - p: >-
           Worksheet 1-2, line 3, is any amount on Form 2555, lines 45 and 50, for a dependent who must file. That is
-          income excluded from gross income under section 911, and it is part of modified AGI.
-  /info/credits-and-deductions/credits/ptc-dependent-form-2555-ko:
+          income excluded from gross income under section 911, and it is part of modified AGI. If you answer yes, the
+          next question asks for the combined amount.
+  /info/credits-and-deductions/credits/ptc-dependents-worksheet-form-2555:
     body:
       - p: >-
-          You said a dependent who must file has an amount on Form 2555, lines 45 and 50. That excluded income is part
-          of modified AGI. Direct File doesn’t support this situation yet.
+          This is Worksheet 1-2, line 3. Add Form 2555, line 45 and line 50, for each dependent who must file, and
+          enter the total. Those lines are the foreign earned income exclusion and the housing exclusion under section
+          911. Enter 0 if those lines are zero.
   /info/credits-and-deductions/credits/ptc-dependents-worksheet-social-security:
     body:
       - p: >-
@@ -20128,6 +20132,8 @@ fields:
     boolean:
       "yes": Yes
       "no": "No"
+  /writablePtcDependentsForm2555Exclusion:
+    name: Dependents' Form 2555 exclusion (Worksheet 1-2, line 3)
   /writablePtcDependentsNontaxableSocialSecurity:
     name: Dependents' nontaxable social security (Worksheet 1-2, line 4)
   /cdccCombatPayElection:
