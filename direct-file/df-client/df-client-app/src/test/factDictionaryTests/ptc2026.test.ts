@@ -10,9 +10,17 @@ import {
   createEnumWrapper,
   createMultEnumWrapper,
   createStringWrapper,
+  createTinWrapper,
 } from '../persistenceWrappers.js';
 import { setupFactGraph } from '../setupFactGraph.js';
-import { filerWithW2NoDeductionsNoCreditsBaseData, makeChildData, makeW2Data, primaryFilerId } from '../testData.js';
+import {
+  filerWithW2NoDeductionsNoCreditsBaseData,
+  makeChildData,
+  makeW2Data,
+  mfjFilerData,
+  primaryFilerId,
+  spouseId,
+} from '../testData.js';
 
 /**
  * #88 Form 8962 (2026) premium tax credit. Golden end-to-end scenarios (synthetic data): Single, tax family of 1, 48
@@ -79,7 +87,6 @@ const knockouts = [
   `/flowKnockoutPtcAllocationOfPolicyAmounts`,
   `/flowKnockoutPtcAlternativeCalculationForYearOfMarriage`,
   `/flowKnockoutPtcSelfEmployedHealthInsurance`,
-  `/flowKnockoutPtcDependentForm2555`,
   `/flowKnockoutPtcForm8814`,
   `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`,
   `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`,
@@ -702,25 +709,89 @@ describe(`Form 8962 (2026) knockouts`, () => {
     expectNoPtcKnockout(g);
     expectNoPtcKnockout(fg(filerWithW2NoDeductionsNoCreditsBaseData));
   });
+
+  it(`a dependent section 911 exclusion does not clear the other Form 8962 stops`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutPtcAllocationOfPolicyAmounts`,
+      `/flowKnockoutPtcAlternativeCalculationForYearOfMarriage`,
+      `/flowKnockoutPtcSelfEmployedHealthInsurance`,
+      `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`,
+      `/flowKnockoutPtcForm8814`,
+      `/form8962Line2b`,
+    ];
+    const withExclusion = dependentsMagi(8000, 1500, 900, true, true, false, 12000);
+    const partIv = fg(
+      ptcReturn(31300, 5000, 6000, 4500, {
+        ...withExclusion,
+        '/writableIsEnrolledWithOtherFamily': createBooleanWrapper(true),
+      })
+    );
+    expect(val(partIv, `/form8962Line2b`)).toBe(`22400.00`);
+    expect(val(partIv, `/flowKnockoutPtcAllocationOfPolicyAmounts`)).toBe(`true`);
+    expect(val(partIv, `/flowIsKnockedOut`)).toBe(`true`);
+
+    const sep = fg(
+      ptcReturn(31300, 5000, 6000, 4500, {
+        ...withExclusion,
+        '/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod': createBooleanWrapper(true),
+      })
+    );
+    expect(val(sep, `/form8962Line2b`)).toBe(`22400.00`);
+    expect(val(sep, `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`)).toBe(`true`);
+    expect(val(sep, `/flowIsKnockedOut`)).toBe(`true`);
+
+    const deduction = fg(ptcReturn(31300, 5000, 6000, 4500, { ...withExclusion, ...scheduleC(8500, 1000, true) }));
+    expect(val(deduction, `/form8962Line2b`)).toBe(`22400.00`);
+    expect(val(deduction, `/flowKnockoutPtcSelfEmployedHealthInsurance`)).toBe(`true`);
+    expect(val(deduction, `/flowIsKnockedOut`)).toBe(`true`);
+
+    // Form 8814 still stops, including when a section 911 amount was entered. Line 2b is not computed without the
+    // Form 8814 inclusion on worksheet line 1.
+    const form8814 = fg(ptcReturn(31300, 5000, 6000, 4500, dependentsMagi(8000, 1500, 900, true, true, true, 12000)));
+    expect(val(form8814, `/flowKnockoutPtcForm8814`)).toBe(`true`);
+    expect(val(form8814, `/flowIsKnockedOut`)).toBe(`true`);
+    expect(raw(form8814, `/form8962Line2b`).complete).toBe(false);
+
+    // Part V: married filing jointly, advance payments, excess APTC, and the filer elects the alternative calculation.
+    // The spouse is a full-year U.S. citizen so the joint return is eligible, and the advance ($20,000) exceeds the
+    // credit once the spouse is in the tax family. Worksheet 1-2, line 3, is still on line 2b.
+    const partV = fg(
+      ptcReturn(31300, 5000, 6000, 20000, {
+        ...withExclusion,
+        ...mfjFilerData,
+        [`/filers/#${spouseId}/canBeClaimed`]: createBooleanWrapper(false),
+        '/writableWantsToUseAltCalculations': createBooleanWrapper(true),
+      })
+    );
+    expect(val(partV, `/form8962Line2b`)).toBe(`22400.00`);
+    expect(val(partV, `/wantsToUseAltCalculations`)).toBe(`true`);
+    expect(val(partV, `/flowKnockoutPtcAlternativeCalculationForYearOfMarriage`)).toBe(`true`);
+    expect(val(partV, `/flowIsKnockedOut`)).toBe(`true`);
+  });
 });
 
 /**
  * Form 8962 line 2b. 26 U.S.C. 36B(d)(2)(A)(ii) (https://www.law.cornell.edu/uscode/text/26/36B): household income
  * includes "the aggregate modified adjusted gross incomes of all other individuals who (I) were taken into account in
  * determining the taxpayer's family size under paragraph (1), and (II) were required to file a return of tax imposed
- * by section 1". Instructions for Form 8962 (2025), https://www.irs.gov/pub/irs-pdf/i8962.pdf, PDF p. 8, Worksheet
- * 1-2, line 5: "Add lines 1 through 4. Enter here and on Form 8962, line 2b". PDF p. 8, Line 3: "Add the amounts on
- * lines 2a and 2b. Combine them even if one or both of them are negative. If the total is less than zero, enter -0-".
- * PDF p. 22: "Complete line 2b only if your dependent(s) is required to file an income tax return."
+ * by section 1". 26 U.S.C. 36B(d)(2)(B)(i) increases that modified AGI by "any amount excluded from gross income under
+ * section 911". 2026 draft Instructions for Form 8962 (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, SHA-256
+ * 06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 9, Worksheet 1-2, line 3: "Enter any
+ * amounts for your dependents from Form 2555, lines 45 and 50". Line 5: "Add lines 1 through 4. Enter here and on
+ * Form 8962, line 2b". PDF p. 9, Line 3: "Add the amounts on lines 2a and 2b. Combine them even if one or both of
+ * them are negative. If the total is less than zero, enter -0-". PDF p. 23: "Complete line 2b only if your
+ * dependent(s) is required to file an income tax return."
  */
 const dependentId = `88c00000-0000-4000-8000-000000000001`;
+const dependentId2 = `88c00000-0000-4000-8000-000000000002`;
 const dependentsMagi = (
   agi: number,
   taxExemptInterest: number,
   nontaxableSocialSecurity: number,
   requiredToFile = true,
   dependentHasForm2555 = false,
-  filingForm8814 = false
+  filingForm8814 = false,
+  form2555Exclusion?: number
 ) => ({
   '/familyAndHousehold': createCollectionWrapper([dependentId]),
   ...makeChildData(dependentId),
@@ -730,6 +801,9 @@ const dependentsMagi = (
   '/writablePtcDependentsAgi': createDollarWrapper(`${agi}`),
   '/writablePtcDependentsTaxExemptInterest': createDollarWrapper(`${taxExemptInterest}`),
   '/writablePtcDependentsNontaxableSocialSecurity': createDollarWrapper(`${nontaxableSocialSecurity}`),
+  ...(form2555Exclusion === undefined
+    ? {}
+    : { '/writablePtcDependentsForm2555Exclusion': createDollarWrapper(`${form2555Exclusion}`) }),
 });
 
 describe(`Form 8962 line 2b dependents' modified AGI`, () => {
@@ -738,7 +812,6 @@ describe(`Form 8962 line 2b dependents' modified AGI`, () => {
     const g = fg(ptcReturn(31300, 5000, 6000, 4500));
     expect(val(g, `/taxFamilySize`)).toBe(`1`);
     expect(val(g, `/dependentsRequiredToFile`)).toBe(`false`);
-    expect(val(g, `/flowKnockoutPtcDependentForm2555`)).toBe(`false`);
     expect(val(g, `/flowKnockoutPtcForm8814`)).toBe(`false`);
     expect(raw(g, `/form8962Line2b`).complete).toBe(false);
     expect(val(g, `/ptcMagi`)).toBe(`31300.00`);
@@ -747,16 +820,17 @@ describe(`Form 8962 line 2b dependents' modified AGI`, () => {
 
   it(`Worksheet 1-2 lines 1 through 4 are line 2b and are added to line 3`, ({ task }) => {
     task.meta.testedFactPaths = [`/form8962Line2b`, `/householdIncome`, `/householdIncomeAsPercent`];
-    // Line 1 AGI 8,000 + line 2 tax-exempt interest 1,500 + line 4 nontaxable social security 900 = 10,400.
-    // Worksheet line 3 is zero: no dependent has Form 2555, lines 45 and 50, and Form 8814 is not filed.
+    // Line 1 AGI 8,000 + line 2 tax-exempt interest 1,500 + line 3 section 911 exclusion 0 + line 4 nontaxable
+    // social security 900 = 10,400. No dependent has Form 2555, lines 45 and 50, and Form 8814 is not filed.
     // Filer line 2a is 31,300. Line 3 is 41,700.
     // Tax family size 2. 2025 HHS poverty guideline, 90 FR 5917 p. 5917: 15,650 + 5,500 = 21,150.
-    // 41,700 x 100 / 21,150 = 197.16, and line 5 drops the fraction (i8962 (2025), PDF p. 9).
+    // 41,700 x 100 / 21,150 = 197.16, and line 5 drops the fraction (2026 draft i8962, PDF p. 10).
     const g = fg(ptcReturn(31300, 5000, 6000, 0, dependentsMagi(8000, 1500, 900)));
     expect(val(g, `/claimedDependentsCount`)).toBe(`1`);
     expect(val(g, `/taxFamilySize`)).toBe(`2`);
     expect(val(g, `/dependentsRequiredToFile`)).toBe(`true`);
-    expect(val(g, `/flowKnockoutPtcDependentForm2555`)).toBe(`false`);
+    expect(val(g, `/ptcAsksDependentsForm2555Amount`)).toBe(`false`);
+    expect(val(g, `/ptcDependentsForm2555Exclusion`)).toBe(`0.00`);
     expect(val(g, `/flowKnockoutPtcForm8814`)).toBe(`false`);
     expect(val(g, `/form8962Line2b`)).toBe(`10400.00`);
     expect(val(g, `/ptcMagi`)).toBe(`31300.00`);
@@ -797,11 +871,17 @@ describe(`Form 8962 line 2b dependents' modified AGI`, () => {
 
   it(`line 2b rounds half up to a whole dollar`, ({ task }) => {
     task.meta.testedFactPaths = [`/form8962Line2b`];
-    // PDF p. 22: "enter dollars only on Form 8962."
+    // 2026 draft i8962, PDF p. 23: "enter dollars only on Form 8962." The worksheet lines are summed, then rounded once.
     const up = fg(ptcReturn(31300, 5000, 6000, 0, dependentsMagi(10.5, 0, 0)));
     expect(val(up, `/form8962Line2b`)).toBe(`11.00`);
     const down = fg(ptcReturn(31300, 5000, 6000, 0, dependentsMagi(10.49, 0, 0)));
     expect(val(down, `/form8962Line2b`)).toBe(`10.00`);
+    // 10.25 of AGI + 0.26 of section 911 exclusion = 10.51, which rounds to 11. 10.24 + 0.25 = 10.49, which rounds to 10.
+    const withExclusion = fg(ptcReturn(31300, 5000, 6000, 0, dependentsMagi(10.25, 0, 0, true, true, false, 0.26)));
+    expect(val(withExclusion, `/ptcDependentsForm2555Exclusion`)).toBe(`0.26`);
+    expect(val(withExclusion, `/form8962Line2b`)).toBe(`11.00`);
+    const downExclusion = fg(ptcReturn(31300, 5000, 6000, 0, dependentsMagi(10.24, 0, 0, true, true, false, 0.25)));
+    expect(val(downExclusion, `/form8962Line2b`)).toBe(`10.00`);
   });
 
   it(`line 3 is incomplete until Worksheet 1-2 is complete`, ({ task }) => {
@@ -814,28 +894,116 @@ describe(`Form 8962 line 2b dependents' modified AGI`, () => {
     expect(val(g, `/ptcSectionIsComplete`)).toBe(`false`);
   });
 
-  it(`a dependent with Form 2555, lines 45 and 50, stops the return`, ({ task }) => {
-    task.meta.testedFactPaths = [`/flowKnockoutPtcDependentForm2555`];
-    // PDF p. 8, Worksheet 1-2, line 3: "Enter any amounts for your dependents from Form 2555, lines 45 and 50".
-    // 26 U.S.C. 36B(d)(2)(B)(i). That amount is not collected, and line 2b is not computed without it.
+  it(`a dependent Form 2555 section 911 exclusion is added on line 2b and changes the credit`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/ptcDependentsForm2555Exclusion`,
+      `/form8962Line2b`,
+      `/householdIncome`,
+      `/householdIncomeAsPercent`,
+      `/applicableFigure`,
+      `/netPtcAmountWhenNegative`,
+    ];
+    // PDF p. 9, Worksheet 1-2: line 1 AGI 8,000 + line 2 tax-exempt interest 1,500 + line 3 Form 2555 lines 45 and 50
+    // of 12,000 + line 4 nontaxable social security 900 = 22,400. Filer line 2a is 31,300. Line 3 is 53,700.
+    // Tax family size 2. Poverty line 15,650 + 5,500 = 21,150. 53,700 x 100 / 21,150 = 253.90, and line 5 drops the
+    // fraction (PDF p. 10). Line 7: 8.44% + 3 x 1.52% / 50 = 8.5312%, half up to 0.0853.
+    // 8a: round(53,700 x 0.0853 = 4,580.61) = 4,581. 8b: round(4,581 / 12 = 381.75) = 382.
+    // 11d: 6,000 - 4,581 = 1,419. Line 24 is 1,419. APTC 4,500. Line 27 is 3,081.
+    const g = fg(ptcReturn(31300, 5000, 6000, 4500, dependentsMagi(8000, 1500, 900, true, true, false, 12000)));
+    expect(val(g, `/ptcAsksDependentsForm2555Amount`)).toBe(`true`);
+    expect(val(g, `/ptcDependentsForm2555Exclusion`)).toBe(`12000.00`);
+    expect(val(g, `/form8962Line2b`)).toBe(`22400.00`);
+    expect(val(g, `/ptcMagi`)).toBe(`31300.00`);
+    expect(val(g, `/householdIncome`)).toBe(`53700.00`);
+    expect(val(g, `/federalPovertyLevelThreshold`)).toBe(`21150.00`);
+    expect(val(g, `/householdIncomeAsPercent`)).toBe(`253`);
+    expect(val(g, `/formattedApplicableFigure`)).toBe(`0.0853`);
+    expect(val(g, `/ptcAnnualContributionAmount`)).toBe(`4581.00`);
+    expect(val(g, `/ptcMontlyContributionAmount`)).toBe(`382.00`);
+    expect(val(g, `/annualMaxPremiumAssitance`)).toBe(`1419.00`);
+    expect(val(g, `/annualPtcAllowed`)).toBe(`1419.00`);
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`1419.00`);
+    expect(val(g, `/netPtcAmountWhenNegative`)).toBe(`3081.00`);
+    expect(val(g, `/schedule2Line1z`)).toBe(`3081.00`);
+    expectNoPtcKnockout(g);
+    expect(val(g, `/ptcSectionIsComplete`)).toBe(`true`);
+    expect(knockedOut(g)).toBe(false);
+    // The same worksheet with the exclusion left off is the zero-exclusion case: line 2b 10,400 and line 5 197.
+    const none = fg(ptcReturn(31300, 5000, 6000, 4500, dependentsMagi(8000, 1500, 900)));
+    expect(val(none, `/form8962Line2b`)).toBe(`10400.00`);
+    expect(val(none, `/householdIncomeAsPercent`)).toBe(`197`);
+    // A yes with a zero exclusion adds nothing. A stored amount is not used after the answer changes to no.
+    const zero = fg(ptcReturn(31300, 5000, 6000, 4500, dependentsMagi(8000, 1500, 900, true, true, false, 0)));
+    expect(val(zero, `/ptcDependentsForm2555Exclusion`)).toBe(`0.00`);
+    expect(val(zero, `/form8962Line2b`)).toBe(`10400.00`);
+    const ignored = fg(
+      ptcReturn(31300, 5000, 6000, 4500, dependentsMagi(8000, 1500, 900, true, false, false, 12000))
+    );
+    expect(val(ignored, `/ptcDependentsForm2555Exclusion`)).toBe(`0.00`);
+    expect(val(ignored, `/form8962Line2b`)).toBe(`10400.00`);
+  });
+
+  it(`line 2b stays incomplete until the Form 2555 amount is entered, and that is not a knockout`, ({ task }) => {
+    task.meta.testedFactPaths = [`/ptcDependentsForm2555Exclusion`, `/form8962Line2b`, `/householdIncome`];
     const g = fg(ptcReturn(31300, 5000, 6000, 0, dependentsMagi(8000, 1500, 900, true, true, false)));
-    expect(val(g, `/dependentsRequiredToFile`)).toBe(`true`);
-    expect(val(g, `/flowKnockoutPtcDependentForm2555`)).toBe(`true`);
-    expect(val(g, `/flowKnockoutPtcForm8814`)).toBe(`false`);
-    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+    expect(val(g, `/ptcAsksDependentsForm2555Amount`)).toBe(`true`);
+    expect(raw(g, `/ptcDependentsForm2555Exclusion`).complete).toBe(false);
     expect(raw(g, `/form8962Line2b`).complete).toBe(false);
     expect(raw(g, `/householdIncome`).complete).toBe(false);
+    expect(val(g, `/ptcSectionIsComplete`)).toBe(`false`);
+    expect(knockedOut(g)).toBe(false);
+  });
+
+  it(`two dependents combine one Form 2555 exclusion with the other's interest and social security`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/form8962Line2b`,
+      `/householdIncome`,
+      `/householdIncomeAsPercent`,
+      `/applicableFigure`,
+      `/netPtcAmountWhenNegative`,
+    ];
+    // Two dependents in the tax family. One has Form 2555 lines 45 and 50 of 12,000 and no interest or social
+    // security. The other has no Form 2555, tax-exempt interest of 400, and nontaxable social security of 600.
+    // Combined worksheet: AGI 8,000 + interest 400 + line 3 12,000 + social security 600 = 21,000.
+    // Filer line 2a is 20,000. Household income is 41,000. Tax family size 3. Poverty line 15,650 + 5,500 + 5,500
+    // = 26,650. 41,000 x 100 / 26,650 = 153.84, and line 5 drops the fraction. Line 7: 4.19% + 3 x 2.41% / 50 =
+    // 4.3346%, half up to 0.0433. 8a: round(41,000 x 0.0433 = 1,775.30) = 1,775. 8b: round(1,775 / 12) = 148.
+    // 11d: 6,000 - 1,775 = 4,225. Line 24 is 4,225. APTC 4,500. Line 27 is 275.
+    const two = {
+      ...dependentsMagi(8000, 400, 600, true, true, false, 12000),
+      '/familyAndHousehold': createCollectionWrapper([dependentId, dependentId2]),
+      ...makeChildData(dependentId2),
+      [`/familyAndHousehold/#${dependentId2}/tin`]: createTinWrapper({ area: `444`, group: `00`, serial: `4445` }),
+      [`/familyAndHousehold/#${dependentId2}/firstName`]: createStringWrapper(`Second`),
+    };
+    const g = fg(ptcReturn(20000, 5000, 6000, 4500, two));
+    expect(val(g, `/claimedDependentsCount`)).toBe(`2`);
+    expect(val(g, `/taxFamilySize`)).toBe(`3`);
+    expect(val(g, `/ptcDependentsForm2555Exclusion`)).toBe(`12000.00`);
+    expect(val(g, `/form8962Line2b`)).toBe(`21000.00`);
+    expect(val(g, `/ptcMagi`)).toBe(`20000.00`);
+    expect(val(g, `/householdIncome`)).toBe(`41000.00`);
+    expect(val(g, `/federalPovertyLevelThreshold`)).toBe(`26650.00`);
+    expect(val(g, `/householdIncomeAsPercent`)).toBe(`153`);
+    expect(val(g, `/formattedApplicableFigure`)).toBe(`0.0433`);
+    expect(val(g, `/ptcAnnualContributionAmount`)).toBe(`1775.00`);
+    expect(val(g, `/ptcMontlyContributionAmount`)).toBe(`148.00`);
+    expect(val(g, `/annualMaxPremiumAssitance`)).toBe(`4225.00`);
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`4225.00`);
+    expect(val(g, `/netPtcAmountWhenNegative`)).toBe(`275.00`);
+    expect(val(g, `/schedule2Line1z`)).toBe(`275.00`);
+    expectNoPtcKnockout(g);
+    expect(val(g, `/ptcSectionIsComplete`)).toBe(`true`);
   });
 
   it(`filing Form 8814 stops the return`, ({ task }) => {
     task.meta.testedFactPaths = [`/flowKnockoutPtcForm8814`];
-    // PDF p. 8, Line 2b, Form 8814: if line 4 is more than $1,350, Worksheet 1-2, line 1, includes Form 8814, line
+    // PDF p. 9, Line 2b, Form 8814: if line 4 is more than $1,350, Worksheet 1-2, line 1, includes Form 8814, line
     // 1b, the lesser of line 4 or line 5, and the child's nontaxable social security. Those amounts are not computed.
     // The child is not required to file. Line 3 is not line 2a while Form 8814 is filed.
     const g = fg(ptcReturn(31300, 5000, 6000, 0, dependentsMagi(0, 0, 0, false, false, true)));
     expect(val(g, `/dependentsRequiredToFile`)).toBe(`false`);
     expect(val(g, `/flowKnockoutPtcForm8814`)).toBe(`true`);
-    expect(val(g, `/flowKnockoutPtcDependentForm2555`)).toBe(`false`);
     expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
     expect(raw(g, `/form8962Line2b`).complete).toBe(false);
     expect(raw(g, `/householdIncome`).complete).toBe(false);

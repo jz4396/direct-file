@@ -774,15 +774,22 @@ export const CreditsSubcategory = (
               <Boolean path='/writablePtcDependentHasForm2555' batches={[`ptc-1`]} />
               <SaveAndOrContinueButton />
             </Screen>
-            <Screen route='ptc-dependent-form-2555-ko' condition='/flowKnockoutPtcDependentForm2555' isKnockout>
-              <IconDisplay name='ErrorOutline' size={9} isCentered />
-              <Heading i18nKey='/heading/knockout/ptc-generic-ko' batches={[`ptc-1`]} />
-              <InfoDisplay
-                i18nKey='/info/credits-and-deductions/credits/ptc-dependent-form-2555-ko'
+            <Screen route='ptc-dependents-worksheet-form-2555' condition='/ptcAsksDependentsForm2555Amount'>
+              <ContextHeading
+                displayOnlyOn='edit'
+                i18nKey='/heading/credits-and-deductions/credits/ptc'
                 batches={[`ptc-1`]}
               />
-              <DFAlert i18nKey='/info/knockout/generic-other-ways-to-file' headingLevel='h2' type='warning' />
-              <KnockoutButton i18nKey='button.knockout' />
+              <Heading
+                i18nKey='/heading/credits-and-deductions/credits/ptc-dependents-worksheet-form-2555'
+                batches={[`ptc-1`]}
+              />
+              <InfoDisplay
+                i18nKey='/info/credits-and-deductions/credits/ptc-dependents-worksheet-form-2555'
+                batches={[`ptc-1`]}
+              />
+              <Dollar path='/writablePtcDependentsForm2555Exclusion' batches={[`ptc-1`]} />
+              <SaveAndOrContinueButton />
             </Screen>
             <Screen route='ptc-dependents-worksheet-social-security' condition='/dependentsRequiredToFile'>
               <ContextHeading
