@@ -40,6 +40,7 @@ const REUSED: Record<string, string> = {
   profileAAPaMfjAmtPhaseout: `submission-blocking/golden-profileAA-complete.json`,
   profileABPaHohAmtNiit: `submission-blocking/golden-profileAB-complete.json`,
   profileACPaMfjAmtPartIii: `submission-blocking/golden-profileAC-complete.json`,
+  profileADFlSingleAmtNiit: `submission-blocking/golden-profileAD-complete.json`,
 };
 
 type Residence = `pa` | `paPartYear` | `fl`;
@@ -228,7 +229,7 @@ describe(`PA and FL golden print fixtures`, () => {
 
   it(`lists exactly the PA and FL goldens and no other golden-print file`, () => {
     const names = paFlProfiles();
-    expect(names).toHaveLength(33);
+    expect(names).toHaveLength(34);
     expect(names).not.toContain(`profilePAkSinglePfd`);
     expect(names).not.toContain(`profileWAzMfjW2`);
     const rows = loadManifest();
