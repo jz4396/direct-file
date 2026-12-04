@@ -1552,8 +1552,10 @@
         earned income credit, the additional child tax credit, or the child and dependent care
         credit stops on /flowKnockoutScheduleSENonfarmOptionalMethodCredits, which is not part of
         /scheduleCSectionIsComplete. Line 4b is not added to this earned-income amount. Form 1065
-        box 14 code A with the CDCC or CTC stops on scheduleE
-        /flowKnockoutScheduleEK1Box14CodeAEarnedIncomeCredits. The student or disabled deemed
+        box 14 code A is included in the CDCC and Schedule 8812 line 18a earned-income amounts. Each
+        filer's Schedule SE line 13, already subtracted in the signed Schedule C net, is the deductible
+        half of self-employment tax on that filer's Schedule C and box 14 code A together, so the box 14
+        amount is added once. The EITC stays on scheduleE /flowKnockoutScheduleEEitc. The student or disabled deemed
         income stops on cdcc /knockoutStudentOrDisabled. A Schedule 1 line 3 loss of more than
         $128,000 stops for Form 461. Complete and false when
         there is no Schedule C, when each filer's Schedule C
