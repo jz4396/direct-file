@@ -123,9 +123,10 @@
     <Fact path="/maybeEligibleForCdccBase">
       <Description>
         Whether the filer could potentially have qualifying earned income for the CDCC. A filer qualifies
-        when wages plus that filer's signed Schedule C net plus the taxable dependent care benefits that
-        can be added to that filer's line are greater than $0, before the $0 floor. Wages of $1,000 and a
-        Schedule C loss of $2,000 are not a zero when $5,000 of taxable benefits make Form 2441 line 4
+        when wages plus that filer's signed Schedule C net plus that filer's Form 1065 box 14 code A plus
+        the taxable dependent care benefits that can be added to that filer's line are greater than $0,
+        before the $0 floor. The Schedule C net already subtracts Schedule SE line 13. Wages of $1,000 and a
+        self-employment loss of $2,000 are not a zero when $5,000 of taxable benefits make Form 2441 line 4
         $4,000. 26 U.S.C. 21(d)(1). Combat pay still qualifies the filer to be asked the election.
       </Description>
 
@@ -153,6 +154,7 @@
                     <Add>
                       <Dependency module="income" path="/primaryFilerEmployerIncomeSubtotalBase" />
                       <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+                      <Dependency module="scheduleE" path="/scheduleEK1PrimaryFilerBox14CodeA" />
                       <Dependency module="income" path="/cdccPrimaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                     </Add>
                   </Left>
@@ -185,6 +187,7 @@
                       <Add>
                         <Dependency module="income" path="/primaryFilerEmployerIncomeSubtotalBase" />
                         <Dependency module="scheduleC" path="/scheduleCPrimaryFilerNetProfitOrLossForEarnedIncome" />
+                        <Dependency module="scheduleE" path="/scheduleEK1PrimaryFilerBox14CodeA" />
                         <Dependency module="income" path="/cdccPrimaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                       </Add>
                     </Left>
@@ -209,6 +212,7 @@
                       <Add>
                         <Dependency module="income" path="/secondaryFilerEmployerIncomeSubtotalBase" />
                         <Dependency module="scheduleC" path="/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome" />
+                        <Dependency module="scheduleE" path="/scheduleEK1SecondaryFilerBox14CodeA" />
                         <Dependency module="income" path="/cdccSecondaryFilerMaximumEarnedIncomeAdjustmentFromTaxableBenefits" />
                       </Add>
                     </Left>
@@ -279,8 +283,8 @@
               </Not>
               <GreaterThan>
                 <Left>
-                  <!-- Signed wages + Schedule C + elected combat pay + taxable benefits, then compare to $0.
-                       Do not add the benefits after the floor. -->
+                  <!-- Signed wages + Schedule C + box 14 code A + elected combat pay + taxable benefits,
+                       then compare to $0. Do not add the benefits after the floor. -->
                   <Add>
                     <Dependency module="income" path="/cdccPrimaryEarnedIncomeBeforeFloorForCredits" />
                     <Dependency module="income"
