@@ -549,27 +549,38 @@
     </Fact>
 
     <Fact path="/writablePtcDependentHasForm2555">
-      <Description>#88: Instructions for Form 8962 (2025), https://www.irs.gov/pub/irs-pdf/i8962.pdf, PDF p. 8,
-        Worksheet 1-2, line 3: "Enter any amounts for your dependents from Form 2555, lines 45 and 50".
-        26 U.S.C. 36B(d)(2)(B)(i) (https://www.law.cornell.edu/uscode/text/26/36B) increases modified AGI by "any
-        amount excluded from gross income under section 911". Those lines are not computed. True when a dependent who
-        must file has an amount on Form 2555, lines 45 and 50.</Description>
+      <Description>#88: 2026 draft Instructions for Form 8962
+        (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, Created Oct 20 2026, mod. Nov 5 2026, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 9, Worksheet 1-2, line 3: "Enter any
+        amounts for your dependents from Form 2555, lines 45 and 50". 26 U.S.C. 36B(d)(2)(B)(i)
+        (https://www.law.cornell.edu/uscode/text/26/36B) increases modified AGI by "any amount excluded from gross
+        income under section 911". True when a dependent who must file has an amount on those lines. A yes asks for
+        the combined amount (/writablePtcDependentsForm2555Exclusion). A no enters worksheet line 3 as zero.</Description>
       <Writable>
         <Boolean />
       </Writable>
     </Fact>
 
-    <Fact path="/flowKnockoutPtcDependentForm2555">
-      <Name>Knockout: dependent Form 2555</Name>
-      <Description>#88: Worksheet 1-2, line 3 is not entered on Form 8962 line 2b. 26 U.S.C. 36B(d)(2)(B)(i)
-        (https://www.law.cornell.edu/uscode/text/26/36B): modified AGI includes "any amount excluded from gross income
-        under section 911". Instructions for Form 8962 (2025), https://www.irs.gov/pub/irs-pdf/i8962.pdf, PDF p. 8,
-        Worksheet 1-2, line 3: "Enter any amounts for your dependents from Form 2555, lines 45 and 50". Form 2555 is
-        not computed, so a dependent who must file and has an amount on those lines stops the return. Complete false
-        unless /dependentsRequiredToFile is true and /writablePtcDependentHasForm2555 is a complete true. Line 2b stays
-        incomplete until that answer is no, so worksheet line 3 is not entered as zero.</Description>
-      <Export downstreamFacts="true" />
-      <BlockSubmissionOnTrue />
+    <Fact path="/writablePtcDependentsForm2555Exclusion">
+      <Name>Worksheet 1-2 line 3 amount</Name>
+      <Description>#88: the combined Form 2555, lines 45 and 50, for dependents who must file. 2026 draft Instructions
+        for Form 8962 (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 9, Worksheet 1-2, line 3: "Enter any
+        amounts for your dependents from Form 2555, lines 45 and 50". Line 45 is the foreign earned income exclusion
+        and line 50 is the housing exclusion, the section 911 amounts in 26 U.S.C. 36B(d)(2)(B)(i)
+        (https://www.law.cornell.edu/uscode/text/26/36B). Enter the total for every such dependent. Enter 0 when the
+        lines are zero. The amount is not negative.</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/ptcAsksDependentsForm2555Amount">
+      <Description>#88: Worksheet 1-2, line 3, is asked when a dependent is required to file and
+        /writablePtcDependentHasForm2555 is a complete true.</Description>
       <Derived>
         <All>
           <Dependency path="/dependentsRequiredToFile" />
@@ -578,6 +589,50 @@
           </IsComplete>
           <Dependency path="/writablePtcDependentHasForm2555" />
         </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ptcDependentsForm2555Exclusion">
+      <Name>Worksheet 1-2 line 3</Name>
+      <Description>#88: dependents' section 911 exclusion, Form 8962 Worksheet 1-2, line 3. 2026 draft Instructions for
+        Form 8962 (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 9: "Enter any amounts for your
+        dependents from Form 2555, lines 45 and 50". 26 U.S.C. 36B(d)(2)(B)(i)
+        (https://www.law.cornell.edu/uscode/text/26/36B): modified AGI includes "any amount excluded from gross income
+        under section 911". Zero when /writablePtcDependentHasForm2555 is a complete false. The entered amount when
+        that answer is a complete true. Incomplete until the yes-or-no answer is complete, and incomplete while the
+        amount is unanswered after a yes. This amount is an addend of /form8962Line2b. It is not a stop.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="/writablePtcDependentHasForm2555" />
+                </IsComplete>
+                <Not>
+                  <Dependency path="/writablePtcDependentHasForm2555" />
+                </Not>
+              </All>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="/writablePtcDependentHasForm2555" />
+                </IsComplete>
+                <Dependency path="/writablePtcDependentHasForm2555" />
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/writablePtcDependentsForm2555Exclusion" />
+            </Then>
+          </Case>
+        </Switch>
       </Derived>
     </Fact>
 
@@ -2067,14 +2122,16 @@
         gross incomes of all other individuals who (I) were taken into account in determining the taxpayer's family
         size under paragraph (1), and (II) were required to file a return of tax imposed by section 1 for the taxable
         year." Instructions for Form 8962 (2025), https://www.irs.gov/pub/irs-pdf/i8962.pdf, PDF p. 8, Worksheet 1-2,
-        line 5: "Add lines 1 through 4. Enter here and on Form 8962, line 2b". Worksheet line 3 (Form 2555, lines 45
-        and 50) is not an addend: /flowKnockoutPtcDependentForm2555 stops the return when a dependent has that amount,
-        so line 3 is zero when line 2b is computed. /flowKnockoutPtcForm8814 stops the return when Form 8814 is filed,
-        so the Form 8814 inclusion on worksheet line 1 is not left off line 2b. Complete only when
-        /dependentsRequiredToFile is true and both of those answers are no. PDF p. 22, Line 2b: "Complete line 2b only
-        if your dependent(s) is required to file an income tax return. ... If you are not required to complete line
-        2b, enter your modified AGI from line 2a on line 3." Dollars only (PDF p. 22: "enter dollars only on Form
-        8962").</Description>
+        line 5: "Add lines 1 through 4. Enter here and on Form 8962, line 2b". Worksheet line 3 is
+        /ptcDependentsForm2555Exclusion (Form 2555, lines 45 and 50, 26 U.S.C. 36B(d)(2)(B)(i)). 2026 draft
+        Instructions for Form 8962 (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 9, Worksheet 1-2, line 3: "Enter any
+        amounts for your dependents from Form 2555, lines 45 and 50". /flowKnockoutPtcForm8814 stops the return when
+        Form 8814 is filed, so the Form 8814 inclusion on worksheet line 1 is not left off line 2b. Complete only when
+        /dependentsRequiredToFile is true, Form 8814 is a complete no, and worksheet line 3 is complete. PDF p. 23,
+        Line 2b: "Complete line 2b only if your dependent(s) is required to file an income tax return. ... If you are
+        not required to complete line 2b, enter your modified AGI from line 2a on line 3." Dollars only (PDF p. 23:
+        "enter dollars only on Form 8962").</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
@@ -2083,12 +2140,6 @@
             <When>
               <All>
                 <Dependency path="/dependentsRequiredToFile" />
-                <IsComplete>
-                  <Dependency path="/writablePtcDependentHasForm2555" />
-                </IsComplete>
-                <Not>
-                  <Dependency path="/writablePtcDependentHasForm2555" />
-                </Not>
                 <IsComplete>
                   <Dependency path="/writablePtcFilingForm8814" />
                 </IsComplete>
@@ -2102,6 +2153,7 @@
                 <Add>
                   <Dependency path="/writablePtcDependentsAgi" />
                   <Dependency path="/writablePtcDependentsTaxExemptInterest" />
+                  <Dependency path="/ptcDependentsForm2555Exclusion" />
                   <Dependency path="/writablePtcDependentsNontaxableSocialSecurity" />
                 </Add>
               </Round>
@@ -2114,10 +2166,12 @@
     <Fact path="/householdIncome">
       <Description>#88: Form 8962 line 3. 26 U.S.C. 36B(d)(2)(A) (https://www.law.cornell.edu/uscode/text/26/36B):
         household income is "the modified adjusted gross income of the taxpayer, plus" the aggregate modified AGI in
-        (d)(2)(A)(ii). Instructions for Form 8962 (2025), https://www.irs.gov/pub/irs-pdf/i8962.pdf, PDF p. 8, Line 3:
-        "Add the amounts on lines 2a and 2b. Combine them even if one or both of them are negative. If the total is
-        less than zero, enter -0- on line 3." Line 2a is /ptcMagi. Line 2b (/form8962Line2b) is added when a dependent
-        is required to file; otherwise line 3 is line 2a (PDF p. 22).</Description>
+        (d)(2)(A)(ii). 2026 draft Instructions for Form 8962
+        (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 9, Line 3: "Add the amounts on lines
+        2a and 2b. Combine them even if one or both of them are negative. If the total is less than zero, enter -0- on
+        line 3." Line 2a is /ptcMagi. Line 2b (/form8962Line2b) includes Worksheet 1-2, line 3, and is added when a
+        dependent is required to file; otherwise line 3 is line 2a (PDF p. 23).</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>

@@ -15,8 +15,11 @@
 # Form 4797/6252/4684/6781/8824/2439). Section 1202 gain still stops.
 # Line 18 (f2_2) is the 28% rate gain from Form 1099-DIV box 2d after the 28% Rate Gain Worksheet. Line 19 (f2_3)
 # is unrecaptured section 1250 gain from Form 1099-DIV box 2b. Neither has ExportZero, so $0 prints blank. Line 20
-# No (c2_2[1]) is checked when line 18 or line 19 is more than zero. The qualified opportunity fund question has
-# no input collected.
+# No (c2_2[1]) is checked when line 18 or line 19 is more than zero. The qualified opportunity fund question
+# (form page 1, above Part I) is c1_1[0] Yes (on-value 1) and c1_1[1] No (on-value 2). 2026 draft Schedule D,
+# https://www.irs.gov/pub/irs-dft/f1040sd--dft.pdf: "Did you dispose of any investment(s) in a qualified opportunity
+# fund during the tax year?" A disposition of a qualified opportunity fund investment (26 U.S.C. 1400Z-2) is not an
+# in-scope input. A printable return checks No and never checks Yes.
 # Draft cites (file page = PDF page incl. cover): p. 2 line 7 "Net short-term capital gain or (loss). Combine lines 1a
 # through 6 in column (h)"; p. 2 line 15 "Net long-term capital gain or (loss). Combine lines 8a through 14 in column (h)";
 # p. 3 line 16 "Combine lines 7 and 15 and enter the result"; p. 3 line 21 "If line 16 is a loss, enter here and on
@@ -30,6 +33,9 @@ customMaps:
 form:
   topmostSubform[0]:
     Page1[0]:
+      # QOF question. Yes on-value is 1; No on-value is 2. Yes stays unchecked.
+      c1_1[0]: /scheduleDQualifiedOpportunityFundYes # "Did you dispose of any investment(s) in a qualified opportunity fund during the tax year?" Yes.
+      c1_1[1]: /scheduleDQualifiedOpportunityFundNo # No.
       f1_1[0]: /primaryFiler/fullName space space /pdfSecondaryFiler/fullName
       f1_2[0]: /primaryFiler/tin
       Table_PartI[0]:

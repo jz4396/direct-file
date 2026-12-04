@@ -30,7 +30,9 @@ import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.PTC_SCENARIO
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.SEP_ANSWER;
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.SEP_KNOCKOUT;
 import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.bool;
+import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.collection;
 import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.dollar;
+import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.string;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -106,6 +108,40 @@ class Form8962Ty2026PdfSmokeTest {
             assertFalse(field(fields, "f1_1[0]").isBlank(), "name");
             assertFalse(field(fields, "f1_2[0]").isBlank(), "SSN");
         }
+    }
+
+    /**
+     * Worksheet 1-2, line 3, is the dependent's Form 2555, lines 45 and 50 (26 U.S.C. 36B(d)(2)(B)(i)). 2026 draft
+     * Instructions for Form 8962, PDF p. 9. That amount is on Form 8962 line 2b and in household income, and it prints
+     * on the draft. Form 8814 still refuses the print.
+     */
+    @Test
+    void dependentForm2555ExclusionPrintsOnLine2b() throws Exception {
+        Map<String, FactTypeWithItem> facts = dependentWorksheet(12000);
+        FactGraphService fgs = CreditFormsTy2026PdfSmokeTest.factGraphService();
+        Graph graph = fgs.getGraph(facts);
+        assertEquals(Boolean.TRUE, graph.get("/needsToFileForm8962").get());
+        assertEquals("1", graph.get("/claimedDependentsCount").get().toString());
+        assertEquals("12000.00", graph.get("/ptcDependentsForm2555Exclusion").get().toString());
+        assertEquals("22400.00", graph.get("/form8962Line2b").get().toString());
+        BigDecimal magi = new BigDecimal(graph.get("/ptcMagi").get().toString());
+        BigDecimal household = new BigDecimal(graph.get("/householdIncome").get().toString());
+        assertEquals(0, magi.add(new BigDecimal("22400.00")).compareTo(household), "line 3 is line 2a plus line 2b");
+        assertEquals(List.of(), PrintRefusingKnockouts.refusingPaths(graph));
+
+        byte[] bytes = CreditFormsTy2026PdfSmokeTest.generate(PTC_SCENARIO, facts);
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> fields = CreditFormsTy2026PdfSmokeTest.fieldsOn(doc, form8962Pages(doc));
+            assertAmount(fields, graph, "f1_5[0]", "/form8962Line2b");
+            assertAmount(fields, graph, "f1_6[0]", "/householdIncome");
+        }
+
+        Map<String, FactTypeWithItem> form8814 = new java.util.HashMap<>(facts);
+        form8814.put("/writablePtcFilingForm8814", MAPPER.readValue(bool(true), FactTypeWithItem.class));
+        Graph stopped = fgs.getGraph(form8814);
+        assertEquals(Boolean.TRUE, stopped.get("/flowKnockoutPtcForm8814").get());
+        assertFalse(stopped.get("/form8962Line2b").complete(), "Form 8814 keeps line 2b incomplete");
+        assertTrue(PrintRefusingKnockouts.refusingPaths(stopped).contains("/flowKnockoutPtcForm8814"));
     }
 
     @Test
@@ -298,6 +334,60 @@ class Form8962Ty2026PdfSmokeTest {
             }
         }
         return false;
+    }
+
+    /**
+     * The annual scenario plus one claimed dependent. Worksheet 1-2 is AGI 8,000, tax-exempt interest 1,500, Form 2555
+     * lines 45 and 50 of {@code exclusion}, and nontaxable social security 900.
+     */
+    private static Map<String, FactTypeWithItem> dependentWorksheet(int exclusion) throws Exception {
+        Map<String, FactTypeWithItem> facts = withSepNo(PTC_SCENARIO);
+        String id = "88c00000-0000-4000-8000-000000000001";
+        String c = "/familyAndHousehold/#" + id + "/";
+        put(facts, "/familyAndHousehold", collection(id));
+        put(facts, c + "firstName", string("Child"));
+        put(facts, c + "writableMiddleInitial", string("E"));
+        put(facts, c + "lastName", string("ChildFace"));
+        put(facts, c + "relationshipCategory", enumValue("childOrDescendants", "/relationshipCategoryOptions"));
+        put(facts, c + "childRelationship", enumValue("biologicalChild", "/childRelationshipOptions"));
+        put(facts, c + "dateOfBirth", day("2012-01-01"));
+        put(facts, c + "hasOtherBiologicalOrAdoptiveParent", bool(false));
+        put(facts, c + "residencyDuration", enumValue("allYear", "/residencyDurationOptions"));
+        put(facts, c + "monthsLivedWithTPInUS", enumValue("seven", "/monthsLivedWithTPInUSOptions"));
+        put(facts, c + "ssnEmploymentValidity", enumValue("neither", "/familyAndHouseholdSsnEmploymentValidityOptions"));
+        put(facts, c + "isUsCitizenFullYear", bool(true));
+        put(facts, c + "married", bool(false));
+        put(facts, c + "ownSupport", bool(false));
+        put(facts, c + "tpClaims", bool(true));
+        put(facts, c + "tin", tin("900", "00", "4444"));
+        put(facts, c + "tinType", enumValue("ssn", "/tinTypeOptions"));
+        put(facts, c + "writableCouldBeQualifyingChildOfAnother", bool(false));
+        put(facts, "/writableDependentsRequiredToFile", bool(true));
+        put(facts, "/writablePtcDependentHasForm2555", bool(true));
+        put(facts, "/writablePtcFilingForm8814", bool(false));
+        put(facts, "/writablePtcDependentsAgi", dollar("8000.00"));
+        put(facts, "/writablePtcDependentsTaxExemptInterest", dollar("1500.00"));
+        put(facts, "/writablePtcDependentsForm2555Exclusion", dollar(exclusion + ".00"));
+        put(facts, "/writablePtcDependentsNontaxableSocialSecurity", dollar("900.00"));
+        return facts;
+    }
+
+    private static void put(Map<String, FactTypeWithItem> facts, String path, String json) throws Exception {
+        facts.put(path, MAPPER.readValue(json, FactTypeWithItem.class));
+    }
+
+    private static String enumValue(String value, String optionsPath) {
+        return "{\"$type\":\"gov.irs.factgraph.persisters.EnumWrapper\",\"item\":{\"value\":[\"" + value
+                + "\"],\"enumOptionsPath\":\"" + optionsPath + "\"}}";
+    }
+
+    private static String day(String date) {
+        return "{\"$type\":\"gov.irs.factgraph.persisters.DayWrapper\",\"item\":{\"date\":\"" + date + "\"}}";
+    }
+
+    private static String tin(String area, String group, String serial) {
+        return "{\"$type\":\"gov.irs.factgraph.persisters.TinWrapper\",\"item\":{\"area\":\"" + area + "\",\"group\":\""
+                + group + "\",\"serial\":\"" + serial + "\"}}";
     }
 
     private static Map<String, FactTypeWithItem> withSepNo(String scenario) throws Exception {

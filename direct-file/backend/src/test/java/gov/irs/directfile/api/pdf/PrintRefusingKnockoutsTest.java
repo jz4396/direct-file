@@ -65,7 +65,6 @@ class PrintRefusingKnockoutsTest {
             "/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl",
             "/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod",
             "/flowKnockoutPtcSelfEmployedHealthInsurance",
-            "/flowKnockoutPtcDependentForm2555",
             "/flowKnockoutPtcForm8814");
     static final int FORM_8962_SCENARIO_COUNT = 7;
     /** Negative modified AGI, so Form 8962 line 5 is under 100%. */
@@ -444,8 +443,10 @@ class PrintRefusingKnockoutsTest {
         // Form 1065 box 14 code A is earned income for the CDCC and the ACTC, so
         // /flowKnockoutScheduleEK1Box14CodeAEarnedIncomeCredits is no longer a print-refusing path.
         // 213 minus 1 is 212. The EITC stays on /flowKnockoutScheduleEEitc.
+        // Worksheet 1-2, line 3 (a dependent's Form 2555, lines 45 and 50) is Form 8962 line 2b, so
+        // /flowKnockoutPtcDependentForm2555 is not a print refusal. 212 minus 1 is 211.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(212, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(211, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
