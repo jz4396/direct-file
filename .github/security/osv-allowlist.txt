@@ -150,6 +150,8 @@ direct-file/libs/starters/irs-spring-boot-starter-boilerplate/pom.xml	GHSA-3pjw-
 direct-file/libs/starters/irs-spring-boot-starter-boilerplate/pom.xml	GHSA-42wg-hm62-jcwg	Maven	org.apache.tomcat.embed:tomcat-embed-core	10.1.39
 direct-file/libs/starters/irs-spring-boot-starter-boilerplate/pom.xml	GHSA-4773-3jfm-qmx3	Maven	org.springframework:spring-webmvc	6.1.18
 direct-file/libs/starters/irs-spring-boot-starter-boilerplate/pom.xml	GHSA-4wp7-92pw-q264	Maven	org.springframework:spring-context	6.1.18
+# GHSA-549f-4rpc-3rw9 / CVE-2026-59281 moderate reflected XSS via no-arg Errors.getFieldErrors()/getFieldError() on an HTML-escaping EscapedErrors. This WIP starter does not render field errors or call those accessors (autoconfiguration and validated properties only; no application depends on it). OSS patched spring-web is 7.0.9; 6.1.29 is enterprise-only and not on Maven Central (public 6.1 ends at 6.1.21, still affected). Revisit when an OSS 6.1.x fix is published or this starter renders field errors. Expires 2027-03-04. Pom unchanged.
+direct-file/libs/starters/irs-spring-boot-starter-boilerplate/pom.xml	GHSA-549f-4rpc-3rw9	Maven	org.springframework:spring-web	6.1.18
 direct-file/libs/starters/irs-spring-boot-starter-boilerplate/pom.xml	GHSA-563x-q5rq-57qp	Maven	org.apache.tomcat.embed:tomcat-embed-core	10.1.39
 direct-file/libs/starters/irs-spring-boot-starter-boilerplate/pom.xml	GHSA-5gvw-p9qm-jgwh	Maven	com.fasterxml.jackson.core:jackson-databind	2.17.3
 direct-file/libs/starters/irs-spring-boot-starter-boilerplate/pom.xml	GHSA-5jmj-h7xm-6q6v	Maven	com.fasterxml.jackson.core:jackson-databind	2.17.3

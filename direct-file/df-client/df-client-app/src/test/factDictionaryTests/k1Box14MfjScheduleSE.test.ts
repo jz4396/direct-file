@@ -41,7 +41,6 @@ const partnershipId = `b7e1c2a0-1111-4222-8333-444455556685`;
 const w2Id = `b7e1c2a0-1111-4222-8333-444455556686`;
 const childId = `b7e1c2a0-1111-4222-8333-444455556687`;
 const providerId = `b7e1c2a0-1111-4222-8333-444455556688`;
-const EARNED_INCOME_KO = `/flowKnockoutScheduleEK1Box14CodeAEarnedIncomeCredits`;
 
 const noW2 = {
   ...Object.fromEntries(
@@ -92,9 +91,7 @@ const k1 = (owner: `primary` | `secondary` | undefined, extra: Record<string, un
   [`/scheduleEK1s/#${partnershipId}/form1120sBox7`]: createDollarWrapper(`0`),
   [`/scheduleEK1s/#${partnershipId}/form1120sBox8a`]: createDollarWrapper(`0`),
   [`/scheduleEK1s/#${partnershipId}/longTermCapitalGainIsForeignSource`]: createBooleanWrapper(false),
-  ...(owner
-    ? { [`/scheduleEK1s/#${partnershipId}/owner`]: createEnumWrapper(owner, `/scheduleEK1OwnerOptions`) }
-    : {}),
+  ...(owner ? { [`/scheduleEK1s/#${partnershipId}/owner`]: createEnumWrapper(owner, `/scheduleEK1OwnerOptions`) } : {}),
   ...extra,
 });
 
@@ -160,9 +157,7 @@ describe(`Form 1065 box 14 code A on the owning spouse's Schedule SE (#85)`, () 
     ]);
   });
 
-  it(`spouse owns the K-1: spouse Schedule SE only, primary wages do not reduce the spouse's wage base`, ({
-    task,
-  }) => {
+  it(`spouse owns the K-1: spouse Schedule SE only, primary wages do not reduce the spouse's wage base`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/secondaryFilerSeReportedNetProfit`,
       `/secondaryFilerSeNetEarnings`,
@@ -178,7 +173,6 @@ describe(`Form 1065 box 14 code A on the owning spouse's Schedule SE (#85)`, () 
       `/form8959Line13`,
       `/flowKnockoutScheduleEPartIIBox14CodeAMfj`,
       `/flowKnockoutScheduleEEitc`,
-      `/flowKnockoutScheduleEK1Box14CodeAEarnedIncomeCredits`,
     ];
     // Line 2 = $30,000. Line 4a = 30,000 × 0.9235 = 27,705.
     // Line 10 unrounded 27,705 × 0.124 = 3,435.42, rounded $3,435.
@@ -207,8 +201,11 @@ describe(`Form 1065 box 14 code A on the owning spouse's Schedule SE (#85)`, () 
     expect(get(g, `/flowKnockoutScheduleEPartIIBox14CodeA`).get).toBe(false);
     expect(get(g, `/flowKnockoutScheduleEEitc`).get).toBe(false);
     expect(get(g, `/scheduleCNetProfitForEarnedIncome`).get.toString()).toBe(`0.00`);
-    expect(get(g, EARNED_INCOME_KO).complete).toBe(true);
-    expect(get(g, EARNED_INCOME_KO).get).toBe(false);
+    // Line 13 is already subtracted in the signed Schedule C net (-$2,119). Adding box 14 once is
+    // Schedule SE line 3 minus Schedule 1 line 15: 30,000 − 2,119 = 27,881.
+    expect(get(g, `/scheduleCSecondaryFilerNetProfitOrLossForEarnedIncome`).get.toString()).toBe(`-2119.00`);
+    expect(get(g, `/scheduleEK1SecondaryFilerBox14CodeA`).get.toString()).toBe(`30000.00`);
+    expect(get(g, `/cdccEarnedIncomeLine5`).get.toString()).toBe(`27881.00`);
   });
 
   it(`primary owns the K-1: line 9 uses the primary filer's W-2 boxes 3 and 7`, ({ task }) => {
@@ -262,15 +259,17 @@ describe(`Form 1065 box 14 code A on the owning spouse's Schedule SE (#85)`, () 
     expect(get(g, `/flowKnockoutScheduleEPartII`).complete).toBe(false);
   });
 
-  it(`stops when nonzero box 14 code A reaches Schedule SE and the CDCC applies`, ({ task }) => {
+  it(`puts the spouse's box 14 code A on Form 2441 line 5`, ({ task }) => {
     task.meta.testedFactPaths = [
-      EARNED_INCOME_KO,
       `/cdccEarnedIncomeLine5`,
+      `/cdccEarnedIncomePrimaryFilerLine4`,
       `/secondaryFilerSeReportedNetProfit`,
       `/secondaryFilerSelfEmploymentTax`,
+      `/schedule1Line15`,
+      `/flowIsKnockedOut`,
     ];
-    // Form 2441 line 5 ignores the K-1, so the spouse's earned income stays $0. The Schedule SE
-    // amounts are unchanged. A yes to qualifying expenses stops even when the computed credit is $0.
+    // Schedule SE line 3 is $30,000. Schedule 1 line 15 is line 13, $2,119. Line 5 is $27,881.
+    // A yes to qualifying expenses does not stop. The primary filer's wages are line 4.
     const expensesOnly = fg({
       ...w2(primaryFilerId, 80000),
       ...k1(`secondary`),
@@ -279,15 +278,17 @@ describe(`Form 1065 box 14 code A on the owning spouse's Schedule SE (#85)`, () 
     });
     expect(get(expensesOnly, `/ctcQualified`).get).toBe(false);
     expect(get(expensesOnly, `/writableCdccHasQualifyingExpenses`).get).toBe(true);
-    expect(get(expensesOnly, EARNED_INCOME_KO).get).toBe(true);
-    expect(get(expensesOnly, `/flowIsKnockedOut`).get).toBe(true);
+    expect(get(expensesOnly, `/cdccEarnedIncomePrimaryFilerLine4`).get.toString()).toBe(`80000.00`);
+    expect(get(expensesOnly, `/cdccEarnedIncomeLine5`).get.toString()).toBe(`27881.00`);
+    expect(get(expensesOnly, `/flowIsKnockedOut`).get).toBe(false);
     expect(get(expensesOnly, `/secondaryFilerSeReportedNetProfit`).get.toString()).toBe(`30000.00`);
     expect(get(expensesOnly, `/secondaryFilerSelfEmploymentTax`).get.toString()).toBe(`4238.00`);
 
     const withChildAndCare = fg({ ...w2(primaryFilerId, 80000), ...k1(`secondary`), ...careFor(3000) });
-    expect(get(withChildAndCare, `/cdccEarnedIncomeLine5`).get.toString()).toBe(`0.00`);
-    expect(get(withChildAndCare, EARNED_INCOME_KO).get).toBe(true);
-    expect(get(withChildAndCare, `/flowIsKnockedOut`).get).toBe(true);
+    expect(get(withChildAndCare, `/cdccEarnedIncomePrimaryFilerLine4`).get.toString()).toBe(`80000.00`);
+    expect(get(withChildAndCare, `/cdccEarnedIncomeLine5`).get.toString()).toBe(`27881.00`);
+    expect(get(withChildAndCare, `/schedule1Line15`).get.toString()).toBe(`2119.00`);
+    expect(get(withChildAndCare, `/flowIsKnockedOut`).get).toBe(false);
     expect(get(withChildAndCare, `/secondaryFilerSeReportedNetProfit`).get.toString()).toBe(`30000.00`);
     expect(get(withChildAndCare, `/secondaryFilerSeNetEarnings`).get.toString()).toBe(`27705.00`);
     expect(get(withChildAndCare, `/secondaryFilerSeSocialSecurityTax`).get.toString()).toBe(`3435.00`);
@@ -295,32 +296,38 @@ describe(`Form 1065 box 14 code A on the owning spouse's Schedule SE (#85)`, () 
     expect(get(withChildAndCare, `/secondaryFilerSelfEmploymentTax`).get.toString()).toBe(`4238.00`);
   });
 
-  it(`stops when nonzero box 14 code A reaches Schedule SE and the ACTC could apply`, ({ task }) => {
-    task.meta.testedFactPaths = [EARNED_INCOME_KO, `/ctcQualified`, `/secondaryFilerSeReportedNetProfit`];
+  it(`puts the spouse's box 14 code A on Schedule 8812 line 18a`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/earnedIncomeWithAllCombatPay`,
+      `/ctcQualified`,
+      `/secondaryFilerSeReportedNetProfit`,
+      `/flowIsKnockedOut`,
+    ];
+    // 80,000 of wages plus 30,000 − 2,119. The child tax credit applies and the return does not stop.
     const g = fg({ ...w2(primaryFilerId, 80000), ...k1(`secondary`), ...qualifyingChild });
     expect(get(g, `/cdccQualified`).get).toBe(false);
     expect(get(g, `/writableCdccHasQualifyingExpenses`).get).toBe(false);
     expect(get(g, `/ctcQualified`).get).toBe(true);
-    expect(get(g, EARNED_INCOME_KO).get).toBe(true);
-    expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
+    expect(get(g, `/earnedIncomeWithAllCombatPay`).get.toString()).toBe(`107881.00`);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
     expect(get(g, `/secondaryFilerSeReportedNetProfit`).get.toString()).toBe(`30000.00`);
     expect(get(g, `/secondaryFilerSelfEmploymentTax`).get.toString()).toBe(`4238.00`);
   });
 
   it(`does not stop when neither the CDCC nor the ACTC applies`, ({ task }) => {
-    task.meta.testedFactPaths = [EARNED_INCOME_KO, `/secondaryFilerSeReportedNetProfit`];
+    task.meta.testedFactPaths = [`/secondaryFilerSeReportedNetProfit`, `/cdccEarnedIncomeLine5`];
     const g = fg({ ...w2(primaryFilerId, 80000), ...k1(`secondary`) });
     expect(get(g, `/cdccQualified`).get).toBe(false);
     expect(get(g, `/ctcQualified`).get).toBe(false);
-    expect(get(g, EARNED_INCOME_KO).complete).toBe(true);
-    expect(get(g, EARNED_INCOME_KO).get).toBe(false);
+    expect(get(g, `/cdccEarnedIncomeLine5`).get.toString()).toBe(`27881.00`);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
     expect(get(g, `/secondaryFilerSeReportedNetProfit`).get.toString()).toBe(`30000.00`);
     expect(get(g, `/secondaryFilerSelfEmploymentTax`).get.toString()).toBe(`4238.00`);
     expect(get(g, `/schedule1Line15`).get.toString()).toBe(`2119.00`);
   });
 
-  it(`does not stop when box 14 code A is $0`, ({ task }) => {
-    task.meta.testedFactPaths = [EARNED_INCOME_KO, `/scheduleEK1Box14CodeANonfarmTotal`];
+  it(`does not add box 14 code A when the amount is $0`, ({ task }) => {
+    task.meta.testedFactPaths = [`/scheduleEK1Box14CodeANonfarmTotal`, `/cdccEarnedIncomeLine5`];
     const g = fg({
       ...w2(primaryFilerId, 80000),
       ...k1(`secondary`, { [`/scheduleEK1s/#${partnershipId}/box14CodeA`]: createDollarWrapper(`0`) }),
@@ -329,8 +336,7 @@ describe(`Form 1065 box 14 code A on the owning spouse's Schedule SE (#85)`, () 
     });
     expect(get(g, `/scheduleEK1Box14CodeANonfarmTotal`).get.toString()).toBe(`0.00`);
     expect(get(g, `/writableCdccHasQualifyingExpenses`).get).toBe(true);
-    expect(get(g, EARNED_INCOME_KO).complete).toBe(true);
-    expect(get(g, EARNED_INCOME_KO).get).toBe(false);
+    expect(get(g, `/cdccEarnedIncomeLine5`).get.toString()).toBe(`0.00`);
     expect(get(g, `/secondaryFilerSeReportedNetProfit`).get.toString()).toBe(`0.00`);
   });
 
