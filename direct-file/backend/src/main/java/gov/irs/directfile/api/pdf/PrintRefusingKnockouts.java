@@ -359,9 +359,13 @@ public final class PrintRefusingKnockouts {
             // A dependent's section 911 exclusion (26 U.S.C. 36B(d)(2)(B)(i); Form 2555, lines 45 and 50) is
             // Worksheet 1-2, line 3, and is added on Form 8962 line 2b. It is not a print refusal.
             "/flowKnockoutPtcForm8814",
-            // Schedule B line 1 prints the full taxable interest. Nominee interest, accrued interest, and U.S.
-            // savings bond interest previously reported are subtracted below a subtotal (Instructions for Schedule B
-            // (2025) p. 2, Line 1). That subtraction is not computed, so a yes refuses the print.
+            // Schedule B line 1 prints each payer in full, then a subtotal, then one subtraction. A supported nominee
+            // amount prints as "Nominee Distribution". A supported accrued interest amount paid to the seller prints
+            // as "Accrued Interest" (2026 draft Instructions for Schedule B, PDF p. 3 / printed p. 2, Part I Line 1).
+            // This path still refuses the print when the subtraction is not that supported amount: savings-bond
+            // interest previously reported, an amount greater than box 1, box 3 on that form, both labels on one
+            // return, a computed state return, or rows that do not fit. OID Adjustment is not collected. ABP
+            // Adjustment stays on /flowKnockoutHasBonds. The path is unchanged.
             "/flowKnockoutInterestScheduleBSubtraction",
             // Schedule B line 7a question 1 Yes prints, with question 2 (FinCEN Form 114, 31 U.S.C. 5314) and
             // line 7b countries when the FBAR is required. 2026 draft Instructions for Schedule B, PDF pp. 3–4.

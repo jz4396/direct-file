@@ -309,6 +309,16 @@ describe(`import validation against the return being filed`, () => {
       [`a valid multi-enum`, dueDiligence([`providerRefusedToProvideTIN`, `providerMovedAndFilerUnableToFindThem`])],
       [`an empty multi-enum`, dueDiligence([])],
       [`a multi-enum in a collection with the dictionary's options path`, coverageMonths(`/1095As/*/monthOptions`)],
+      [
+        `income-based SEP months`,
+        {
+          ...facts,
+          '/writablePtcIncomeBasedSepMonths': {
+            $type: `${B}MultEnumWrapper`,
+            item: { values: [`oct`, `nov`, `dec`], enumOptionsPath: `/monthOptions` },
+          },
+        },
+      ],
     ])(`accepts %s`, async (_label, ok) => {
       expect(await importCode(v2({ facts: ok }))).toBe(`no-error`);
     });

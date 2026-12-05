@@ -60,6 +60,10 @@ form:
       c1_4[1]: /flowTrue # 9 No. Continue to line 10
       c1_5[0]: /ptcCanReportAnnualTotals # 10 Yes. Continue to line 11
       c1_5[1]: /needsToFileForm8962Monthly # 10 No. Continue to lines 12-23
+      # An income-based SEP month (26 U.S.C. 36B(c)(3)(A)(iii)) is not a coverage month, so
+      # /ptcCanReportAnnualTotals is false, line 10 is No, and line 11 stays blank. Column (e)
+      # (/monthlyPtcAllowedFor*) is $0 for that month (<ExportZero />). Column (f)
+      # (/monthlyAptcPremiumFor*) still reconciles the advance payment.
       Part2_Table1[0]:
         BodyRow1[0]:
           f1_12[0]: /totalPtcAnnualPremium # 11(a) annual enrollment premiums

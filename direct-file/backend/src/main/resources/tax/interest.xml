@@ -37,7 +37,7 @@
 
     <Fact path="/interestIncomeBeforeNominee">
       <Name>Interest income before the nominee subtraction</Name>
-      <Description>The Schedule B Part I line 1 subtotal, before "Nominee Distribution". Form 1099-INT box 1, plus
+      <Description>The Schedule B Part I line 1 subtotal, before "Nominee Distribution" or "Accrued Interest". Form 1099-INT box 1, plus
         box 3, plus interest reported without a 1099-INT, plus Schedule K-1 (Form 1041) box 1, Schedule K-1
         (Form 1065) box 5, and Schedule K-1 (Form 1120-S) box 4. 2026 draft Instructions for Schedule B (Form 1040)
         https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
@@ -89,12 +89,14 @@
     <Fact path="/interestIncome">
       <Name>Interest income</Name>
       <Description>Taxable interest income to report on line 2b of Form 1040. /interestIncomeBeforeNominee minus the
-        whole-dollar nominee interest total (/totalNomineeInterestRounded). 2026 draft Instructions for Schedule B
-        (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        whole-dollar nominee interest total (/totalNomineeInterestRounded) and the whole-dollar accrued interest
+        paid to a seller (/totalAccruedInterestRounded). 2026 draft Instructions for Schedule B (Form 1040)
+        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
         94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees:
-        "Subtract this amount from the subtotal and enter the result on line 2." Line 2 and Form 1040 line 2b are
-        that net (box 1 minus nominee, plus the other already-supported interest). Form 1040 line 2a is unchanged.
-        When the nominee total is $0, line 2b is unchanged.</Description>
+        "Subtract this amount from the subtotal and enter the result on line 2." 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest: "When you buy bonds between interest payment dates and pay accrued interest to the seller, this interest is taxable to the seller. If you received a Form 1099 for interest as a purchaser of a bond with accrued interest, follow the rules earlier under Nominees to see how to report the accrued interest. But identify the amount to be subtracted as “Accrued Interest.”" Line 2 and Form
+        1040 line 2b are that net. Form 1040 line 2a is unchanged. When both totals are $0, line 2b is unchanged.
+        Original issue discount ("OID Adjustment") and amortizable bond premium ("ABP Adjustment") are not subtracted
+        here.</Description>
       <Export downstreamFacts="true" mef="true" />
       <Derived>
         <Subtract>
@@ -103,6 +105,7 @@
           </Minuend>
           <Subtrahends>
             <Dependency path="/totalNomineeInterestRounded" />
+            <Dependency path="/totalAccruedInterestRounded" />
           </Subtrahends>
         </Subtract>
       </Derived>
@@ -453,6 +456,20 @@
             </Not>
             <IsComplete>
               <Dependency path="../writableNomineeInterest" />
+            </IsComplete>
+          </Any>
+          <Any>
+            <!-- A blank accrued-interest amount is incomplete, not $0. An unanswered question does not block. -->
+            <Not>
+              <IsComplete>
+                <Dependency path="../paidAccruedInterest" />
+              </IsComplete>
+            </Not>
+            <Not>
+              <Dependency path="../paidAccruedInterest" />
+            </Not>
+            <IsComplete>
+              <Dependency path="../writableAccruedInterest" />
             </IsComplete>
           </Any>
         </All>
@@ -1097,8 +1114,9 @@
 
     <!--
       #86: interest received as a nominee is reported on Schedule B line 1 in full, then subtracted as
-      "Nominee Distribution" before line 2. Accrued interest and U.S. savings bond interest previously reported
-      still stop (/flowKnockoutInterestScheduleBSubtraction).
+      "Nominee Distribution" before line 2. Accrued interest paid to the seller is reported the same way and
+      subtracted as "Accrued Interest". U.S. savings bond interest previously reported, an OID Adjustment, and an
+      ABP Adjustment still stop (/flowKnockoutInterestScheduleBSubtraction or /flowKnockoutHasBonds).
     -->
     <Fact path="/interestReports/*/receivedAsNominee">
       <Name>1099-INT includes interest received as a nominee</Name>
@@ -1252,6 +1270,126 @@
         <Boolean />
       </Writable>
     </Fact>
+    <Fact path="/interestReports/*/writableAccruedInterest">
+      <Name>Accrued interest paid to the seller (as entered)</Name>
+      <Description>The part of Form 1099-INT box 1 that is accrued interest paid to the seller of a bond. Asked when
+        /interestReports/*/paidAccruedInterest is yes. At least $0. A blank amount is incomplete, not $0. It cannot
+        exceed box 1 (/interestReports/*/accruedInterestOverBox1). 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest: "When you buy bonds between interest payment dates and pay accrued interest to the seller, this interest is taxable to the seller. If you received a Form 1099 for interest as a purchaser of a bond with accrued interest, follow the rules earlier under Nominees to see how to report the accrued interest. But identify the amount to be subtracted as “Accrued Interest.”"</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+    <Fact path="/interestReports/*/accruedInterest">
+      <Name>Accrued interest paid to the seller</Name>
+      <Description>2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest: "identify the amount to be subtracted as “Accrued Interest.”" A portion of box 1 only. $0
+        when this form did not include accrued interest paid to the seller. Incomplete when the answer is yes and the
+        amount is blank, not $0.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../paidAccruedInterest" />
+                </IsComplete>
+                <Dependency path="../paidAccruedInterest" />
+              </All>
+            </When>
+            <Then>
+              <Dependency path="../writableAccruedInterest" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/interestReports/*/accruedInterestOverBox1">
+      <Name>Accrued interest is larger than box 1</Name>
+      <Description>The accrued interest amount cannot exceed box 1. An amount equal to box 1 does not stop. Complete
+        false when the accrued interest amount or box 1 is not complete.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../1099Amount" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../accruedInterest" />
+                </IsComplete>
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="../accruedInterest" />
+                  </Left>
+                  <Right>
+                    <Dependency path="../1099Amount" />
+                  </Right>
+                </GreaterThan>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/interestReports/*/hasAccruedInterestAmount">
+      <Name>This form has accrued interest paid to the seller</Name>
+      <Description>The accrued interest amount is more than $0. A yes with $0 is not an amount. A blank amount is not
+        an amount. Complete false when the amount is not complete.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../accruedInterest" />
+                </IsComplete>
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="../accruedInterest" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
     <Fact path="/interestReports/*/hasInterestOnGovernmentBonds">
       <Name>1099-INT has box 3 interest</Name>
       <Description>Box 3 (interest on U.S. savings bonds and Treasury obligations) is more than $0. Asks
@@ -1269,8 +1407,9 @@
     </Fact>
     <Fact path="/interestReports/*/askPaidAccruedInterest">
       <Name>Ask the accrued interest question</Name>
-      <Description>Flow only: asked after /interestReports/*/receivedAsNominee is answered, including a Yes. A nominee
-        amount on a form that also has accrued interest still stops the return.</Description>
+      <Description>Flow only: asked after /interestReports/*/receivedAsNominee is answered, including a Yes. A
+        supported accrued amount is subtracted below. A nominee amount together with an accrued amount still stops
+        the return.</Description>
       <Derived>
         <IsComplete>
           <Dependency path="../receivedAsNominee" />
@@ -1280,7 +1419,8 @@
     <Fact path="/interestReports/*/askSavingsBondInterestPreviouslyReported">
       <Name>Ask the savings bond interest question</Name>
       <Description>Flow only: asked when box 3 is more than $0 after a No to /interestReports/*/paidAccruedInterest. A
-        Yes already stops the return.</Description>
+        Yes on accrued interest is collected on the amount screen and is not this question. Box 3 greater than $0 on
+        that Yes still stops the return.</Description>
       <Derived>
         <All>
           <Dependency path="../askPaidAccruedInterest" />
@@ -1312,25 +1452,46 @@
     </Fact>
     <Fact path="/interestReports/*/hasScheduleBSubtraction">
       <Name>1099-INT needs a Schedule B Part I subtraction this tool does not compute</Name>
-      <Description>True for accrued interest, U.S. savings bond interest previously reported, or a nominee amount this
-        tool does not subtract: nominee interest greater than box 1, box 3 greater than $0 on a nominee form, a nominee
-        amount on a form that also has accrued interest or savings-bond interest previously reported, a nominee amount
-        on a computed state return, or a nominee amount when the subtotal and Nominee Distribution rows do not fit on
-        line 1. A supported nominee amount is false here. An unanswered question is not a yes. A blank nominee amount
-        is not an amount.</Description>
+      <Description>True for a Schedule B Part I subtraction this tool does not compute. A supported accrued amount
+        paid to a seller is false here, the same as a supported nominee amount. Still true for U.S. savings bond
+        interest previously reported; accrued interest greater than box 1; box 3 greater than $0 on a form with
+        accrued interest; a nominee amount and an accrued amount on the same form; an accrued amount on a computed
+        state return; an accrued amount when the subtotal and Accrued Interest rows do not fit; nominee interest
+        greater than box 1; box 3 greater than $0 on a nominee form; a nominee amount on a computed state return; or
+        a nominee amount when the subtotal and Nominee Distribution rows do not fit. Original issue discount
+        ("OID Adjustment") is not collected. Amortizable bond premium ("ABP Adjustment") stops on
+        /flowKnockoutHasBonds (1099-INT boxes 10-13), not here. An unanswered question is not a yes. A blank amount
+        is not an amount. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest.</Description>
       <Derived>
         <Any>
-          <All>
-            <IsComplete>
-              <Dependency path="../paidAccruedInterest" />
-            </IsComplete>
-            <Dependency path="../paidAccruedInterest" />
-          </All>
           <All>
             <IsComplete>
               <Dependency path="../savingsBondInterestPreviouslyReported" />
             </IsComplete>
             <Dependency path="../savingsBondInterestPreviouslyReported" />
+          </All>
+          <Dependency path="../accruedInterestOverBox1" />
+          <All>
+            <IsComplete>
+              <Dependency path="../paidAccruedInterest" />
+            </IsComplete>
+            <Dependency path="../paidAccruedInterest" />
+            <Dependency path="../hasInterestOnGovernmentBonds" />
+          </All>
+          <All>
+            <Dependency path="../hasNomineeInterestAmount" />
+            <Dependency path="../hasAccruedInterestAmount" />
+          </All>
+          <All>
+            <Dependency path="../hasAccruedInterestAmount" />
+            <IsComplete>
+              <Dependency module="stateReturn" path="/stateReturnComputed" />
+            </IsComplete>
+            <Dependency module="stateReturn" path="/stateReturnComputed" />
+          </All>
+          <All>
+            <Dependency path="../hasAccruedInterestAmount" />
+            <Dependency path="/scheduleBPartIAccruedRowsDoNotFit" />
           </All>
           <Dependency path="../nomineeInterestOverBox1" />
           <All>
@@ -1356,15 +1517,20 @@
     </Fact>
     <Fact path="/flowKnockoutInterestScheduleBSubtraction">
       <Name>Knockout: 1099-INT interest that Schedule B Part I subtracts</Name>
-      <Description>A supported nominee amount is subtracted on Schedule B line 1 and Form 1040 line 2b, so it is false
-        here. The return still stops for accrued interest paid to a seller, U.S. savings bond interest previously
-        reported, a nominee amount greater than box 1, box 3 greater than $0 on a nominee form, a nominee amount
-        together with accrued interest or savings-bond interest previously reported, any nominee amount on a computed
-        state return (stateReturn /stateReturnComputed; those modules read the federal interest amounts), or when the
-        subtotal and Nominee Distribution rows do not fit on line 1. 2026 draft Instructions for Schedule B (Form 1040)
-        https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
-        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees, and
-        PDF p. 3 (printed p. 2), Accrued interest. Keep this path. BlockSubmissionOnTrue stays.</Description>
+      <Description>A supported nominee amount, and a supported accrued interest amount paid to a seller, are
+        subtracted on Schedule B line 1 and Form 1040 line 2b, so each is false here. The return still stops for
+        U.S. savings bond interest previously reported, a nominee or accrued amount greater than box 1, box 3 greater
+        than $0 on a nominee or accrued form, a nominee amount together with an accrued amount (on one form, or on
+        the return when both subtraction rows would print), either amount on a computed state return (stateReturn
+        /stateReturnComputed), or when the subtotal and that subtraction's label do not fit on line 1. State
+        taxable interest: paPit /paInterestFullYear (PA-40 line 2) reads /interestReports/*/taxableInterest and does
+        not subtract this amount. /flowKnockoutPaScheduleA still stops box 3, box 8, and part-year interest; accrued
+        interest is not one of those PA Schedule A lines. Illinois, North Carolina, Arizona, Massachusetts, Idaho,
+        Kansas, New Mexico, Wisconsin, New Jersey, New York, and Maine take federal AGI (line 2b is /interestIncome)
+        or /taxExemptInterest (line 2a, unchanged). /filers/*/interestReportsTotal still exports box 1. Any accrued
+        amount on /stateReturnComputed stops here, so those state amounts are not filed. OID Adjustment is not
+        collected. ABP Adjustment stays on /flowKnockoutHasBonds. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest: "When you buy bonds between interest payment dates and pay accrued interest to the seller, this interest is taxable to the seller. If you received a Form 1099 for interest as a purchaser of a bond with accrued interest, follow the rules earlier under Nominees to see how to report the accrued interest. But identify the amount to be subtracted as “Accrued Interest.”" Keep this path.
+        BlockSubmissionOnTrue stays.</Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
       <Derived>
@@ -1376,16 +1542,22 @@
               </IsComplete>
             </When>
             <Then>
-              <GreaterThan>
-                <Left>
-                  <Count>
-                    <Dependency path="/interestReports/*/hasScheduleBSubtraction" />
-                  </Count>
-                </Left>
-                <Right>
-                  <Int>0</Int>
-                </Right>
-              </GreaterThan>
+              <Any>
+                <GreaterThan>
+                  <Left>
+                    <Count>
+                      <Dependency path="/interestReports/*/hasScheduleBSubtraction" />
+                    </Count>
+                  </Left>
+                  <Right>
+                    <Int>0</Int>
+                  </Right>
+                </GreaterThan>
+                <All>
+                  <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                  <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                </All>
+              </Any>
             </Then>
           </Case>
           <Case>
@@ -1399,7 +1571,6 @@
         </Switch>
       </Derived>
     </Fact>
-
     <Fact path="/flowKnockoutHasBonds">
       <Name>Knockout: 1099-INT boxes 10-13</Name>
       <Description>More than $0 in 1099-INT boxes 10-13. Box 8 is Form 1040 line 2a and is not part of this stop. Box 9
@@ -1609,10 +1780,10 @@
         dividends; (b) had a foreign
         account; or (c) received a distribution from, or were a grantor of, or a
         transferor to, a foreign trust." The
-        other listed triggers (seller-financed mortgage interest, accrued
-        interest, OID or bond premium adjustments, and Form
+        other listed triggers (seller-financed mortgage interest, OID or bond premium adjustments, and Form
         8815 exclusion) are not reported in
-        this return. 1099-INT interest received as a nominee is reported
+        this return. Accrued interest paid to a seller is reported
+        (/requiresScheduleBForAccruedInterest) even when line 2 is not over $1,500. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest. 1099-INT interest received as a nominee is reported
         (/requiresScheduleBForNomineeInterest) even when line 2 is not over $1,500. Ordinary dividends received as a nominee are reported (2026 draft Instructions for Schedule B
         (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
         94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), General
@@ -1624,6 +1795,7 @@
           <Dependency path="/requiresScheduleBForInterest" />
           <Dependency path="/requiresScheduleBForOrdinaryDividends" />
           <Dependency path="/requiresScheduleBForNomineeInterest" />
+          <Dependency path="/requiresScheduleBForAccruedInterest" />
           <Dependency module="dividends" path="/requiresScheduleBForNomineeDividends" />
           <Dependency module="income" path="/hasForeignAccountsOrTrusts" />
         </Any>
@@ -3492,6 +3664,165 @@
       </Derived>
     </Fact>
 
+    <Fact path="/totalAccruedInterest">
+      <Name>Total accrued interest paid to a seller</Name>
+      <Description>Sum of /interestReports/*/accruedInterest. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest: "identify the amount to be subtracted as
+        “Accrued Interest.”" A portion of box 1 only. Incomplete when a yes has a blank amount. $0 when no form is
+        entered.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/interestReports" />
+              </IsComplete>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/interestReports/*/accruedInterest" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/totalAccruedInterestRounded">
+      <Name>Accrued interest paid to a seller, whole dollars</Name>
+      <Description>The Accrued Interest amount subtracted from the Schedule B line 1 subtotal and from Form 1040
+        line 2b. Whole dollars, the same rounding as the payer rows. Form 1040 instr. (2025)
+        https://www.irs.gov/pub/irs-pdf/i1040gi.pdf p. 23, Rounding Off to Whole Dollars. Incomplete when an accrued
+        interest amount is blank, so line 2b is not computed as if that blank were $0.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Round>
+          <Dependency path="/totalAccruedInterest" />
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartIAccruedAmount">
+      <Name>Schedule B Accrued Interest amount</Name>
+      <Description>The accrued interest total shown below the line 1 subtotal. Negative so the printed amount is in
+        parentheses. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dollar>0</Dollar>
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/totalAccruedInterestRounded" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/requiresScheduleBForAccruedInterest">
+      <Name>Schedule B required because of accrued interest</Name>
+      <Description>2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest. PDF p. 2 (printed p. 1), General Instructions: "You have accrued interest from a bond."
+        True when the whole-dollar accrued interest total is more than $0, even if line 2 is not over $1,500. A yes
+        with $0 does not require Schedule B. A blank amount does not require the rows.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/totalAccruedInterestRounded" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <Dependency path="/totalAccruedInterestRounded" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartIShowsAccruedRows">
+      <Name>Schedule B prints the accrued interest subtotal rows</Name>
+      <Description>The whole-dollar accrued interest total is more than $0, so line 1 prints a subtotal row and an
+        Accrued Interest row. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest. Complete false when the accrued interest total is not complete.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/totalAccruedInterestRounded" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <Dependency path="/totalAccruedInterestRounded" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartIAccruedRowsDoNotFit">
+      <Name>The accrued interest rows do not fit on Schedule B line 1</Name>
+      <Description>Line 1 of Schedule B (Form 1040) (2026) has 14 rows. The PDF field tooltip on f1_04[0] is
+        "1. Amount. Line 1 of 14." The subtotal and Accrued Interest need two rows after the payers, so they do not
+        fit when the entry count is greater than 12. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest. PDF p. 2 (printed p. 1): "If you still need more space,
+        attach separate statements using the same format as lines 1 and 5, but show your totals on Schedule B." This
+        tool stops instead of attaching a statement. Complete false when the accrued interest rows are not
+        printed.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+          <Dependency path="/scheduleBPartIShowsAccruedRows" />
+          <GreaterThan>
+            <Left>
+              <Dependency path="/scheduleBPartIEntryCount" />
+            </Left>
+            <Right>
+              <Int>12</Int>
+            </Right>
+          </GreaterThan>
+        </All>
+      </Derived>
+    </Fact>
+
     <Fact path="/scheduleBPartIRow0Payer">
       <Name>Schedule B Part I line 1 payer 1</Name>
       <Description>Schedule B (Form 1040) Part I line 1. Form 1099-INT rows are listed first, then each estate or trust with Schedule K-1 (Form 1041) box 1 greater than zero. Beneficiary's Instructions for Schedule K-1 (Form 1041) (2025) (https://www.irs.gov/pub/irs-pdf/i1041sk1.pdf, SHA-256 516ed87ce8108a13) PDF p. 2, Box 1: interest is reported on Schedule B Part I line 1 if applicable. The K-1 payer is the estate or trust name. The amount is the whole-dollar taxable interest or rounded box 1. 26 U.S.C. 61(a)(4); 662(b); 652(b). A row past the 14 printed lines is in the line 2 total and is not printed. After those rows, each partnership or S corporation with Form 1065 box 5 or Form 1120-S box 4 greater than zero. Partner's Instructions for Schedule K-1 (Form 1065) (2025), PDF p. 15, Box 5, and Shareholder's Instructions for Schedule K-1 (Form 1120-S) (2025), PDF p. 7, Box 4, report that interest on Form 1040 line 2b. The payer is the partnership or S corporation. The amount is the whole-dollar box. 26 U.S.C. 702(b); 1366(b).</Description>
@@ -3535,6 +3866,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -3653,6 +4023,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -3763,6 +4172,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -3906,6 +4354,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -4041,6 +4528,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -4209,6 +4735,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -4369,6 +4934,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -4562,6 +5166,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -4747,6 +5390,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -4965,6 +5647,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -5175,6 +5896,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -5418,6 +6178,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -5653,6 +6452,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -5921,6 +6759,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -6181,6 +7058,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -6474,6 +7390,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -6759,6 +7714,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -7077,6 +8071,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -7387,6 +8420,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -7730,6 +8802,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -8065,6 +9176,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -8433,6 +9583,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -8793,6 +9982,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -9186,6 +10414,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -9571,6 +10838,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -9989,6 +11295,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -10399,6 +11744,45 @@
             </When>
             <Then>
               <String>Nominee Distribution</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Accrued Interest</String>
             </Then>
           </Case>
           <Case>
@@ -10838,6 +12222,45 @@
             </When>
             <Then>
               <Dependency path="/scheduleBPartINomineeAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartIAccruedAmount" />
             </Then>
           </Case>
           <Case>

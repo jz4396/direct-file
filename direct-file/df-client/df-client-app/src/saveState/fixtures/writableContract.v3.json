@@ -993,6 +993,7 @@
     "/writablePtcDependentsNontaxableSocialSecurity": "gov.irs.factgraph.persisters.DollarWrapper",
     "/writablePtcDependentsTaxExemptInterest": "gov.irs.factgraph.persisters.DollarWrapper",
     "/writablePtcFilingForm8814": "gov.irs.factgraph.persisters.BooleanWrapper",
+    "/writablePtcIncomeBasedSepMonths": "gov.irs.factgraph.persisters.MultEnumWrapper",
     "/writableSecondaryFilerDependentCarePlanMaximum": "gov.irs.factgraph.persisters.DollarWrapper",
     "/writableSecondaryFilerHadNonW2HsaActivity": "gov.irs.factgraph.persisters.BooleanWrapper",
     "/writableSelfReportedHasMultiple1095As": "gov.irs.factgraph.persisters.BooleanWrapper",
@@ -1082,6 +1083,7 @@
     "/spouseW2And1099IntInScopedState": "/spouseW2And1099IntStateOptions",
     "/wasK12Educators": "/k12EducatorOptions",
     "/wiResidencyStatus": "/wiResidencyOptions",
+    "/writablePtcIncomeBasedSepMonths": "/monthOptions",
     "/yearOfSpouseDeath": "/yearOfSpouseDeathOptions"
   },
   "enumValuesByOptionsPath": {

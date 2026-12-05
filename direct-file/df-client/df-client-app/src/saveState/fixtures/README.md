@@ -49,10 +49,10 @@ Writable-dictionary contracts. Test-only. Each file is the sorted JSON `npx vite
 
 | File                       | Save version | Generated at                               | Paths |
 | -------------------------- | ------------ | ------------------------------------------ | ----- |
-| `writableContract.v3.json` | 3            | `3ff304f67f94cb6e1655f0d4b9d338b30b0475de` | 998   |
+| `writableContract.v3.json` | 3            | `3ff304f67f94cb6e1655f0d4b9d338b30b0475de` | 999   |
 | `writableContract.v2.json` | 2            | `077152a1c71845e4c2603c3b491f8df6b5522286` | 993   |
 
-`generatedAt` is the full main SHA (`git rev-parse HEAD`). The path count includes `/meta/migrationsApplied`. The rest are every writable fact that commit's dictionary loads: 997 at v3, 992 at v2. A regex over `<Writable>` tags can come out 2 lower (995 and 990). Every one of those facts has a persister mapping, so the builder did not drop any.
+`generatedAt` is the full main SHA (`git rev-parse HEAD`). The path count includes `/meta/migrationsApplied`. The rest are every writable fact that commit's dictionary loads: 998 at v3, 992 at v2. A regex over `<Writable>` tags can come out 2 lower (996 and 990). Every one of those facts has a persister mapping, so the builder did not drop any. The v3 count includes `/writablePtcIncomeBasedSepMonths`, added with that writable. `generatedAt` stays the SHA this contract was first generated from. A new path is not a migration finding.
 
 `writableContract.v2.json` was generated at `077152a1`, the last main before save-state v3, with this builder copied into a worktree after `npm run generate-fact-dictionary`.
 

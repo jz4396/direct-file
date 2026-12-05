@@ -54,7 +54,10 @@
 // (Golden AC: full-year Pennsylvania resident, married filing jointly, under 65, no dependents, standard deduction,
 // two W-2s each at or under $200,000, Form 1099-INT box 1, and Form 1099-DIV boxes 1a and 1b, so the joint AMT
 // exemption phases out and Form 6251 Part III produces alternative minimum tax, with Form 8960 and Form 8959 at the
-// joint thresholds and no employer 0.9% withholding).
+// joint thresholds and no employer 0.9% withholding), and profile AD
+// (Golden AD: full-year Florida resident, single, under 65, no dependents, standard deduction, one W-2 of $650,000
+// and Form 1099-INT of $2,000, so the unmarried AMT exemption phases out, Form 8959 is $4,050, and Form 8960 is $76,
+// with no state return).
 // The fixtures are in goldenProfiles.ts.
 // Every expected figure below was worked by hand from the cited source, line by line.
 //
@@ -163,7 +166,7 @@
 // [EITC] Rev. Proc. 2025-32 p. 15 §4.06(1): "Completed Phaseout Amount (All other filing statuses)" with no qualifying
 //      children "$19,540". IRC §32(m), https://www.law.cornell.edu/uscode/text/26/32: "a taxpayer identification
 //      number means a social security number issued to an individual by the Social Security Administration". The
-//      fixture SSNs other than profiles C, D, F, G, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, and AC are in the 900 area, which SSA never issues; the app reads them
+//      fixture SSNs other than profiles C, D, F, G, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, and AD are in the 900 area, which SSA never issues; the app reads them
 //      as neither an SSN nor (with these group numbers) an ITIN, so EITC is $0 on those profiles. Profile H uses
 //      900-46-1009 (group 46, outside the ITIN ranges). Profile J uses 900-49-1012 (group 49, outside the ITIN
 //      ranges; an ITIN group is 50-65, 70-88, 90-92, or 94-99). Profile M uses 900-40-1014 (group 40, outside
@@ -186,7 +189,8 @@
 //      the next pair after Golden Z. The cite names those SSNs. Profile AA has no child. Profile AB uses 444-00-2027
 //      and 444-00-2028, also group 00, the next pair after Golden AA. The cite names those SSNs. The child is under
 //      17. Profile AC uses 444-00-2029 and 444-00-2030, also group 00, the next pair after Golden AB. Profile AC has
-//      no child. Every childless profile's AGI is above $19,540, so EITC is $0 on each. Profile D's AGI is above the
+//      no child. Profile AD uses 444-00-2031, also group 00, the next serial after Golden AC. Profile AD has no child.
+//      Every childless profile's AGI is above $19,540, so EITC is $0 on each. Profile D's AGI is above the
 //      one-child "Completed Phaseout Amount (All other filing statuses)" of "$51,593" ([RP] p. 15 §4.06(1)), and
 //      profile F's AGI is above that amount too, so EITC is $0 on both. Profile G is under the two-child joint
 //      completed phaseout and its EITC is computed in that block. Profile AB's AGI is above that one-child amount
@@ -331,6 +335,9 @@ import {
   profileACPaMfjAmtPartIii,
   profileACPrimaryW2,
   profileACSpouseW2,
+  profileADFlSingleAmtNiit,
+  profileADInterestId,
+  profileADW2,
   form8949Sale,
 } from './goldenProfiles.js';
 
@@ -413,7 +420,8 @@ describe(`golden end-to-end scenario (synthetic data): fixtures`, () => {
         name.startsWith(`profileZ`) ||
         name.startsWith(`profileAA`) ||
         name.startsWith(`profileAB`) ||
-        name.startsWith(`profileAC`);
+        name.startsWith(`profileAC`) ||
+        name.startsWith(`profileADFl`);
       const hasChild =
         name.startsWith(`profileD`) ||
         name.startsWith(`profileF`) ||
@@ -7673,6 +7681,251 @@ describe(`golden end-to-end scenario (synthetic data): profile AC, Golden AC, fu
         path.resolve(
           __dirname,
           `../../../../../backend/src/test/resources/submission-blocking/golden-profileAC-complete.json`
+        ),
+        `utf8`
+      )
+    ).facts;
+    expect(exported).toEqual(JSON.parse(g.toJSON()));
+  });
+
+  it(`nothing stops the return`, () => {
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
+    expectNotStopped(g);
+  });
+});
+
+describe(`golden end-to-end scenario (synthetic data): profile AD, Golden AD, Florida single, Form 6251 phaseout, Form 8959, Form 8960`, () => {
+  // Nico Example. Single, full-year Florida resident [FL]; born 1989-01-15 (under 65, after January 1, 1962), SSN
+  //   444-00-2031 (group 00 [SSA], the next serial after Golden AC). Address 123 Example St, Miami, FL 33101. No
+  //   dependents. Standard deduction. No dividends, no sales, no Schedule C.
+  // W-2, Example Coral Payroll LLC. Box 1 and box 5 $650,000. Box 3 is capped at the $184,500 OASDI wage base. Box 4
+  //   is 6.2% × 184,500 = 11,439 (26 U.S.C. 3101(a)). Box 6 is 1.45% × 650,000 + 0.9% × 450,000 = 9,425 + 4,050 =
+  //   13,475 [3101] [3102]. Box 2 is the Table 3 tax on the wages after the single standard deduction: 650,000 −
+  //   16,100 = 633,900; 58,448 + 35% × (633,900 − 256,225) = 58,448 + 132,186.25 = 190,634.25, which rounds to
+  //   190,634 [RP p. 11 §4.01 Table 3; p. 18 §4.14(1)]. The $2,000 of interest is not wages, so it is not in box 2.
+  //   26 U.S.C. 3402. No box 15, 16, or 17. The nonstandard/corrected choice is neither.
+  // Form 1099-INT, Example Coral Bank. Box 1 $2,000. Box 3 and box 8 are $0. Interest is over $1,500, so Schedule B
+  //   Part I is required. [GI] Line 2b. /hasForeignAccounts is no, so line 7a is No and line 8 is No.
+  // Form 1040: line 1a $650,000. Line 2b $2,000. Line 9 and line 11 (AGI) 652,000. Line 12e standard deduction
+  //   16,100. Rev. Proc. 2025-32 §4.14(1), PDF p. 18: "Unmarried Individuals (other than Surviving Spouses and Heads
+  //   of Households) ... $16,100". Born after January 1, 1962, so no additional amount for age. Line 15 taxable
+  //   income 635,900. Over $100,000, so the Tax Computation Worksheet [GI p. 36]. [RP] p. 11 §4.01 Table 3:
+  //   "Over $256,225 but not over $640,600 $58,448 plus 35% of the excess over $256,225": 58,448 + 35% ×
+  //   (635,900 − 256,225) = 58,448 + 35% × 379,675 = 58,448 + 132,886.25 = 191,334.25, which rounds to 191,334.
+  // Form 6251 [6251] [55] [55d]: line 1a 16,100; line 1b 635,900; line 2a 16,100 (the standard deduction; IRC
+  //   §56(b)(1)(E)). Line 4 AMTI 652,000. Line 5 exemption $90,100 − 50% × ($652,000 − $500,000) = $14,100. Rev.
+  //   Proc. 2025-32 §4.10, PDF pp. 16–17: unmarried exemption $90,100, 28% breakpoint $244,500, phaseout threshold
+  //   $500,000. 26 U.S.C. §55(d)(2)–(3) as amended by P.L. 119-21 — 50%, not 25%. Line 6 637,900. No capital gain
+  //   and no qualified dividends, so Part III is not used. Tentative minimum tax is 26% × $244,500 + 28% ×
+  //   ($637,900 − $244,500) = 63,570 + 110,152 = 173,722 (§55(b)(1)(A); Rev. Proc. 2025-32 §4.10). The same figure
+  //   is 28% × 637,900 − 4,890 = 173,722 [6251 line 7]. Line 9 173,722. Line 10 regular tax 191,334. Line 11 AMT 0:
+  //   173,722 does not exceed 191,334. Who Must File item 1 is line 7 greater than line 10. It is not, so
+  //   /form6251Required is false and the public print does not include Form 6251.
+  // Form 8959 [3101]: (650,000 − 200,000) × 0.9% = $4,050. 26 U.S.C. §3101(b)(2). Line 1 650,000; threshold 200,000;
+  //   line 6 450,000; line 7 and line 12 4,050 (Schedule 2 line 17b). No self-employment income, so line 18 is $0.
+  //   Part V: line 19 box 6 13,475; line 21 1.45% × 650,000 = 9,425; line 22 and line 24 13,475 − 9,425 = 4,050, to
+  //   Form 1040 line 25c.
+  // Form 8960 [1411] [8960]: line 1 interest 2,000; line 8 and line 12 2,000. MAGI 652,000. Line 14 threshold
+  //   200,000. Line 15 is 452,000. Line 16 is the smaller amount, 2,000, which is less than the $452,000 by which
+  //   MAGI exceeds $200,000. Line 17 is 3.8% × 2,000 = $76. No Schedule C, Schedule E, or Schedule A.
+  // Form 1040: line 16 191,334; line 17 0; line 18 191,334; line 22 191,334 (no credits); line 23 4,126; line 24
+  //   total tax 195,460; line 25a 190,634; line 25c 4,050; line 33 payments 194,684; amount owed 776. Form 2210
+  //   line 7 is 776, under $1,000, so Form 2210 is not filed. 26 U.S.C. 6654(e)(1). No Florida return [FL].
+  const g = graph(profileADFlSingleAmtNiit);
+
+  it(`Form 1040 income, the standard deduction, and line 16 tax`, () => {
+    expect(get(g, `/filingStatus`).get.toString()).toBe(`single`);
+    expect(get(g, `/primaryFiler/tin/isSSN`).get).toBe(true);
+    expect(get(g, `/primaryFiler/age65OrOlder`).get).toBe(false);
+    expect(get(g, `/itemizesDeductions`).get).toBe(false);
+    expect(get(g, `/wantsStandardDeduction`).get).toBe(true);
+    expect(get(g, `/requiresScheduleBForInterest`).get).toBe(true);
+    expect(get(g, `/requiresScheduleB`).get).toBe(true);
+    expect(get(g, `/requiresScheduleD`).get).toBe(false);
+    expect(get(g, `/hasForeignAccounts`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleBPartIII`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleBPartIII`).get).toBe(false);
+    const interestPath = `/interestReports/#${profileADInterestId}`;
+    expect(get(g, `${interestPath}/payer`).get.toString()).toBe(`Example Coral Bank`);
+    const taxable = Number(get(g, `/taxableIncome`).get.toString());
+    expect(taxable).toBe(635900);
+    // [RP] p. 11 §4.01 Table 3. 58,448 + 35% × 379,675 = 191,334.25, half a dollar not reached, so 191,334.
+    const regularCents = 58448 * 100 + (taxable - 256225) * 35;
+    expect(regularCents).toBe(19133425);
+    expect(get(g, `/tentativeTaxFromTaxableIncome`).get.toString()).toBe(`191334.00`);
+    expectDollars(g, {
+      '/wages': `650000.00`,
+      '/interestIncome': `2000.00`,
+      [`${interestPath}/taxableInterest`]: `2000.00`,
+      '/totalIncome': `652000.00`,
+      '/agi': `652000.00`,
+      '/standardDeduction': `16100.00`,
+      '/standardOrItemizedDeductions': `16100.00`,
+      '/taxableIncome': `635900.00`,
+      '/tentativeTaxFromTaxableIncome': `191334.00`,
+      [`/formW2s/#${profileADW2.id}/oasdiWages`]: `184500.00`,
+      [`/formW2s/#${profileADW2.id}/oasdiWithholding`]: `11439.00`,
+      [`/formW2s/#${profileADW2.id}/medicareWages`]: `650000.00`,
+      [`/formW2s/#${profileADW2.id}/medicareWithholding`]: `13475.00`,
+    });
+  });
+
+  it(`Form 6251 line 2a adds back the standard deduction and the phased exemption leaves line 11 at $0`, () => {
+    expect(get(g, `/hasAmtPreferenceItems`).get).toBe(false);
+    expect(get(g, `/flowKnockoutAmtPreferenceItems`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutAmtPreferenceItems`).get).toBe(false);
+    expect(get(g, `/flowKnockoutAmtPreferenceItemsUnanswered`).get).toBe(false);
+    expect(get(g, `/flowKnockoutAmtMfsAddBack`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutAmtMfsAddBack`).get).toBe(false);
+    expect(get(g, `/form6251UsesPartIII`).get).toBe(false);
+    const amti = Number(get(g, `/form6251Line4`).get.toString());
+    // Inside the band [RP p. 17 §4.10]: threshold $500,000, complete phaseout $680,200.
+    expect(amti).toBe(652000);
+    expect(amti).toBeGreaterThan(500000);
+    expect(amti).toBeLessThan(680200);
+    // IRC §55(d) exemption $90,100 [RP p. 16 §4.10], reduced by 50% of the excess over $500,000. 26 U.S.C.
+    // §55(d)(2), (d)(3) as amended by P.L. 119-21 — 50%, not 25% [55d].
+    const line5 = 90100 - 0.5 * (amti - 500000);
+    expect(line5).toBe(14100);
+    const line6 = amti - line5;
+    expect(line6).toBe(637900);
+    expect(line6).toBeGreaterThan(244500);
+    // 26% × $244,500 + 28% × ($637,900 − $244,500) = 173,722. §55(b)(1)(A); [RP] §4.10.
+    const tmtCents = 244500 * 26 + (line6 - 244500) * 28;
+    expect(tmtCents).toBe(17372200);
+    expect(get(g, `/form6251Line7`).get.toString()).toBe(`173722.00`);
+    expect(get(g, `/form6251Line10`).get.toString()).toBe(`191334.00`);
+    expectDollars(g, {
+      '/form6251ExemptionAmount': `90100.00`,
+      '/form6251PhaseoutThreshold': `500000.00`,
+      '/form6251RateBreakpoint': `244500.00`,
+      '/form6251RateOffset': `4890.00`,
+      '/form6251Line1a': `16100.00`,
+      '/form6251Line1b': `635900.00`,
+      '/form6251Line2a': `16100.00`,
+      '/form6251Line2g': `0.00`,
+      '/form6251Line4': `652000.00`,
+      '/form6251ExemptionReduction': `76000.00`,
+      '/form6251Line5': `14100.00`,
+      '/form6251Line6': `637900.00`,
+      '/form6251Line7': `173722.00`,
+      '/form6251Line9': `173722.00`,
+      '/form6251Line10': `191334.00`,
+      '/amt': `0.00`,
+      '/schedule2Line2': `0.00`,
+    });
+    // Who Must File item 1 is line 7 greater than line 10. 173,722 is not greater than 191,334.
+    expect(get(g, `/form6251Required`).get).toBe(false);
+    expect(get(g, pdfIncludeWhen(`IRS6251`) as string).get).toBe(false);
+  });
+
+  it(`Form 8959 Additional Medicare Tax is $4,050 and Form 8960 is $76`, () => {
+    expect(get(g, `/requiresForm8959`).get).toBe(true);
+    expect(get(g, `/requiresForm8960`).get).toBe(true);
+    expect(get(g, pdfIncludeWhen(`IRS8959`) as string).get).toBe(true);
+    expect(get(g, pdfIncludeWhen(`IRS8960`) as string).get).toBe(true);
+    expect(get(g, `/flowKnockoutForm8959Unsupported`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutForm8959Unsupported`).get).toBe(false);
+    expect(get(g, `/flowKnockoutForm8960Unsupported`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutForm8960Unsupported`).get).toBe(false);
+    const line6 = Number(get(g, `/form8959Line6`).get.toString());
+    expect(line6).toBe(450000);
+    // ($650,000 − $200,000) × 0.9% = $4,050. 26 U.S.C. §3101(b)(2).
+    expect(line6 * 9).toBe(4050000);
+    const nii = Number(get(g, `/form8960Line16`).get.toString());
+    const magiExcess = Number(get(g, `/form8960Line15`).get.toString());
+    expect(nii).toBe(2000);
+    expect(magiExcess).toBe(452000);
+    expect(nii).toBeLessThan(magiExcess);
+    // 3.8% × $2,000 = $76. 26 U.S.C. §1411(a)(1).
+    expect(nii * 38).toBe(76000);
+    const box6 = Number(get(g, `/formW2s/#${profileADW2.id}/medicareWithholding`).get.toString());
+    // 1.45% × $650,000 = $9,425. Box 6 $13,475 − $9,425 = $4,050, the extra 0.9%.
+    expect(box6).toBe(13475);
+    const regularMedicareCents = (650000 * 145) / 100;
+    expect(regularMedicareCents).toBe(942500);
+    expect(box6 * 100 - regularMedicareCents).toBe(405000);
+    expectDollars(g, {
+      '/form8959Line1': `650000.00`,
+      '/form8959Line4': `650000.00`,
+      '/form8959Threshold': `200000.00`,
+      '/form8959Line6': `450000.00`,
+      '/form8959Line7': `4050.00`,
+      '/form8959Line12': `4050.00`,
+      '/form8959Line18': `0.00`,
+      '/line17bAdditionalMedicareTax': `4050.00`,
+      '/form8959Line19': `13475.00`,
+      '/form8959Line21': `9425.00`,
+      '/form8959Line22': `4050.00`,
+      '/form8959Line24': `4050.00`,
+      '/form8960Line1': `2000.00`,
+      '/form8960Line2': `0.00`,
+      '/form8960Line8': `2000.00`,
+      '/form8960Line12': `2000.00`,
+      '/form8960Line13': `652000.00`,
+      '/form8960Line14': `200000.00`,
+      '/form8960Line15': `452000.00`,
+      '/form8960Line16': `2000.00`,
+      '/form8960Line17': `76.00`,
+      '/schedule2Line6NetInvestmentIncomeTax': `76.00`,
+    });
+  });
+
+  it(`total tax is $195,460, payments are $194,684, and the amount owed is $776`, () => {
+    expect(get(g, `/requiresSchedule2`).get).toBe(true);
+    expect(get(g, `/totalCtc`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/earnedIncomeCredit`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/form2210AskPartII`).get).toBe(false);
+    expect(get(g, `/flowKnockoutForm2210`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutForm2210`).get).toBe(false);
+    expect(get(g, `/needsToFileForm8962`).get).toBe(false);
+    expectDollars(g, {
+      '/totalTentativeTax': `191334.00`,
+      '/nonRefundableCredits': `0.00`,
+      '/taxLessNonRefundableCredits': `191334.00`,
+      '/totalAdditionalTaxesOwed': `0.00`,
+      '/line21OfSchedule2': `4126.00`,
+      '/totalTax': `195460.00`,
+      '/formW2Withholding': `190634.00`,
+      '/otherFormWithholding': `4050.00`,
+      '/totalWithholding': `194684.00`,
+      '/totalPayments': `194684.00`,
+      '/overpayment': `0.00`,
+      '/balanceDue': `776.00`,
+    });
+  });
+
+  it(`Florida resident: no state return, and Schedule B, Schedule 2, Form 8959, and Form 8960 print`, () => {
+    const choice = JSON.parse(g.toJSON())[`/formW2s/#${profileADW2.id}/nonstandardOrCorrectedChoice`] as {
+      item: { value: string[]; enumOptionsPath: string };
+    };
+    expect(choice.item.value).toEqual([`neither`]);
+    expect(choice.item.enumOptionsPath).toBe(`/w2NonstandardCorrectedOptions`);
+    expect(get(g, `/livedInFl`).get).toBe(true);
+    expect(get(g, `/stateReturnIsFl`).get).toBe(true);
+    expect(get(g, `/stateReturnPaFiled`).get).toBe(false);
+    expect(get(g, `/stateReturnComputed`).get).toBe(false);
+    expect(get(g, `/hasNoStateIncomeTax`).get).toBe(true);
+    expect(get(g, `/flowKnockoutStateReturn`).get).toBe(false);
+    expect(get(g, `/flowKnockoutUnsupportedState`).get).toBe(false);
+    for (const form of [`IRS1040`, `IRS1040SB`, `IRS1040S2`, `IRS8959`, `IRS8960`]) {
+      expect(get(g, pdfIncludeWhen(form) as string).get, form).toBe(true);
+    }
+    for (const form of [`IRS6251`, `IRS1040SA`, `IRS1040SD`, `IRS1040S1`, `PA40`, `IRS1040S8812`, `IRS1040EIC`]) {
+      const included = get(g, pdfIncludeWhen(form) as string);
+      expect(included.complete && included.get === true, form).toBe(false);
+    }
+    for (const p of [`/stateTaxLiability`, `/stateRefund`, `/stateAmountOwed`]) {
+      expect(get(g, p).complete, p).toBe(false);
+    }
+  });
+
+  it(`golden-profileAD-complete.json is the persisted profileADFlSingleAmtNiit return`, () => {
+    const exported = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          __dirname,
+          `../../../../../backend/src/test/resources/submission-blocking/golden-profileAD-complete.json`
         ),
         `utf8`
       )

@@ -388,7 +388,7 @@ class PrintRefusingKnockoutsTest {
                 FORM_2210_KNOCKOUT)); // Form 2210 Part II box B, C, D, A or E
         expected.addAll(PTC_KNOCKOUTS); // Form 8962 unresolved, or a case the draft does not compute
         expected.addAll(List.of(
-                INTEREST_SUBTRACTION_KNOCKOUT, // Schedule B line 1 subtraction not computed
+                INTEREST_SUBTRACTION_KNOCKOUT, // Schedule B line 1 subtraction this tool does not compute
                 SCHEDULE_B_PART_III_PRINT_REFUSE, // Schedule B Part III blank or Yes; not /flowIsKnockedOut
                 SCHEDULE_E_LOSS_KNOCKOUT, // Schedule E Part I loss
                 SCHEDULE_E_DEPRECIATION_KNOCKOUT, // Form 4562
@@ -459,6 +459,7 @@ class PrintRefusingKnockoutsTest {
         // 213 minus 1 is 212. The EITC stays on /flowKnockoutScheduleEEitc.
         // Worksheet 1-2, line 3 (a dependent's Form 2555, lines 45 and 50) is Form 8962 line 2b, so
         // /flowKnockoutPtcDependentForm2555 is not a print refusal. 212 minus 1 is 211.
+        // A supported accrued-interest subtraction prints on the same path. 211 plus 0 is 211.
         // #93 slice 14 adds the fourteen Oregon stops. 211 plus 14 is 225.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
         assertEquals(225, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");

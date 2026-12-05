@@ -556,6 +556,12 @@ export const InterestIncomeSubcategory = (
             <Boolean path='/interestReports/*/paidAccruedInterest' />
             <SaveAndOrContinueButton />
           </Screen>
+          <Screen route='1099-int-accrued-interest-amount' condition='/interestReports/*/paidAccruedInterest'>
+            <Heading i18nKey='/heading/income/interest/accrued-interest-amount' batches={[`schedule-b-0`]} />
+            <InfoDisplay i18nKey='/info/income/interest/accrued-interest-amount' />
+            <Dollar path='/interestReports/*/writableAccruedInterest' />
+            <SaveAndOrContinueButton />
+          </Screen>
           <Screen
             route='1099-int-savings-bond-previously-reported'
             condition='/interestReports/*/askSavingsBondInterestPreviouslyReported'
