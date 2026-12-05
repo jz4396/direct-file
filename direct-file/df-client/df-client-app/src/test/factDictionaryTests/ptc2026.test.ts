@@ -335,7 +335,8 @@ describe(`Form 8962 (2026) monthly and partial-year single policy`, () => {
 /**
  * #88 slice M3. 26 U.S.C. 36B(c)(3)(A)(iii): a plan enrolled in during an income-based special enrollment period is
  * not a qualified health plan, so those months are not coverage months. Column (e) is $0. Column (f) is still
- * reconciled. Any excluded month uses lines 12-23. All 12 months, or an unanswered month list, still stops.
+ * reconciled. Any excluded month uses lines 12-23. All 12 months are computed the same way: line 24 is $0 and lines
+ * 25 and 27 are the column (f) total, with no repayment cap. An unanswered month list still stops.
  * Same synthetic return as the $31,300 golden: Single, family of 1, 48 states, premium $5,000, SLCSP $6,000,
  * APTC $4,500. Line 8a is $2,066 and line 8b is $172. A non-SEP month is the lesser of round($5,000 / 12) and
  * ($500 - $172) = $328. Each month of advance payment is $4,500 / 12 = $375.
@@ -412,15 +413,70 @@ describe(`Form 8962 (2026) income-based SEP months`, () => {
     expect(val(g, `/ptcSectionIsComplete`)).toBe(`true`);
   });
 
-  it(`all 12 SEP months still knock out`, ({ task }) => {
+  it(`all 12 SEP months are column (e) $0, line 24 $0, and lines 25 and 27 the column (f) total`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`,
       `/allTwelveMonthsAreIncomeBasedSep`,
+      `/monthlyPtcAllowedForJan`,
+      `/monthlyAptcPremiumForJan`,
+      `/totalPtcAmountAllowed`,
+      `/totalAptcAmountTaken`,
+      `/lesserOfNetPtcAmountAndRepaymentLimitation`,
+      `/schedule2Line1z`,
+      `/isRepaymentLimitationIsActive`,
     ];
+    // 2026 draft Instructions for Form 8962, PDF p. 2: no PTC for an income-based special enrollment period.
+    // PDF p. 11: enter -0- on line 24 and the total of lines 12-23 column (f) on lines 25 and 27.
+    // Twelve months x $375 = $4,500. No repayment cap (Rev. Proc. 2025-32 sec. 2.04).
     const g = fg(ptcReturn(31300, 5000, 6000, 4500, sepMonths(ALL_MONTHS)));
     expect(val(g, `/allTwelveMonthsAreIncomeBasedSep`)).toBe(`true`);
-    expect(val(g, `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`)).toBe(`true`);
-    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+    expect(val(g, `/householdIncome`)).toBe(`31300.00`);
+    expect(val(g, `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`)).toBe(`false`);
+    expect(val(g, `/isRepaymentLimitationIsActive`)).toBe(`false`);
+    expect(val(g, `/ptcCanReportAnnualTotals`)).toBe(`false`);
+    expect(val(g, `/needsToFileForm8962Monthly`)).toBe(`true`);
+    for (const month of ALL_MONTHS) {
+      const label = MONTH[month];
+      expect(val(g, `/monthlyPtcAllowedFor${label}`), label).toBe(`0.00`);
+      expect(val(g, `/monthlyAptcPremiumFor${label}`), label).toBe(`375.00`);
+    }
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`0.00`);
+    expect(val(g, `/totalAptcAmountTaken`)).toBe(`4500.00`);
+    expect(val(g, `/netPtcAmountWhenNegative`)).toBe(`4500.00`);
+    expect(val(g, `/lesserOfNetPtcAmountAndRepaymentLimitation`)).toBe(`4500.00`);
+    expect(val(g, `/schedule2Line1z`)).toBe(`4500.00`);
+    expectNoPtcKnockout(g);
+    expect(val(g, `/ptcSectionIsComplete`)).toBe(`true`);
+    expect(knockedOut(g)).toBe(false);
+  });
+
+  it(`all 12 SEP months with no advance payment are $0 on lines 24, 25, and 27`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/totalPtcAmountAllowed`,
+      `/totalAptcAmountTaken`,
+      `/lesserOfNetPtcAmountAndRepaymentLimitation`,
+      `/schedule2Line1z`,
+      `/isRepaymentLimitationIsActive`,
+    ];
+    const g = fg(ptcReturn(31300, 5000, 6000, 0, sepMonths(ALL_MONTHS)));
+    expect(val(g, `/hasAdvancedPtc`)).toBe(`false`);
+    expect(val(g, `/allTwelveMonthsAreIncomeBasedSep`)).toBe(`true`);
+    expect(val(g, `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`)).toBe(`false`);
+    expect(val(g, `/isRepaymentLimitationIsActive`)).toBe(`false`);
+    for (const month of ALL_MONTHS) {
+      const label = MONTH[month];
+      expect(val(g, `/monthlyPtcAllowedFor${label}`), label).toBe(`0.00`);
+      expect(val(g, `/monthlyAptcPremiumFor${label}`), label).toBe(`0.00`);
+    }
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`0.00`);
+    expect(val(g, `/totalAptcAmountTaken`)).toBe(`0.00`);
+    // Line 24 equals line 25, so line 26 is -0- and the repayment amount on line 27 is $0.
+    expect(val(g, `/netPtcAmountWhenZeroOrPositive`)).toBe(`0.00`);
+    expect(raw(g, `/netPtcAmountWhenNegative`).complete).toBe(false);
+    expect(val(g, `/lesserOfNetPtcAmountAndRepaymentLimitation`)).toBe(`0.00`);
+    expect(val(g, `/schedule2Line1z`)).toBe(`0.00`);
+    expectNoPtcKnockout(g);
+    expect(val(g, `/ptcSectionIsComplete`)).toBe(`true`);
   });
 
   it(`an unanswered month list still knocks out`, ({ task }) => {
@@ -466,7 +522,8 @@ describe(`Form 8962 (2026) knockouts`, () => {
    * 1.36B-2(b)(7) uses the actual household income. Rev. Proc. 2025-25 sec. 3.01: less than 133% is 0.0210. 2026 draft
    * Instructions for Form 8962, PDF pp. 10-11: check "No" on line 6 and continue to line 7. 26 U.S.C. 36B(c)(1)(B) stays
    * repealed (Pub. L. 119-21 sec. 71302(a)). Marking all 12 months as an income-based special enrollment period
-   * (sec. 71304(a)) still stops. A smaller set of months is computed.
+   * (sec. 71304(a)) is computed: column (e) is $0 and the advance payment is repaid. An unanswered month list still
+   * stops.
    */
   const estimate = (yes: boolean) => ({
     '/writablePtcMarketplaceEstimatedIncomeAtLeast100PercentFpl': createBooleanWrapper(yes),
@@ -551,15 +608,15 @@ describe(`Form 8962 (2026) knockouts`, () => {
     expect(val(noAptc, `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`)).toBe(`false`);
   });
 
-  it(`an income-based special enrollment period still stops when the estimated-income exception applies`, ({
-    task,
-  }) => {
+  it(`all 12 SEP months are computed when the estimated-income exception applies`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`,
       `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`,
+      `/totalPtcAmountAllowed`,
+      `/lesserOfNetPtcAmountAndRepaymentLimitation`,
     ];
-    // 26 U.S.C. 36B(c)(3)(A)(iii), Pub. L. 119-21 sec. 71304(a). The below-100 exception does not turn off the
-    // stop when every month is an income-based special enrollment period month.
+    // 26 U.S.C. 36B(c)(3)(A)(iii), Pub. L. 119-21 sec. 71304(a). The below-100 exception does not restore a PTC for
+    // an income-based special enrollment period month. Column (e) is $0 and the $4,500 of advance payment is repaid.
     const g = fg(
       ptcReturn(15000, 5000, 6000, 4500, {
         ...estimate(true),
@@ -568,8 +625,14 @@ describe(`Form 8962 (2026) knockouts`, () => {
     );
     expect(val(g, `/formattedApplicableFigure`)).toBe(`0.0210`);
     expect(val(g, `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`)).toBe(`false`);
-    expect(val(g, `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`)).toBe(`true`);
-    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+    expect(val(g, `/allTwelveMonthsAreIncomeBasedSep`)).toBe(`true`);
+    expect(val(g, `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`)).toBe(`false`);
+    expect(val(g, `/monthlyPtcAllowedForJan`)).toBe(`0.00`);
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`0.00`);
+    expect(val(g, `/totalAptcAmountTaken`)).toBe(`4500.00`);
+    expect(val(g, `/lesserOfNetPtcAmountAndRepaymentLimitation`)).toBe(`4500.00`);
+    expect(val(g, `/schedule2Line1z`)).toBe(`4500.00`);
+    expect(knockedOut(g)).toBe(false);
   });
 
   it(`income-based special enrollment period: yes without months fails closed, unanswered yes/no fails closed, no prints`, ({

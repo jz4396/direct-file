@@ -405,9 +405,10 @@
         (https://www.irs.gov/pub/irs-dft/f8962--dft.pdf), PDF p. 1, line 6: "(See instructions if you entered less than
         100%.)". 26 U.S.C. 36B(c)(1)(B) (lawfully present aliens under 100 percent) is repealed by Pub. L. 119-21 sec.
         71302(a) for taxable years beginning after 2025 and is not an exception. The income-based special enrollment
-        period stop (36B(c)(3)(A)(iii), Pub. L. 119-21 sec. 71304(a)) is unchanged. Fails closed: true when Form 8962 is
-        needed or unresolved and line 5 is less than 100, unless advance payments were paid and the taxpayer confirms
-        the Marketplace estimate and that they did not provide incorrect information with intentional or reckless
+        period stop (36B(c)(3)(A)(iii), Pub. L. 119-21 sec. 71304(a)) still fails closed while that question or the
+        month list is unanswered. A complete month list, including all 12 months, is computed. Fails closed: true when
+        Form 8962 is needed or unresolved and line 5 is less than 100, unless advance payments were paid and the
+        taxpayer confirms the Marketplace estimate and that they did not provide incorrect information with intentional or reckless
         disregard. Unanswered or No stays true. No advance payments stays true. Complete false when line 5 is not under
         100, when Form 8962 is not in play, and when the exception is confirmed. Line 5 still incomplete leaves this
         incomplete.</Description>
@@ -1081,8 +1082,13 @@
     </Fact>
 
     <Fact path="/allTwelveMonthsAreIncomeBasedSep">
-      <Description>#88: every month is marked as an income-based special enrollment period month. That return still
-        stops. A smaller set is computed on lines 12 through 23.</Description>
+      <Description>#88: every month is marked as an income-based special enrollment period month. 2026 draft
+        Instructions for Form 8962 (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 2: a taxpayer is not eligible for the
+        PTC for that coverage. PDF p. 11, the completion used when no PTC is allowed: enter -0- on line 24, and enter
+        the total of lines 12 through 23, column (f), on lines 25 and 27. Column (e) is $0 for each of those months, so
+        line 24 is $0 and the advance payment in column (f) is repaid in full. There is no repayment limitation
+        (26 U.S.C. 36B(f)(2)(B) removed; Rev. Proc. 2025-32 sec. 2.04). This return is computed. It is not a stop.</Description>
       <Derived>
         <Equal>
           <Left>
@@ -1096,12 +1102,14 @@
     </Fact>
 
     <Fact path="/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod">
-      <Name>Knockout: every month is an income-based special enrollment period month</Name>
+      <Name>Knockout: income-based special enrollment period answer missing</Name>
       <Description>#88: 26 U.S.C. 36B(c)(3)(A)(iii), see /writablePtcIncomeBasedSepMonths. A marked month is not a
-        coverage month, so Form 8962 column (e) is $0 for it and line 11 is not used. The return still stops when all
-        12 months are marked, while that month answer is unanswered after a yes, and while the yes/no question is
-        unanswered on a return that needs Form 8962. Complete false on "no", on a partial set of months, or when
-        Form 8962 is not needed (/form8962NeededOrUnresolved is false).</Description>
+        coverage month, so Form 8962 column (e) is $0 for it and line 11 is not used. A complete month list is
+        computed, including when all 12 months are marked (2026 draft Instructions for Form 8962, PDF p. 11: -0- on
+        line 24, and the total of column (f) on lines 25 and 27). The return still stops while that month answer is
+        unanswered after a yes, and while the yes/no question is unanswered on a return that needs Form 8962.
+        Complete false on "no", on any complete month list, or when Form 8962 is not needed
+        (/form8962NeededOrUnresolved is false).</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
       <Derived>
@@ -1117,7 +1125,7 @@
               </All>
             </When>
             <Then>
-              <Dependency path="/allTwelveMonthsAreIncomeBasedSep" />
+              <False />
             </Then>
           </Case>
           <Case>

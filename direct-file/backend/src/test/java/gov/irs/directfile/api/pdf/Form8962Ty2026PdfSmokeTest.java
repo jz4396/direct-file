@@ -24,6 +24,7 @@ import gov.irs.directfile.models.FactTypeWithItem;
 import gov.irs.factgraph.Graph;
 import gov.irs.factgraph.monads.Result;
 
+import static gov.irs.directfile.api.pdf.Form8959Form8960Ty2026PdfSmokeTest.fieldsOnPages;
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.PTC_BELOW_100_SCENARIO;
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.PTC_NONE_SCENARIO;
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.PTC_SCENARIO;
@@ -107,6 +108,69 @@ class Form8962Ty2026PdfSmokeTest {
             assertFalse(checked(fields, "c1_4[0]"), "line 9 Yes stays blank");
             assertFalse(field(fields, "f1_1[0]").isBlank(), "name");
             assertFalse(field(fields, "f1_2[0]").isBlank(), "SSN");
+        }
+    }
+
+    /**
+     * All 12 months came from a plan enrolled in during an income-based special enrollment period. 26 U.S.C.
+     * 36B(c)(3)(A)(iii). 2026 draft Instructions for Form 8962, PDF p. 2: no PTC for that coverage. PDF p. 11: enter
+     * -0- on line 24 and the total of lines 12 through 23, column (f), on lines 25 and 27. Form 8962 (2026) draft,
+     * PDF p. 2, lines 24-27. There is no repayment limitation. Synthetic return: household income $31,300 (wages
+     * $31,200 plus the scenario's $100 of interest), premium $5,000, SLCSP $6,000, advance payment $4,500. Each
+     * column (f) is $4,500 / 12 = $375.
+     */
+    @Test
+    void allTwelveIncomeBasedSepMonthsRepayTheAdvancePayment() throws Exception {
+        Map<String, FactTypeWithItem> facts = allTwelveSepMonths();
+        FactGraphService fgs = CreditFormsTy2026PdfSmokeTest.factGraphService();
+        Graph graph = fgs.getGraph(facts);
+        assertEquals(Boolean.TRUE, graph.get("/needsToFileForm8962").get());
+        assertEquals("31300.00", graph.get("/householdIncome").get().toString());
+        assertEquals(Boolean.TRUE, graph.get("/allTwelveMonthsAreIncomeBasedSep").get());
+        assertEquals(Boolean.FALSE, graph.get(SEP_KNOCKOUT).get());
+        assertEquals(Boolean.FALSE, graph.get("/isRepaymentLimitationIsActive").get());
+        assertEquals(Boolean.FALSE, graph.get("/ptcCanReportAnnualTotals").get());
+        assertEquals(Boolean.TRUE, graph.get("/needsToFileForm8962Monthly").get());
+        assertEquals(List.of(), PrintRefusingKnockouts.refusingPaths(graph));
+        String[] labels = {
+            "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+        };
+        for (String label : labels) {
+            assertEquals("0.00", graph.get("/monthlyPtcAllowedFor" + label).get().toString(), label);
+            assertEquals("375.00", graph.get("/monthlyAptcPremiumFor" + label).get().toString(), label);
+        }
+        assertEquals("0.00", graph.get("/totalPtcAmountAllowed").get().toString(), "line 24");
+        assertEquals("4500.00", graph.get("/totalAptcAmountTaken").get().toString(), "line 25");
+        assertEquals("4500.00", graph.get("/netPtcAmountWhenNegative").get().toString(), "line 27");
+        assertEquals("4500.00", graph.get("/lesserOfNetPtcAmountAndRepaymentLimitation").get().toString());
+        assertEquals("4500.00", graph.get("/schedule2Line1z").get().toString(), "Schedule 2 line 1a");
+
+        byte[] bytes = CreditFormsTy2026PdfSmokeTest.generate(PTC_SCENARIO, facts);
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            List<Integer> pages = form8962Pages(doc);
+            assertEquals(2, pages.size(), "Form 8962 is two pages");
+            Map<String, String> fields = CreditFormsTy2026PdfSmokeTest.fieldsOn(doc, pages);
+            assertChecked(fields, graph, "c1_5[1]", "/needsToFileForm8962Monthly");
+            assertFalse(checked(fields, "c1_5[0]"), "line 10 Yes stays blank");
+            for (int column = 12; column <= 17; column++) {
+                assertBlank(fields, "f1_" + column + "[0]", "line 11 is not used");
+            }
+            for (int month = 0; month < labels.length; month++) {
+                assertAmount(fields, graph, "f1_" + (22 + month * 6) + "[0]", "/monthlyPtcAllowedFor" + labels[month]);
+                assertAmount(
+                        fields, graph, "f1_" + (23 + month * 6) + "[0]", "/monthlyAptcPremiumFor" + labels[month]);
+            }
+            assertAmount(fields, graph, "f1_90[0]", "/totalPtcAmountAllowed");
+            assertAmount(fields, graph, "f1_91[0]", "/totalAptcAmountTaken");
+            assertBlank(fields, "f1_92[0]", "line 26 blank when line 25 is greater");
+            assertAmount(fields, graph, "f1_93[0]", "/netPtcAmountWhenNegative");
+            assertEquals("0", field(fields, "f1_90[0]").replace(",", "").replace(".00", ""));
+            assertEquals(0, new BigDecimal("4500").compareTo(numberOrNull(field(fields, "f1_91[0]"))));
+            assertEquals(0, new BigDecimal("4500").compareTo(numberOrNull(field(fields, "f1_93[0]"))));
+
+            Map<String, String> schedule2 = fieldsOnPages(doc, "Schedule 2 (Form 1040) 2026");
+            assertEquals(0, new BigDecimal("4500").compareTo(numberOrNull(schedule2Field(schedule2, "f1_03[0]"))));
+            assertEquals(0, new BigDecimal("4500").compareTo(numberOrNull(schedule2Field(schedule2, "f1_11[0]"))));
         }
     }
 
@@ -388,6 +452,39 @@ class Form8962Ty2026PdfSmokeTest {
     private static String tin(String area, String group, String serial) {
         return "{\"$type\":\"gov.irs.factgraph.persisters.TinWrapper\",\"item\":{\"area\":\"" + area + "\",\"group\":\""
                 + group + "\",\"serial\":\"" + serial + "\"}}";
+    }
+
+    /**
+     * The annual scenario with household income $31,300, premium $5,000, SLCSP $6,000, advance payment $4,500, and
+     * every month marked as an income-based special enrollment period month.
+     */
+    private static Map<String, FactTypeWithItem> allTwelveSepMonths() throws Exception {
+        Map<String, FactTypeWithItem> facts = CreditFormsTy2026PdfSmokeTest.scenarioFacts(PTC_SCENARIO);
+        String policy = "/1095As/#013c7812-f552-4f16-a640-c78e5c578823/";
+        facts.put(WAGES, MAPPER.readValue(dollar("31200.00"), FactTypeWithItem.class));
+        facts.put(policy + "writablePtcAnnualPremium", MAPPER.readValue(dollar("5000.00"), FactTypeWithItem.class));
+        facts.put(policy + "writableSlcspAnnualPremium", MAPPER.readValue(dollar("6000.00"), FactTypeWithItem.class));
+        facts.put(policy + "writableAptcAnnualAmount", MAPPER.readValue(dollar("4500.00"), FactTypeWithItem.class));
+        facts.put("/writableHasAdvancedPtc", MAPPER.readValue(bool(true), FactTypeWithItem.class));
+        facts.put(SEP_ANSWER, MAPPER.readValue(bool(true), FactTypeWithItem.class));
+        facts.put(
+                "/writablePtcIncomeBasedSepMonths",
+                MAPPER.readValue(
+                        "{\"$type\":\"gov.irs.factgraph.persisters.MultEnumWrapper\",\"item\":{\"enumOptionsPath\":\"/monthOptions\",\"values\":[\"jan\",\"feb\",\"mar\",\"apr\",\"may\",\"jun\",\"jul\",\"aug\",\"sep\",\"oct\",\"nov\",\"dec\"]}}",
+                        FactTypeWithItem.class));
+        return facts;
+    }
+
+    private static String schedule2Field(Map<String, String> fields, String shortName) {
+        String found = null;
+        for (var e : fields.entrySet()) {
+            if (e.getKey().endsWith(shortName)) {
+                assertTrue(found == null, "Schedule 2 field is unique: " + shortName);
+                found = e.getValue() == null ? "" : e.getValue().trim();
+            }
+        }
+        assertNotNull(found, "Schedule 2 field present: " + shortName);
+        return found;
     }
 
     private static Map<String, FactTypeWithItem> withSepNo(String scenario) throws Exception {
