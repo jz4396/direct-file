@@ -59,7 +59,10 @@
 // joint thresholds and no employer 0.9% withholding), and profile AD
 // (Golden AD: full-year Florida resident, single, under 65, no dependents, standard deduction, one W-2 of $650,000
 // and Form 1099-INT box 1 of $2,000, so the unmarried AMT exemption phases out, Form 8959 is 0.9% of Medicare wages
-// over $200,000, and Form 8960 is 3.8% of the $2,000 of interest, with no state return).
+// over $200,000, and Form 8960 is 3.8% of the $2,000 of interest, with no state return), and profile AE
+// (Golden AE: full-year Florida resident, single, under 65, no dependents, standard deduction, one W-2 of $180,000
+// and one Schedule K-1 (Form 1041) with box 1 interest $5,000 and box 12 code A $40,000, so Form 6251 line 2j
+// produces alternative minimum tax, with no NIIT, no Form 8959, and no state return).
 // Every name, SSN, address, EIN and payer
 // in this file is made up. SSNs use the 900-999 area (never issued by SSA), with group numbers outside the ITIN
 // ranges, or group 00 (never issued by SSA either), so no fixture can match a real person. The expected figures are
@@ -133,6 +136,7 @@ export const GOLDEN_SSN_ALLOWLIST: readonly string[] = [
   `444-00-2029`,
   `444-00-2030`,
   `444-00-2031`,
+  `444-00-2032`,
 ];
 
 export const isGoldenTestTin = (tin: string) => GOLDEN_SSN_PATTERN.test(tin) || GOLDEN_SSN_ALLOWLIST.includes(tin);
@@ -2514,6 +2518,105 @@ export const profileADFlSingleAmtNiit = {
   ...interest(profileADInterestId, `Example Coral Bank`, 2000),
 };
 
+/**
+ * Profile AE (Golden AE, #135): full-year Florida resident, single, under 65, not blind, no dependents, standard
+ * deduction. One W-2 and one domestic Schedule K-1 (Form 1041). Box 1 is interest on Form 1040 line 2b and, because
+ * it is over $1,500, a Schedule B Part I payer row. Box 12 code A is Form 6251 line 2j. Codes B through J are no.
+ * /hasAmtPreferenceItems is no. No capital gain and no qualified dividends, so Form 6251 does not use Part III.
+ * AMTI is under the unmarried exemption phaseout. Medicare wages are under $200,000 and MAGI is under $200,000, so
+ * Form 8959 and Form 8960 do not apply. Florida has no state income tax and there is no state return.
+ *
+ * W-2, Example Biscayne Payroll LLC: box 1, box 3, and box 5 $180,000; box 2 $36,000. Box 4 is 6.2% × 180,000 =
+ * 11,160. 26 U.S.C. 3101(a). The wage is under the OASDI wage base. Box 6 is 1.45% × 180,000 = 2,610. 26 U.S.C.
+ * 3101(b)(1). No 0.9% (this employer paid under $200,000, 26 U.S.C. 3102(f)(1)). There is no box 15, 16, or 17.
+ * The nonstandard/corrected answer is `neither` on /w2NonstandardCorrectedOptions.
+ *
+ * Schedule K-1 (Form 1041), Example Harbor Trust: box 1 $5,000. Boxes 2a, 2b, 3, 4a, 5, 6, 7, and 8 are $0. Box 12
+ * code A is $40,000. Codes B through I are no. Code J is no. Box 14 code I is no. The beneficiary is domestic, the
+ * trust is not foreign, treatment matches the K-1, material participation is yes, and the basis, at-risk, and
+ * passive-loss answers are no. No partnership or S corporation is listed. The K-1 question is yes so the estate
+ * interview is reached, and that list is finished empty.
+ *
+ * SSN is 444-00-2032, group 00, the next serial after Golden AD. Group 00 is never assigned by SSA. Fixed ids in the
+ * 13500000-0000-4000-8000-0000000034xx range. Address 123 Example St, Jacksonville, FL 32202.
+ *
+ * Federal, Rev. Proc. 2025-32. Line 1a and line 1z are $180,000. Line 2b is $5,000. Lines 9 and 11b are $185,000.
+ * Line 12e is the single standard deduction $16,100 (§4.14(1), PDF p. 18). Line 15 is 185,000 − 16,100 = 168,900.
+ *
+ * Line 16, Tax Computation Worksheet. Taxable income is $100,000 or more, so the tax is on 168,900 itself. [GI] p. 36.
+ * Table 3, over $105,700 but not over $201,775: 17,966 + 24% × (168,900 − 105,700) = 17,966 + 24% × 63,200 =
+ * 17,966 + 15,168 = 33,134. PDF p. 11.
+ *
+ * Form 6251 (2026 draft). Line 1a and line 2a are the $16,100 standard deduction. IRC §56(b)(1)(E). Line 1b is
+ * $168,900. Line 2j is $40,000. Beneficiary's Instructions for Schedule K-1 (Form 1041), PDF p. 4: code A is the
+ * total on Form 6251 line 2j. Line 4 AMTI is 168,900 + 16,100 + 40,000 = 225,000. AMTI is under the $500,000
+ * phaseout threshold, so the reduction is $0 and line 5 is the unmarried exemption $90,100. Rev. Proc. 2025-32
+ * §4.10, PDF pp. 16–17. The 28% breakpoint is $244,500. Line 6 is 225,000 − 90,100 = 134,900, which is not over
+ * $244,500, so line 7 is 26% × 134,900 = 35,074. §55(b)(1)(A). Line 9 is $35,074. Line 10 is the regular tax
+ * $33,134. Line 11 is 35,074 − 33,134 = 1,940, Schedule 2 line 2. Who Must File item 1 attaches the form.
+ *
+ * The same return with line 2j at $0 has AMTI 185,000, line 6 94,900, and tentative minimum tax 26% × 94,900 =
+ * 24,674. That does not exceed $33,134, so line 11 is $0.
+ *
+ * Form 1040 line 17 is $1,940. Line 24 is 33,134 + 1,940 = 35,074. Line 25a is $36,000. The refund is
+ * 36,000 − 35,074 = $926. No Form 8959 (Medicare wages $180,000 are not over $200,000). No Form 8960 (MAGI
+ * $185,000 is not over $200,000). 26 U.S.C. 3101(b)(2); 1411(b). There is no child tax credit, no EITC, no
+ * Schedule C, no Schedule D, and no Form 8962.
+ */
+const pax: Person = { first: `Pax`, last: `Example`, ssn: [`444`, `00`, `2032`], dob: `1991-04-12` };
+export const profileAEEstateId = `13500000-0000-4000-8000-000000003402`;
+export const profileAEW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003401`,
+  employer: `Example Biscayne Payroll LLC`,
+  ein: [`00`, `0003401`],
+  box1: 180000,
+  box2: 36000,
+  box3: 180000,
+  // 6.2% × 180,000 = 11,160. 26 U.S.C. 3101(a). The wage base is above this wage.
+  box4: 11160,
+  box5: 180000,
+  // 1.45% × 180,000 = 2,610. 26 U.S.C. 3101(b)(1). No 0.9% (this employer paid under $200,000).
+  box6: 2610,
+};
+export const profileAEFlSingleK1Amt = {
+  ...single(pax, { street: `123 Example St`, city: `Jacksonville`, zip: `32202`, state: `FL` }),
+  '/filerResidenceAndIncomeState': createEnumWrapper(`fl`, `/scopedStateOptions`),
+  ...w2s(pax.ssn, profileAEW2),
+  // No rental. The K-1 question is yes so the estate interview is reached. No partnership or S corporation.
+  '/hadScheduleEIncome': createBooleanWrapper(false),
+  '/scheduleEHasPartIIIncome': createBooleanWrapper(true),
+  '/scheduleEPartIILine27': createBooleanWrapper(false),
+  '/scheduleEHasPartIIIIncome': createBooleanWrapper(true),
+  '/scheduleEHasPartIVIncome': createBooleanWrapper(false),
+  '/scheduleEK1s': createCollectionWrapper([]),
+  '/scheduleEK1sIsDone': createBooleanWrapper(true),
+  '/scheduleEEstates': createCollectionWrapper([profileAEEstateId]),
+  '/scheduleEEstatesIsDone': createBooleanWrapper(true),
+  [`/scheduleEEstates/#${profileAEEstateId}/entityName`]: createStringWrapper(`Example Harbor Trust`),
+  [`/scheduleEEstates/#${profileAEEstateId}/isForeignBeneficiary`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/isForeignTrust`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/inconsistentTreatment`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/box1`]: createDollarWrapper(`5000`),
+  [`/scheduleEEstates/#${profileAEEstateId}/box2a`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${profileAEEstateId}/box2b`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${profileAEEstateId}/box3`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${profileAEEstateId}/box4a`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${profileAEEstateId}/box5`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${profileAEEstateId}/box6`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${profileAEEstateId}/box7`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${profileAEEstateId}/box8`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${profileAEEstateId}/materiallyParticipates`]: createBooleanWrapper(true),
+  [`/scheduleEEstates/#${profileAEEstateId}/box12CodeA`]: createDollarWrapper(`40000`),
+  [`/scheduleEEstates/#${profileAEEstateId}/hasBox12CodesBThroughI`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/hasBox12CodeJ`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/hasOtherK1Amount`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/hasBox14CodeI`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/basisLimitApplies`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/anyAmountNotAtRisk`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/passiveDeductionOrLoss`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileAEEstateId}/hasPriorYearUnallowedPassiveLoss`]: createBooleanWrapper(false),
+};
+
 export const goldenProfiles = {
   profileADividendsNiit,
   profileADividendsNiitMfj,
@@ -2551,4 +2654,5 @@ export const goldenProfiles = {
   profileABPaHohAmtNiit,
   profileACPaMfjAmtPartIii,
   profileADFlSingleAmtNiit,
+  profileAEFlSingleK1Amt,
 };

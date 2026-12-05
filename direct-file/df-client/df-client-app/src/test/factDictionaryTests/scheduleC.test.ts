@@ -212,7 +212,7 @@ describe(`Schedule C + SE tax (TY2026 vertical slice)`, () => {
     const yes = setupFactGraph({ ...baseSingle, '/hadSelfEmploymentIncome': createBooleanWrapper(true) }).factGraph;
     expect(yes.get(`/scheduleCNetProfitOrLoss` as ConcretePath).complete).toBe(false);
   });
-  it(`One spouse-owned business on a joint return is allowed; two, a non-joint return, a QJV without one Schedule C each, or community property still stop`, ({
+  it(`More than one spouse-owned business on a joint return is allowed; a non-joint return, a QJV without one Schedule C each, or community property still stop`, ({
     task,
   }) => {
     task.meta.testedFactPaths = [
@@ -252,18 +252,38 @@ describe(`Schedule C + SE tax (TY2026 vertical slice)`, () => {
     expect(one.get(`/flowKnockoutScheduleCCommunityProperty` as ConcretePath).complete).toBe(true);
     expect(one.get(`/flowKnockoutScheduleCCommunityProperty` as ConcretePath).get).toBe(false);
     expect(mk([primaryFilerId]).get(`/flowKnockoutScheduleCSpouseBusiness` as ConcretePath).get).toBe(false);
-    expect(mk([spouseId, spouseId]).get(`/flowKnockoutScheduleCSpouseBusiness` as ConcretePath).get).toBe(true);
+    const two = mk([spouseId, spouseId]);
+    expect(two.get(`/flowKnockoutScheduleCSpouseBusiness` as ConcretePath).get).toBe(false);
+    expect(two.get(`/flowKnockoutScheduleCQualifiedJointVenture` as ConcretePath).get).toBe(false);
+    expect(two.get(`/flowKnockoutScheduleCCommunityProperty` as ConcretePath).get).toBe(false);
     const notJoint = mk([spouseId], {
       '/filingStatus': createEnumWrapper(`single`, `/filingStatusOptions`),
     });
     expect(notJoint.get(`/flowKnockoutScheduleCSpouseBusiness` as ConcretePath).get).toBe(true);
+    const notJointTwo = mk([spouseId, spouseId], {
+      '/filingStatus': createEnumWrapper(`single`, `/filingStatusOptions`),
+    });
+    expect(notJointTwo.get(`/flowKnockoutScheduleCSpouseBusiness` as ConcretePath).get).toBe(true);
     const qjv = mk([spouseId], { '/scheduleCIsQualifiedJointVenture': createBooleanWrapper(true) });
     expect(qjv.get(`/flowKnockoutScheduleCQualifiedJointVenture` as ConcretePath).get).toBe(true);
     expect(qjv.get(`/scheduleCQjvReasonNotOneEach` as ConcretePath).get).toBe(true);
+    const qjvTwo = mk([spouseId, spouseId], { '/scheduleCIsQualifiedJointVenture': createBooleanWrapper(true) });
+    expect(qjvTwo.get(`/flowKnockoutScheduleCSpouseBusiness` as ConcretePath).get).toBe(false);
+    expect(qjvTwo.get(`/scheduleCQjvReasonSecondBusiness` as ConcretePath).get).toBe(true);
+    expect(qjvTwo.get(`/flowKnockoutScheduleCQualifiedJointVenture` as ConcretePath).get).toBe(true);
     const community = mk([spouseId], {
       '/filerResidenceAndIncomeState': createEnumWrapper(`ca`, `/scopedStateOptions`),
     });
     expect(community.get(`/flowKnockoutScheduleCCommunityProperty` as ConcretePath).get).toBe(true);
+    const communityTwo = mk([spouseId, spouseId], {
+      '/filerResidenceAndIncomeState': createEnumWrapper(`ca`, `/scopedStateOptions`),
+    });
+    expect(communityTwo.get(`/flowKnockoutScheduleCSpouseBusiness` as ConcretePath).get).toBe(false);
+    expect(communityTwo.get(`/flowKnockoutScheduleCCommunityProperty` as ConcretePath).get).toBe(true);
+    const communityPrimary = mk([primaryFilerId, primaryFilerId], {
+      '/filerResidenceAndIncomeState': createEnumWrapper(`ca`, `/scopedStateOptions`),
+    });
+    expect(communityPrimary.get(`/flowKnockoutScheduleCCommunityProperty` as ConcretePath).get).toBe(false);
   });
 
   // Additional Medicare Tax on SE income; the threshold is reduced by Medicare wages.

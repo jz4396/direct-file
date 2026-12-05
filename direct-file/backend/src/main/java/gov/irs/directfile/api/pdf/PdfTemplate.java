@@ -157,7 +157,9 @@ abstract class PdfTemplate {
             new NyIt201PdfForm("NYIT201"),
             new NyIt2PdfForm("NYIT2"),
             // #93 slice 13: Form 1040ME. No local return. 2025 Form 1040ME is the interim template.
-            new Me1040MePdfForm("ME1040ME"));
+            new Me1040MePdfForm("ME1040ME"),
+            // #93 slice 14: Form OR-40. No local return. 2025 Form OR-40 is the interim template.
+            new Or40PdfForm("OR40"));
 
     protected PdfTemplate(
             final String templateName, final boolean shouldRemoveTinDashes, final boolean shouldRoundCurrency) {

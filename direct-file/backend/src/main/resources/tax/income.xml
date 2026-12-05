@@ -1964,7 +1964,9 @@
         filer's notary net profit, minus that filer's Schedule SE line 13. Line 13 already includes the deductible
         half of self-employment tax on Form 1065 box 14 code A, so the box 14 amount is added once. The sum is
         that filer's Schedule SE line 3 minus that filer's Schedule 1 line 15. The floor is on the total. The spouse's
-        amount is /secondaryFilerEarnedIncomeForCdccBase. One spouse-owned business is allowed on a joint return.
+        amount is /secondaryFilerEarnedIncomeForCdccBase. More than one spouse-owned Schedule C is allowed on a
+        joint return. That spouse's Schedule SE uses the combined net earnings from all of that spouse's
+        businesses.
         Form 2441 line 4 is this filer's amount and line 5 is the spouse's. 2026 draft Form 2441, PDF p. 2, line 6:
         "If zero or less, enter -0-".
         26 U.S.C. 21(d)(1) (https://www.law.cornell.edu/uscode/text/26/21#d_1): expenses can't exceed "(A) in the case
