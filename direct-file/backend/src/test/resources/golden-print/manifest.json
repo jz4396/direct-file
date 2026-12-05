@@ -50,6 +50,11 @@
     "facts": "golden-print/profileADividendsNiitMfs.json"
   },
   {
+    "profile": "profileAEFlSingleK1Amt",
+    "residence": "fl",
+    "facts": "submission-blocking/golden-profileAE-complete.json"
+  },
+  {
     "profile": "profileBFloridaOnly",
     "residence": "fl",
     "facts": "golden-print/profileBFloridaOnly.json"
