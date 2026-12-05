@@ -763,14 +763,8 @@ export const CreditsSubcategory = (
                 i18nKey='/heading/credits-and-deductions/credits/ptc'
                 batches={[`ptc-1`]}
               />
-              <Heading
-                i18nKey='/heading/credits-and-deductions/credits/ptc-dependent-form-2555'
-                batches={[`ptc-1`]}
-              />
-              <InfoDisplay
-                i18nKey='/info/credits-and-deductions/credits/ptc-dependent-form-2555'
-                batches={[`ptc-1`]}
-              />
+              <Heading i18nKey='/heading/credits-and-deductions/credits/ptc-dependent-form-2555' batches={[`ptc-1`]} />
+              <InfoDisplay i18nKey='/info/credits-and-deductions/credits/ptc-dependent-form-2555' batches={[`ptc-1`]} />
               <Boolean path='/writablePtcDependentHasForm2555' batches={[`ptc-1`]} />
               <SaveAndOrContinueButton />
             </Screen>
@@ -2110,6 +2104,23 @@ export const CreditsSubcategory = (
                 <Boolean path='/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod' batches={[`ptc-2`]} />
                 <SaveAndOrContinueButton />
               </Screen>
+              <Screen route='ptc-income-based-sep-months' condition='/ptcAsksIncomeBasedSepMonths'>
+                <ContextHeading
+                  displayOnlyOn='edit'
+                  i18nKey='/heading/credits-and-deductions/credits/ptc'
+                  batches={[`ptc-2`]}
+                />
+                <Heading
+                  i18nKey='/heading/credits-and-deductions/credits/ptc-income-based-sep-months'
+                  batches={[`ptc-2`]}
+                />
+                <InfoDisplay
+                  i18nKey='/info/credits-and-deductions/credits/ptc-income-based-sep-months'
+                  batches={[`ptc-2`]}
+                />
+                <MultiEnum path='/writablePtcIncomeBasedSepMonths' batches={[`ptc-2`]} />
+                <SaveAndOrContinueButton />
+              </Screen>
               <Screen
                 route='ptc-income-based-sep-ko'
                 condition='/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod'
@@ -2161,8 +2172,14 @@ export const CreditsSubcategory = (
                   i18nKey='/heading/credits-and-deductions/credits/ptc'
                   batches={[`ptc-2`]}
                 />
-                <Heading i18nKey='/heading/credits-and-deductions/credits/ptc-se-health-insurance' batches={[`ptc-2`]} />
-                <InfoDisplay i18nKey='/info/credits-and-deductions/credits/ptc-se-health-insurance' batches={[`ptc-2`]} />
+                <Heading
+                  i18nKey='/heading/credits-and-deductions/credits/ptc-se-health-insurance'
+                  batches={[`ptc-2`]}
+                />
+                <InfoDisplay
+                  i18nKey='/info/credits-and-deductions/credits/ptc-se-health-insurance'
+                  batches={[`ptc-2`]}
+                />
                 <Boolean path='/writablePtcClaimingSelfEmployedHealthInsuranceDeduction' batches={[`ptc-2`]} />
                 <SaveAndOrContinueButton />
               </Screen>
