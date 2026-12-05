@@ -988,7 +988,8 @@ describe(`The \`income\` subcategory`, () => {
                   createDollarWrapper(`0`),
                 [`/interestReports/#${interestReportId}/${has1099 ? `writableForeignTaxPaid` : `no1099Amount`}`]:
                   createDollarWrapper(`1`),
-                [`/interestReports/#${interestReportId}/foreignTaxElectionRequirementsMet`]: createBooleanWrapper(false),
+                [`/interestReports/#${interestReportId}/foreignTaxElectionRequirementsMet`]:
+                  createBooleanWrapper(false),
               });
               expect(
                 givenFacts(factGraph).atPath(`${path}/1099-int-box-6-election`, interestReportId, task)
@@ -3750,6 +3751,9 @@ describe(`1099-INT interest that Schedule B subtracts (#144)`, () => {
   const savings = (v: boolean) => ({
     [`/interestReports/#${id}/savingsBondInterestPreviouslyReported`]: createBooleanWrapper(v),
   });
+  const savingsAmount = (amount: string) => ({
+    [`/interestReports/#${id}/writableSavingsBondInterestPreviouslyReported`]: createDollarWrapper(amount),
+  });
   const ko = `${path}/1099-int-schedule-b-subtraction-knockout?%2FinterestReports=${id}`;
 
   it(`nominee Yes asks the amount, then the accrued question`, ({ task }) => {
@@ -3797,12 +3801,26 @@ describe(`1099-INT interest that Schedule B subtracts (#144)`, () => {
     const g = facts({ ...nominee(false), ...accrued(true), ...accruedAmount(`101.00`) }, 0);
     expect(givenFacts(g).atPath(`${path}/1099-int-accrued-interest-amount`, id, task)).toRouteNextTo(ko);
   });
-  it(`savings bond interest previously reported Yes routes to the knockout`, ({ task }) => {
-    const g = facts({ ...nominee(false), ...accrued(false), ...savings(true) }, 50);
+  it(`savings bond interest previously reported Yes asks the amount`, ({ task }) => {
+    const g = facts({ ...nominee(false), ...accrued(false), ...savings(true), ...savingsAmount(`10.00`) }, 50);
     expect(givenFacts(g).atPath(`${path}/1099-int-accrued-interest`, id, task)).toRouteNextTo(
       `${path}/1099-int-savings-bond-previously-reported?%2FinterestReports=${id}`
     );
-    expect(givenFacts(g).atPath(`${path}/1099-int-savings-bond-previously-reported`, id, task)).toRouteNextTo(ko);
+    expect(givenFacts(g).atPath(`${path}/1099-int-savings-bond-previously-reported`, id, task)).toRouteNextTo(
+      `${path}/1099-int-savings-bond-previously-reported-amount?%2FinterestReports=${id}`
+    );
+  });
+  it(`a supported savings bond amount continues to state tax information`, ({ task }) => {
+    const g = facts({ ...nominee(false), ...accrued(false), ...savings(true), ...savingsAmount(`10.00`) }, 50);
+    expect(givenFacts(g).atPath(`${path}/1099-int-savings-bond-previously-reported-amount`, id, task)).toRouteNextTo(
+      `${path}/1099-int-add-boxes-15-17?%2FinterestReports=${id}`
+    );
+  });
+  it(`a savings bond amount greater than box 3 routes to the knockout`, ({ task }) => {
+    const g = facts({ ...nominee(false), ...accrued(false), ...savings(true), ...savingsAmount(`51.00`) }, 50);
+    expect(givenFacts(g).atPath(`${path}/1099-int-savings-bond-previously-reported-amount`, id, task)).toRouteNextTo(
+      ko
+    );
   });
   it(`all No continues to state tax information`, ({ task }) => {
     const g = facts({ ...nominee(false), ...accrued(false), ...savings(false) }, 50);

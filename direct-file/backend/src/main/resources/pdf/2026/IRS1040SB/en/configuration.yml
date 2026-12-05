@@ -34,9 +34,12 @@
 # labeled "Accrued Interest". 2026 draft Instructions for Schedule B
 # https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
 # 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1,
-# Accrued interest. Line 1 has 14 rows, so those two rows do not fit when more than 12 payer rows are already filled.
-# A return that needs both labels, U.S. savings bond interest previously reported, an amount over box 1, box 3 on
-# that form, or a computed state return still refuses the print
+# Accrued interest. U.S. savings bond interest previously reported prints the same way, labeled
+# "U.S. Savings Bond Interest Previously Reported". Pub. 550 (2025) https://www.irs.gov/pub/irs-pdf/p550.pdf
+# (SHA-256 83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) PDF p. 25. 26 U.S.C. 454(a).
+# 2026 draft Instructions PDF p. 2 (printed p. 1), Line 1. Line 1 has 14 rows, so those two rows do not fit when
+# more than 12 payer rows are already filled. A return that needs more than one of those labels, an amount over
+# box 1, an amount over box 3, box 3 on a nominee or accrued form, or a computed state return still refuses the print
 # (interest /flowKnockoutInterestScheduleBSubtraction). OID Adjustment is not collected. ABP Adjustment still refuses
 # the interview (interest /flowKnockoutHasBonds). Ordinary dividends received as a nominee
 # also print: each payer at full box 1a, then a subtotal, then "Nominee Distribution" in parentheses, and line 6 is
