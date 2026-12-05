@@ -10809,14 +10809,14 @@ info:
     body:
       - p:
           A month from that plan is not a coverage month. On Form 8962, the premium tax credit in column (e) is $0 for
-          that month. The advance payment in column (f) is still reconciled. If every month came from that plan, you
-          will need another way to file.
+          that month. The advance payment in column (f) is still reconciled. If every month came from that plan,
+          column (e) is $0 for each month, line 24 is $0, and the total of column (f) is entered on lines 25 and 27.
   /info/credits-and-deductions/credits/ptc-income-based-sep-ko:
     body:
       - p:
-          Every month came from a plan you enrolled in during a special enrollment period based on your expected
-          household income. Those months are not coverage months, so the premium tax credit is not allowed for them.
-          Direct File can’t figure this credit when every month is excluded.
+          Direct File needs your answer about a special enrollment period based on your expected household income,
+          including which months came from that plan. Without that answer, Direct File can’t figure this credit. You
+          will need another way to file.
   /info/credits-and-deductions/credits/ptc-estimated-income-at-least-100:
     body:
       - p:
