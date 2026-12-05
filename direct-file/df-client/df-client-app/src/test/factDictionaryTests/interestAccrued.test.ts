@@ -57,6 +57,7 @@ type IntForm = {
   accrued?: boolean;
   accruedAmount?: string;
   savings?: boolean;
+  savingsAmount?: string;
   bondPremium?: string;
   payer?: string;
 };
@@ -87,6 +88,13 @@ const interest = (forms: IntForm[]) => ({
       ...(f.savings === undefined
         ? {}
         : { [`/interestReports/#${f.id}/savingsBondInterestPreviouslyReported`]: createBooleanWrapper(f.savings) }),
+      ...(f.savingsAmount === undefined
+        ? {}
+        : {
+            [`/interestReports/#${f.id}/writableSavingsBondInterestPreviouslyReported`]: createDollarWrapper(
+              f.savingsAmount
+            ),
+          }),
       ...(f.bondPremium === undefined
         ? {}
         : { [`/interestReports/#${f.id}/writableBondPremium`]: createDollarWrapper(f.bondPremium) }),
@@ -222,7 +230,11 @@ describe(`1099-INT accrued interest paid to a seller on Schedule B (#86)`, () =>
   });
 
   it(`stops an accrued amount greater than box 1`, ({ task }) => {
-    task.meta.testedFactPaths = [`/interestReports/*/accruedInterestOverBox1`, `/interestReports/*/hasScheduleBSubtraction`, KO];
+    task.meta.testedFactPaths = [
+      `/interestReports/*/accruedInterestOverBox1`,
+      `/interestReports/*/hasScheduleBSubtraction`,
+      KO,
+    ];
     const g = build({
       ...state(`fl`),
       ...wages(50000),
@@ -285,14 +297,19 @@ describe(`1099-INT accrued interest paid to a seller on Schedule B (#86)`, () =>
     stopped(g);
   });
 
-  it(`stops savings-bond interest previously reported`, ({ task }) => {
-    task.meta.testedFactPaths = [`/interestReports/*/savingsBondInterestPreviouslyReported`, KO];
+  it(`does not stop a supported savings-bond amount previously reported`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/interestReports/*/savingsBondInterestPreviouslyReportedAmount`,
+      `/interestIncome`,
+      KO,
+    ];
     const g = build({
       ...state(`fl`),
       ...wages(50000),
-      ...interest([{ id: i1, box1: `2000`, box3: 50, accrued: false, savings: true }]),
+      ...interest([{ id: i1, box1: `0`, box3: 50, accrued: false, savings: true, savingsAmount: `40` }]),
     });
-    stopped(g);
+    expect(get(g, KO).get).toBe(false);
+    expect(val(g, `/interestIncome`)).toBe(`10.00`);
   });
 
   it(`stops when the same form has both a nominee amount and an accrued amount`, ({ task }) => {
@@ -300,9 +317,7 @@ describe(`1099-INT accrued interest paid to a seller on Schedule B (#86)`, () =>
     const g = build({
       ...state(`fl`),
       ...wages(50000),
-      ...interest([
-        { id: i1, box1: `2000`, nominee: true, nomineeAmount: `100`, accrued: true, accruedAmount: `50` },
-      ]),
+      ...interest([{ id: i1, box1: `2000`, nominee: true, nomineeAmount: `100`, accrued: true, accruedAmount: `50` }]),
     });
     stopped(g);
   });

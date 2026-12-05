@@ -522,7 +522,10 @@ export const InterestIncomeSubcategory = (
             isKnockout={true}
           >
             <IconDisplay name='ErrorOutline' size={9} isCentered />
-            <Heading i18nKey='/heading/knockout/forms-missing/1099-int-box-9-exceeds-box-8' batches={[`schedule-b-0`]} />
+            <Heading
+              i18nKey='/heading/knockout/forms-missing/1099-int-box-9-exceeds-box-8'
+              batches={[`schedule-b-0`]}
+            />
             <DFAlert
               i18nKey='/info/knockout/forms-missing/1099-int-box-9-exceeds-box-8'
               headingLevel='h2'
@@ -569,6 +572,18 @@ export const InterestIncomeSubcategory = (
             <Heading i18nKey='/heading/income/interest/savings-bond-previously-reported' batches={[`schedule-b-0`]} />
             <InfoDisplay i18nKey='/info/income/interest/savings-bond-previously-reported' />
             <Boolean path='/interestReports/*/savingsBondInterestPreviouslyReported' />
+            <SaveAndOrContinueButton />
+          </Screen>
+          <Screen
+            route='1099-int-savings-bond-previously-reported-amount'
+            condition='/interestReports/*/savingsBondInterestPreviouslyReported'
+          >
+            <Heading
+              i18nKey='/heading/income/interest/savings-bond-previously-reported-amount'
+              batches={[`schedule-b-0`]}
+            />
+            <InfoDisplay i18nKey='/info/income/interest/savings-bond-previously-reported-amount' />
+            <Dollar path='/interestReports/*/writableSavingsBondInterestPreviouslyReported' />
             <SaveAndOrContinueButton />
           </Screen>
           <Screen

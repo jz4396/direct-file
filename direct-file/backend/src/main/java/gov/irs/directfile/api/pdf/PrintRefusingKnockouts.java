@@ -374,10 +374,12 @@ public final class PrintRefusingKnockouts {
             // Schedule B line 1 prints each payer in full, then a subtotal, then one subtraction. A supported nominee
             // amount prints as "Nominee Distribution". A supported accrued interest amount paid to the seller prints
             // as "Accrued Interest" (2026 draft Instructions for Schedule B, PDF p. 3 / printed p. 2, Part I Line 1).
-            // This path still refuses the print when the subtraction is not that supported amount: savings-bond
-            // interest previously reported, an amount greater than box 1, box 3 on that form, both labels on one
-            // return, a computed state return, or rows that do not fit. OID Adjustment is not collected. ABP
-            // Adjustment stays on /flowKnockoutHasBonds. The path is unchanged.
+            // A supported U.S. savings bond amount previously reported prints as "U.S. Savings Bond Interest
+            // Previously Reported" (Pub. 550 (2025) PDF p. 25; 26 U.S.C. 454(a); 2026 draft Instructions PDF p. 2).
+            // This path still refuses the print when the subtraction is not that supported amount: an amount greater
+            // than box 1 or box 3, box 3 on a nominee or accrued form, more than one of those labels on one return,
+            // a computed state return, or rows that do not fit. OID Adjustment is not collected. ABP Adjustment stays
+            // on /flowKnockoutHasBonds. The path is unchanged.
             "/flowKnockoutInterestScheduleBSubtraction",
             // Schedule B line 7a question 1 Yes prints, with question 2 (FinCEN Form 114, 31 U.S.C. 5314) and
             // line 7b countries when the FBAR is required. 2026 draft Instructions for Schedule B, PDF pp. 3–4.

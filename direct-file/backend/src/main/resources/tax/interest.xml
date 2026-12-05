@@ -37,7 +37,7 @@
 
     <Fact path="/interestIncomeBeforeNominee">
       <Name>Interest income before the nominee subtraction</Name>
-      <Description>The Schedule B Part I line 1 subtotal, before "Nominee Distribution" or "Accrued Interest". Form 1099-INT box 1, plus
+      <Description>The Schedule B Part I line 1 subtotal, before "Nominee Distribution", "Accrued Interest", or "U.S. Savings Bond Interest Previously Reported". Form 1099-INT box 1, plus
         box 3, plus interest reported without a 1099-INT, plus Schedule K-1 (Form 1041) box 1, Schedule K-1
         (Form 1065) box 5, and Schedule K-1 (Form 1120-S) box 4. 2026 draft Instructions for Schedule B (Form 1040)
         https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
@@ -89,12 +89,16 @@
     <Fact path="/interestIncome">
       <Name>Interest income</Name>
       <Description>Taxable interest income to report on line 2b of Form 1040. /interestIncomeBeforeNominee minus the
-        whole-dollar nominee interest total (/totalNomineeInterestRounded) and the whole-dollar accrued interest
-        paid to a seller (/totalAccruedInterestRounded). 2026 draft Instructions for Schedule B (Form 1040)
+        whole-dollar nominee interest total (/totalNomineeInterestRounded), the whole-dollar accrued interest
+        paid to a seller (/totalAccruedInterestRounded), and the whole-dollar U.S. savings bond interest previously
+        reported (/totalSavingsBondInterestPreviouslyReportedRounded). Pub. 550 (2025)
+        https://www.irs.gov/pub/irs-pdf/p550.pdf (SHA-256
+        83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) p. 25. 26 U.S.C. 454(a)
+        (https://www.law.cornell.edu/uscode/text/26/454). 2026 draft Instructions for Schedule B (Form 1040)
         https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
         94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1, Nominees:
         "Subtract this amount from the subtotal and enter the result on line 2." 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest: "When you buy bonds between interest payment dates and pay accrued interest to the seller, this interest is taxable to the seller. If you received a Form 1099 for interest as a purchaser of a bond with accrued interest, follow the rules earlier under Nominees to see how to report the accrued interest. But identify the amount to be subtracted as “Accrued Interest.”" Line 2 and Form
-        1040 line 2b are that net. Form 1040 line 2a is unchanged. When both totals are $0, line 2b is unchanged.
+        1040 line 2b are that net. Form 1040 line 2a is unchanged. When those totals are $0, line 2b is unchanged.
         Original issue discount ("OID Adjustment") and amortizable bond premium ("ABP Adjustment") are not subtracted
         here.</Description>
       <Export downstreamFacts="true" mef="true" />
@@ -106,6 +110,7 @@
           <Subtrahends>
             <Dependency path="/totalNomineeInterestRounded" />
             <Dependency path="/totalAccruedInterestRounded" />
+            <Dependency path="/totalSavingsBondInterestPreviouslyReportedRounded" />
           </Subtrahends>
         </Subtract>
       </Derived>
@@ -470,6 +475,20 @@
             </Not>
             <IsComplete>
               <Dependency path="../writableAccruedInterest" />
+            </IsComplete>
+          </Any>
+          <Any>
+            <!-- A blank savings-bond amount is incomplete, not $0. An unanswered question does not block. -->
+            <Not>
+              <IsComplete>
+                <Dependency path="../savingsBondInterestPreviouslyReported" />
+              </IsComplete>
+            </Not>
+            <Not>
+              <Dependency path="../savingsBondInterestPreviouslyReported" />
+            </Not>
+            <IsComplete>
+              <Dependency path="../writableSavingsBondInterestPreviouslyReported" />
             </IsComplete>
           </Any>
         </All>
@@ -1115,8 +1134,9 @@
     <!--
       #86: interest received as a nominee is reported on Schedule B line 1 in full, then subtracted as
       "Nominee Distribution" before line 2. Accrued interest paid to the seller is reported the same way and
-      subtracted as "Accrued Interest". U.S. savings bond interest previously reported, an OID Adjustment, and an
-      ABP Adjustment still stop (/flowKnockoutInterestScheduleBSubtraction or /flowKnockoutHasBonds).
+      subtracted as "Accrued Interest". U.S. savings bond interest previously reported is reported the same way
+      and subtracted as "U.S. Savings Bond Interest Previously Reported". An OID Adjustment and an ABP Adjustment
+      still stop (/flowKnockoutInterestScheduleBSubtraction or /flowKnockoutHasBonds).
     -->
     <Fact path="/interestReports/*/receivedAsNominee">
       <Name>1099-INT includes interest received as a nominee</Name>
@@ -1420,7 +1440,9 @@
       <Name>Ask the savings bond interest question</Name>
       <Description>Flow only: asked when box 3 is more than $0 after a No to /interestReports/*/paidAccruedInterest. A
         Yes on accrued interest is collected on the amount screen and is not this question. Box 3 greater than $0 on
-        that Yes still stops the return.</Description>
+        that Yes still stops the return. A Yes here asks for the amount previously reported. A supported amount is
+        subtracted below. An amount greater than box 3, or that amount together with nominee or accrued interest,
+        still stops the return.</Description>
       <Derived>
         <All>
           <Dependency path="../askPaidAccruedInterest" />
@@ -1445,16 +1467,153 @@
         Savings Bond Interest Previously Reported” and enter amounts previously reported or interest accrued before you
         received the bond. 3. Subtract these amounts from the subtotal and enter the result on Schedule B (Form 1040),
         Part I, line 2." Instructions for Schedule B (Form 1040) (2025) https://www.irs.gov/pub/irs-pdf/i1040sb.pdf p.
-        1, Line 1: "Include interest from series EE, H, HH, and I U.S. savings bonds."</Description>
+        1, Line 1: "Include interest from series EE, H, HH, and I U.S. savings bonds." 26 U.S.C. 454(a)
+        (https://www.law.cornell.edu/uscode/text/26/454) is the election to include the increase in redemption price
+        in income for the year. The amount previously included is
+        /interestReports/*/writableSavingsBondInterestPreviouslyReported.</Description>
       <Writable>
         <Boolean />
       </Writable>
     </Fact>
+    <Fact path="/interestReports/*/writableSavingsBondInterestPreviouslyReported">
+      <Name>U.S. savings bond interest previously reported (as entered)</Name>
+      <Description>The part of Form 1099-INT box 3 that was previously reported, or that accrued before the bond was
+        received. Asked when /interestReports/*/savingsBondInterestPreviouslyReported is yes. At least $0. A blank
+        amount is incomplete, not $0. It cannot exceed box 3
+        (/interestReports/*/savingsBondInterestPreviouslyReportedOverBox3). Pub. 550 (2025)
+        https://www.irs.gov/pub/irs-pdf/p550.pdf (SHA-256
+        83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) p. 25, U.S. savings bond interest previously
+        reported. 26 U.S.C. 454(a) (https://www.law.cornell.edu/uscode/text/26/454). 2026 draft Instructions for
+        Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1: "Include
+        interest from series EE, H, HH, and I U.S. savings bonds."</Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+    <Fact path="/interestReports/*/savingsBondInterestPreviouslyReportedAmount">
+      <Name>U.S. savings bond interest previously reported</Name>
+      <Description>Pub. 550 (2025) https://www.irs.gov/pub/irs-pdf/p550.pdf (SHA-256
+        83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) p. 25: below the subtotal, enter "U.S.
+        Savings Bond Interest Previously Reported" and enter amounts previously reported or interest accrued before
+        you received the bond. A portion of box 3 only. $0 when this form did not include savings bond interest
+        previously reported. Incomplete when the answer is yes and the amount is blank, not $0. 26 U.S.C. 454(a)
+        (https://www.law.cornell.edu/uscode/text/26/454).</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../savingsBondInterestPreviouslyReported" />
+                </IsComplete>
+                <Dependency path="../savingsBondInterestPreviouslyReported" />
+              </All>
+            </When>
+            <Then>
+              <Dependency path="../writableSavingsBondInterestPreviouslyReported" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/interestReports/*/savingsBondInterestPreviouslyReportedOverBox3">
+      <Name>Savings bond interest previously reported is larger than box 3</Name>
+      <Description>The previously reported amount cannot exceed box 3 (interest on U.S. savings bonds and Treasury
+        obligations). An amount equal to box 3 does not stop. Complete false when the amount or box 3 is not
+        complete. Pub. 550 (2025) p. 25. The amount is a portion of the interest shown on Form 1099-INT.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../interestOnGovernmentBonds" />
+                </IsComplete>
+                <IsComplete>
+                  <Dependency path="../savingsBondInterestPreviouslyReportedAmount" />
+                </IsComplete>
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="../savingsBondInterestPreviouslyReportedAmount" />
+                  </Left>
+                  <Right>
+                    <Dependency path="../interestOnGovernmentBonds" />
+                  </Right>
+                </GreaterThan>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/interestReports/*/hasSavingsBondInterestPreviouslyReportedAmount">
+      <Name>This form has U.S. savings bond interest previously reported</Name>
+      <Description>The previously reported amount is more than $0. A yes with $0 is not an amount. A blank amount is
+        not an amount. Complete false when the amount is not complete.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="../savingsBondInterestPreviouslyReportedAmount" />
+                </IsComplete>
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="../savingsBondInterestPreviouslyReportedAmount" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
     <Fact path="/interestReports/*/hasScheduleBSubtraction">
       <Name>1099-INT needs a Schedule B Part I subtraction this tool does not compute</Name>
       <Description>True for a Schedule B Part I subtraction this tool does not compute. A supported accrued amount
-        paid to a seller is false here, the same as a supported nominee amount. Still true for U.S. savings bond
-        interest previously reported; accrued interest greater than box 1; box 3 greater than $0 on a form with
+        paid to a seller is false here, the same as a supported nominee amount and a supported U.S. savings bond
+        amount previously reported. Still true for savings bond interest previously reported greater than box 3; a
+        savings bond amount together with a nominee amount or an accrued amount on the same form; a savings bond
+        amount on a computed state return; a savings bond amount when the subtotal and U.S. Savings Bond Interest
+        Previously Reported rows do not fit; accrued interest greater than box 1; box 3 greater than $0 on a form with
         accrued interest; a nominee amount and an accrued amount on the same form; an accrued amount on a computed
         state return; an accrued amount when the subtotal and Accrued Interest rows do not fit; nominee interest
         greater than box 1; box 3 greater than $0 on a nominee form; a nominee amount on a computed state return; or
@@ -1464,11 +1623,25 @@
         is not an amount. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest.</Description>
       <Derived>
         <Any>
+          <Dependency path="../savingsBondInterestPreviouslyReportedOverBox3" />
           <All>
+            <Dependency path="../hasNomineeInterestAmount" />
+            <Dependency path="../hasSavingsBondInterestPreviouslyReportedAmount" />
+          </All>
+          <All>
+            <Dependency path="../hasAccruedInterestAmount" />
+            <Dependency path="../hasSavingsBondInterestPreviouslyReportedAmount" />
+          </All>
+          <All>
+            <Dependency path="../hasSavingsBondInterestPreviouslyReportedAmount" />
             <IsComplete>
-              <Dependency path="../savingsBondInterestPreviouslyReported" />
+              <Dependency module="stateReturn" path="/stateReturnComputed" />
             </IsComplete>
-            <Dependency path="../savingsBondInterestPreviouslyReported" />
+            <Dependency module="stateReturn" path="/stateReturnComputed" />
+          </All>
+          <All>
+            <Dependency path="../hasSavingsBondInterestPreviouslyReportedAmount" />
+            <Dependency path="/scheduleBPartISavingsBondRowsDoNotFit" />
           </All>
           <Dependency path="../accruedInterestOverBox1" />
           <All>
@@ -1517,18 +1690,27 @@
     </Fact>
     <Fact path="/flowKnockoutInterestScheduleBSubtraction">
       <Name>Knockout: 1099-INT interest that Schedule B Part I subtracts</Name>
-      <Description>A supported nominee amount, and a supported accrued interest amount paid to a seller, are
-        subtracted on Schedule B line 1 and Form 1040 line 2b, so each is false here. The return still stops for
-        U.S. savings bond interest previously reported, a nominee or accrued amount greater than box 1, box 3 greater
-        than $0 on a nominee or accrued form, a nominee amount together with an accrued amount (on one form, or on
-        the return when both subtraction rows would print), either amount on a computed state return (stateReturn
-        /stateReturnComputed), or when the subtotal and that subtraction's label do not fit on line 1. State
-        taxable interest: paPit /paInterestFullYear (PA-40 line 2) reads /interestReports/*/taxableInterest and does
-        not subtract this amount. /flowKnockoutPaScheduleA still stops box 3, box 8, and part-year interest; accrued
-        interest is not one of those PA Schedule A lines. Illinois, North Carolina, Arizona, Massachusetts, Idaho,
-        Kansas, New Mexico, Wisconsin, New Jersey, New York, and Maine take federal AGI (line 2b is /interestIncome)
-        or /taxExemptInterest (line 2a, unchanged). /filers/*/interestReportsTotal still exports box 1. Any accrued
-        amount on /stateReturnComputed stops here, so those state amounts are not filed. OID Adjustment is not
+      <Description>A supported nominee amount, a supported accrued interest amount paid to a seller, and a
+        supported U.S. savings bond interest amount previously reported are subtracted on Schedule B line 1 and Form
+        1040 line 2b, so each is false here. Pub. 550 (2025) https://www.irs.gov/pub/irs-pdf/p550.pdf (SHA-256
+        83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) p. 25: enter "U.S. Savings Bond Interest
+        Previously Reported" below the subtotal. 26 U.S.C. 454(a) (https://www.law.cornell.edu/uscode/text/26/454).
+        2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1: include
+        interest from series EE, H, HH, and I U.S. savings bonds. The return still stops for a savings bond amount
+        greater than box 3, a nominee or accrued amount greater than box 1, box 3 greater than $0 on a nominee or
+        accrued form, a savings bond amount together with a nominee or accrued amount (on one form, or on the return
+        when more than one subtraction label would print), a nominee amount together with an accrued amount, any of
+        those amounts on a computed state return (stateReturn /stateReturnComputed), or when the subtotal and that
+        subtraction's label do not fit on line 1. State taxable interest: paPit /paInterestFullYear (PA-40 line 2)
+        reads /interestReports/*/taxableInterest and does not subtract accrued interest. Savings bond interest
+        previously reported is part of box 3, which that line already removes, and is not an additional subtraction.
+        /flowKnockoutPaScheduleA still stops box 3, box 8, and part-year interest; accrued interest is not one of
+        those PA Schedule A lines. Previously reported savings bond interest is part of that box 3 stop. Illinois,
+        North Carolina, Arizona, Massachusetts, Idaho, Kansas, New Mexico, Wisconsin, New Jersey, New York, and Maine
+        take federal AGI (line 2b is /interestIncome) or /taxExemptInterest (line 2a, unchanged).
+        /filers/*/interestReportsTotal still exports box 1. Any accrued amount, and any savings bond amount
+        previously reported, on /stateReturnComputed stops here, so those state amounts are not filed. OID Adjustment is not
         collected. ABP Adjustment stays on /flowKnockoutHasBonds. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest: "When you buy bonds between interest payment dates and pay accrued interest to the seller, this interest is taxable to the seller. If you received a Form 1099 for interest as a purchaser of a bond with accrued interest, follow the rules earlier under Nominees to see how to report the accrued interest. But identify the amount to be subtracted as “Accrued Interest.”" Keep this path.
         BlockSubmissionOnTrue stays.</Description>
       <BlockSubmissionOnTrue />
@@ -1556,6 +1738,14 @@
                 <All>
                   <Dependency path="/scheduleBPartIShowsNomineeRows" />
                   <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                </All>
+                <All>
+                  <Dependency path="/scheduleBPartIShowsNomineeRows" />
+                  <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                </All>
+                <All>
+                  <Dependency path="/scheduleBPartIShowsAccruedRows" />
+                  <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
                 </All>
               </Any>
             </Then>
@@ -1783,7 +1973,12 @@
         other listed triggers (seller-financed mortgage interest, OID or bond premium adjustments, and Form
         8815 exclusion) are not reported in
         this return. Accrued interest paid to a seller is reported
-        (/requiresScheduleBForAccruedInterest) even when line 2 is not over $1,500. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest. 1099-INT interest received as a nominee is reported
+        (/requiresScheduleBForAccruedInterest) even when line 2 is not over $1,500. 2026 draft Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1, Accrued interest. U.S. savings bond interest previously reported is reported
+        (/requiresScheduleBForSavingsBondInterestPreviouslyReported) even when line 2 is not over $1,500. Pub. 550
+        (2025) https://www.irs.gov/pub/irs-pdf/p550.pdf (SHA-256
+        83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) p. 25. 26 U.S.C. 454(a)
+        (https://www.law.cornell.edu/uscode/text/26/454). 2026 draft Instructions for Schedule B PDF p. 2 (printed
+        p. 1), Line 1. 1099-INT interest received as a nominee is reported
         (/requiresScheduleBForNomineeInterest) even when line 2 is not over $1,500. Ordinary dividends received as a nominee are reported (2026 draft Instructions for Schedule B
         (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
         94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), General
@@ -1796,6 +1991,7 @@
           <Dependency path="/requiresScheduleBForOrdinaryDividends" />
           <Dependency path="/requiresScheduleBForNomineeInterest" />
           <Dependency path="/requiresScheduleBForAccruedInterest" />
+          <Dependency path="/requiresScheduleBForSavingsBondInterestPreviouslyReported" />
           <Dependency module="dividends" path="/requiresScheduleBForNomineeDividends" />
           <Dependency module="income" path="/hasForeignAccountsOrTrusts" />
         </Any>
@@ -3823,6 +4019,178 @@
       </Derived>
     </Fact>
 
+    <Fact path="/totalSavingsBondInterestPreviouslyReported">
+      <Name>Total U.S. savings bond interest previously reported</Name>
+      <Description>Sum of /interestReports/*/savingsBondInterestPreviouslyReportedAmount. Pub. 550 (2025)
+        https://www.irs.gov/pub/irs-pdf/p550.pdf (SHA-256
+        83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) p. 25: "enter amounts previously reported or
+        interest accrued before you received the bond." A portion of box 3 only. Incomplete when a yes has a blank
+        amount. $0 when no form is entered. 26 U.S.C. 454(a) (https://www.law.cornell.edu/uscode/text/26/454).</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/interestReports" />
+              </IsComplete>
+            </When>
+            <Then>
+              <CollectionSum>
+                <Dependency path="/interestReports/*/savingsBondInterestPreviouslyReportedAmount" />
+              </CollectionSum>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/totalSavingsBondInterestPreviouslyReportedRounded">
+      <Name>U.S. savings bond interest previously reported, whole dollars</Name>
+      <Description>The U.S. Savings Bond Interest Previously Reported amount subtracted from the Schedule B line 1
+        subtotal and from Form 1040 line 2b. Whole dollars, the same rounding as the payer rows. Form 1040 instr.
+        (2025) https://www.irs.gov/pub/irs-pdf/i1040gi.pdf p. 23, Rounding Off to Whole Dollars. Incomplete when a
+        savings bond amount is blank, so line 2b is not computed as if that blank were $0.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Round>
+          <Dependency path="/totalSavingsBondInterestPreviouslyReported" />
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartISavingsBondAmount">
+      <Name>Schedule B U.S. Savings Bond Interest Previously Reported amount</Name>
+      <Description>The previously reported total shown below the line 1 subtotal. Negative so the printed amount is in
+        parentheses. Pub. 550 (2025) https://www.irs.gov/pub/irs-pdf/p550.pdf (SHA-256
+        83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) p. 25. 26 U.S.C. 454(a)
+        (https://www.law.cornell.edu/uscode/text/26/454).</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Subtract>
+          <Minuend>
+            <Dollar>0</Dollar>
+          </Minuend>
+          <Subtrahends>
+            <Dependency path="/totalSavingsBondInterestPreviouslyReportedRounded" />
+          </Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+
+    <Fact path="/requiresScheduleBForSavingsBondInterestPreviouslyReported">
+      <Name>Schedule B required because of savings bond interest previously reported</Name>
+      <Description>Pub. 550 (2025) https://www.irs.gov/pub/irs-pdf/p550.pdf (SHA-256
+        83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) p. 25. 2026 draft Instructions for Schedule B
+        (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1), Line 1. True when
+        the whole-dollar previously reported total is more than $0, even if line 2 is not over $1,500. A yes with $0
+        does not require Schedule B. A blank amount does not require the rows. 26 U.S.C. 454(a)
+        (https://www.law.cornell.edu/uscode/text/26/454).</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/totalSavingsBondInterestPreviouslyReportedRounded" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <Dependency path="/totalSavingsBondInterestPreviouslyReportedRounded" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartIShowsSavingsBondRows">
+      <Name>Schedule B prints the savings bond interest previously reported rows</Name>
+      <Description>The whole-dollar previously reported total is more than $0, so line 1 prints a subtotal row and a
+        U.S. Savings Bond Interest Previously Reported row. Pub. 550 (2025)
+        https://www.irs.gov/pub/irs-pdf/p550.pdf (SHA-256
+        83552968a07e63d1c81e5b4f311fc0e54728b5ff9654b5a0d2ba6292c5574317) p. 25. Complete false when the total is not
+        complete.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/totalSavingsBondInterestPreviouslyReportedRounded" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <Dependency path="/totalSavingsBondInterestPreviouslyReportedRounded" />
+                </Left>
+                <Right>
+                  <Dollar>0</Dollar>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleBPartISavingsBondRowsDoNotFit">
+      <Name>The savings bond rows do not fit on Schedule B line 1</Name>
+      <Description>Line 1 of Schedule B (Form 1040) (2026) has 14 rows. The PDF field tooltip on f1_04[0] is
+        "1. Amount. Line 1 of 14." The subtotal and U.S. Savings Bond Interest Previously Reported need two rows after
+        the payers, so they do not fit when the entry count is greater than 12. 2026 draft Instructions for Schedule B
+        (Form 1040) https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+        94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 2 (printed p. 1): "If you still need
+        more space, attach separate statements using the same format as lines 1 and 5, but show your totals on
+        Schedule B." This tool stops instead of attaching a statement. Complete false when the savings bond rows are
+        not printed.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+          <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+          <GreaterThan>
+            <Left>
+              <Dependency path="/scheduleBPartIEntryCount" />
+            </Left>
+            <Right>
+              <Int>12</Int>
+            </Right>
+          </GreaterThan>
+        </All>
+      </Derived>
+    </Fact>
+
     <Fact path="/scheduleBPartIRow0Payer">
       <Name>Schedule B Part I line 1 payer 1</Name>
       <Description>Schedule B (Form 1040) Part I line 1. Form 1099-INT rows are listed first, then each estate or trust with Schedule K-1 (Form 1041) box 1 greater than zero. Beneficiary's Instructions for Schedule K-1 (Form 1041) (2025) (https://www.irs.gov/pub/irs-pdf/i1041sk1.pdf, SHA-256 516ed87ce8108a13) PDF p. 2, Box 1: interest is reported on Schedule B Part I line 1 if applicable. The K-1 payer is the estate or trust name. The amount is the whole-dollar taxable interest or rounded box 1. 26 U.S.C. 61(a)(4); 662(b); 652(b). A row past the 14 printed lines is in the line 2 total and is not printed. After those rows, each partnership or S corporation with Form 1065 box 5 or Form 1120-S box 4 greater than zero. Partner's Instructions for Schedule K-1 (Form 1065) (2025), PDF p. 15, Box 5, and Shareholder's Instructions for Schedule K-1 (Form 1120-S) (2025), PDF p. 7, Box 4, report that interest on Form 1040 line 2b. The payer is the partnership or S corporation. The amount is the whole-dollar box. 26 U.S.C. 702(b); 1366(b).</Description>
@@ -3905,6 +4273,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -4062,6 +4469,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>0</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -4211,6 +4657,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -4393,6 +4878,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>1</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -4567,6 +5091,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -4774,6 +5337,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>2</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -4973,6 +5575,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -5205,6 +5846,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>3</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -5429,6 +6109,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -5686,6 +6405,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>4</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -5935,6 +6693,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -6217,6 +7014,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>5</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -6491,6 +7327,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -6798,6 +7673,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>6</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -7097,6 +8011,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -7429,6 +8382,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>7</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -7753,6 +8745,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -8110,6 +9141,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>8</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -8459,6 +9529,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -8841,6 +9950,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>9</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -9215,6 +10363,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -9622,6 +10809,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>10</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -10021,6 +11247,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -10453,6 +11718,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>11</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -10877,6 +12181,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -11334,6 +12677,45 @@
           </Case>
           <Case>
             <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>12</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
               <GreaterThan>
                 <Left>
                   <Dependency path="/scheduleBInterestReportCount" />
@@ -11783,6 +13165,45 @@
             </When>
             <Then>
               <String>Accrued Interest</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>Subtotal</String>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <String>U.S. Savings Bond Interest Previously Reported</String>
             </Then>
           </Case>
           <Case>
@@ -12261,6 +13682,45 @@
             </When>
             <Then>
               <Dependency path="/scheduleBPartIAccruedAmount" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Dependency path="/scheduleBPartIEntryCount" />
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/interestIncomeBeforeNominee" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency path="/scheduleBPartIShowsSavingsBondRows" />
+                <Equal>
+                  <Left>
+                    <Int>13</Int>
+                  </Left>
+                  <Right>
+                    <Add>
+                      <Dependency path="/scheduleBPartIEntryCount" />
+                      <Int>1</Int>
+                    </Add>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <Dependency path="/scheduleBPartISavingsBondAmount" />
             </Then>
           </Case>
           <Case>

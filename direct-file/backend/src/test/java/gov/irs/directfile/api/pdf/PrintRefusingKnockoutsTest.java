@@ -472,6 +472,8 @@ class PrintRefusingKnockoutsTest {
         // /flowKnockoutPtcDependentForm2555 is not a print refusal. 212 minus 1 is 211.
         // A supported accrued-interest subtraction prints on the same path. 211 plus 0 is 211.
         // #93 slice 14 adds the fourteen Oregon stops. 211 plus 14 is 225.
+        // A supported U.S. savings bond interest previously reported subtraction prints on the same path.
+        // Savings bond interest adds no path. 225 plus 0 is 225.
         // #93 slice 15 adds the eleven Louisiana stops. 225 plus 11 is 236.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
         assertEquals(236, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
