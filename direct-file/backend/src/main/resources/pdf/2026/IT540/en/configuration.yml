@@ -1,0 +1,85 @@
+# #93 slice 15: Louisiana Form IT-540. YEAR-BASED MAPPING: 2025 FORM AS THE INTERIM TAX YEAR 2026 TEMPLATE.
+# The 2026 Form IT-540 is not posted. This 2025 IT-540-WEB-BC stands in. It is already fillable, so the committed
+# file is the untouched download (e6b029c3a113b55f308c4b58fc1d67b5f4eb26079b2247290483fa9673a0cd09).
+# Preprinted text that still says 2025, and the line 8 dollars of $12,500 and $25,000, are left as printed.
+# The amount entered on line 8 is the 2026 standard deduction. Line 11 is line 10 times .03, rounded once.
+# Source: https://dam.ldr.la.gov/taxforms/IT540WEB-BC-2025-F.pdf
+# Included when /stateReturnIsLa. Stops in laPit refuse the package, so the zero lines below are the supported entry.
+# Whole dollars, no commas, no decimals. Zero prints 0. Lines 9A through 9D stay blank when the filer does not itemize.
+# Line 17 is INSCRDREDUCED. Line 18 is ORP2CRS. It540PdfForm fills the ~it540* pseudo-facts.
+# Checkbox fields 22A and 22B are lines 23A and 23B. Export value "no" marks No use tax due and No usage fee due.
+includeWhen: /stateReturnIsLa
+otherRequiredFacts:
+  - /filingStatus
+  - /address
+  - /phone
+  - /primaryFiler/firstName
+  - /primaryFiler/writableMiddleInitial
+  - /primaryFiler/lastName
+  - /primaryFiler/tin
+  - /secondaryFiler/firstName
+  - /secondaryFiler/writableMiddleInitial
+  - /secondaryFiler/lastName
+  - /secondaryFiler/tin
+  - /laResidencyStatus
+  - /laLine13
+  - /laLine38
+form:
+  PRMFN: ~it540First
+  PRMMN: ~it540Middle
+  PRMLN: ~it540Last
+  PRMSSN: /primaryFiler/tin
+  SPOFN: ~it540SpouseFirst
+  SPOMN: ~it540SpouseMiddle
+  SPOLN: ~it540SpouseLast
+  SPOSSN: ~it540SpouseSsn
+  STADDR: ~it540Street
+  CITY: ~it540City
+  STATE: ~it540State
+  ZIPCD: ~it540Zip
+  PHNNUM: ~it540Phone
+  FILSTA: ~it540Status
+  LSTNAM: ~it540Last4
+  FEDAGI: /laLine7
+  LASTDED: /laLine8
+  LATXBL: /laLine10
+  LATAX: /laLine11
+  ONRP1CRS: /laLine12
+  TLNRP1CRS: /laLine13
+  RFCCC: /laLine14
+  RFSRCR: /laLine15
+  LAEIC: /laLine16
+  INSCRDREDUCED: /laLine17
+  ORP2CRS: /laLine18
+  TLRFP2CRS: /laLine19
+  OPARP2C: /laLine20
+  NRP3CRS: /laLine21
+  ADLATX: /laLine22
+  '22A_USE_NO': ~it540UseNo
+  USETAX: /laLine23a
+  '22B_USE_NO': ~it540UseNo
+  'E&HVRUFEE': /laLine23b
+  INUSTX: /laLine24
+  OPORP2C: /laLine25
+  RFP4CRS: /laLine26
+  TAXWTH: /laLine27
+  AMTFWD: /laLine28
+  ESTPAY: /laLine29
+  EXTPAY: /laLine30
+  'TTLCR&PAY': /laLine31
+  OPYMNT: /laLine32
+  UNPYMT: /laZero
+  ADJOPT: /laLine34
+  TOTALDONATIONS: /laZero
+  SUBTOT: /laLine36
+  CRDFWD: /laZero
+  REFUND: /laLine38
+  TAXDUE: /laLine39
+  ADDMFF: /laZero
+  ADDCPR: /laZero
+  ADDFBK: /laZero
+  INTINT: /laZero
+  INTDP: /laZero
+  INTLP: /laZero
+  INTUP: /laZero
+  TTLDUE: /laLine39

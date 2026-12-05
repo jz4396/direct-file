@@ -1377,6 +1377,438 @@ pdf/2026/IRS8962/en/f8962--dft.pdf	topmostSubform[0].Page2[0].f2_34[0]	Tx	(b) Al
 pdf/2026/IRS8962/en/f8962--dft.pdf	topmostSubform[0].Page2[0].f2_35[0]	Tx	(c) Alternative start month.
 pdf/2026/IRS8962/en/f8962--dft.pdf	topmostSubform[0].Page2[0].f2_36[0]	Tx	(d) Alternative stop month.
 pdf/2026/IRS8995/en/f8995--dft.pdf	topmostSubform[0].Page1[0].Checkbox8pt[0]	Btn	20. Check the box for this line 20 only if indicating a filing of this F...
+pdf/2026/IT540/en/2025_it-540.pdf	NAMCHG	Btn	Check if Name Change
+pdf/2026/IT540/en/2025_it-540.pdf	DCDANT	Btn	Check if Decendent Filing
+pdf/2026/IT540/en/2025_it-540.pdf	DCDSPO	Btn	Check if Spouse Decendent
+pdf/2026/IT540/en/2025_it-540.pdf	ADDRSCHG	Btn	Check if Address Change
+pdf/2026/IT540/en/2025_it-540.pdf	AMMEND	Btn	Check if Amended Return
+pdf/2026/IT540/en/2025_it-540.pdf	NOL	Btn	Check if NOL Carryback
+pdf/2026/IT540/en/2025_it-540.pdf	PRMSFX	Tx	Your Suffix
+pdf/2026/IT540/en/2025_it-540.pdf	SPOSFX	Tx	Spouse's Suffix
+pdf/2026/IT540/en/2025_it-540.pdf	UT	Tx	Unit type
+pdf/2026/IT540/en/2025_it-540.pdf	UN	Tx	Unit Number
+pdf/2026/IT540/en/2025_it-540.pdf	FOREIGNNATION	Tx	Foreign Nation, if not United States (Do not abbreviate.)
+pdf/2026/IT540/en/2025_it-540.pdf	PRMSSN ITIN	Btn	Check if ITIN (your SSN)
+pdf/2026/IT540/en/2025_it-540.pdf	SPOSSN ITIN	Btn	Check if ITIN (spouse's SSN)
+pdf/2026/IT540/en/2025_it-540.pdf	YDOB	Tx	Your Date of Birth (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	SDOB	Tx	Spouse’s Date of Birth (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	DDOD	Tx	Decedent’s Date of Death (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	SDOD	Tx	Spouse’s Date of Death (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	EXM65A	Btn	Check if Taxpayer 65 or older
+pdf/2026/IT540/en/2025_it-540.pdf	EXMBA	Btn	Check if spouse 65 or older
+pdf/2026/IT540/en/2025_it-540.pdf	ND	Tx	If the qualifying person is not your dependent, enter name here.
+pdf/2026/IT540/en/2025_it-540.pdf	ND(2)	Tx	If the qualifying person is not your dependent, enter name here.
+pdf/2026/IT540/en/2025_it-540.pdf	EXMT6B	Tx	6B Enter the number of dependents claimed on Federal Form 1040 or 1040-S...
+pdf/2026/IT540/en/2025_it-540.pdf	FN(6C).0	Tx	First Name row 1
+pdf/2026/IT540/en/2025_it-540.pdf	FN(6C).1	Tx	First Name row 2
+pdf/2026/IT540/en/2025_it-540.pdf	FN(6C).2	Tx	First Name row 3
+pdf/2026/IT540/en/2025_it-540.pdf	FN(6C).3	Tx	First Name row 4
+pdf/2026/IT540/en/2025_it-540.pdf	FN(6C).4	Tx	First Name row 5
+pdf/2026/IT540/en/2025_it-540.pdf	FN(6C).5	Tx	First Name row 6
+pdf/2026/IT540/en/2025_it-540.pdf	FN(6C).6	Tx	First Name row 7
+pdf/2026/IT540/en/2025_it-540.pdf	FN(6C).7	Tx	First Name row 8
+pdf/2026/IT540/en/2025_it-540.pdf	LN(6C).0	Tx	Last Name row 1
+pdf/2026/IT540/en/2025_it-540.pdf	LN(6C).1	Tx	Last Name row 2
+pdf/2026/IT540/en/2025_it-540.pdf	LN(6C).2	Tx	Last Name row 3
+pdf/2026/IT540/en/2025_it-540.pdf	LN(6C).3	Tx	Last Name row 4
+pdf/2026/IT540/en/2025_it-540.pdf	LN(6C).4	Tx	Last Name row 5
+pdf/2026/IT540/en/2025_it-540.pdf	LN(6C).5	Tx	Last Name row 6
+pdf/2026/IT540/en/2025_it-540.pdf	LN(6C).6	Tx	Last Name row 7
+pdf/2026/IT540/en/2025_it-540.pdf	LN(6C).7	Tx	Last Name row 8
+pdf/2026/IT540/en/2025_it-540.pdf	SSN(6C).0	Tx	Social Security Number row 1
+pdf/2026/IT540/en/2025_it-540.pdf	SSN(6C).1	Tx	Social Security Number row 2
+pdf/2026/IT540/en/2025_it-540.pdf	SSN(6C).2	Tx	Social Security Number row 3
+pdf/2026/IT540/en/2025_it-540.pdf	SSN(6C).3	Tx	Social Security Number row 4
+pdf/2026/IT540/en/2025_it-540.pdf	SSN(6C).4	Tx	Social Security Number row 5
+pdf/2026/IT540/en/2025_it-540.pdf	SSN(6C).5	Tx	Social Security Number row 6
+pdf/2026/IT540/en/2025_it-540.pdf	SSN(6C).6	Tx	Social Security Number row 7
+pdf/2026/IT540/en/2025_it-540.pdf	SSN(6C).7	Tx	Social Security Number row 8
+pdf/2026/IT540/en/2025_it-540.pdf	Relationship(6C).0	Tx	Relationship to You row 1
+pdf/2026/IT540/en/2025_it-540.pdf	Relationship(6C).1	Tx	Relationship to You row 2
+pdf/2026/IT540/en/2025_it-540.pdf	Relationship(6C).2	Tx	Relationship to You row 3
+pdf/2026/IT540/en/2025_it-540.pdf	Relationship(6C).3	Tx	Relationship to You row 4
+pdf/2026/IT540/en/2025_it-540.pdf	Relationship(6C).4	Tx	Relationship to You row 5
+pdf/2026/IT540/en/2025_it-540.pdf	Relationship(6C).5	Tx	Relationship to You row 6
+pdf/2026/IT540/en/2025_it-540.pdf	Relationship(6C).6	Tx	Relationship to You row 7
+pdf/2026/IT540/en/2025_it-540.pdf	Relationship(6C).7	Tx	Relationship to You row 8
+pdf/2026/IT540/en/2025_it-540.pdf	BD(6C).0	Tx	Birth Date (mm/dd/yyyy) row 1
+pdf/2026/IT540/en/2025_it-540.pdf	BD(6C).1	Tx	Birth Date (mm/dd/yyyy) row 2
+pdf/2026/IT540/en/2025_it-540.pdf	BD(6C).2	Tx	Birth Date (mm/dd/yyyy) row 3
+pdf/2026/IT540/en/2025_it-540.pdf	BD(6C).3	Tx	Birth Date (mm/dd/yyyy) row 4
+pdf/2026/IT540/en/2025_it-540.pdf	BD(6C).4	Tx	Birth Date (mm/dd/yyyy) row 5
+pdf/2026/IT540/en/2025_it-540.pdf	BD(6C).5	Tx	Birth Date (mm/dd/yyyy) row 6
+pdf/2026/IT540/en/2025_it-540.pdf	BD(6C).6	Tx	Birth Date (mm/dd/yyyy) row 7
+pdf/2026/IT540/en/2025_it-540.pdf	BD(6C).7	Tx	Birth Date (mm/dd/yyyy) row 8
+pdf/2026/IT540/en/2025_it-540.pdf	FEDWAG	Tx	If you are not required to file a federal return, indicate wages here.
+pdf/2026/IT540/en/2025_it-540.pdf	FEDNRQ	Btn	Mark this box and enter zero “0” on Line 13.
+pdf/2026/IT540/en/2025_it-540.pdf	SDE	Btn	Check if From Louisiana Schedule E, attached
+pdf/2026/IT540/en/2025_it-540.pdf	FEDITM	Tx	9A FEDERAL ITEMIZED DEDUCTIONS
+pdf/2026/IT540/en/2025_it-540.pdf	STDDED	Tx	9B FEDERAL ITEMIZED DEDUCTION FOR MEDICAL AND DENTAL EXPENSES
+pdf/2026/IT540/en/2025_it-540.pdf	EXCESS	Tx	9C FEDERAL STANDARD DEDUCTION
+pdf/2026/IT540/en/2025_it-540.pdf	FEDTAX	Tx	9D EXCESS FEDERAL ITEMIZED DEDUCTIONS – Subtract Line 9C from Line 9B.
+pdf/2026/IT540/en/2025_it-540.pdf	QRFCCC	Tx	14A Enter the qualified expense amount from the Refundable Child Care Cr...
+pdf/2026/IT540/en/2025_it-540.pdf	RFCCCW6	Tx	14B Enter the amount from the Refundable Child Care Credit Worksheet, Li...
+pdf/2026/IT540/en/2025_it-540.pdf	REF5ST	Tx	15 check if 5 star
+pdf/2026/IT540/en/2025_it-540.pdf	REF4ST	Tx	15 check if 4 star
+pdf/2026/IT540/en/2025_it-540.pdf	REF3ST	Tx	15 check if 3 star
+pdf/2026/IT540/en/2025_it-540.pdf	REF2ST	Tx	15 check if 2 star
+pdf/2026/IT540/en/2025_it-540.pdf	22A_USE_YS	Btn	23A check if Amount from the Consumer Use Tax Worksheet
+pdf/2026/IT540/en/2025_it-540.pdf	22B_USE_YS	Btn	23B check if Amount from Form R-19000A
+pdf/2026/IT540/en/2025_it-540.pdf	FARMER	Btn	33 If you are a farmer, check the box
+pdf/2026/IT540/en/2025_it-540.pdf	REFUNDOPT	Tx	38 Enter a “2” in box if you want to receive your refund by paper check.
+pdf/2026/IT540/en/2025_it-540.pdf	CHECKING	Btn	Check if Deposit to checking
+pdf/2026/IT540/en/2025_it-540.pdf	SAVINGS	Btn	Check if Deposit to saving
+pdf/2026/IT540/en/2025_it-540.pdf	OUTSIDEUS.Y	Btn	Check if this refund will be forwarded to a financial institution locate...
+pdf/2026/IT540/en/2025_it-540.pdf	OUTSIDEUS.N	Btn	Check if this refund will NOT be forwarded to a financial institution lo...
+pdf/2026/IT540/en/2025_it-540.pdf	BKROUTING	Tx	Routing Number
+pdf/2026/IT540/en/2025_it-540.pdf	BKACCT	Tx	Account Number
+pdf/2026/IT540/en/2025_it-540.pdf	FARMER2	Btn	46 If you are a farmer, check the box.
+pdf/2026/IT540/en/2025_it-540.pdf	Pg4 Date(A)	Tx	Date you signed (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	Pg4 Date(B)	Tx	Date spouse signed (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	Email Address	Tx	Email Address
+pdf/2026/IT540/en/2025_it-540.pdf	PreparerName	Tx	Print/Type Preparer’s Name
+pdf/2026/IT540/en/2025_it-540.pdf	Pg4 Date(C)	Tx	Date preparer signed (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	PPSELFEMP	Btn	Check if Self-employed
+pdf/2026/IT540/en/2025_it-540.pdf	FIRMNAME	Tx	Firm’s Name
+pdf/2026/IT540/en/2025_it-540.pdf	FIRMFEIN	Tx	Firm’s FEIN
+pdf/2026/IT540/en/2025_it-540.pdf	FIRMADDRS	Tx	Firm’s Address
+pdf/2026/IT540/en/2025_it-540.pdf	PAIDPREPTEL	Tx	Telephone
+pdf/2026/IT540/en/2025_it-540.pdf	PAIDPREPID	Tx	PTIN, FEIN, or LDR Account Number of Paid Preparer
+pdf/2026/IT540/en/2025_it-540.pdf	SchCTotalTaxOtherState	Tx	C1A Enter the total of Net Tax Liability Paid to Other States from Form ...
+pdf/2026/IT540/en/2025_it-540.pdf	SchCTaxCrOtherState	Tx	C1B Enter the Credit for Taxes Paid to Other States from Form R-10606.
+pdf/2026/IT540/en/2025_it-540.pdf	SchCDescript5	Tx	C2 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchCCode5	Tx	C2 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchCCrAmt5	Tx	C2 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchCDescript6	Tx	C3 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchCCode6	Tx	C3 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchCCrAmt6	Tx	C3 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchCDescript7	Tx	C4 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchCCode7	Tx	C4 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchCCrAmt7	Tx	C4 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchCDescript8	Tx	C5 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchCCode8	Tx	C5 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchCCrAmt8	Tx	C5 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchCTotalCredits	Tx	C6 TOTAL NONREFUNDABLE PRIORITY 1 CREDITS – Add Lines 1B and 2 through 5...
+pdf/2026/IT540/en/2025_it-540.pdf	ADJOVERPAY	Tx	D1 Adjusted Overpayment – From IT-540, Line 34
+pdf/2026/IT540/en/2025_it-540.pdf	MFAF	Tx	D2 The Military Family Assistance Fund
+pdf/2026/IT540/en/2025_it-540.pdf	CP&RF	Tx	D3 Coastal Protection and Restoration Fund
+pdf/2026/IT540/en/2025_it-540.pdf	START	Tx	D4 The START Program
+pdf/2026/IT540/en/2025_it-540.pdf	WH&NHTF	Tx	D5 Wildlife Habitat and Natural Heritage Trust Fund
+pdf/2026/IT540/en/2025_it-540.pdf	LCAB	Tx	D6 Louisiana Cancer Advisory Board
+pdf/2026/IT540/en/2025_it-540.pdf	LFBA	Tx	D7 Louisiana Food Bank Association
+pdf/2026/IT540/en/2025_it-540.pdf	MAWFTGC&L	Tx	D8 Make-A-Wish Foundation of the Texas Gulf Coast and Louisiana
+pdf/2026/IT540/en/2025_it-540.pdf	ARC	Tx	D9 American Red Cross
+pdf/2026/IT540/en/2025_it-540.pdf	LNGHGMF	Tx	D10 Louisiana National Guard Honor Guard for Military Funerals
+pdf/2026/IT540/en/2025_it-540.pdf	DCT	Tx	D11 Dreams Come True, Inc.
+pdf/2026/IT540/en/2025_it-540.pdf	STAR	Tx	D12 Sexual Trauma Awareness and Response (STAR)
+pdf/2026/IT540/en/2025_it-540.pdf	MADFP	Tx	D13 Maddie’s Footprints
+pdf/2026/IT540/en/2025_it-540.pdf	TTLDONATIONS	Tx	D14 TOTAL DONATIONS – Add Lines 2 through 13. This amount cannot be more...
+pdf/2026/IT540/en/2025_it-540.pdf	NEGAGI	Btn	E1 Check box if amount is less than zero.
+pdf/2026/IT540/en/2025_it-540.pdf	SchEFedAGI	Tx	E1 FEDERAL ADJUSTED GROSS INCOME – Enter the amount from your Federal Fo...
+pdf/2026/IT540/en/2025_it-540.pdf	I&DOtherState	Tx	E2A INTEREST AND DIVIDEND INCOME FROM OTHER STATES AND THEIR POLITICAL S...
+pdf/2026/IT540/en/2025_it-540.pdf	RecapSTART	Tx	E2B RECAPTURE OF START CONTRIBUTIONS
+pdf/2026/IT540/en/2025_it-540.pdf	SchETuitionOrg	Tx	E2C RECAPTURE OF START K12 CONTRIBUTIONS
+pdf/2026/IT540/en/2025_it-540.pdf	SchEPassThroughEntityLoss	Tx	E2D ADD BACK OF PASS-THROUGH ENTITY LOSS
+pdf/2026/IT540/en/2025_it-540.pdf	SchEFedDepSTBNS	Tx	E2E ADD BACK OF FEDERAL DEPRECIATION PREVIOUSLY ACCELERATED VIA STATE BO...
+pdf/2026/IT540/en/2025_it-540.pdf	SDED1	Tx	E4A Exempt Income Description
+pdf/2026/IT540/en/2025_it-540.pdf	SDEC1	Tx	E4A Code (ends with E)
+pdf/2026/IT540/en/2025_it-540.pdf	SDE4A	Tx	E4A Amount
+pdf/2026/IT540/en/2025_it-540.pdf	SDED2	Tx	E4B Exempt Income Description
+pdf/2026/IT540/en/2025_it-540.pdf	SDEC2	Tx	E4B Code (ends with E)
+pdf/2026/IT540/en/2025_it-540.pdf	SDE4B	Tx	E4B Amount
+pdf/2026/IT540/en/2025_it-540.pdf	SDED3	Tx	E4C Exempt Income Description
+pdf/2026/IT540/en/2025_it-540.pdf	SDEC3	Tx	E4C Code (ends with E)
+pdf/2026/IT540/en/2025_it-540.pdf	SDE4C	Tx	E4C Amount
+pdf/2026/IT540/en/2025_it-540.pdf	SDED4	Tx	E4D Exempt Income Description
+pdf/2026/IT540/en/2025_it-540.pdf	SDEC4	Tx	E4D Code (ends with E)
+pdf/2026/IT540/en/2025_it-540.pdf	SDE4D	Tx	E4D Amount
+pdf/2026/IT540/en/2025_it-540.pdf	SDED5	Tx	E4E Exempt Income Description
+pdf/2026/IT540/en/2025_it-540.pdf	SDEC5	Tx	E4E Code (ends with E)
+pdf/2026/IT540/en/2025_it-540.pdf	SDE4E	Tx	E4E Amount
+pdf/2026/IT540/en/2025_it-540.pdf	SDED6	Tx	E4F Exempt Income Description
+pdf/2026/IT540/en/2025_it-540.pdf	SDEC6	Tx	E4F Code (ends with E)
+pdf/2026/IT540/en/2025_it-540.pdf	SDE4F	Tx	E4F Amount
+pdf/2026/IT540/en/2025_it-540.pdf	SDED7	Tx	E4G Exempt Income Description
+pdf/2026/IT540/en/2025_it-540.pdf	SDEC7	Tx	E4G Code (ends with E)
+pdf/2026/IT540/en/2025_it-540.pdf	SDE4G	Tx	E4G Amount
+pdf/2026/IT540/en/2025_it-540.pdf	ExIncFedTax	Tx	E4H EXEMPT INCOME – Add Lines 4A through 4G.
+pdf/2026/IT540/en/2025_it-540.pdf	LaAGI_IRC280C	Tx	E5 LOUISIANA ADJUSTED GROSS INCOME – Subtract Line 4H from Line 3. Also,...
+pdf/2026/IT540/en/2025_it-540.pdf	TDR (02E)	Tx	Louisiana State Employees’ Retirement Benefits: Taxpayer date retired (m...
+pdf/2026/IT540/en/2025_it-540.pdf	SDR (02E)	Tx	Louisiana State Employees’ Retirement Benefits: Spouse date retired (mm/...
+pdf/2026/IT540/en/2025_it-540.pdf	TDR (03E)	Tx	Louisiana State Teacher’s Retirement Benefits: Taxpayer date retired (mm...
+pdf/2026/IT540/en/2025_it-540.pdf	SDR (03E)	Tx	Louisiana State Teacher’s Retirement Benefits: Spouse date retired (mm/d...
+pdf/2026/IT540/en/2025_it-540.pdf	TDR (04E)	Tx	Federal Retirement Benefits: Taxpayer date retired (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	SDR (04E)	Tx	Federal Retirement Benefits: Spouse date retired (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	PNS (05E)	Tx	Other Retirement Benefits – Provide name or statute:
+pdf/2026/IT540/en/2025_it-540.pdf	TDR (05E)	Tx	Other Retirement Benefits: Taxpayer date retired (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	SDR (05E)	Tx	Other Retirement Benefits: Spouse date retired (mm/dd/yyyy)
+pdf/2026/IT540/en/2025_it-540.pdf	PNS (06E)	Tx	Annual Retirement Income Exemption for Taxpayers 65 or older - Provide n...
+pdf/2026/IT540/en/2025_it-540.pdf	Identify (49E)	Tx	Code 49: Other, see instructions. Identify:
+pdf/2026/IT540/en/2025_it-540.pdf	SchETtlIncome	Tx	E3 TOTAL – Add Lines 1 through 2E.
+pdf/2026/IT540/en/2025_it-540.pdf	Name of Qualifying Dependent.0	Tx	A Name of Qualifying Dependent
+pdf/2026/IT540/en/2025_it-540.pdf	Name of Qualifying Dependent.1	Tx	B Name of Qualifying Dependent
+pdf/2026/IT540/en/2025_it-540.pdf	Name of Qualifying Dependent.2	Tx	C Name of Qualifying Dependent
+pdf/2026/IT540/en/2025_it-540.pdf	Name of Qualifying Dependent.3	Tx	D Name of Qualifying Dependent
+pdf/2026/IT540/en/2025_it-540.pdf	Name of Qualifying Dependent.4	Tx	E Name of Qualifying Dependent
+pdf/2026/IT540/en/2025_it-540.pdf	Name of Qualifying Dependent.5	Tx	F Name of Qualifying Dependent
+pdf/2026/IT540/en/2025_it-540.pdf	Name of School.0	Tx	A Name of School
+pdf/2026/IT540/en/2025_it-540.pdf	Name of School.1	Tx	B Name of School
+pdf/2026/IT540/en/2025_it-540.pdf	Name of School.2	Tx	C Name of School
+pdf/2026/IT540/en/2025_it-540.pdf	Name of School.3	Tx	D Name of School
+pdf/2026/IT540/en/2025_it-540.pdf	Name of School.4	Tx	E Name of School
+pdf/2026/IT540/en/2025_it-540.pdf	Name of School.5	Tx	F Name of School
+pdf/2026/IT540/en/2025_it-540.pdf	1A	Btn	A Deduction 1
+pdf/2026/IT540/en/2025_it-540.pdf	2A	Btn	A Deduction 2
+pdf/2026/IT540/en/2025_it-540.pdf	3A	Btn	A Deduction 3
+pdf/2026/IT540/en/2025_it-540.pdf	1B	Btn	B Deduction 1
+pdf/2026/IT540/en/2025_it-540.pdf	2B	Btn	B Deduction 2
+pdf/2026/IT540/en/2025_it-540.pdf	3B	Btn	B Deduction 3
+pdf/2026/IT540/en/2025_it-540.pdf	1C	Btn	C Deduction 1
+pdf/2026/IT540/en/2025_it-540.pdf	2C	Btn	C Deduction 2
+pdf/2026/IT540/en/2025_it-540.pdf	3C	Btn	C Deduction 3
+pdf/2026/IT540/en/2025_it-540.pdf	1D	Btn	D Deduction 1
+pdf/2026/IT540/en/2025_it-540.pdf	2D	Btn	D Deduction 2
+pdf/2026/IT540/en/2025_it-540.pdf	3D	Btn	D Deduction 3
+pdf/2026/IT540/en/2025_it-540.pdf	1E	Btn	E Deduction 1
+pdf/2026/IT540/en/2025_it-540.pdf	2E	Btn	E Deduction 2
+pdf/2026/IT540/en/2025_it-540.pdf	3E	Btn	E Deduction 3
+pdf/2026/IT540/en/2025_it-540.pdf	1F	Btn	F Deduction 1
+pdf/2026/IT540/en/2025_it-540.pdf	2F	Btn	F Deduction 2
+pdf/2026/IT540/en/2025_it-540.pdf	3F	Btn	F Deduction 3
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(A).0	Tx	A Tuition and Fees
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(A).1	Tx	A School Uniforms
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(A).2	Tx	A Textbooks or Other Instructional Materials
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(A).3	Tx	A Supplies
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(A).4	Tx	A Total (Add amounts in each column.)
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(A).5	Tx	A Deduction per Student – Enter the result or $6,000, whichever is less.
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(B).0	Tx	B Tuition and Fees
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(B).1	Tx	B School Uniforms
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(B).2	Tx	B Textbooks or Other Instructional Materials
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(B).3	Tx	B Supplies
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(B).4	Tx	B Total (Add amounts in each column.)
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(B).5	Tx	B Deduction per Student – Enter the result or $6,000, whichever is less.
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(C).0	Tx	C Tuition and Fees
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(C).1	Tx	C School Uniforms
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(C).2	Tx	C Textbooks or Other Instructional Materials
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(C).3	Tx	C Supplies
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(C).4	Tx	C Total (Add amounts in each column.)
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(C).5	Tx	C Deduction per Student – Enter the result or $6,000, whichever is less.
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(D).0	Tx	D Tuition and Fees
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(D).1	Tx	D School Uniforms
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(D).2	Tx	D Textbooks or Other Instructional Materials
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(D).3	Tx	D Supplies
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(D).4	Tx	D Total (Add amounts in each column.)
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(D).5	Tx	D Deduction per Student – Enter the result or $6,000, whichever is less.
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(E).0	Tx	E Tuition and Fees
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(E).1	Tx	E School Uniforms
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(E).2	Tx	E Textbooks or Other Instructional Materials
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(E).3	Tx	E Supplies
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(E).4	Tx	E Total (Add amounts in each column.)
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(E).5	Tx	E Deduction per Student – Enter the result or $6,000, whichever is less.
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(F).0	Tx	F Tuition and Fees
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(F).1	Tx	F School Uniforms
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(F).2	Tx	F Textbooks or Other Instructional Materials
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(F).3	Tx	F Supplies
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(F).4	Tx	F Total (Add amounts in each column.)
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying Expense(F).5	Tx	F Deduction per Student – Enter the result or $6,000, whichever is less.
+pdf/2026/IT540/en/2025_it-540.pdf	SchE_17E	Tx	Enter the Elementary and Secondary School Tuition Deduction here and on ...
+pdf/2026/IT540/en/2025_it-540.pdf	SchE_18E	Tx	Enter the Educational Expenses for Home-Schooled Children Deduction here...
+pdf/2026/IT540/en/2025_it-540.pdf	SchE_19E	Tx	Enter the Educational Expenses for a Quality Public Education Deduction ...
+pdf/2026/IT540/en/2025_it-540.pdf	SchFDescript2	Tx	F1 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCode2	Tx	F1 Credit Code (ends with F)
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCrAmt2	Tx	F1 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchFDescript3	Tx	F2 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCode3	Tx	F2 Credit Code (ends with F)
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCrAmt3	Tx	F2 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchFDescript4	Tx	F3 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCode4	Tx	F3 Credit Code (ends with F)
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCrAmt4	Tx	F3 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchFDescript5	Tx	F4 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCode5	Tx	F4 Credit Code (ends with F)
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCrAmt5	Tx	F4 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchFDescript6	Tx	F5 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCode6	Tx	F5 Credit Code (ends with F)
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCrAmt6	Tx	F5 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchFSchReadinessLicenseNo	Tx	5A School Readiness Child Care Directors and Staff Credit - Facility Lic...
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCrAmt7	Tx	F6 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCertNo7A	Tx	F6A Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCrAmt8	Tx	F7 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCertNo8A	Tx	F7A Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCrAmt9	Tx	F8 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchFCertNo9A	Tx	F8A Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchFTotalCredits	Tx	F9 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchIDescript1	Tx	I1 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchICode1	Tx	I1 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchICrAmt1	Tx	I1 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchIDescript2	Tx	I2 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchICode2	Tx	I2 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchICrAmt2	Tx	I2 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchIDescript3	Tx	I3 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchICode3	Tx	I3 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchICrAmt3	Tx	I3 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchIDescript4	Tx	I4 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchICode4	Tx	I4 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchICrAmt4	Tx	I4 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchIDescript5	Tx	I5 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchICode5	Tx	I5 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchICrAmt5	Tx	I5 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchITotalCredits	Tx	I6 TOTAL REFUNDABLE PRIORITY 4 CREDITS – Add Lines 1 through 5. Also, en...
+pdf/2026/IT540/en/2025_it-540.pdf	FEDCCC	Tx	J1 FEDERAL CHILD CARE CREDIT – Enter the amount from your Federal Form 1...
+pdf/2026/IT540/en/2025_it-540.pdf	NRCCC	Tx	J2 2025 LOUISIANA NONREFUNDABLE CHILD CARE CREDIT – Your Federal Adjuste...
+pdf/2026/IT540/en/2025_it-540.pdf	CCCFWD	Tx	J3 AMOUNT OF LOUISIANA NONREFUNDABLE CHILD CARE CREDIT CARRIED FORWARD F...
+pdf/2026/IT540/en/2025_it-540.pdf	NRSRCD	Tx	J4 AMOUNT OF LOUISIANA NONREFUNDABLE CHILD CARE CREDIT CARRIED FORWARD F...
+pdf/2026/IT540/en/2025_it-540.pdf	NR5STR	Tx	J4 Check if 5 Star
+pdf/2026/IT540/en/2025_it-540.pdf	NR4STR	Tx	J4 Check if 4 Star
+pdf/2026/IT540/en/2025_it-540.pdf	NR3STR	Tx	J4 Check if 3 Star
+pdf/2026/IT540/en/2025_it-540.pdf	NR2STR	Tx	J4 Check if 2 Star
+pdf/2026/IT540/en/2025_it-540.pdf	NRSRFW	Tx	J5 AMOUNT OF LOUISIANA NONREFUNDABLE SCHOOL READINESS CREDIT CARRIED FOR...
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript6	Tx	J6 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode6	Tx	J6 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt6	Tx	J6 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript7	Tx	J7 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode7	Tx	J7 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt7	Tx	J7 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript8	Tx	J8 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode8	Tx	J8 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt8	Tx	J8 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript9	Tx	J9 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode9	Tx	J9 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt9	Tx	J9 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript10	Tx	J10 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode10	Tx	J10 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt10	Tx	J10 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript11	Tx	J11 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode11	Tx	J11 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt11	Tx	J11 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript12	Tx	J12 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode12	Tx	J12 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt12	Tx	J12 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCertNo12A	Tx	J12A Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript13	Tx	J13 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode13	Tx	J13 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt13	Tx	J13 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCertNo13A	Tx	J13A Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript14	Tx	J14 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode14	Tx	J14 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt14	Tx	J14 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCertNo14A	Tx	J14A Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJDescript15	Tx	J15 Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCode15	Tx	J15 Credit Code
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCrAmt15	Tx	J15 Amount of Credit Claimed
+pdf/2026/IT540/en/2025_it-540.pdf	SchJCertNo15A	Tx	J15A Credit Description
+pdf/2026/IT540/en/2025_it-540.pdf	SchJTotalCredits	Tx	J16 TOTAL NONREFUNDABLE PRIORITY 3 CREDITS – Add Lines 2 through 15. Als...
+pdf/2026/IT540/en/2025_it-540.pdf	Care providers nameRow1	Tx	Care provider’s name Row 1
+pdf/2026/IT540/en/2025_it-540.pdf	Address number street apartment number city state and ZIPRow1	Tx	Address (number, street, apartment number, city, state, and ZIP) Row 1
+pdf/2026/IT540/en/2025_it-540.pdf	Identifying number SSN or EINRow1	Tx	Identifying number (SSN or EIN) Row 1
+pdf/2026/IT540/en/2025_it-540.pdf	Facility license numberRow1	Tx	Facility license number Row 1
+pdf/2026/IT540/en/2025_it-540.pdf	Amount paid See instructionsRow1	Tx	Amount paid (See instructions.) Row 1
+pdf/2026/IT540/en/2025_it-540.pdf	Care providers nameRow2	Tx	Care provider’s name Row 2
+pdf/2026/IT540/en/2025_it-540.pdf	Address number street apartment number city state and ZIPRow2	Tx	Address (number, street, apartment number, city, state, and ZIP) Row 2
+pdf/2026/IT540/en/2025_it-540.pdf	Identifying number SSN or EINRow2	Tx	Identifying number (SSN or EIN) Row 2
+pdf/2026/IT540/en/2025_it-540.pdf	Facility license numberRow2	Tx	Facility license number Row 2
+pdf/2026/IT540/en/2025_it-540.pdf	Amount paid See instructionsRow2	Tx	Amount paid (See instructions.) Row 2
+pdf/2026/IT540/en/2025_it-540.pdf	Care providers nameRow3	Tx	Care provider’s name Row 3
+pdf/2026/IT540/en/2025_it-540.pdf	Address number street apartment number city state and ZIPRow3	Tx	Address (number, street, apartment number, city, state, and ZIP) Row 3
+pdf/2026/IT540/en/2025_it-540.pdf	Identifying number SSN or EINRow3	Tx	Identifying number (SSN or EIN) Row 3
+pdf/2026/IT540/en/2025_it-540.pdf	Facility license numberRow3	Tx	Facility license number Row 3
+pdf/2026/IT540/en/2025_it-540.pdf	Amount paid See instructionsRow3	Tx	Amount paid (See instructions.) Row 3
+pdf/2026/IT540/en/2025_it-540.pdf	Care providers nameRow4	Tx	Care provider’s name Row 4
+pdf/2026/IT540/en/2025_it-540.pdf	Address number street apartment number city state and ZIPRow4	Tx	Address (number, street, apartment number, city, state, and ZIP) Row 4
+pdf/2026/IT540/en/2025_it-540.pdf	Identifying number SSN or EINRow4	Tx	Identifying number (SSN or EIN) Row 4
+pdf/2026/IT540/en/2025_it-540.pdf	Facility license numberRow4	Tx	Facility license number Row 4
+pdf/2026/IT540/en/2025_it-540.pdf	Amount paid See instructionsRow4	Tx	Amount paid (See instructions.) Row 4
+pdf/2026/IT540/en/2025_it-540.pdf	Care providers nameRow5	Tx	Care provider’s name Row 5
+pdf/2026/IT540/en/2025_it-540.pdf	Address number street apartment number city state and ZIPRow5	Tx	Address (number, street, apartment number, city, state, and ZIP) Row 5
+pdf/2026/IT540/en/2025_it-540.pdf	Identifying number SSN or EINRow5	Tx	Identifying number (SSN or EIN) Row 5
+pdf/2026/IT540/en/2025_it-540.pdf	Facility license numberRow5	Tx	Facility license number Row 5
+pdf/2026/IT540/en/2025_it-540.pdf	Amount paid See instructionsRow5	Tx	Amount paid (See instructions.)_Row_5
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow1	Tx	Qualifying person’s name First Row 1
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow1_2	Tx	Qualifying person’s name Last Row 1
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons Social Security NumberRow1	Tx	Qualifying person’s Social Security Number Row 1
+pdf/2026/IT540/en/2025_it-540.pdf	Qualified expenses you incurred and paid in 2012 for the person listed in column ERow1	Tx	Qualified expenses you incurred and paid in 2025 for the person listed i...
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow2	Tx	Qualifying person’s name First Row 2
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow2_2	Tx	Qualifying person’s name Last Row 2
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons Social Security NumberRow2	Tx	Qualifying person’s Social Security Number Row 2
+pdf/2026/IT540/en/2025_it-540.pdf	Qualified expenses you incurred and paid in 2012 for the person listed in column ERow2	Tx	Qualified expenses you incurred and paid in 2025 for the person listed i...
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow3	Tx	Qualifying person’s name First Row 3
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow3_2	Tx	Qualifying person’s name Last Row 3
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons Social Security NumberRow3	Tx	Qualifying person’s Social Security Number Row 3
+pdf/2026/IT540/en/2025_it-540.pdf	Qualified expenses you incurred and paid in 2012 for the person listed in column ERow3	Tx	Qualified expenses you incurred and paid in 2025 for the person listed i...
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow4	Tx	Qualifying person’s name First Row 4
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow4_2	Tx	Qualifying person’s name Last Row 4
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons Social Security NumberRow4	Tx	Qualifying person’s Social Security Number Row 4
+pdf/2026/IT540/en/2025_it-540.pdf	Qualified expenses you incurred and paid in 2012 for the person listed in column ERow4	Tx	Qualified expenses you incurred and paid in 2025 for the person listed i...
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow5	Tx	Qualifying person’s name First Row 5
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons name First LastRow5_2	Tx	Qualifying person’s name Last Row 5
+pdf/2026/IT540/en/2025_it-540.pdf	Qualifying persons Social Security NumberRow5	Tx	Qualifying person’s Social Security Number Row 5
+pdf/2026/IT540/en/2025_it-540.pdf	Qualified expenses you incurred and paid in 2012 for the person listed in column ERow5	Tx	Qualified expenses you incurred and paid in 2025 for the person listed i...
+pdf/2026/IT540/en/2025_it-540.pdf	3	Tx	3 Add the amounts in column H, Line 2. Do not enter more than $3,000 for...
+pdf/2026/IT540/en/2025_it-540.pdf	4	Tx	4 Enter your earned income. See the definitions in the instructions.
+pdf/2026/IT540/en/2025_it-540.pdf	5	Tx	5 If married filing jointly, enter your spouse’s earned income. (If your...
+pdf/2026/IT540/en/2025_it-540.pdf	6	Tx	Enter the smallest of Lines 3, 4, or 5. Also, enter this amount on Form ...
+pdf/2026/IT540/en/2025_it-540.pdf	7_2	Tx	7 Enter your Federal Adjusted Gross Income from Form IT-540, Line 7, or ...
+pdf/2026/IT540/en/2025_it-540.pdf	8	Tx	8 Enter on Line 8 the decimal amount shown below that applies to the amo...
+pdf/2026/IT540/en/2025_it-540.pdf	X 9	Tx	9 Multiply Line 6 by the decimal amount on Line 8.
+pdf/2026/IT540/en/2025_it-540.pdf	X 5011	Tx	11 Enter this amount on Form IT-540, Line 14.
+pdf/2026/IT540/en/2025_it-540.pdf	Your Name	Tx	Your Name
+pdf/2026/IT540/en/2025_it-540.pdf	1_3	Tx	1 Enter the amount of 2025 Louisiana Refundable Child Care Credit found ...
+pdf/2026/IT540/en/2025_it-540.pdf	Five Star Facility_2	Tx	2i. Enter the number of your qualified dependents under age six who atte...
+pdf/2026/IT540/en/2025_it-540.pdf	and multiply the number by 20            i_2	Tx	2i and multiply the number by 2.0
+pdf/2026/IT540/en/2025_it-540.pdf	undefined_6	Tx	2i and multiply the number by 2.0 decimal
+pdf/2026/IT540/en/2025_it-540.pdf	Four Star Facility_2	Tx	2ii. Enter the number of your qualified dependents under age six who att...
+pdf/2026/IT540/en/2025_it-540.pdf	ii_2	Tx	2ii and multiply the number by 1.5
+pdf/2026/IT540/en/2025_it-540.pdf	undefined_7	Tx	2ii and multiply the number by 1.5 decimal
+pdf/2026/IT540/en/2025_it-540.pdf	Three Star Facility_2	Tx	2iii. Enter the number of your qualified dependents under age six who at...
+pdf/2026/IT540/en/2025_it-540.pdf	iii_2	Tx	2iii and multiply the number by 1.0
+pdf/2026/IT540/en/2025_it-540.pdf	undefined_8	Tx	2iii and multiply the number by 1.0 decimal
+pdf/2026/IT540/en/2025_it-540.pdf	Two Star Facility_2	Tx	2iv. Enter the number of your qualified dependents under age six who att...
+pdf/2026/IT540/en/2025_it-540.pdf	and multiply the number by 50            iv_2	Tx	2iv and multiply the number by 0.5
+pdf/2026/IT540/en/2025_it-540.pdf	undefined_9	Tx	2iv and multiply the number by 0.5 decimal
+pdf/2026/IT540/en/2025_it-540.pdf	Add lines i through iv and enter the result Be sure to include the decimal                       3	Tx	3 Add lines (i) through (iv) and enter the result. Be sure to include th...
+pdf/2026/IT540/en/2025_it-540.pdf	undefined_10	Tx	3 Add lines (i) through (iv) and enter the result. Be sure to include th...
+pdf/2026/IT540/en/2025_it-540.pdf	4_2	Tx	4 Multiply Line 1 by the total on Line 3. If the number results in a dec...
+pdf/2026/IT540/en/2025_it-540.pdf	1_4	Tx	1 Federal Earned Income Credit – Enter the amount from Federal Form 1040...
+pdf/2026/IT540/en/2025_it-540.pdf	3_2	Tx	3 Enter this amount on Form IT-540, Line 16
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.1	Tx	1 Enter Federal Child Care Credit from Federal Form 1040 or 1040-SR, Sch...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.1A	Tx	1A Enter the applicable percentage from the chart shown below.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.2A	Tx	2A Important! If your Federal Adjusted Gross Income is greater than $60,...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.3	Tx	3 Enter the amount of Louisiana income tax from Form IT-540, Line 19.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.5	Tx	5 If Line 3 above is greater than zero, enter the amount from Line 3.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.6	Tx	6 Enter the amount of any Child Care Credit Carryforward from 2020 throu...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.7	Tx	7 Subtract Line 6 from Line 5.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.8	Tx	8 If Line 7 is less than or equal to zero, the amount of Child Care Cred...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.10	Tx	10 If Line 7 above is greater than zero, enter the amount from Line 7.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.11	Tx	11 Enter the amount of your 2025 Child Care Credit (Line 2 or Line 2A ab...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.12	Tx	12 Subtract Line 11 from Line 10.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.A.15	Tx	15 If Line 12 above is less than zero, subtract Line 10 from Line 11 to ...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.1	Tx	1 Enter the amount of 2025 Louisiana Nonrefundable Child Care Credit fou...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.5SF	Tx	2i Using the star rating of the child care facility that your qualified ...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.5SF(i).1	Tx	2i and multiply the number by 2.0
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.5SF(i).2	Tx	2i and multiply the number by 2.0 decimal
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.4SF	Tx	2ii Using the star rating of the child care facility that your qualified...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.5SF(ii).1	Tx	2ii and multiply the number by 1.5
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.5SF(ii).2	Tx	2ii and multiply the number by 1.5 decimal
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.3SF	Tx	2iii Using the star rating of the child care facility that your qualifie...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.5SF(iii).1	Tx	2iii and multiply the number by 1.0
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.5SF(iii).2	Tx	2iii and multiply the number by 1.0 decimal
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.2SF	Tx	2iv Using the star rating of the child care facility that your qualified...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.5SF(iv).1	Tx	2iv and multiply the number by 0.5
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.2.5SF(iv).2	Tx	2iv and multiply the number by 0.5 decimal
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.3A	Tx	3 Add lines (i) through (iv) and enter the result. Be sure to include th...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.3B	Tx	3 Add lines (i) through (iv) and enter the result. Be sure to include th...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.4	Tx	4 Multiply Line 1 by the total on Line 3. If the number results in a dec...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.5	Tx	5 Enter the amount from Form IT-540, Line 19.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.6	Tx	6 Add the amounts of Nonrefundable credits from Form IT-540, Schedule J,...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.7	Tx	7 Subtract Line 6 from Line 5.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.9	Tx	9 If Line 7 above is greater than zero, enter the amount from Line 7.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.10	Tx	10 Enter the amount of any School Readiness Credit Carryforward from 202...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.11	Tx	11 Subtract Line 10 from Line 9.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.12	Tx	12 If Line 11 is less than or equal to zero, the amount of School Readin...
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.14	Tx	14 If Line 11 is greater than zero, enter the amount from Line 11.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.15	Tx	15 Enter the amount of your 2025 School Readiness Credit (Line 4).
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.16	Tx	16 Subtract Line 15 from Line 14.
+pdf/2026/IT540/en/2025_it-540.pdf	WS.B.19	Tx	19 If Line 16 is less than zero, subtract Line 14 from Line 15 to comput...
+pdf/2026/IT540/en/2025_it-540.pdf	WS2	Tx	2 Multiply your Federal Child Care Credit shown on Line 1 by the percent...
 pdf/2026/KS40/en/2025_k-40.pdf	school district number	Tx	school district number
 pdf/2026/KS40/en/2025_k-40.pdf	county - abbreviation	Tx	county - abbreviation
 pdf/2026/KS40/en/2025_k-40.pdf	part-year resident from	Tx	part-year resident from

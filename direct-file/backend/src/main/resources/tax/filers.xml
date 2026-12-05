@@ -2189,14 +2189,14 @@
               <Dependency path="/filerResidenceAndIncomeState" />
             </Right>
           </Equal>
-          <!-- <Equal>
-              <Left>
-                <Enum optionsPath="/scopedStateOptions">la</Enum>
-              </Left>
-              <Right>
-                <Dependency path="/filerResidenceAndIncomeState" />
-              </Right>
-            </Equal> -->
+          <Equal>
+            <Left>
+              <Enum optionsPath="/scopedStateOptions">la</Enum>
+            </Left>
+            <Right>
+              <Dependency path="/filerResidenceAndIncomeState" />
+            </Right>
+          </Equal>
           <Equal>
             <Left>
               <Enum optionsPath="/scopedStateOptions">nm</Enum>
@@ -2616,6 +2616,25 @@
         <Equal>
           <Left>
             <Enum optionsPath="/scopedStateOptions">or</Enum>
+          </Left>
+          <Right>
+            <Dependency path="/filerResidenceAndIncomeState" />
+          </Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
+    <Fact path="/livedInLa">
+      <Name>The filer(s) lives in Louisiana</Name>
+      <Description>#93 slice 15: /filerResidenceAndIncomeState is Louisiana. La. R.S. 47:32(A) imposes the
+        individual income tax at three percent. Wired into stateReturn /stateReturnIsLa, /stateReturnComputed,
+        and the state Switches the way a computed return is wired. Louisiana is in /scopedStateOptions.
+        Form IT-540 has no local return. Louisiana is in /livesInCommunityPropertyState.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Equal>
+          <Left>
+            <Enum optionsPath="/scopedStateOptions">la</Enum>
           </Left>
           <Right>
             <Dependency path="/filerResidenceAndIncomeState" />

@@ -1392,8 +1392,8 @@
       <Description>
         Stops when a secondary filer owns a Schedule C business and the filers live in a community property
         state (filers /livesInCommunityPropertyState). Community income is not split onto two Schedules C here.
-        Louisiana is a community property state and is not in /livesInCommunityPropertyState, because it is not
-        a scoped state. Complete false when there is no spouse-owned business, or when the residence state is
+        Louisiana is a community property state and is in /livesInCommunityPropertyState now that Form IT-540
+        is in scope. Complete false when there is no spouse-owned business, or when the residence state is
         not a complete true community-property state, so an unanswered state is not a stop.
       </Description>
       <BlockSubmissionOnTrue />

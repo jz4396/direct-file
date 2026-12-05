@@ -403,6 +403,40 @@
       "kind": "priorYear",
       "sha256": "6692450e683dc565a1f6605ce76eebb9244cbee7f02151943f603391593be197"
     },
+    "la-rs-47": {
+      "title": "Louisiana Revised Statutes Title 47",
+      "url": "https://www.legis.la.gov/legis/Law.aspx",
+      "medium": "statute",
+      "kind": "statute"
+    },
+    "la-rib-25-012": {
+      "title": "Revenue Information Bulletin No. 25-012, Individual Income Tax Reform Effective for 2025",
+      "url": "https://dam.ldr.la.gov/lawspolicies/RIB-25-012-Louisiana-Individual-Income-Tax-Reform-1.pdf",
+      "medium": "pdf",
+      "kind": "final",
+      "sha256": "e13f35f71f19ec323cf7e9922ac37511aeed9dd1fb4217bfa06873e708f34198"
+    },
+    "la-rib-26-019": {
+      "title": "Revenue Information Bulletin No. 26-019, Inflation Adjustment to the Standard Deduction and Retirement Income Exemption",
+      "url": "https://dam.ldr.la.gov/lawspolicies/RIB%2026-019.pdf",
+      "medium": "pdf",
+      "kind": "final",
+      "sha256": "f22663cde2ebdf56eed6688779d25583e1c8fb86feaa773c8454b8735dd71067"
+    },
+    "la-it540i-2025": {
+      "title": "2025 IT-540 instructions, used for the 2026 return until the 2026 instructions are posted",
+      "url": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+      "medium": "pdf",
+      "kind": "priorYear",
+      "sha256": "b301af5be15b42c50f92c8849f36ab251ed84ca509858927775857f84967fbe2"
+    },
+    "la-it540-2025": {
+      "title": "2025 Form IT-540, used as the interim 2026 template until the 2026 form is posted",
+      "url": "https://dam.ldr.la.gov/taxforms/IT540WEB-BC-2025-F.pdf",
+      "medium": "pdf",
+      "kind": "priorYear",
+      "sha256": "e6b029c3a113b55f308c4b58fc1d67b5f4eb26079b2247290483fa9673a0cd09"
+    },
     "or-estimate-2026": {
       "title": "2026 Oregon Publication OR-ESTIMATE (150-101-026, Rev. 10-07-25)",
       "url": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-estimate_101-026_2026.pdf",
@@ -8746,6 +8780,83 @@
         "section": "How to calculate your estimated tax"
       }
     ]
+  },
+  {
+    "fact": "/laStandardDeductionSingle",
+    "file": "laPit.xml",
+    "values": [
+      "Dollar:12838"
+    ],
+    "cite": [
+      {
+        "source": "la-rib-26-019",
+        "page": 1,
+        "quote": "Standard Deduction (Single Individual/Married Filing Separately) $12,500 2.7% $12,838",
+        "section": "Adjustment to the Standard Deduction and Retirement Exemption"
+      },
+      {
+        "source": "la-rib-26-019",
+        "page": 1,
+        "quote": "multiplied by the percentage increase in the Consumer Price Index for All Urban Consumers (CPI-U)",
+        "section": "La. R.S. 47:294"
+      }
+    ]
+  },
+  {
+    "fact": "/laStandardDeductionJoint",
+    "file": "laPit.xml",
+    "values": [
+      "Dollar:25676"
+    ],
+    "cite": [
+      {
+        "source": "la-rib-26-019",
+        "page": 1,
+        "quote": "Standard Deduction (Married Filing Jointly/Head of Household/ Qualified Surviving Spouse) $25,000 2.7% $25,676",
+        "section": "Adjustment to the Standard Deduction and Retirement Exemption"
+      }
+    ]
+  },
+  {
+    "fact": "/laTaxRate",
+    "file": "laPit.xml",
+    "values": [
+      "Rational:3/100"
+    ],
+    "cite": [
+      {
+        "source": "la-rs-47",
+        "section": "§ 47:32(A)",
+        "url": "https://www.legis.la.gov/legis/Law.aspx?d=101946",
+        "quote": "The tax to be assessed, levied, collected, and paid upon the taxable income of an individual shall be computed at the rate of three percent on net income."
+      },
+      {
+        "source": "la-rib-25-012",
+        "page": 1,
+        "quote": "a flat 3% tax rate applicable to all taxable income",
+        "section": "Income Tax Rate for Individuals"
+      }
+    ]
+  },
+  {
+    "fact": "/laEicRate",
+    "file": "laPit.xml",
+    "values": [
+      "Rational:5/100"
+    ],
+    "cite": [
+      {
+        "source": "la-it540i-2025",
+        "page": 4,
+        "quote": "The refundable credit is equal to 5 percent of your Federal EIC.",
+        "section": "Line 16"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: la-it540i-2025 (priorYear).",
+      "repinFrom": "2026 IT-540 instructions",
+      "tracking": "#93"
+    }
   },
   {
     "fact": "/orRate475",
