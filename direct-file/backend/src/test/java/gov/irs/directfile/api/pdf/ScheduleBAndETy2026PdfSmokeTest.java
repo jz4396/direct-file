@@ -396,6 +396,51 @@ class ScheduleBAndETy2026PdfSmokeTest {
         }
     }
 
+    /**
+     * FL, one 1099-INT: box 1 $2,000, accrued interest paid to the seller $500. Schedule B line 1 lists the payer,
+     * then Subtotal, then Accrued Interest. Line 2 and Form 1040 line 2b are $1,500. 2026 draft Instructions for
+     * Schedule B https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf (SHA-256
+     * 94d34f2eae6ff134bb31b8ba9d5f52961b44e029b1dec2b39db6b62ca5a6a57b) PDF p. 3 (printed p. 2), Part I, Line 1,
+     * Accrued interest.
+     */
+    @Test
+    void scheduleBPrintsAccruedInterestAndReducesLine2b() throws Exception {
+        Map<String, String> m = partI();
+        m.put("/filerResidenceAndIncomeState", enumValue("fl", "/scopedStateOptions"));
+        m.put("/interestReports", collection(INT));
+        String p = "/interestReports/#" + INT + "/";
+        m.put(p + "payer", string("First National"));
+        m.put(p + "filer", collectionItem(W2));
+        m.put(p + "has1099", bool(true));
+        m.put(p + "writable1099Amount", dollar("2000.00"));
+        m.put(p + "writableInterestOnGovernmentBonds", dollar("0.00"));
+        m.put(p + "receivedAsNominee", bool(false));
+        m.put(p + "paidAccruedInterest", bool(true));
+        m.put(p + "writableAccruedInterest", dollar("500.00"));
+        m.put(p + "hasSeenLastAvailableScreen", bool(true));
+        byte[] bytes = generate(m);
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> sb = fieldsOnPages(doc, SB_FOOTER);
+            assertEquals(
+                    "First National",
+                    ScheduleSETy2026PdfSmokeTest.value(sb, "f1_03[0]").trim());
+            amount(sb, "f1_04[0]", 2000, "line 1 payer");
+            assertEquals(
+                    "Subtotal", ScheduleSETy2026PdfSmokeTest.value(sb, "f1_05[0]").trim());
+            amount(sb, "f1_06[0]", 2000, "line 1 subtotal");
+            assertEquals(
+                    "Accrued Interest",
+                    ScheduleSETy2026PdfSmokeTest.value(sb, "f1_07[0]").trim());
+            String accruedAmount = ScheduleSETy2026PdfSmokeTest.value(sb, "f1_08[0]");
+            assertTrue(accruedAmount.contains("("), "Accrued Interest is in parentheses: " + accruedAmount);
+            assertEquals(50000, cents(accruedAmount), "Accrued Interest $500");
+            amount(sb, "f1_31[0]", 1500, "line 2");
+            amount(sb, "f1_33[0]", 1500, "line 4");
+            Map<String, String> f1040 = fieldsOnPages(doc, "Form 1040 (2026)");
+            amount(f1040, "f1_59[0]", 1500, "line 2b");
+        }
+    }
+
     @Test
     void scheduleBPrintsK1Form1041InterestAndOrdinaryDividends() throws Exception {
         // Schedule K-1 (Form 1041) (2025) page 2: box 1 is Form 1040 line 2b; box 2a is line 3b.
@@ -1024,7 +1069,8 @@ class ScheduleBAndETy2026PdfSmokeTest {
         line8.put("/isForeignTrustsGrantor", bool(true));
         refuses(line8, SCHEDULE_B_PART_III_PRINT_REFUSE);
 
-        // A supported nominee amount prints. Accrued interest, and a nominee amount larger than box 1, still refuse.
+        // A supported nominee amount prints. An accrued amount larger than box 1, and a nominee amount larger than
+        // box 1, still refuse. A supported accrued amount prints in scheduleBPrintsAccruedInterestAndReducesLine2b.
         Map<String, String> accrued = partI();
         accrued.put("/interestReports", collection(INT));
         String accruedPath = "/interestReports/#" + INT + "/";
@@ -1034,6 +1080,7 @@ class ScheduleBAndETy2026PdfSmokeTest {
         accrued.put(accruedPath + "writable1099Amount", dollar("100.00"));
         accrued.put(accruedPath + "receivedAsNominee", bool(false));
         accrued.put(accruedPath + "paidAccruedInterest", bool(true));
+        accrued.put(accruedPath + "writableAccruedInterest", dollar("150.00"));
         accrued.put(accruedPath + "hasSeenLastAvailableScreen", bool(true));
         refuses(accrued, INTEREST_SUBTRACTION_KNOCKOUT);
 

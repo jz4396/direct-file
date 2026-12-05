@@ -7568,8 +7568,9 @@ info:
                 considers you to be a nominee recipient of that interest.
             - p: >-
                 You’ll need another way to file if the nominee amount is more than box 1, if box 3 is more than $0, if
-                you paid accrued interest, if savings-bond interest was already reported, or if the subtotal and Nominee
-                Distribution rows do not fit on Schedule B line 1.
+                the same return also subtracts accrued interest paid to the seller, if savings-bond interest was already
+                reported, or if the subtotal and Nominee Distribution rows do not fit on Schedule B line 1. Accrued
+                interest by itself is subtracted as “Accrued Interest.”
                 <LinkFindOtherWaysToFile>Find other ways to file your taxes.</LinkFindOtherWaysToFile>.
   /info/income/interest/exclude-under-ed-savings-bonds:
     helpText:

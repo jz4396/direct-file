@@ -55,6 +55,7 @@ type IntForm = {
   nominee?: boolean;
   nomineeAmount?: string;
   accrued?: boolean;
+  accruedAmount?: string;
   savings?: boolean;
   payer?: string;
 };
@@ -79,6 +80,9 @@ const interest = (forms: IntForm[]) => ({
       ...(f.accrued === undefined
         ? {}
         : { [`/interestReports/#${f.id}/paidAccruedInterest`]: createBooleanWrapper(f.accrued) }),
+      ...(f.accruedAmount === undefined
+        ? {}
+        : { [`/interestReports/#${f.id}/writableAccruedInterest`]: createDollarWrapper(f.accruedAmount) }),
       ...(f.savings === undefined
         ? {}
         : { [`/interestReports/#${f.id}/savingsBondInterestPreviouslyReported`]: createBooleanWrapper(f.savings) }),
@@ -229,14 +233,21 @@ describe(`1099-INT nominee interest on Schedule B (#86)`, () => {
     stopped(g);
   });
 
-  it(`stops accrued interest even when the form is not a nominee form`, ({ task }) => {
-    task.meta.testedFactPaths = [`/interestReports/*/paidAccruedInterest`, `/interestReports/*/hasScheduleBSubtraction`, KO];
+  it(`does not stop a supported accrued amount on a form that is not a nominee form`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/interestReports/*/paidAccruedInterest`,
+      `/interestReports/*/accruedInterest`,
+      `/interestReports/*/hasScheduleBSubtraction`,
+      KO,
+    ];
     const g = build({
       ...state(`fl`),
       ...wages(50000),
-      ...interest([{ id: i1, box1: 2000, nominee: false, accrued: true }]),
+      ...interest([{ id: i1, box1: 2000, nominee: false, accrued: true, accruedAmount: `500` }]),
     });
-    stopped(g);
+    expect(get(g, `/interestReports/#${i1}/hasScheduleBSubtraction`).get).toBe(false);
+    expect(get(g, KO).get).toBe(false);
+    expect(val(g, `/interestIncome`)).toBe(`1500.00`);
   });
 
   it(`stops savings-bond interest previously reported`, ({ task }) => {
@@ -260,7 +271,7 @@ describe(`1099-INT nominee interest on Schedule B (#86)`, () => {
     const accrued = build({
       ...state(`fl`),
       ...wages(50000),
-      ...interest([{ id: i1, box1: 2000, nominee: true, nomineeAmount: `100`, accrued: true }]),
+      ...interest([{ id: i1, box1: 2000, nominee: true, nomineeAmount: `100`, accrued: true, accruedAmount: `50` }]),
     });
     const savings = build({
       ...state(`fl`),
