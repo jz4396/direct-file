@@ -1,0 +1,1968 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<FactDictionaryModule>
+  <Facts>
+    <!-- #93 slice 14: Form OR-40, full-year Oregon resident, W-2 wages only. ORS 316.037, 316.085, 316.680,
+         and 316.695. Indexed 2026 figures are Publication OR-ESTIMATE (150-101-026, Rev. 10-07-25). The age and
+         blind add-on is the flat amount in ORS 316.695(7). The 2025 Form OR-40 is the interim template. Federal
+         AGI above the federal tax subtraction phaseout start stops; the phase-down table is not calculated.
+         The personal exemption credit is $0 above its own AGI cliff and does not stop the return. -->
+    <Fact path="/orResidencyOptions">
+      <Name>Oregon residency options</Name>
+      <Description>Full-year resident, part-year resident, or nonresident. Only a full-year resident uses Form OR-40.</Description>
+      <Derived>
+        <EnumOptions>
+          <String>fullYear</String>
+          <String>partYear</String>
+          <String>nonresident</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+    <Fact path="/orResidencyStatus">
+      <Name>Oregon residency</Name>
+      <Description>Full-year resident is the only status this return calculates. Part-year residents use Form OR-40-P. Nonresidents use Form OR-40-N.</Description>
+      <Writable>
+        <Enum optionsPath="/orResidencyOptions" />
+      </Writable>
+    </Fact>
+    <Fact path="/orHasAdditionsOrSubtractions">
+      <Name>Oregon additions or other subtractions</Name>
+      <Description>Yes for an Oregon addition or a subtraction other than the federal tax subtraction. Schedule OR-ASC. Lines 8, 11, 12, and 13 are not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/orItemizes">
+      <Name>Oregon itemized deduction</Name>
+      <Description>Yes when the filer itemizes on Schedule OR-A. A federal itemizer also stops. Line 17 is the standard deduction.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/orHasCredits">
+      <Name>Oregon credit other than the personal exemption</Name>
+      <Description>Yes for a credit other than the personal exemption credit, including the kicker, a political contribution, the earned income credit, the Oregon Kids Credit, or a credit on Schedule OR-ASC.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/orHasOtherPayments">
+      <Name>Oregon estimated or other payment</Name>
+      <Description>Yes for an estimated payment, a payment with an extension, a prior-year refund applied to this year, or pass-through entity tax. Lines 34, 35, and 36 are not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/orSeverelyDisabled">
+      <Name>Oregon severe disability exemption</Name>
+      <Description>Yes when the filer or spouse qualifies for the severe disability exemption. That extra exemption is not calculated.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+    <Fact path="/orMfsSpouseItemizes">
+      <Name>Spouse itemizes on a separate Oregon return</Name>
+      <Description>Yes when a married filing separately filer's spouse itemizes. The standard deduction is then zero. Asked only for married filing separately.</Description>
+      <Writable><Boolean /></Writable>
+    </Fact>
+
+    <Fact path="/orRate475">
+      <Name>4.75 percent</Name>
+      <Description>First bracket rate, 4.75 percent. 2026 Publication OR-ESTIMATE, Chart S and Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>475/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/orRate675">
+      <Name>6.75 percent</Name>
+      <Description>Second bracket rate, 6.75 percent. 2026 Publication OR-ESTIMATE, Chart S and Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>675/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/orRate875">
+      <Name>8.75 percent</Name>
+      <Description>Third bracket rate, 8.75 percent. 2026 Publication OR-ESTIMATE, Chart S and Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>875/10000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/orRate990">
+      <Name>9.9 percent</Name>
+      <Description>Top bracket rate, 9.9 percent. 2026 Publication OR-ESTIMATE, Chart S and Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>99/1000</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartSLimit1">
+      <Name>Chart S first bracket top</Name>
+      <Description>Not over $4,550. Single and married filing separately. 2026 Publication OR-ESTIMATE, Chart S.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>4550</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartSLimit2">
+      <Name>Chart S second bracket top</Name>
+      <Description>Over $4,550 but not over $11,400. 2026 Publication OR-ESTIMATE, Chart S.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>11400</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartSLimit3">
+      <Name>Chart S third bracket top</Name>
+      <Description>Over $11,400 but not over $125,000. 2026 Publication OR-ESTIMATE, Chart S.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>125000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartSBase2">
+      <Name>Chart S second bracket base</Name>
+      <Description>$216 plus 6.75 percent of the excess over $4,550. 2026 Publication OR-ESTIMATE, Chart S.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>216</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartSBase3">
+      <Name>Chart S third bracket base</Name>
+      <Description>$678 plus 8.75 percent of the excess over $11,400. 2026 Publication OR-ESTIMATE, Chart S.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>678</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartSBase4">
+      <Name>Chart S top bracket base</Name>
+      <Description>$10,618 plus 9.9 percent of the excess over $125,000. 2026 Publication OR-ESTIMATE, Chart S.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>10618</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartJLimit1">
+      <Name>Chart J first bracket top</Name>
+      <Description>Not over $9,100. Married filing jointly, head of household, and qualifying surviving spouse. 2026 Publication OR-ESTIMATE, Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>9100</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartJLimit2">
+      <Name>Chart J second bracket top</Name>
+      <Description>Over $9,100 but not over $22,800. 2026 Publication OR-ESTIMATE, Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>22800</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartJLimit3">
+      <Name>Chart J third bracket top</Name>
+      <Description>Over $22,800 but not over $250,000. 2026 Publication OR-ESTIMATE, Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>250000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartJBase2">
+      <Name>Chart J second bracket base</Name>
+      <Description>$432 plus 6.75 percent of the excess over $9,100. 2026 Publication OR-ESTIMATE, Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>432</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartJBase3">
+      <Name>Chart J third bracket base</Name>
+      <Description>$1,357 plus 8.75 percent of the excess over $22,800. 2026 Publication OR-ESTIMATE, Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>1357</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orChartJBase4">
+      <Name>Chart J top bracket base</Name>
+      <Description>$21,237 plus 9.9 percent of the excess over $250,000. 2026 Publication OR-ESTIMATE, Chart J.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>21237</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orStandardDeductionSingleOrMfs">
+      <Name>Single and separate standard deduction</Name>
+      <Description>$2,900 for single and for married filing separately. 2026 Publication OR-ESTIMATE. ORS 316.695, as indexed for 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>2900</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orStandardDeductionHoh">
+      <Name>Head of household standard deduction</Name>
+      <Description>$4,650 for head of household. 2026 Publication OR-ESTIMATE. ORS 316.695, as indexed for 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>4650</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orStandardDeductionJointOrQss">
+      <Name>Joint and surviving spouse standard deduction</Name>
+      <Description>$5,800 for married filing jointly and for qualifying surviving spouse. 2026 Publication OR-ESTIMATE. ORS 316.695, as indexed for 2026.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>5800</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orAdditionalSingleOrHoh">
+      <Name>Additional standard deduction, single or head of household</Name>
+      <Description>$1,200 for each age-65 or blind box when the filer is not married and is not a surviving spouse. ORS 316.695(7)(c).</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>1200</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orAdditionalMarriedOrQss">
+      <Name>Additional standard deduction, married or surviving spouse</Name>
+      <Description>$1,000 for each age-65 or blind box when married or a qualifying surviving spouse. ORS 316.695(7)(a) and (b).</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>1000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orFederalTaxSubtractionCap">
+      <Name>Federal tax subtraction cap</Name>
+      <Description>$8,750. Married filing separately uses half. 2026 Publication OR-ESTIMATE. Federal AGI above the phaseout start stops.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>8750</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionCredit">
+      <Name>Personal exemption credit</Name>
+      <Description>$260 for each exemption. $0 when federal AGI is over the cliff for the filing status. ORS 316.085, as indexed for 2026. 2026 Publication OR-ESTIMATE.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>260</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionAgiSingleOrMfs">
+      <Name>Exemption credit cliff, single or separate</Name>
+      <Description>The credit is $0 when federal AGI is over $100,000 and the status is single or married filing separately. 2026 Publication OR-ESTIMATE.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>100000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionAgiJointHohQss">
+      <Name>Exemption credit cliff, joint, head of household, or surviving spouse</Name>
+      <Description>The credit is $0 when federal AGI is over $200,000 and the status is married filing jointly, head of household, or qualifying surviving spouse. 2026 Publication OR-ESTIMATE.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>200000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orPhaseoutStartSingleOrMfs">
+      <Name>Federal tax subtraction phaseout start, single or separate</Name>
+      <Description>Federal AGI more than $125,000 for single or married filing separately. This return stops. The phase-down is not calculated. 2025 Form OR-10 instructions, Table 3.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>125000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orPhaseoutStartJointHohQss">
+      <Name>Federal tax subtraction phaseout start, joint, head of household, or surviving spouse</Name>
+      <Description>Federal AGI more than $250,000 for married filing jointly, qualifying surviving spouse, or head of household. This return stops. 2025 Form OR-10 instructions, Table 3.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>250000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orUnderpaymentFloor">
+      <Name>Estimated tax floor</Name>
+      <Description>Underpayment interest can apply when tax after credits minus withholding is $1,000 or more. Form OR-10 is not calculated. 2026 Publication OR-ESTIMATE.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Dollar>1000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/orUnderpaymentRate">
+      <Name>Estimated tax safe harbor rate</Name>
+      <Description>90 percent of the 2026 tax after credits. 2026 Publication OR-ESTIMATE.</Description>
+      <TaxYear>2026</TaxYear>
+      <Derived>
+        <Rational>90/100</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/orZero">
+      <Name>Zero dollars</Name>
+      <Description>0.00 used on lines this return calculates as zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dollar>0</Dollar>
+      </Derived>
+    </Fact>
+
+    <Fact path="/orUsesChartJ">
+      <Name>Chart J filing status</Name>
+      <Description>Married filing jointly, head of household, and qualifying surviving spouse use Chart J. Single and married filing separately use Chart S.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+          <Dependency module="filingStatus" path="/isFilingStatusHOH" />
+          <Dependency module="filingStatus" path="/isFilingStatusQSS" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/orUsesMarriedAdditional">
+      <Name>Married or surviving spouse additional amount</Name>
+      <Description>Married filing jointly, married filing separately, and qualifying surviving spouse use $1,000. Single and head of household use $1,200.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+          <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+          <Dependency module="filingStatus" path="/isFilingStatusQSS" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/orUsesSingleOrMfsLimits">
+      <Name>Single or separate dollar limits</Name>
+      <Description>Single and married filing separately use the $100,000 exemption cliff and the $125,000 phaseout start. The other statuses use $200,000 and $250,000.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="filingStatus" path="/isFilingStatusSingle" />
+          <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/orLimit1">
+      <Name>First bracket top</Name>
+      <Description>Not over $4,550 on Chart S. Not over $9,100 on Chart J.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/orUsesChartJ" /></When>
+            <Then><Dependency path="/orChartJLimit1" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orChartSLimit1" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orLimit2">
+      <Name>Second bracket top</Name>
+      <Description>Not over $11,400 on Chart S. Not over $22,800 on Chart J.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/orUsesChartJ" /></When>
+            <Then><Dependency path="/orChartJLimit2" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orChartSLimit2" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orLimit3">
+      <Name>Third bracket top</Name>
+      <Description>Not over $125,000 on Chart S. Not over $250,000 on Chart J.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/orUsesChartJ" /></When>
+            <Then><Dependency path="/orChartJLimit3" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orChartSLimit3" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orBase2">
+      <Name>Second bracket base</Name>
+      <Description>$216 on Chart S. $432 on Chart J.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/orUsesChartJ" /></When>
+            <Then><Dependency path="/orChartJBase2" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orChartSBase2" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orBase3">
+      <Name>Third bracket base</Name>
+      <Description>$678 on Chart S. $1,357 on Chart J.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/orUsesChartJ" /></When>
+            <Then><Dependency path="/orChartJBase3" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orChartSBase3" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orBase4">
+      <Name>Top bracket base</Name>
+      <Description>$10,618 on Chart S. $21,237 on Chart J.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/orUsesChartJ" /></When>
+            <Then><Dependency path="/orChartJBase4" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orChartSBase4" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orAdditionalAmount">
+      <Name>Additional amount for one age or blind box</Name>
+      <Description>$1,000 when married or a qualifying surviving spouse. $1,200 when single or head of household.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/orUsesMarriedAdditional" /></When>
+            <Then><Dependency path="/orAdditionalMarriedOrQss" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orAdditionalSingleOrHoh" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orBaseStandardDeduction">
+      <Name>Standard deduction before age or blindness</Name>
+      <Description>$5,800 joint or surviving spouse, $4,650 head of household, $2,900 single or married filing separately.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Any>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Dependency module="filingStatus" path="/isFilingStatusQSS" />
+              </Any>
+            </When>
+            <Then><Dependency path="/orStandardDeductionJointOrQss" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusHOH" /></When>
+            <Then><Dependency path="/orStandardDeductionHoh" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orStandardDeductionSingleOrMfs" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orPrimaryAgeAdditional">
+      <Name>Primary filer additional amount for age</Name>
+      <Description>One additional amount when the primary filer is 65 or older. Otherwise zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency module="filers" path="/primaryFiler/age65OrOlder" /></When>
+            <Then><Dependency path="/orAdditionalAmount" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orPrimaryBlindAdditional">
+      <Name>Primary filer additional amount for blindness</Name>
+      <Description>One additional amount when the primary filer is blind. Otherwise zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency module="filers" path="/primaryFiler/isBlind" /></When>
+            <Then><Dependency path="/orAdditionalAmount" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orSpouseAgeAdditional">
+      <Name>Spouse additional amount for age</Name>
+      <Description>One married additional amount when a joint return's spouse is 65 or older. A separate return does not add the spouse. Otherwise zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Dependency module="filers" path="/secondaryFiler/age65OrOlder" />
+              </All>
+            </When>
+            <Then><Dependency path="/orAdditionalMarriedOrQss" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orSpouseBlindAdditional">
+      <Name>Spouse additional amount for blindness</Name>
+      <Description>One married additional amount when a joint return's spouse is blind. A separate return does not add the spouse. Otherwise zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Dependency module="filers" path="/secondaryFiler/isBlind" />
+              </All>
+            </When>
+            <Then><Dependency path="/orAdditionalMarriedOrQss" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orFederalTaxCapForStatus">
+      <Name>Federal tax subtraction cap for this filing status</Name>
+      <Description>$4,375 when married filing separately, half of $8,750. $8,750 for every other status.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusMFS" /></When>
+            <Then>
+              <Round>
+                <Multiply>
+                  <Dependency path="/orFederalTaxSubtractionCap" />
+                  <Rational>1/2</Rational>
+                </Multiply>
+              </Round>
+            </Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orFederalTaxSubtractionCap" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionAgiLimit">
+      <Name>Exemption credit AGI cliff</Name>
+      <Description>$100,000 for single or married filing separately. $200,000 otherwise. The credit is $0 when federal AGI is over this amount.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/orUsesSingleOrMfsLimits" /></When>
+            <Then><Dependency path="/orExemptionAgiSingleOrMfs" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orExemptionAgiJointHohQss" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orPhaseoutStart">
+      <Name>Federal tax subtraction phaseout start</Name>
+      <Description>$125,000 for single or married filing separately. $250,000 otherwise. Federal AGI over this amount stops.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency path="/orUsesSingleOrMfsLimits" /></When>
+            <Then><Dependency path="/orPhaseoutStartSingleOrMfs" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orPhaseoutStartJointHohQss" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/orLine7">
+      <Name>Form OR-40 line 7 federal adjusted gross income</Name>
+      <Description>Federal adjusted gross income. 2025 Form OR-40, line 7. The amount is tax year 2026.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round><Dependency module="taxCalculations" path="/agi" /></Round>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine8">
+      <Name>Form OR-40 line 8 additions</Name>
+      <Description>Zero. An Oregon addition stops. 2025 Form OR-40, line 8.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine9">
+      <Name>Form OR-40 line 9 income after additions</Name>
+      <Description>Line 7 plus line 8. Line 8 is zero. 2025 Form OR-40, line 9.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orLine7" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine10">
+      <Name>Form OR-40 line 10 federal tax subtraction</Name>
+      <Description>The smaller of Form 1040 line 22 and the cap. The cap is $8,750, or $4,375 when married filing separately. 2025 Form OR-40, line 10. 2026 Publication OR-ESTIMATE.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <LesserOf>
+          <Dependency module="taxCalculations3" path="/taxLessNonRefundableCredits" />
+          <Dependency path="/orFederalTaxCapForStatus" />
+        </LesserOf>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine11">
+      <Name>Form OR-40 line 11 Social Security subtraction</Name>
+      <Description>Zero. Social Security benefits stop. 2025 Form OR-40, line 11.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine12">
+      <Name>Form OR-40 line 12 Oregon refund in federal income</Name>
+      <Description>Zero. An Oregon refund included in federal income stops. 2025 Form OR-40, line 12.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine13">
+      <Name>Form OR-40 line 13 other subtractions</Name>
+      <Description>Zero. Another subtraction stops. 2025 Form OR-40, line 13.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine14">
+      <Name>Form OR-40 line 14 total subtractions</Name>
+      <Description>Lines 10 through 13. Lines 11, 12, and 13 are zero, so this equals line 10. 2025 Form OR-40, line 14.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orLine10" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine15">
+      <Name>Form OR-40 line 15 income after subtractions</Name>
+      <Description>Line 9 minus line 14, not below zero. 2025 Form OR-40, line 15.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend><Dependency path="/orLine9" /></Minuend>
+            <Subtrahends><Dependency path="/orLine14" /></Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine16">
+      <Name>Form OR-40 line 16 itemized deductions</Name>
+      <Description>Zero. Schedule OR-A stops. 2025 Form OR-40, line 16.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine17">
+      <Name>Form OR-40 line 17 standard deduction</Name>
+      <Description>The base standard deduction plus one additional amount for each age-65 or blind box this return counts. 2025 Form OR-40, line 17. Amounts are the 2026 figures. ORS 316.695.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Add>
+          <Dependency path="/orBaseStandardDeduction" />
+          <Dependency path="/orPrimaryAgeAdditional" />
+          <Dependency path="/orPrimaryBlindAdditional" />
+          <Dependency path="/orSpouseAgeAdditional" />
+          <Dependency path="/orSpouseBlindAdditional" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine18">
+      <Name>Form OR-40 line 18 deduction</Name>
+      <Description>The larger of line 16 and line 17. Line 16 is zero, so this equals line 17. 2025 Form OR-40, line 18.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Dependency path="/orLine16" />
+          <Dependency path="/orLine17" />
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine19">
+      <Name>Form OR-40 line 19 Oregon taxable income</Name>
+      <Description>Line 15 minus line 18, not below zero. 2025 Form OR-40, line 19.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend><Dependency path="/orLine15" /></Minuend>
+            <Subtrahends><Dependency path="/orLine18" /></Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/orBracketBase">
+      <Name>Printed base for this bracket</Name>
+      <Description>Zero in the first bracket. The printed dollar base of the second, third, or top bracket otherwise.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left><Dependency path="/orLine19" /></Left>
+                <Right><Dependency path="/orLimit1" /></Right>
+              </LessThanOrEqual>
+            </When>
+            <Then><Dollar>0</Dollar></Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left><Dependency path="/orLine19" /></Left>
+                <Right><Dependency path="/orLimit2" /></Right>
+              </LessThanOrEqual>
+            </When>
+            <Then><Dependency path="/orBase2" /></Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left><Dependency path="/orLine19" /></Left>
+                <Right><Dependency path="/orLimit3" /></Right>
+              </LessThanOrEqual>
+            </When>
+            <Then><Dependency path="/orBase3" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orBase4" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orBracketThreshold">
+      <Name>Bracket threshold</Name>
+      <Description>Zero in the first bracket. The start of the second, third, or top bracket otherwise.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left><Dependency path="/orLine19" /></Left>
+                <Right><Dependency path="/orLimit1" /></Right>
+              </LessThanOrEqual>
+            </When>
+            <Then><Dollar>0</Dollar></Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left><Dependency path="/orLine19" /></Left>
+                <Right><Dependency path="/orLimit2" /></Right>
+              </LessThanOrEqual>
+            </When>
+            <Then><Dependency path="/orLimit1" /></Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left><Dependency path="/orLine19" /></Left>
+                <Right><Dependency path="/orLimit3" /></Right>
+              </LessThanOrEqual>
+            </When>
+            <Then><Dependency path="/orLimit2" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orLimit3" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orBracketRate">
+      <Name>Bracket rate</Name>
+      <Description>4.75, 6.75, 8.75, or 9.9 percent for the bracket that contains line 19.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left><Dependency path="/orLine19" /></Left>
+                <Right><Dependency path="/orLimit1" /></Right>
+              </LessThanOrEqual>
+            </When>
+            <Then><Dependency path="/orRate475" /></Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left><Dependency path="/orLine19" /></Left>
+                <Right><Dependency path="/orLimit2" /></Right>
+              </LessThanOrEqual>
+            </When>
+            <Then><Dependency path="/orRate675" /></Then>
+          </Case>
+          <Case>
+            <When>
+              <LessThanOrEqual>
+                <Left><Dependency path="/orLine19" /></Left>
+                <Right><Dependency path="/orLimit3" /></Right>
+              </LessThanOrEqual>
+            </When>
+            <Then><Dependency path="/orRate875" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orRate990" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orBracketExcess">
+      <Name>Income above the bracket threshold</Name>
+      <Description>Line 19 minus the threshold for this bracket.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Subtract>
+          <Minuend><Dependency path="/orLine19" /></Minuend>
+          <Subtrahends><Dependency path="/orBracketThreshold" /></Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+    <Fact path="/orTaxRaw">
+      <Name>Tax before the dollar round</Name>
+      <Description>The printed base plus the rate times the excess over the threshold.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Dependency path="/orBracketBase" />
+          <Multiply>
+            <Dependency path="/orBracketExcess" />
+            <Dependency path="/orBracketRate" />
+          </Multiply>
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/orTaxCentRound">
+      <Name>Tax after the cent-then-dollar round</Name>
+      <Description>Round of the printed base plus the rate times the excess.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Round><Dependency path="/orTaxRaw" /></Round>
+      </Derived>
+    </Fact>
+    <Fact path="/orTimes100">
+      <Name>One hundred times the exact tax</Name>
+      <Description>One hundred times the printed base, plus the excess times one hundred times the rate.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+          <Multiply><Dependency path="/orBracketBase" /><Int>100</Int></Multiply>
+          <Multiply>
+            <Dependency path="/orBracketExcess" />
+            <Multiply><Dependency path="/orBracketRate" /><Int>100</Int></Multiply>
+          </Multiply>
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/orRoundedTax">
+      <Name>Tax rounded once</Name>
+      <Description>One half-up round. Subtract $1 when the cent-then-dollar result exceeds the exact product by more than 50 cents.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Subtract>
+                    <Minuend><Multiply><Dependency path="/orTaxCentRound" /><Int>100</Int></Multiply></Minuend>
+                    <Subtrahends><Dependency path="/orTimes100" /></Subtrahends>
+                  </Subtract>
+                </Left>
+                <Right><Dollar>50</Dollar></Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Subtract>
+                <Minuend><Dependency path="/orTaxCentRound" /></Minuend>
+                <Subtrahends><Dollar>1</Dollar></Subtrahends>
+              </Subtract>
+            </Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orTaxCentRound" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine20">
+      <Name>Form OR-40 line 20 tax</Name>
+      <Description>Chart S or Chart J applied to line 19, rounded once half up. 2025 Form OR-40, line 20. The 2026 charts are in Publication OR-ESTIMATE.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orRoundedTax" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine21">
+      <Name>Form OR-40 line 21 interest on installment sales</Name>
+      <Description>Zero. 2025 Form OR-40, line 21.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine22">
+      <Name>Form OR-40 line 22 total tax recaptures</Name>
+      <Description>Zero. 2025 Form OR-40, line 22.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine23">
+      <Name>Form OR-40 line 23 additions to tax</Name>
+      <Description>Line 21 plus line 22. Both are zero. 2025 Form OR-40, line 23.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine24">
+      <Name>Form OR-40 line 24 tax before credits</Name>
+      <Description>Line 20 plus line 23. Line 23 is zero, so this equals line 20. 2025 Form OR-40, line 24.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orLine20" />
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionYourself">
+      <Name>Form OR-40 line 6a exemption for yourself</Name>
+      <Description>One when the filer cannot be claimed as a dependent. Otherwise zero. A dependent stops because the standard deduction limit is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency module="filers" path="/primaryFiler/canBeClaimed" /></When>
+            <Then><Int>0</Int></Then>
+          </Case>
+          <Case><When><True /></When><Then><Int>1</Int></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionSpouse">
+      <Name>Form OR-40 line 6b exemption for your spouse</Name>
+      <Description>One on a joint return when the spouse cannot be claimed. Otherwise zero. A separate return does not count the spouse.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Not><Dependency module="filers" path="/secondaryFiler/canBeClaimed" /></Not>
+              </All>
+            </When>
+            <Then><Int>1</Int></Then>
+          </Case>
+          <Case><When><True /></When><Then><Int>0</Int></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionDependents">
+      <Name>Form OR-40 line 6c dependent exemptions</Name>
+      <Description>Zero. A dependent stops. 2025 Form OR-40, line 6c.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>0</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionDisabledDependents">
+      <Name>Form OR-40 line 6d disabled child exemptions</Name>
+      <Description>Zero. A dependent stops. 2025 Form OR-40, line 6d.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>0</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionTotal">
+      <Name>Form OR-40 line 6e total exemptions</Name>
+      <Description>Line 6a plus line 6b. Lines 6c and 6d are zero. Two on a joint return when neither spouse can be claimed, otherwise one, or zero when the filer can be claimed.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Not><Dependency module="filers" path="/primaryFiler/canBeClaimed" /></Not>
+                <Not><Dependency module="filers" path="/secondaryFiler/canBeClaimed" /></Not>
+              </All>
+            </When>
+            <Then><Int>2</Int></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                <Not>
+                  <All>
+                    <Dependency module="filers" path="/primaryFiler/canBeClaimed" />
+                    <Dependency module="filers" path="/secondaryFiler/canBeClaimed" />
+                  </All>
+                </Not>
+              </All>
+            </When>
+            <Then><Int>1</Int></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filers" path="/primaryFiler/canBeClaimed" /></When>
+            <Then><Int>0</Int></Then>
+          </Case>
+          <Case><When><True /></When><Then><Int>1</Int></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orExemptionCreditBeforeCliff">
+      <Name>Personal exemption credit before the AGI cliff</Name>
+      <Description>$260 times the exemptions on line 6e.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Equal>
+                <Left><Dependency path="/orExemptionTotal" /></Left>
+                <Right><Int>2</Int></Right>
+              </Equal>
+            </When>
+            <Then>
+              <Add>
+                <Dependency path="/orExemptionCredit" />
+                <Dependency path="/orExemptionCredit" />
+              </Add>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left><Dependency path="/orExemptionTotal" /></Left>
+                <Right><Int>1</Int></Right>
+              </Equal>
+            </When>
+            <Then><Dependency path="/orExemptionCredit" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine25">
+      <Name>Form OR-40 line 25 personal exemption credit</Name>
+      <Description>$260 for each exemption, or $0 when federal AGI is over the cliff. At the cliff the credit still applies. 2025 Form OR-40, line 25. The 2026 amount and cliff are in Publication OR-ESTIMATE.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left><Dependency path="/orLine7" /></Left>
+                <Right><Dependency path="/orExemptionAgiLimit" /></Right>
+              </GreaterThan>
+            </When>
+            <Then><Dollar>0</Dollar></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/orExemptionCreditBeforeCliff" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine26">
+      <Name>Form OR-40 line 26 political contribution credit</Name>
+      <Description>Zero. Another Oregon credit stops. 2025 Form OR-40, line 26.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine27">
+      <Name>Form OR-40 line 27 standard credits</Name>
+      <Description>Zero. Schedule OR-ASC standard credits stop. 2025 Form OR-40, line 27.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine28">
+      <Name>Form OR-40 line 28 total standard credits</Name>
+      <Description>Lines 25 through 27. Lines 26 and 27 are zero, so this equals line 25. 2025 Form OR-40, line 28.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orLine25" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine29">
+      <Name>Form OR-40 line 29 tax minus standard credits</Name>
+      <Description>Line 24 minus line 28, not below zero. 2025 Form OR-40, line 29.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend><Dependency path="/orLine24" /></Minuend>
+            <Subtrahends><Dependency path="/orLine28" /></Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine30">
+      <Name>Form OR-40 line 30 carryforward credit</Name>
+      <Description>Zero. Another Oregon credit stops. 2025 Form OR-40, line 30.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine31">
+      <Name>Form OR-40 line 31 tax after credits</Name>
+      <Description>Line 29 minus line 30, not below zero. Line 30 is zero, so this equals line 29. 2025 Form OR-40, line 31.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orLine29" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine32">
+      <Name>Form OR-40 line 32 kicker</Name>
+      <Description>Zero. A kicker credit stops. 2025 Form OR-40, line 32.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/orWithholding">
+      <Name>This W-2 Oregon withholding</Name>
+      <Description>Unrounded box 17 when box 15 is Oregon. A blank box 15 or a blank box 17 contributes zero. The total is rounded once.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete><Dependency path="../writableState" /></IsComplete>
+                <Equal>
+                  <Left><Dependency path="../writableState" /></Left>
+                  <Right><Enum optionsPath="/incomeFormStateOptions">sameState</Enum></Right>
+                </Equal>
+                <IsComplete><Dependency path="../writableStateWithholding" /></IsComplete>
+              </All>
+            </When>
+            <Then><Dependency path="../writableStateWithholding" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine33">
+      <Name>Form OR-40 line 33 Oregon income tax withheld</Name>
+      <Description>Round of the sum of box 17 on Oregon W-2s. 2025 Form OR-40, line 33.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round>
+          <CollectionSum><Dependency path="/formW2s/*/orWithholding" /></CollectionSum>
+        </Round>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine34">
+      <Name>Form OR-40 line 34 prior-year refund applied</Name>
+      <Description>Zero. Another payment stops. 2025 Form OR-40, line 34.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine35">
+      <Name>Form OR-40 line 35 estimated payments and extension</Name>
+      <Description>Zero. An estimated payment or extension payment stops. 2025 Form OR-40, line 35.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine36">
+      <Name>Form OR-40 line 36 pass-through entity tax</Name>
+      <Description>Zero. A pass-through entity payment stops. 2025 Form OR-40, line 36.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine37">
+      <Name>Form OR-40 line 37 earned income credit</Name>
+      <Description>Zero. A federal earned income credit stops. 2025 Form OR-40, line 37.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine38">
+      <Name>Form OR-40 line 38 Oregon Kids Credit</Name>
+      <Description>Zero. A dependent stops. 2025 Form OR-40, line 38.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine39">
+      <Name>Form OR-40 line 39 refundable credits</Name>
+      <Description>Zero. Another refundable credit stops. 2025 Form OR-40, line 39.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine40">
+      <Name>Form OR-40 line 40 total payments and refundable credits</Name>
+      <Description>Lines 32 through 39. Only line 33 can be more than zero, so this equals line 33. 2025 Form OR-40, line 40.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orLine33" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine41">
+      <Name>Form OR-40 line 41 overpayment</Name>
+      <Description>Line 40 minus line 31 when line 40 is larger, otherwise zero. 2025 Form OR-40, line 41.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend><Dependency path="/orLine40" /></Minuend>
+            <Subtrahends><Dependency path="/orLine31" /></Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine42">
+      <Name>Form OR-40 line 42 net tax to pay</Name>
+      <Description>Line 31 minus line 40 when line 31 is larger, otherwise zero. 2025 Form OR-40, line 42.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Dollar>0</Dollar>
+          <Subtract>
+            <Minuend><Dependency path="/orLine31" /></Minuend>
+            <Subtrahends><Dependency path="/orLine40" /></Subtrahends>
+          </Subtract>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/orLine43">
+      <Name>Form OR-40 line 43 penalty and interest</Name>
+      <Description>Zero. 2025 Form OR-40, line 43.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine44">
+      <Name>Form OR-40 line 44 underpayment interest</Name>
+      <Description>Zero. An underpayment that may need Form OR-10 stops. 2025 Form OR-40, line 44.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine45">
+      <Name>Form OR-40 line 45 total penalty and interest</Name>
+      <Description>Line 43 plus line 44. Both are zero. 2025 Form OR-40, line 45.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine46">
+      <Name>Form OR-40 line 46 amount you owe</Name>
+      <Description>Line 42 plus line 45. Line 45 is zero, so this equals line 42. 2025 Form OR-40, line 46.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orLine42" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine47">
+      <Name>Form OR-40 line 47 refund before applications</Name>
+      <Description>Line 41 minus line 45, not below zero. Line 45 is zero, so this equals line 41. 2025 Form OR-40, line 47.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orLine41" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine48">
+      <Name>Form OR-40 line 48 credit to next year</Name>
+      <Description>Zero. Nothing is applied to next year. 2025 Form OR-40, line 48.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine49">
+      <Name>Form OR-40 line 49 charitable checkoff</Name>
+      <Description>Zero. 2025 Form OR-40, line 49.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine50">
+      <Name>Form OR-40 line 50 political party contribution</Name>
+      <Description>Zero. 2025 Form OR-40, line 50.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine51">
+      <Name>Form OR-40 line 51 Oregon 529</Name>
+      <Description>Zero. 2025 Form OR-40, line 51.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine52">
+      <Name>Form OR-40 line 52 total applications and donations</Name>
+      <Description>Lines 48 through 51. Each is zero. 2025 Form OR-40, line 52.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/orLine53">
+      <Name>Form OR-40 line 53 net refund</Name>
+      <Description>Line 47 minus line 52, not below zero. Line 52 is zero, so this equals line 47. 2025 Form OR-40, line 53.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/orLine47" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/orAskMfsSpouseItemizes">
+      <Name>Ask whether the spouse itemizes</Name>
+      <Description>Shown on an Oregon return only when the filing status is married filing separately.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+          <Dependency module="stateReturn" path="/stateReturnIsOr" />
+          <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+        </All>
+      </Derived>
+    </Fact>
+    <Fact path="/orResidencyOutOfScope">
+      <Name>Oregon residency is not a full year</Name>
+      <Description>True for part-year or nonresident. Incomplete until residency is answered.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Not>
+          <Equal>
+            <Left><Dependency path="/orResidencyStatus" /></Left>
+            <Right><Enum optionsPath="/orResidencyOptions">fullYear</Enum></Right>
+          </Equal>
+        </Not>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/orBox15Stops">
+      <Name>This W-2 is outside the Oregon wages this return calculates</Name>
+      <Description>Box 15 is blank or is not Oregon, or box 1 is more than zero and box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><IsComplete><Dependency path="../writableState" /></IsComplete></Not></When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left><Dependency path="../writableState" /></Left>
+                <Right><Enum optionsPath="/incomeFormStateOptions">differentState</Enum></Right>
+              </Equal>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <GreaterThan><Left><Dependency path="../wages" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+                <Not><IsComplete><Dependency path="../writableStateWages" /></IsComplete></Not>
+              </All>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orAnyW2Stops">
+      <Name>Any W-2 is outside the Oregon wages this return calculates</Name>
+      <Description>Count of W-2s whose box 15 is blank or is not Oregon, or whose box 1 is more than zero while box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Count><Dependency path="/formW2s/*/orBox15Stops" /></Count></Left>
+          <Right><Int>0</Int></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/orHasOtherFederalIncome">
+      <Name>Federal income other than W-2 wages, or a digital asset, or an adjustment</Name>
+      <Description>Interest, tax-exempt interest, Social Security, a sale, 1099-MISC, a 1099-R, Schedule C, Schedule E, a digital asset, or AGI that is not W-2 wages.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <All>
+            <IsComplete><Dependency module="income" path="/totalIncome" /></IsComplete>
+            <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+            <NotEqual>
+              <Left><Dependency module="income" path="/totalIncome" /></Left>
+              <Right><Dependency module="formW2s" path="/wages" /></Right>
+            </NotEqual>
+          </All>
+          <GreaterThan><Left><Dependency module="interest" path="/taxExemptInterest" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <GreaterThan><Left><Dependency module="socialSecurity" path="/socialSecurityBenefits" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <Dependency module="scheduleD" path="/soldCapitalAssets" />
+          <Dependency module="form1099Misc" path="/has1099Misc" />
+          <GreaterThan><Left><CollectionSize><Dependency module="form1099Rs" path="/form1099Rs" /></CollectionSize></Left><Right><Int>0</Int></Right></GreaterThan>
+          <Dependency module="scheduleC" path="/hasScheduleCBusinesses" />
+          <Dependency module="scheduleE" path="/hasScheduleEIncome" />
+          <Dependency module="scheduleE" path="/scheduleEHasPartIIIncome" />
+          <Dependency module="income" path="/receivedDigitalAssets" />
+          <Dependency module="income" path="/disposedDigitalAssets" />
+          <All>
+            <IsComplete><Dependency module="taxCalculations" path="/agi" /></IsComplete>
+            <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+            <NotEqual>
+              <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+              <Right><Dependency module="formW2s" path="/wages" /></Right>
+            </NotEqual>
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/orSchedule1ANonSenior">
+      <Name>Federal Schedule 1-A amount other than the senior deduction</Name>
+      <Description>Line 44 is greater than line 43. Tips, overtime, or car-loan interest on federal Schedule 1-A. The senior deduction on line 43 does not stop this return. An Oregon addition or other subtraction is a separate answer.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Dependency module="schedule1A" path="/schedule1ALine44" /></Left>
+          <Right><Dependency module="schedule1A" path="/schedule1ALine43" /></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/orAdditionsOrSubtractionsStop">
+      <Name>Oregon addition, other subtraction, or non-senior Schedule 1-A</Name>
+      <Description>An Oregon addition or other subtraction, or a federal Schedule 1-A deduction other than the enhanced deduction for seniors.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency path="/orHasAdditionsOrSubtractions" />
+          <Dependency path="/orSchedule1ANonSenior" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/orHasDependents">
+      <Name>Dependents or a qualifying person</Name>
+      <Description>Anyone in the household, or a filer who is a qualifying person for the child and dependent care credit. The Oregon Kids Credit and extra exemptions are not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <GreaterThan>
+            <Left><CollectionSize><Dependency module="familyAndHousehold" path="/familyAndHousehold" /></CollectionSize></Left>
+            <Right><Int>0</Int></Right>
+          </GreaterThan>
+          <GreaterThan>
+            <Left><Dependency module="filers" path="/cdccQualifyingFilersCount" /></Left>
+            <Right><Int>0</Int></Right>
+          </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/orItemizedStops">
+      <Name>Federal or Oregon itemized deduction</Name>
+      <Description>The federal return itemizes, or the Oregon itemized-deduction answer is yes.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="scheduleA" path="/itemizesDeductions" />
+          <Dependency path="/orItemizes" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/orCreditStops">
+      <Name>Oregon credit or federal earned income credit</Name>
+      <Description>The Oregon credit answer is yes, or the federal earned income credit is more than zero. The Oregon earned income credit is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency path="/orHasCredits" />
+          <GreaterThan>
+            <Left><Dependency module="eitc" path="/earnedIncomeCredit" /></Left>
+            <Right><Dollar>0</Dollar></Right>
+          </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/orAgiOverPhaseout">
+      <Name>Federal AGI is over the federal tax subtraction phaseout start</Name>
+      <Description>Line 7 is greater than $125,000 for single or married filing separately, or greater than $250,000 otherwise. At the start the full cap still applies. The phase-down is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Dependency path="/orLine7" /></Left>
+          <Right><Dependency path="/orPhaseoutStart" /></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/orUnderpaymentStops">
+      <Name>Estimated tax interest may be due</Name>
+      <Description>Line 42 is at least $1,000, and line 33 is under 90 percent of line 31. Form OR-10 is not calculated. 2026 Publication OR-ESTIMATE.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+          <GreaterThanOrEqual>
+            <Left><Dependency path="/orLine42" /></Left>
+            <Right><Dependency path="/orUnderpaymentFloor" /></Right>
+          </GreaterThanOrEqual>
+          <LessThan>
+            <Left><Dependency path="/orLine33" /></Left>
+            <Right>
+              <Multiply>
+                <Dependency path="/orLine31" />
+                <Dependency path="/orUnderpaymentRate" />
+              </Multiply>
+            </Right>
+          </LessThan>
+        </All>
+      </Derived>
+    </Fact>
+    <Fact path="/orClaimedAsDependentStops">
+      <Name>Filer or spouse can be claimed as a dependent</Name>
+      <Description>The filer can be claimed, or on a joint return either spouse can be claimed. The limited standard deduction for a dependent is not calculated. ORS 316.695(8).</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency module="filers" path="/primaryFiler/canBeClaimed" />
+          <All>
+            <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            <Dependency module="filers" path="/secondaryFiler/canBeClaimed" />
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/orMfsSpouseItemizesStops">
+      <Name>Married filing separately and the spouse itemizes</Name>
+      <Description>Complete false when the status is not married filing separately. Incomplete until that question is answered. True when the spouse itemizes.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="filingStatus" path="/isFilingStatusMFS" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orMfsSpouseItemizes" /></IsComplete></Not></When>
+            <Then><Dependency path="/orMfsSpouseItemizes" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orMfsSpouseItemizes" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/orFederalTaxWorksheetStops">
+      <Name>Federal tax subtraction worksheet is not the capped Form 1040 line 22</Name>
+      <Description>Other taxes, additional taxes before credits, or the American opportunity credit. The federal tax subtraction worksheet is not calculated. Line 10 is Form 1040 line 22, capped.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <GreaterThan>
+            <Left><Dependency module="taxCalculations3" path="/line21OfSchedule2" /></Left>
+            <Right><Dollar>0</Dollar></Right>
+          </GreaterThan>
+          <GreaterThan>
+            <Left><Dependency module="schedule2" path="/totalAdditionalTaxesOwed" /></Left>
+            <Right><Dollar>0</Dollar></Right>
+          </GreaterThan>
+          <GreaterThan>
+            <Left><Dependency module="taxCalculations3" path="/americanOpportunityCredit" /></Left>
+            <Right><Dollar>0</Dollar></Right>
+          </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutOrPartYearOrNonresident">
+      <Name>Flow knockout: Oregon residency is not a full year</Name>
+      <Description>Part-year or nonresident. Form OR-40-P or Form OR-40-N. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orResidencyOutOfScope" /></IsComplete></Not></When>
+            <Then><Dependency path="/orResidencyOutOfScope" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orResidencyOutOfScope" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrW2NotOregon">
+      <Name>Flow knockout: W-2 is not an Oregon wage form</Name>
+      <Description>Box 15 is blank or is not Oregon, or box 16 is blank while box 1 is more than zero. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orAnyW2Stops" /></IsComplete></Not></When>
+            <Then><Dependency path="/orAnyW2Stops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orAnyW2Stops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrOtherFederalIncome">
+      <Name>Flow knockout: income other than W-2 wages</Name>
+      <Description>Interest, a sale, a retirement form, a business, a digital asset, or AGI that is not W-2 wages. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orHasOtherFederalIncome" /></IsComplete></Not></When>
+            <Then><Dependency path="/orHasOtherFederalIncome" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orHasOtherFederalIncome" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrAdditionsOrSubtractions">
+      <Name>Flow knockout: Oregon additions or other subtractions</Name>
+      <Description>An Oregon addition, another subtraction, or a federal Schedule 1-A deduction other than the senior deduction. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orAdditionsOrSubtractionsStop" /></IsComplete></Not></When>
+            <Then><Dependency path="/orAdditionsOrSubtractionsStop" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orAdditionsOrSubtractionsStop" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrDependents">
+      <Name>Flow knockout: dependents</Name>
+      <Description>A dependent or a qualifying person. The Oregon Kids Credit and extra exemptions are not calculated. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orHasDependents" /></IsComplete></Not></When>
+            <Then><Dependency path="/orHasDependents" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orHasDependents" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrItemizedDeductions">
+      <Name>Flow knockout: itemized deductions</Name>
+      <Description>Federal or Oregon itemized deductions. Schedule OR-A. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orItemizedStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/orItemizedStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orItemizedStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrCredits">
+      <Name>Flow knockout: Oregon credits</Name>
+      <Description>An Oregon credit other than the personal exemption credit, or a federal earned income credit. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orCreditStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/orCreditStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orCreditStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrOtherPayments">
+      <Name>Flow knockout: Oregon estimated or other payment</Name>
+      <Description>An estimated payment, extension payment, applied refund, or pass-through entity tax. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orHasOtherPayments" /></IsComplete></Not></When>
+            <Then><Dependency path="/orHasOtherPayments" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orHasOtherPayments" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrPhaseout">
+      <Name>Flow knockout: federal AGI over the federal tax subtraction phaseout start</Name>
+      <Description>Line 7 is greater than $125,000 for single or married filing separately, or greater than $250,000 otherwise. The phase-down is not calculated. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orAgiOverPhaseout" /></IsComplete></Not></When>
+            <Then><Dependency path="/orAgiOverPhaseout" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orAgiOverPhaseout" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrUnderpayment">
+      <Name>Flow knockout: Oregon underpayment interest</Name>
+      <Description>Line 42 is at least $1,000 and withholding is under 90 percent of line 31. Form OR-10. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orUnderpaymentStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/orUnderpaymentStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orUnderpaymentStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrClaimedAsDependent">
+      <Name>Flow knockout: claimed as a dependent</Name>
+      <Description>The filer, or on a joint return either spouse, can be claimed as a dependent. The limited standard deduction is not calculated. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orClaimedAsDependentStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/orClaimedAsDependentStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orClaimedAsDependentStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrSevereDisability">
+      <Name>Flow knockout: severe disability exemption</Name>
+      <Description>The filer or spouse has a severe disability. The extra exemption is not calculated. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orSeverelyDisabled" /></IsComplete></Not></When>
+            <Then><Dependency path="/orSeverelyDisabled" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orSeverelyDisabled" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrMfsSpouseItemizes">
+      <Name>Flow knockout: spouse itemizes on a separate return</Name>
+      <Description>Married filing separately and the spouse itemizes. The standard deduction is then zero. Complete false when this is not an Oregon return, and when the status is not married filing separately.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orMfsSpouseItemizesStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/orMfsSpouseItemizesStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orMfsSpouseItemizesStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutOrFederalTaxWorksheet">
+      <Name>Flow knockout: federal tax subtraction worksheet</Name>
+      <Description>Other taxes, additional taxes, or the American opportunity credit. The worksheet that adjusts Form 1040 line 22 is not calculated. Complete false when this is not an Oregon return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsOr" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/orFederalTaxWorksheetStops" /></IsComplete></Not></When>
+            <Then><Dependency path="/orFederalTaxWorksheetStops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/orFederalTaxWorksheetStops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>
