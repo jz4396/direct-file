@@ -475,6 +475,7 @@ class PrintRefusingKnockoutsTest {
         // A supported U.S. savings bond interest previously reported subtraction prints on the same path.
         // Savings bond interest adds no path. 225 plus 0 is 225.
         // #93 slice 15 adds the eleven Louisiana stops. 225 plus 11 is 236.
+        // Form 8962 with every month an income-based special enrollment period adds no path. 236 plus 0 is 236.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
         assertEquals(236, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());

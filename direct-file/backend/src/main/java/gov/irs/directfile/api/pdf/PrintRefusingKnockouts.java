@@ -361,7 +361,8 @@ public final class PrintRefusingKnockouts {
             "/flowKnockoutPtcAlternativeCalculationForYearOfMarriage",
             // 26 U.S.C. 36B(c)(1)(A): household income that "equals or exceeds 100 percent" of the poverty line.
             "/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl",
-            // 26 U.S.C. 36B(c)(3)(A)(iii): a plan enrolled in through an income-based special enrollment period.
+            // 26 U.S.C. 36B(c)(3)(A)(iii): fails closed while the income-based special enrollment period question or
+            // the month list is unanswered. A complete month list, including all 12 months, is computed.
             "/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod",
             // 26 U.S.C. 162(l) self-employed health insurance deduction and the credit depend on each other.
             "/flowKnockoutPtcSelfEmployedHealthInsurance",

@@ -13717,14 +13717,14 @@ info:
       - p:
           Un mes de ese plan no es un mes de cobertura. En el Formulario 8962, el crédito tributario de prima de la
           columna (e) es $0 para ese mes. El pago adelantado de la columna (f) igual se concilia. Si todos los meses
-          vinieron de ese plan, necesitarás otra manera de presentar.
+          vinieron de ese plan, la columna (e) es $0 para cada mes, la línea 24 es $0, y el total de la columna (f)
+          se anota en las líneas 25 y 27.
   /info/credits-and-deductions/credits/ptc-income-based-sep-ko:
     body:
       - p:
-          Todos los meses vinieron de un plan en el que te inscribiste durante un período de inscripción especial
-          basado en el ingreso familiar que esperabas. Esos meses no son meses de cobertura, así que el Crédito
-          Tributario de Prima no se permite para ellos. Direct File no puede calcular este crédito cuando todos los
-          meses quedan excluidos.
+          Direct File necesita tu respuesta sobre un período de inscripción especial basado en el ingreso familiar que
+          esperabas, incluso qué meses vinieron de ese plan. Sin esa respuesta, Direct File no puede calcular este
+          crédito. Necesitarás otra manera de presentar.
   /info/credits-and-deductions/credits/ptc-estimated-income-at-least-100:
     body:
       - p:
