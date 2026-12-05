@@ -1529,9 +1529,10 @@
       <Description>
         2026 draft Schedule SE, line 2: "Skip line 2 if you use the nonfarm optional method." When
         /secondaryFilerNonfarmOptionalMethodApplies is true, line 2 is $0. Otherwise this is the secondary
-        filer's Schedule C line 31 plus that spouse's nonfarm Schedule K-1 (Form 1065) box 14 code A
-        (scheduleE /scheduleEK1SecondaryFilerBox14CodeA), which can be a loss. 2026 draft Instructions for
-        Schedule SE, PDF p. 3: each spouse files a separate Schedule SE. This is the amount printed on that
+        filer's Schedule C businesses plus that spouse's nonfarm Schedule K-1 (Form 1065) box 14 code A
+        (scheduleE /scheduleEK1SecondaryFilerBox14CodeA), which can be a loss. One Schedule SE combines those
+        businesses. 2026 draft Instructions for Schedule SE, PDF p. 3: "combined net earnings from all of your
+        businesses" and each spouse files a separate Schedule SE. This is the amount printed on that
         spouse's Schedule SE. The tax uses /secondaryFilerSeNetProfit, which floors a loss at $0 after
         subtracting notary net profit. 26 U.S.C. 1402(a).
       </Description>

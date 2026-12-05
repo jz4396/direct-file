@@ -36,7 +36,7 @@ headings:
   /heading/knockout/schedule-c-qualified-joint-venture:
     Esta empresa conjunta calificada no se puede presentar aquí
   /heading/knockout/schedule-c-spouse-business:
-    Esta herramienta no puede presentar más de un negocio de su cónyuge
+    Esta herramienta no puede presentar el negocio de su cónyuge si no presenta en conjunto
   /heading/knockout/schedule-c-community-property:
     Esta herramienta no puede presentar el negocio de su cónyuge en un estado de bienes gananciales
   /heading/income/schedule-c/farm:
@@ -351,9 +351,8 @@ info:
     alertText:
       body:
         - p: >-
-            Esta herramienta puede presentar un negocio de su cónyuge en una declaración conjunta. Más de un negocio
-            del cónyuge, o un negocio del cónyuge cuando no presenta en conjunto, tiene que presentarse de otra
-            manera.
+            Su cónyuge puede tener más de un Anexo C en una declaración conjunta. Cada negocio es su propio Anexo C.
+            Un negocio del cónyuge cuando no presenta en conjunto tiene que presentarse de otra manera.
   /info/knockout/schedule-c-community-property:
     alertText:
       body:
