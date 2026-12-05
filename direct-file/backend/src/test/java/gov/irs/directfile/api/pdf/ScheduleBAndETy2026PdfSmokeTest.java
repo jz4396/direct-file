@@ -441,6 +441,66 @@ class ScheduleBAndETy2026PdfSmokeTest {
         }
     }
 
+    /**
+     * FL single. Bank 1099-INT box 1 $1,000. Treasury 1099-INT box 3 $2,400 with $1,600 previously reported. Schedule
+     * B subtotal $3,400, then "U.S. Savings Bond Interest Previously Reported" ($1,600). Line 2, line 4, and Form 1040
+     * line 2b are $1,800. Line 2a is unchanged. Pub. 550 (2025) https://www.irs.gov/pub/irs-pdf/p550.pdf PDF p. 25.
+     * 26 U.S.C. 454(a). 2026 draft Instructions for Schedule B https://www.irs.gov/pub/irs-dft/i1040sb--dft.pdf PDF p. 2
+     * (printed p. 1), Line 1.
+     */
+    @Test
+    void scheduleBPrintsSavingsBondInterestPreviouslyReportedAndReducesLine2b() throws Exception {
+        Map<String, String> m = partI();
+        m.put("/filerResidenceAndIncomeState", enumValue("fl", "/scopedStateOptions"));
+        String treasury = "b8960000-0000-4000-8000-000000000002";
+        m.put("/interestReports", collection(INT, treasury));
+        String bank = "/interestReports/#" + INT + "/";
+        m.put(bank + "payer", string("First National"));
+        m.put(bank + "filer", collectionItem(W2));
+        m.put(bank + "has1099", bool(true));
+        m.put(bank + "writable1099Amount", dollar("1000.00"));
+        m.put(bank + "writableInterestOnGovernmentBonds", dollar("0.00"));
+        m.put(bank + "receivedAsNominee", bool(false));
+        m.put(bank + "paidAccruedInterest", bool(false));
+        m.put(bank + "hasSeenLastAvailableScreen", bool(true));
+        String bond = "/interestReports/#" + treasury + "/";
+        m.put(bond + "payer", string("Treasury Direct"));
+        m.put(bond + "filer", collectionItem(W2));
+        m.put(bond + "has1099", bool(true));
+        m.put(bond + "writable1099Amount", dollar("0.00"));
+        m.put(bond + "writableInterestOnGovernmentBonds", dollar("2400.00"));
+        m.put(bond + "receivedAsNominee", bool(false));
+        m.put(bond + "paidAccruedInterest", bool(false));
+        m.put(bond + "savingsBondInterestPreviouslyReported", bool(true));
+        m.put(bond + "writableSavingsBondInterestPreviouslyReported", dollar("1600.00"));
+        m.put(bond + "hasSeenLastAvailableScreen", bool(true));
+        byte[] bytes = generate(m);
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> sb = fieldsOnPages(doc, SB_FOOTER);
+            assertEquals(
+                    "First National",
+                    ScheduleSETy2026PdfSmokeTest.value(sb, "f1_03[0]").trim());
+            amount(sb, "f1_04[0]", 1000, "line 1 bank");
+            assertEquals(
+                    "Treasury Direct",
+                    ScheduleSETy2026PdfSmokeTest.value(sb, "f1_05[0]").trim());
+            amount(sb, "f1_06[0]", 2400, "line 1 treasury");
+            assertEquals("Subtotal", ScheduleSETy2026PdfSmokeTest.value(sb, "f1_07[0]").trim());
+            amount(sb, "f1_08[0]", 3400, "line 1 subtotal");
+            assertEquals(
+                    "U.S. Savings Bond Interest Previously Reported",
+                    ScheduleSETy2026PdfSmokeTest.value(sb, "f1_09[0]").trim());
+            String subtracted = ScheduleSETy2026PdfSmokeTest.value(sb, "f1_10[0]");
+            assertTrue(subtracted.contains("("), "previously reported interest is in parentheses: " + subtracted);
+            assertEquals(160000, cents(subtracted), "previously reported $1,600");
+            amount(sb, "f1_31[0]", 1800, "line 2");
+            amount(sb, "f1_33[0]", 1800, "line 4");
+            Map<String, String> f1040 = fieldsOnPages(doc, "Form 1040 (2026)");
+            blank(f1040, "f1_58[0]", "line 2a");
+            amount(f1040, "f1_59[0]", 1800, "line 2b");
+        }
+    }
+
     @Test
     void scheduleBPrintsK1Form1041InterestAndOrdinaryDividends() throws Exception {
         // Schedule K-1 (Form 1041) (2025) page 2: box 1 is Form 1040 line 2b; box 2a is line 3b.
@@ -1069,8 +1129,9 @@ class ScheduleBAndETy2026PdfSmokeTest {
         line8.put("/isForeignTrustsGrantor", bool(true));
         refuses(line8, SCHEDULE_B_PART_III_PRINT_REFUSE);
 
-        // A supported nominee amount prints. An accrued amount larger than box 1, and a nominee amount larger than
-        // box 1, still refuse. A supported accrued amount prints in scheduleBPrintsAccruedInterestAndReducesLine2b.
+        // A supported nominee amount prints. An accrued amount larger than box 1, a nominee amount larger than
+        // box 1, and savings bond interest previously reported larger than box 3 still refuse. A supported amount
+        // prints in scheduleBPrintsSavingsBondInterestPreviouslyReportedAndReducesLine2b.
         Map<String, String> accrued = partI();
         accrued.put("/interestReports", collection(INT));
         String accruedPath = "/interestReports/#" + INT + "/";
@@ -1095,6 +1156,21 @@ class ScheduleBAndETy2026PdfSmokeTest {
         overBox1.put(overPath + "writableNomineeInterest", dollar("101.00"));
         overBox1.put(overPath + "hasSeenLastAvailableScreen", bool(true));
         refuses(overBox1, INTEREST_SUBTRACTION_KNOCKOUT);
+
+        Map<String, String> overBox3 = partI();
+        overBox3.put("/interestReports", collection(INT));
+        String bondPath = "/interestReports/#" + INT + "/";
+        overBox3.put(bondPath + "payer", string("Treasury Direct"));
+        overBox3.put(bondPath + "filer", collectionItem(W2));
+        overBox3.put(bondPath + "has1099", bool(true));
+        overBox3.put(bondPath + "writable1099Amount", dollar("0.00"));
+        overBox3.put(bondPath + "writableInterestOnGovernmentBonds", dollar("1000.00"));
+        overBox3.put(bondPath + "receivedAsNominee", bool(false));
+        overBox3.put(bondPath + "paidAccruedInterest", bool(false));
+        overBox3.put(bondPath + "savingsBondInterestPreviouslyReported", bool(true));
+        overBox3.put(bondPath + "writableSavingsBondInterestPreviouslyReported", dollar("1600.00"));
+        overBox3.put(bondPath + "hasSeenLastAvailableScreen", bool(true));
+        refuses(overBox3, INTEREST_SUBTRACTION_KNOCKOUT);
     }
 
     /** Every mapped field exists on the draft and its tooltip still names the line the map intends. */

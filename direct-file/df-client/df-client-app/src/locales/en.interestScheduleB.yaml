@@ -11,6 +11,8 @@ headings:
   /heading/income/interest/accrued-interest-amount: How much accrued interest did you pay the seller?
   /heading/income/interest/savings-bond-previously-reported:
     Does box 3 include U.S. savings bond interest that was already reported, or that built up before you got the bond?
+  /heading/income/interest/savings-bond-previously-reported-amount:
+    How much of box 3 was already reported, or built up before you got the bond?
   /heading/knockout/interest-schedule-b-subtraction: This tool can’t subtract this interest on Schedule B
   /heading/income/interest/box-6-election: Do all of these apply to the foreign tax on your Forms 1099-INT?
 info:
@@ -39,16 +41,22 @@ info:
       - p:
           For example, interest on Series EE or I savings bonds that was reported each year as it built up, or that
           built up while someone else owned the bonds before they were given to you.
+  /info/income/interest/savings-bond-previously-reported-amount:
+    body:
+      - p:
+          This tool subtracts that amount on Schedule B line 1 as “U.S. Savings Bond Interest Previously Reported” and
+          on Form 1040 line 2b. It does not change line 2a, and it does not subtract the amount on a state return
+          computed here.
   /info/knockout/interest-schedule-b-subtraction:
     alertText:
       body:
         - p:
-            The nominee amount or the accrued interest paid to the seller can’t be more than box 1. This tool also
-            can’t finish when that form has box 3 greater than $0, when the return subtracts both nominee interest and
-            accrued interest, or when box 3 includes U.S. savings bond interest that was already reported. A computed
-            state return uses the federal interest, so either amount on that return can’t be subtracted here. Schedule
-            B line 1 has 14 rows. This return also stops when the payer rows leave no room for the subtotal and the
-            subtraction row.
+            The nominee amount or the accrued interest paid to the seller can’t be more than box 1. U.S. savings bond
+            interest that was already reported can’t be more than box 3. This tool also can’t finish when a nominee or
+            accrued form has box 3 greater than $0, or when the return subtracts that savings bond interest together
+            with nominee interest or accrued interest. A computed state return uses the federal interest, so any of
+            those amounts on that return can’t be subtracted here. Schedule B line 1 has 14 rows. This return also stops
+            when the payer rows leave no room for the subtotal and the subtraction row.
         - p: You’ll need another way to file this return.
         - p: <Link1>Find other ways to file your federal taxes.</Link1>
       urls:
@@ -72,11 +80,15 @@ fields:
     name: Interest from box 1 that belongs to someone else
   /interestReports/*/writableAccruedInterest:
     name: Accrued interest from box 1 that you paid the seller
+  /interestReports/*/writableSavingsBondInterestPreviouslyReported:
+    name: U.S. savings bond interest from box 3 that was already reported
 dataviews:
   /flow/income/interest:
     /interestReports/*/receivedAsNominee: Did you receive any of this interest as a nominee?
     /interestReports/*/writableNomineeInterest: Interest from box 1 that belongs to someone else
     /interestReports/*/writableAccruedInterest: Accrued interest from box 1 that you paid the seller
+    /interestReports/*/writableSavingsBondInterestPreviouslyReported:
+      U.S. savings bond interest from box 3 that was already reported
     /interestReports/*/foreignTaxElectionRequirementsMet: Do all of the foreign tax requirements apply?
     /interestReports/*/paidAccruedInterest: Did you pay accrued interest to the seller of a bond?
     /interestReports/*/savingsBondInterestPreviouslyReported:

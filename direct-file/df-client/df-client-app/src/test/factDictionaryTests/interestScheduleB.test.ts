@@ -7,8 +7,9 @@
 // subtotal, enter “U.S. Savings Bond Interest Previously Reported” and enter amounts previously reported or interest
 // accrued before you received the bond." A nominee amount that is part of box 1 is subtracted (#86,
 // interestNominee.test.ts). A supported accrued amount is subtracted as "Accrued Interest"
-// (interestAccrued.test.ts). Savings-bond interest previously reported still stops the return. Box 3 greater than
-// $0 on a nominee or accrued form still stops it. OID Adjustment is not collected. ABP Adjustment still stops
+// (interestAccrued.test.ts). A supported savings-bond amount previously reported is subtracted
+// (interestSavingsBond.test.ts). An amount greater than box 3 still stops the return. Box 3 greater than $0 on a
+// nominee or accrued form still stops it. OID Adjustment is not collected. ABP Adjustment still stops
 // (/flowKnockoutHasBonds).
 import { describe, it, expect } from 'vitest';
 import { ConcretePath } from '@irs/js-factgraph-scala';
@@ -30,6 +31,7 @@ type Answers = {
   accrued?: boolean;
   accruedAmount?: string;
   savingsBond?: boolean;
+  savingsAmount?: string;
   box3?: number;
   box1?: string;
 };
@@ -52,6 +54,11 @@ const report = (id: string, a: Answers) => ({
   ...(a.savingsBond === undefined
     ? {}
     : { [`/interestReports/#${id}/savingsBondInterestPreviouslyReported`]: createBooleanWrapper(a.savingsBond) }),
+  ...(a.savingsAmount === undefined
+    ? {}
+    : {
+        [`/interestReports/#${id}/writableSavingsBondInterestPreviouslyReported`]: createDollarWrapper(a.savingsAmount),
+      }),
 });
 const build = (...reports: [string, Answers][]) =>
   setupFactGraph({
@@ -102,9 +109,24 @@ describe(`#144 Schedule B Part I subtraction knockouts (1099-INT)`, () => {
     expect(get(g, KO).get).toBe(true);
     expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
   });
-  it(`savings bond interest previously reported stops the return`, ({ task }) => {
-    task.meta.testedFactPaths = [`/interestReports/*/savingsBondInterestPreviouslyReported`, KO];
-    const g = build([i1, { ...allNo, savingsBond: true }]);
+  it(`a supported savings bond amount does not stop the return`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/interestReports/*/savingsBondInterestPreviouslyReported`,
+      `/interestReports/*/savingsBondInterestPreviouslyReportedAmount`,
+      KO,
+      `/interestIncome`,
+    ];
+    const g = build([i1, { ...allNo, savingsBond: true, savingsAmount: `100`, box3: 200 }]);
+    expect(get(g, `/interestReports/#${i1}/savingsBondInterestPreviouslyReportedAmount`).get.toString()).toBe(`100.00`);
+    expect(get(g, `/interestReports/#${i1}/hasScheduleBSubtraction`).get).toBe(false);
+    expect(get(g, KO).get).toBe(false);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
+    expect(get(g, `/interestIncome`).get.toString()).toBe(`600.00`);
+  });
+  it(`a savings bond amount greater than box 3 stops the return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/interestReports/*/savingsBondInterestPreviouslyReportedOverBox3`, KO];
+    const g = build([i1, { ...allNo, savingsBond: true, savingsAmount: `201`, box3: 200 }]);
+    expect(get(g, `/interestReports/#${i1}/savingsBondInterestPreviouslyReportedOverBox3`).get).toBe(true);
     expect(get(g, KO).get).toBe(true);
     expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
   });
