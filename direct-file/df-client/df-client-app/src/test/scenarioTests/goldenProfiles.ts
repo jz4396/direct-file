@@ -56,7 +56,10 @@
 // (Golden AC: full-year Pennsylvania resident, married filing jointly, under 65, no dependents, standard deduction,
 // two W-2s each at or under $200,000, Form 1099-INT box 1, and Form 1099-DIV boxes 1a and 1b, so the joint AMT
 // exemption phases out and Form 6251 Part III produces alternative minimum tax, with Form 8960 and Form 8959 at the
-// joint thresholds and no employer 0.9% withholding).
+// joint thresholds and no employer 0.9% withholding), and profile AD
+// (Golden AD: full-year Florida resident, single, under 65, no dependents, standard deduction, one W-2 of $650,000
+// and Form 1099-INT box 1 of $2,000, so the unmarried AMT exemption phases out, Form 8959 is 0.9% of Medicare wages
+// over $200,000, and Form 8960 is 3.8% of the $2,000 of interest, with no state return).
 // Every name, SSN, address, EIN and payer
 // in this file is made up. SSNs use the 900-999 area (never issued by SSA), with group numbers outside the ITIN
 // ranges, or group 00 (never issued by SSA either), so no fixture can match a real person. The expected figures are
@@ -129,6 +132,7 @@ export const GOLDEN_SSN_ALLOWLIST: readonly string[] = [
   `444-00-2028`,
   `444-00-2029`,
   `444-00-2030`,
+  `444-00-2031`,
 ];
 
 export const isGoldenTestTin = (tin: string) => GOLDEN_SSN_PATTERN.test(tin) || GOLDEN_SSN_ALLOWLIST.includes(tin);
@@ -2431,6 +2435,85 @@ export const profileACPaMfjAmtPartIii = {
   ...qualifiedDividends(profileACDividendId, `Example Growth Fund`, 750000, 650000),
 };
 
+/**
+ * Profile AD (Golden AD, #135): full-year Florida resident, single, under 65, not blind, no dependents, standard
+ * deduction. One W-2 and one Form 1099-INT. Wages are ordinary income, so Form 6251 does not use Part III. AMTI is
+ * inside the unmarried exemption phaseout. Form 8959 and Form 8960 both apply at the $200,000 single thresholds. The
+ * employer paid over $200,000, so box 6 includes the 0.9% and Form 8959 line 24 equals line 7. Florida has no state
+ * income tax and there is no state return.
+ *
+ * W-2, Example Coral Payroll LLC: box 1 $650,000; box 2 $190,634; box 3 $184,500; box 4 $11,439; box 5 $650,000;
+ * box 6 $13,475. Box 3 is the OASDI wage base. Box 4 is 6.2% × 184,500 = 11,439. 26 U.S.C. 3101(a). Box 5 equals
+ * box 1. Box 6 is 1.45% × 650,000 = 9,425 plus 0.9% × (650,000 − 200,000) = 4,050, so 13,475. 26 U.S.C. 3101(b),
+ * 3102(f)(1). Box 2 is the Table 3 tax on the wages after the single standard deduction. Rev. Proc. 2025-32 §4.01
+ * Table 3 and §4.14(1): 650,000 − 16,100 = 633,900; 58,448 + 35% × (633,900 − 256,225) = 58,448 + 132,186.25 =
+ * 190,634.25, and half a dollar is not reached, so box 2 is $190,634. The $2,000 of interest is not wages, so it is
+ * not in box 2. 26 U.S.C. 3402. The nonstandard/corrected answer is `neither` on /w2NonstandardCorrectedOptions.
+ * There is no box 15, 16, or 17.
+ *
+ * Form 1099-INT, Example Coral Bank: box 1 $2,000. Box 3 and box 8 are $0. Interest is over $1,500, so Schedule B
+ * Part I is required. /hasForeignAccounts, /isForeignTrustsGrantor, and /hasForeignTrustsTransactions are no, so
+ * Schedule B line 7a and line 8 are No.
+ *
+ * SSN is 444-00-2031, group 00, the next serial after Golden AC. Group 00 is never assigned by SSA. Fixed ids in the
+ * 13500000-0000-4000-8000-0000000033xx range. Address 123 Example St, Miami, FL 33101.
+ *
+ * Federal, Rev. Proc. 2025-32. Line 1a and line 1z are $650,000. Line 2b is $2,000. Lines 9 and 11 are $652,000.
+ * Line 12e is the single standard deduction $16,100 (§4.14(1), PDF p. 18). Line 15 is 652,000 − 16,100 = 635,900.
+ *
+ * Line 16, Tax Computation Worksheet. Taxable income is $100,000 or more, so the tax is on 635,900 itself. [GI] p. 36.
+ * Table 3, over $256,225 but not over $640,600: 58,448 + 35% × (635,900 − 256,225) = 58,448 + 35% × 379,675 =
+ * 58,448 + 132,886.25 = 191,334.25. Half a dollar is not reached, so line 16 is $191,334.
+ *
+ * Form 6251 (2026 draft). Line 1a and line 2a are the $16,100 standard deduction. IRC §56(b)(1)(E). Line 1b is
+ * $635,900. Line 2g is $0. Line 4 AMTI is $652,000. The reduction is 50% × (652,000 − 500,000) = 76,000.
+ * 26 U.S.C. 55(d)(2), 55(d)(4)(A)(ii)(IV). Line 5 is 90,100 − 76,000 = 14,100. The unmarried exemption is $90,100,
+ * the phaseout threshold is $500,000, and the 28% breakpoint is $244,500 (§4.10, PDF pp. 16–17). Line 6 is 637,900.
+ * No capital gain and no qualified dividends, so Part III is not used. Line 7 is 26% × 244,500 + 28% ×
+ * (637,900 − 244,500) = 63,570 + 110,152 = 173,722. The same figure is 28% × 637,900 − 4,890 = 173,722. Line 9 is
+ * $173,722. Line 10 is the regular tax $191,334. Line 11 is $0: 173,722 does not exceed 191,334. Instructions for
+ * Form 6251 (2025) p. 1, Who Must File, item 1: attach the form when line 7 is greater than line 10. It is not, so
+ * Form 6251 is not in the package.
+ *
+ * Form 8959. Lines 1 and 4 are $650,000. The threshold is $200,000. 26 U.S.C. 3101(b)(2). Line 6 is 450,000. Line 7
+ * and line 12 are 450,000 × 0.9% = $4,050. Line 18 is $0. Line 19 is $13,475. Line 21 is 650,000 × 1.45% = $9,425.
+ * Line 22 and line 24 are 13,475 − 9,425 = $4,050. Line 12 is Schedule 2 line 17b. Line 24 is Form 1040 line 25c.
+ *
+ * Form 8960. Line 1 is $2,000. Line 2 is $0. Lines 8 and 12 are $2,000. Line 13 MAGI is $652,000. Line 14 is
+ * $200,000. 26 U.S.C. 1411(b). Line 15 is 452,000. Line 16 is the smaller amount, $2,000. Line 17 is
+ * 2,000 × 3.8% = $76. No Schedule C, Schedule E, or Schedule A, so /flowKnockoutForm8960Unsupported is false.
+ *
+ * Form 1040 line 18 and line 22 are $191,334. Schedule 2 line 21 is 4,050 + 76 = 4,126. Line 24 total tax is
+ * 195,460. Line 25a is $190,634. Line 25c is $4,050. Line 25d and line 33 are $194,684. The amount owed is
+ * 195,460 − 194,684 = $776. Form 2210 line 6 is withholding, $194,684, so line 7 is $776, under $1,000, and Form
+ * 2210 is not filed. 26 U.S.C. 6654(e)(1). There is no child tax credit, no EITC, no Schedule C, no Schedule D, and
+ * no Form 8962.
+ */
+const nico: Person = { first: `Nico`, last: `Example`, ssn: [`444`, `00`, `2031`], dob: `1989-01-15` };
+export const profileADInterestId = `13500000-0000-4000-8000-000000003302`;
+export const profileADW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003301`,
+  employer: `Example Coral Payroll LLC`,
+  ein: [`00`, `0003301`],
+  box1: 650000,
+  // Table 3 tax on 650,000 − 16,100 = 633,900: 58,448 + 35% × 377,675 = 190,634.25, which rounds to 190,634.
+  // Rev. Proc. 2025-32 §4.01 Table 3, §4.14(1). The $2,000 of interest is not wages. 26 U.S.C. 3402.
+  box2: 190634,
+  // OASDI wage base. The wage is above it.
+  box3: 184500,
+  // 6.2% × 184,500 = 11,439. 26 U.S.C. 3101(a).
+  box4: 11439,
+  box5: 650000,
+  // 1.45% × 650,000 = 9,425, plus 0.9% × (650,000 − 200,000) = 4,050. 26 U.S.C. 3101(b), 3102(f)(1).
+  box6: 13475,
+};
+export const profileADFlSingleAmtNiit = {
+  ...single(nico, { street: `123 Example St`, city: `Miami`, zip: `33101`, state: `FL` }),
+  '/filerResidenceAndIncomeState': createEnumWrapper(`fl`, `/scopedStateOptions`),
+  ...w2s(nico.ssn, profileADW2),
+  ...interest(profileADInterestId, `Example Coral Bank`, 2000),
+};
+
 export const goldenProfiles = {
   profileADividendsNiit,
   profileADividendsNiitMfj,
@@ -2467,4 +2550,5 @@ export const goldenProfiles = {
   profileAAPaMfjAmtPhaseout,
   profileABPaHohAmtNiit,
   profileACPaMfjAmtPartIii,
+  profileADFlSingleAmtNiit,
 };
