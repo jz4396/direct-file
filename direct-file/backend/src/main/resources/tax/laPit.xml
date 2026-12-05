@@ -14,7 +14,9 @@
       2025 IT-540, page 2 of 4: line 7 is federal AGI, not below zero. Line 8 is the standard deduction.
       Lines 9A through 9D are blank because a federal itemizer stops. Line 10 is line 7 minus line 8, not
       below zero. Line 11 is line 10 times .03, rounded to the nearest dollar. Line 12 is zero because a
-      Schedule C credit stops. Line 13 equals line 11.
+      Schedule C credit stops. Line 13 equals line 11. A filer whose W-2 wages are below the federal
+      filing threshold stops, so that tax is not printed. The 2025 form says to enter zero on line 13
+      when a federal return is not required.
       Page 3 of 4: lines 14, 15, and 17 are zero because those credits stop. Line 16 is 5 percent of the
       federal earned income credit, rounded to the nearest dollar. La. R.S. 47:297.8. 2025 IT-540
       instructions, line 16. Line 18 equals line 16. Line 19 is line 13 minus line 18, not below zero.
@@ -348,7 +350,9 @@
 
     <Fact path="/laLine13">
       <Name>IT-540 line 13 tax liability after priority 1 credits</Name>
-      <Description>Line 11 minus line 12. Line 12 is zero, so this equals line 11. 2025 Form IT-540, line 13.</Description>
+      <Description>Line 11 minus line 12. Line 12 is zero, so this equals line 11. 2025 Form IT-540, line 13,
+        says to enter zero when the filer is not required to file a federal return. That case stops, so this
+        amount is not printed.</Description>
       <Export downstreamFacts="true" />
       <ExportZero />
       <Derived>
@@ -463,8 +467,8 @@
 
     <Fact path="/laLine18">
       <Name>IT-540 line 18 total refundable priority 2 credits</Name>
-      <Description>Lines 14, 15, and 17 are zero, so this equals line 16. 2025 Form IT-540, line 18. The
-        fillable form has no line 18 field.</Description>
+      <Description>Lines 14, 15, and 17 are zero, so this equals line 16. 2025 Form IT-540, line 18.
+        The fillable field is ORP2CRS. INSCRDREDUCED is line 17.</Description>
       <Export downstreamFacts="true" />
       <ExportZero />
       <Derived>
@@ -1033,6 +1037,46 @@
           </Case>
           <Case>
             <When><Dependency path="/laAnyW2Stops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laWagesBelowFederalFilingThreshold">
+      <Name>W-2 wages are below the federal filing threshold</Name>
+      <Description>W-2 wages are below the federal standard deduction for the filing status, including the
+        additional amounts for age 65 and blindness. That is the filing threshold for a filer who is not a
+        dependent. Using that larger amount also stops a dependent whose wages are under it. Rev. Proc. 2025-32
+        section 4.14. 2025 Form IT-540, line 13.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <LessThan>
+          <Left><Dependency module="formW2s" path="/wages" /></Left>
+          <Right><Dependency module="standardDeduction" path="/normalStandardDeduction" /></Right>
+        </LessThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaNotRequiredToFile">
+      <Name>Flow knockout: not required to file a federal return</Name>
+      <Description>W-2 wages are below the federal filing threshold, so line 13 would have to be zero. This
+        tool stops instead of printing that zero. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/laWagesBelowFederalFilingThreshold" /></IsComplete></Not></When>
+            <Then><Dependency path="/laWagesBelowFederalFilingThreshold" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/laWagesBelowFederalFilingThreshold" /></When>
             <Then><True /></Then>
           </Case>
           <Case><When><True /></When><Then><False /></Then></Case>

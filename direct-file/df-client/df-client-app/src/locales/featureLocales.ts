@@ -69,6 +69,8 @@ import nyPitEn from './en.nyPit.yaml';
 import nyPitEs from './es.nyPit.yaml';
 import mePitEn from './en.mePit.yaml';
 import mePitEs from './es.mePit.yaml';
+import orPitEn from './en.orPit.yaml';
+import orPitEs from './es.orPit.yaml';
 import laPitEn from './en.laPit.yaml';
 import laPitEs from './es.laPit.yaml';
 
@@ -181,6 +183,8 @@ for (const [locale, overlay] of [
   [esLocale, nyPitEs],
   [enLocale, mePitEn],
   [esLocale, mePitEs],
+  [enLocale, orPitEn],
+  [esLocale, orPitEs],
   [enLocale, laPitEn],
   [esLocale, laPitEs],
 ] as const) {

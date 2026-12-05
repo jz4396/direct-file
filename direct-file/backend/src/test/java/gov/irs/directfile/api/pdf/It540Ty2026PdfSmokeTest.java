@@ -6,11 +6,17 @@ import java.util.Map;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.junit.jupiter.api.Test;
+import org.springframework.web.server.ResponseStatusException;
+
+import gov.irs.directfile.api.errors.SubmissionBlockingFactsResponseStatusException;
 
 import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.bool;
 import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.dollar;
 import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.generate;
+import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.generateIgnoring;
+import static gov.irs.directfile.api.pdf.ScheduleATy2026PdfSmokeTest.generatePublicPrint;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * #93 slice 15: 2025 Form IT-540 as the interim tax year 2026 template. Single full-year Louisiana resident, one
@@ -81,6 +87,8 @@ class It540Ty2026PdfSmokeTest {
             assertEquals("1415", form.getField("LATAX").getValueAsString());
             assertEquals("1415", form.getField("TLNRP1CRS").getValueAsString());
             assertEquals("0", form.getField("LAEIC").getValueAsString());
+            assertEquals("0", form.getField("INSCRDREDUCED").getValueAsString());
+            assertEquals("0", form.getField("ORP2CRS").getValueAsString());
             assertEquals("1415", form.getField("TLRFP2CRS").getValueAsString());
             assertEquals("0", form.getField("OPARP2C").getValueAsString());
             assertEquals("1415", form.getField("INUSTX").getValueAsString());
@@ -88,6 +96,37 @@ class It540Ty2026PdfSmokeTest {
             assertEquals("85", form.getField("OPYMNT").getValueAsString());
             assertEquals("85", form.getField("REFUND").getValueAsString());
             assertEquals("0", form.getField("TAXDUE").getValueAsString());
+        }
+    }
+
+    /**
+     * Pin (c): single, W-2 $9,000, federal earned income credit $664, line 10 is 0, line 16 is 33. Wages are under
+     * the federal filing threshold, so the public package refuses. The field-map fill, ignoring that one stop, checks
+     * that line 17 (INSCRDREDUCED) stays 0 and line 18 (ORP2CRS) is the credit.
+     */
+    @Test
+    void earnedIncomeCreditMapsLine18() throws Exception {
+        Map<String, String> facts = supported();
+        facts.put("/formW2s/#" + W2 + "/writableWages", dollar("9000.00"));
+        facts.put("/formW2s/#" + W2 + "/writableStateWages", dollar("9000.00"));
+        facts.put("/formW2s/#" + W2 + "/writableStateWithholding", dollar("0.00"));
+        ResponseStatusException refused = assertThrows(
+                SubmissionBlockingFactsResponseStatusException.class, () -> generatePublicPrint(facts));
+        assertEquals(
+                java.util.List.of("/flowKnockoutLaNotRequiredToFile"),
+                refused.getBody().getProperties().get("blockingFacts"));
+        byte[] bytes = generateIgnoring(facts, "/flowKnockoutLaNotRequiredToFile");
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            var form = doc.getDocumentCatalog().getAcroForm();
+            assertEquals("0", form.getField("LATXBL").getValueAsString());
+            assertEquals("33", form.getField("LAEIC").getValueAsString());
+            assertEquals("0", form.getField("INSCRDREDUCED").getValueAsString());
+            assertEquals("33", form.getField("ORP2CRS").getValueAsString());
+            assertEquals("0", form.getField("TLRFP2CRS").getValueAsString());
+            assertEquals("33", form.getField("OPARP2C").getValueAsString());
+            assertEquals("33", form.getField("OPORP2C").getValueAsString());
+            assertEquals("33", form.getField("OPYMNT").getValueAsString());
+            assertEquals("33", form.getField("REFUND").getValueAsString());
         }
     }
 }

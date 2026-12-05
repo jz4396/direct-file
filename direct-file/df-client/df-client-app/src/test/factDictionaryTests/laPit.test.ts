@@ -106,6 +106,7 @@ const KOS = [
   `/flowKnockoutLaUseTaxOrVehicleFee`,
   `/flowKnockoutLaEstimatedOrExtension`,
   `/flowKnockoutLaW2NotLouisiana`,
+  `/flowKnockoutLaNotRequiredToFile`,
 ];
 
 const clear = (g: Fg) => {
@@ -169,7 +170,28 @@ describe(`Form IT-540 full-year resident, W-2 wages only (#93 slice 15)`, () => 
     expect(val(g, `/laLine24`)).toBe(`0.00`);
     expect(val(g, `/laLine32`)).toBe(`33.00`);
     expect(val(g, `/stateRefund`)).toBe(`33.00`);
+    expect(get(g, `/flowKnockoutLaNotRequiredToFile`).get).toBe(true);
+    KOS.filter((k) => k !== `/flowKnockoutLaNotRequiredToFile`).forEach((k) => {
+      expect(get(g, k).complete, k).toBe(true);
+      expect(get(g, k).get, k).toBe(false);
+    });
+  });
+
+  it(`stops a single filer with $14,000 of W-2 wages who is not required to file federally`, () => {
+    const g = build(singleFilerData, w2(14000, 0, `sameState`));
+    expect(get(g, `/flowKnockoutLaNotRequiredToFile`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutLaNotRequiredToFile`).get).toBe(true);
+    expect(val(g, `/laLine10`)).toBe(`1162.00`);
+    expect(val(g, `/laLine13`)).toBe(`35.00`);
+  });
+
+  it(`computes a single return with $16,200 of W-2 wages, just above the federal filing threshold`, () => {
+    const g = build(singleFilerData, w2(16200, 0, `sameState`));
+    expect(get(g, `/flowKnockoutLaNotRequiredToFile`).get).toBe(false);
     clear(g);
+    expect(val(g, `/laLine13`)).toBe(`101.00`);
+    expect(val(g, `/earnedIncomeCredit`)).toBe(`254.00`);
+    expect(val(g, `/laLine16`)).toBe(`13.00`);
   });
 
   it(`uses the joint deduction for head of household and qualified surviving spouse`, () => {

@@ -57,7 +57,10 @@
 // joint thresholds and no employer 0.9% withholding), and profile AD
 // (Golden AD: full-year Florida resident, single, under 65, no dependents, standard deduction, one W-2 of $650,000
 // and Form 1099-INT of $2,000, so the unmarried AMT exemption phases out, Form 8959 is $4,050, and Form 8960 is $76,
-// with no state return).
+// with no state return), and profile AE
+// (Golden AE: full-year Florida resident, single, under 65, no dependents, standard deduction, one W-2 of $180,000
+// and Schedule K-1 (Form 1041) box 1 $5,000 plus box 12 code A $40,000, so Form 6251 line 2j produces alternative
+// minimum tax of $1,940, with no Form 8959, no Form 8960, and no state return).
 // The fixtures are in goldenProfiles.ts.
 // Every expected figure below was worked by hand from the cited source, line by line.
 //
@@ -166,7 +169,7 @@
 // [EITC] Rev. Proc. 2025-32 p. 15 §4.06(1): "Completed Phaseout Amount (All other filing statuses)" with no qualifying
 //      children "$19,540". IRC §32(m), https://www.law.cornell.edu/uscode/text/26/32: "a taxpayer identification
 //      number means a social security number issued to an individual by the Social Security Administration". The
-//      fixture SSNs other than profiles C, D, F, G, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, and AD are in the 900 area, which SSA never issues; the app reads them
+//      fixture SSNs other than profiles C, D, F, G, Q, R, S, T, U, V, W, X, Y, Z, AA, AB, AC, AD, and AE are in the 900 area, which SSA never issues; the app reads them
 //      as neither an SSN nor (with these group numbers) an ITIN, so EITC is $0 on those profiles. Profile H uses
 //      900-46-1009 (group 46, outside the ITIN ranges). Profile J uses 900-49-1012 (group 49, outside the ITIN
 //      ranges; an ITIN group is 50-65, 70-88, 90-92, or 94-99). Profile M uses 900-40-1014 (group 40, outside
@@ -190,6 +193,7 @@
 //      and 444-00-2028, also group 00, the next pair after Golden AA. The cite names those SSNs. The child is under
 //      17. Profile AC uses 444-00-2029 and 444-00-2030, also group 00, the next pair after Golden AB. Profile AC has
 //      no child. Profile AD uses 444-00-2031, also group 00, the next serial after Golden AC. Profile AD has no child.
+//      Profile AE uses 444-00-2032, also group 00, the next serial after Golden AD. Profile AE has no child.
 //      Every childless profile's AGI is above $19,540, so EITC is $0 on each. Profile D's AGI is above the
 //      one-child "Completed Phaseout Amount (All other filing statuses)" of "$51,593" ([RP] p. 15 §4.06(1)), and
 //      profile F's AGI is above that amount too, so EITC is $0 on both. Profile G is under the two-child joint
@@ -338,6 +342,9 @@ import {
   profileADFlSingleAmtNiit,
   profileADInterestId,
   profileADW2,
+  profileAEEstateId,
+  profileAEFlSingleK1Amt,
+  profileAEW2,
   form8949Sale,
 } from './goldenProfiles.js';
 
@@ -421,7 +428,8 @@ describe(`golden end-to-end scenario (synthetic data): fixtures`, () => {
         name.startsWith(`profileAA`) ||
         name.startsWith(`profileAB`) ||
         name.startsWith(`profileAC`) ||
-        name.startsWith(`profileADFl`);
+        name.startsWith(`profileADFl`) ||
+        name.startsWith(`profileAEFl`);
       const hasChild =
         name.startsWith(`profileD`) ||
         name.startsWith(`profileF`) ||
@@ -7936,5 +7944,268 @@ describe(`golden end-to-end scenario (synthetic data): profile AD, Golden AD, Fl
   it(`nothing stops the return`, () => {
     expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
     expectNotStopped(g);
+  });
+});
+
+describe(`golden end-to-end scenario (synthetic data): profile AE, Golden AE, Florida single, Schedule K-1 (Form 1041) box 12 code A`, () => {
+  // Pax Example. Single, full-year Florida resident [FL]; born 1991-04-12 (under 65, after January 1, 1962), SSN
+  //   444-00-2032 (group 00 [SSA], the next serial after Golden AD). Address 123 Example St, Jacksonville, FL 32202.
+  //   No dependents. Standard deduction. No dividends, no sales, no Schedule C.
+  // W-2, Example Biscayne Payroll LLC. Box 1, box 3, and box 5 $180,000. Box 4 is 6.2% × 180,000 = 11,160
+  //   (26 U.S.C. 3101(a)). Box 6 is 1.45% × 180,000 = 2,610 [3101]. No 0.9% [3102]: this employer paid under
+  //   $200,000. Box 2 is $36,000. No box 15, 16, or 17. The nonstandard/corrected choice is neither.
+  // Schedule K-1 (Form 1041), Example Harbor Trust. Box 1 $5,000 is interest. Beneficiary's Instructions for
+  //   Schedule K-1 (Form 1041) (2025) PDF p. 2, Box 1: Form 1040 line 2b and Schedule B Part I line 1, if applicable.
+  //   Box 12 code A $40,000 is Form 6251 line 2j. 2026 draft Instructions for Schedule K-1 (Form 1041), PDF p. 4:
+  //   code A is the total on Form 6251 line 2j. Codes B through I are no. Code J is no. Boxes 2a, 2b, 3, 4a, 5, 6,
+  //   7, and 8 are $0. /hasAmtPreferenceItems is no.
+  // Form 1040: line 1a $180,000. Line 2b $5,000. Line 9 and line 11b (AGI) 185,000. Line 12e standard deduction
+  //   16,100. Rev. Proc. 2025-32 §4.14(1), PDF p. 18. Line 15 taxable income 168,900. Over $100,000, so the Tax
+  //   Computation Worksheet [GI p. 36]. [RP] p. 11 §4.01 Table 3: "Over $105,700 but not over $201,775 $17,966 plus
+  //   24% of the excess over $105,700": 17,966 + 24% × (168,900 − 105,700) = 17,966 + 15,168 = 33,134.
+  // Form 6251 [6251] [55] [55d]: line 1a 16,100; line 1b 168,900; line 2a 16,100 (IRC §56(b)(1)(E)); line 2j
+  //   40,000. Line 4 AMTI 225,000. Under the $500,000 phaseout threshold [RP p. 17], so line 5 is the unmarried
+  //   exemption $90,100 [RP p. 16]. Line 6 134,900, not over the $244,500 28% breakpoint, so line 7 is 26% ×
+  //   134,900 = 35,074. Line 9 35,074. Line 10 regular tax 33,134. Line 11 AMT 1,940, Schedule 2 line 2. Who Must
+  //   File item 1 attaches the form.
+  // The same return with line 2j at $0 has tentative minimum tax 26% × (185,000 − 90,100) = 24,674 and AMT $0.
+  // No Form 8959 [3101]: Medicare wages $180,000 are not over $200,000. No Form 8960 [1411]: MAGI $185,000 is not
+  //   over $200,000. Schedule B is required because interest is over $1,500.
+  // Form 1040: line 16 33,134; line 17 1,940; line 24 total tax 35,074; line 25a 36,000; refund 926. No Florida
+  //   return [FL].
+  const g = graph(profileAEFlSingleK1Amt);
+  const estatePath = `/scheduleEEstates/#${profileAEEstateId}`;
+
+  it(`Form 1040 income, the standard deduction, and line 16 tax`, () => {
+    expect(get(g, `/filingStatus`).get.toString()).toBe(`single`);
+    expect(get(g, `/primaryFiler/tin/isSSN`).get).toBe(true);
+    expect(get(g, `/primaryFiler/age65OrOlder`).get).toBe(false);
+    expect(get(g, `/itemizesDeductions`).get).toBe(false);
+    expect(get(g, `/wantsStandardDeduction`).get).toBe(true);
+    expect(get(g, `/requiresScheduleBForInterest`).get).toBe(true);
+    expect(get(g, `/requiresScheduleB`).get).toBe(true);
+    expect(get(g, `/requiresScheduleD`).get).toBe(false);
+    expect(get(g, `/hasForeignAccounts`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleBPartIII`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleBPartIII`).get).toBe(false);
+    const taxable = Number(get(g, `/taxableIncome`).get.toString());
+    expect(taxable).toBe(168900);
+    // [RP] p. 11 §4.01 Table 3. 17,966 + 24% × 63,200 = 33,134.
+    const regularCents = 17966 * 100 + (taxable - 105700) * 24;
+    expect(regularCents).toBe(3313400);
+    expect(get(g, `/tentativeTaxFromTaxableIncome`).get.toString()).toBe(`33134.00`);
+    expectDollars(g, {
+      '/wages': `180000.00`,
+      '/interestIncome': `5000.00`,
+      [`${estatePath}/box1`]: `5000.00`,
+      '/totalIncome': `185000.00`,
+      '/agi': `185000.00`,
+      '/standardDeduction': `16100.00`,
+      '/standardOrItemizedDeductions': `16100.00`,
+      '/taxableIncome': `168900.00`,
+      '/tentativeTaxFromTaxableIncome': `33134.00`,
+      [`/formW2s/#${profileAEW2.id}/oasdiWages`]: `180000.00`,
+      [`/formW2s/#${profileAEW2.id}/oasdiWithholding`]: `11160.00`,
+      [`/formW2s/#${profileAEW2.id}/medicareWages`]: `180000.00`,
+      [`/formW2s/#${profileAEW2.id}/medicareWithholding`]: `2610.00`,
+    });
+  });
+
+  it(`Schedule B lists the estate as the Part I payer, and Schedule E line 37 stays $0`, () => {
+    // Beneficiary's Instructions (2025) PDF p. 2, Box 1: the estate name is the Schedule B Part I payer.
+    expect(get(g, `/scheduleBPartIRow0Payer`).get).toBe(`Example Harbor Trust`);
+    expect(get(g, `/scheduleBPartIRow0Amount`).get.toString()).toBe(`5000.00`);
+    expect(get(g, `/scheduleBPartIRow1Payer`).complete).toBe(false);
+    // Box 1 and box 12 code A are not Schedule E line 33. Line 37 stays $0.
+    expect(get(g, `/scheduleEPartIIILine37`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/scheduleELine41`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/pdfIncludeScheduleE`).complete).toBe(true);
+    expect(get(g, `/pdfIncludeScheduleE`).get).toBe(true);
+  });
+
+  it(`Form 6251 line 2j is the K-1 box 12 code A and line 11 is $1,940`, () => {
+    expect(get(g, `/hasAmtPreferenceItems`).get).toBe(false);
+    expect(get(g, `/flowKnockoutAmtPreferenceItems`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutAmtPreferenceItems`).get).toBe(false);
+    expect(get(g, `/flowKnockoutAmtPreferenceItemsUnanswered`).get).toBe(false);
+    expect(get(g, `/flowKnockoutAmtMfsAddBack`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutAmtMfsAddBack`).get).toBe(false);
+    expect(get(g, `/form6251UsesPartIII`).get).toBe(false);
+    expect(get(g, `${estatePath}/hasBox12CodesBThroughI`).get).toBe(false);
+    expect(get(g, `${estatePath}/hasBox12CodeJ`).get).toBe(false);
+    const amti = Number(get(g, `/form6251Line4`).get.toString());
+    expect(amti).toBe(225000);
+    expect(amti).toBeLessThan(500000);
+    const line6 = Number(get(g, `/form6251Line6`).get.toString());
+    expect(line6).toBe(134900);
+    expect(line6).toBeLessThanOrEqual(244500);
+    // 26% × $134,900 = $35,074. §55(b)(1)(A); [RP] §4.10. The 28% rate does not apply.
+    expect(line6 * 26).toBe(3507400);
+    expectDollars(g, {
+      '/form6251ExemptionAmount': `90100.00`,
+      '/form6251PhaseoutThreshold': `500000.00`,
+      '/form6251RateBreakpoint': `244500.00`,
+      '/form6251Line1a': `16100.00`,
+      '/form6251Line1b': `168900.00`,
+      '/form6251Line2a': `16100.00`,
+      '/form6251Line2g': `0.00`,
+      '/form6251Line2j': `40000.00`,
+      '/form6251Line4': `225000.00`,
+      '/form6251ExemptionReduction': `0.00`,
+      '/form6251Line5': `90100.00`,
+      '/form6251Line6': `134900.00`,
+      '/form6251Line7': `35074.00`,
+      '/form6251Line9': `35074.00`,
+      '/form6251Line10': `33134.00`,
+      '/amt': `1940.00`,
+      '/schedule2Line2': `1940.00`,
+    });
+    expect(get(g, `/form6251Required`).get).toBe(true);
+    expect(get(g, pdfIncludeWhen(`IRS6251`) as string).get).toBe(true);
+  });
+
+  it(`the same return with line 2j at $0 has tentative minimum tax $24,674 and AMT $0`, () => {
+    const control = graph({
+      ...profileAEFlSingleK1Amt,
+      [`${estatePath}/box12CodeA`]: createDollarWrapper(`0`),
+    });
+    const line6 = Number(get(control, `/form6251Line6`).get.toString());
+    expect(line6).toBe(94900);
+    expect(line6 * 26).toBe(2467400);
+    expectDollars(control, {
+      '/interestIncome': `5000.00`,
+      '/agi': `185000.00`,
+      '/tentativeTaxFromTaxableIncome': `33134.00`,
+      '/form6251Line2j': `0.00`,
+      '/form6251Line4': `185000.00`,
+      '/form6251Line5': `90100.00`,
+      '/form6251Line6': `94900.00`,
+      '/form6251Line7': `24674.00`,
+      '/form6251Line9': `24674.00`,
+      '/form6251Line10': `33134.00`,
+      '/amt': `0.00`,
+      '/schedule2Line2': `0.00`,
+    });
+    expect(get(control, `/form6251Required`).get).toBe(false);
+  });
+
+  it(`Form 8959 and Form 8960 do not apply`, () => {
+    expect(get(g, `/requiresForm8959`).get).toBe(false);
+    expect(get(g, `/requiresForm8960`).get).toBe(false);
+    expect(get(g, pdfIncludeWhen(`IRS8959`) as string).get).toBe(false);
+    expect(get(g, pdfIncludeWhen(`IRS8960`) as string).get).toBe(false);
+    expect(get(g, `/flowKnockoutForm8959Unsupported`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutForm8959Unsupported`).get).toBe(false);
+    expect(get(g, `/flowKnockoutForm8960Unsupported`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutForm8960Unsupported`).get).toBe(false);
+    expect(Number(get(g, `/formW2s/#${profileAEW2.id}/medicareWages`).get.toString())).toBeLessThan(200000);
+    expect(Number(get(g, `/agi`).get.toString())).toBeLessThan(200000);
+  });
+
+  it(`total tax is $35,074, withholding is $36,000, and the refund is $926`, () => {
+    expect(get(g, `/requiresSchedule2`).get).toBe(true);
+    expect(get(g, `/totalCtc`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/earnedIncomeCredit`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/form2210AskPartII`).get).toBe(false);
+    expect(get(g, `/flowKnockoutForm2210`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutForm2210`).get).toBe(false);
+    expect(get(g, `/needsToFileForm8962`).get).toBe(false);
+    expect(get(g, `/requiresSchedule1`).get).toBe(true);
+    expect(get(g, `/schedule1Line5`).get.toString()).toBe(`0.00`);
+    expectDollars(g, {
+      // Line 18 is line 16 plus line 17. Line 16 stays on /tentativeTaxFromTaxableIncome.
+      '/totalTentativeTax': `35074.00`,
+      '/totalAdditionalTaxesOwed': `1940.00`,
+      '/nonRefundableCredits': `0.00`,
+      '/taxLessNonRefundableCredits': `35074.00`,
+      '/line21OfSchedule2': `0.00`,
+      '/totalTax': `35074.00`,
+      '/formW2Withholding': `36000.00`,
+      '/otherFormWithholding': `0.00`,
+      '/totalWithholding': `36000.00`,
+      '/totalPayments': `36000.00`,
+      '/overpayment': `926.00`,
+      '/balanceDue': `0.00`,
+    });
+  });
+
+  it(`Florida resident: no state return, and Schedule B, Schedule 1, Schedule 2, Schedule E, and Form 6251 print`, () => {
+    const choice = JSON.parse(g.toJSON())[`/formW2s/#${profileAEW2.id}/nonstandardOrCorrectedChoice`] as {
+      item: { value: string[]; enumOptionsPath: string };
+    };
+    expect(choice.item.value).toEqual([`neither`]);
+    expect(choice.item.enumOptionsPath).toBe(`/w2NonstandardCorrectedOptions`);
+    expect(get(g, `/livedInFl`).get).toBe(true);
+    expect(get(g, `/stateReturnIsFl`).get).toBe(true);
+    expect(get(g, `/stateReturnPaFiled`).get).toBe(false);
+    expect(get(g, `/stateReturnComputed`).get).toBe(false);
+    expect(get(g, `/hasNoStateIncomeTax`).get).toBe(true);
+    expect(get(g, `/flowKnockoutStateReturn`).get).toBe(false);
+    expect(get(g, `/flowKnockoutUnsupportedState`).get).toBe(false);
+    for (const form of [`IRS1040`, `IRS1040SB`, `IRS1040S1`, `IRS1040S2`, `IRS1040SE`, `IRS6251`]) {
+      expect(get(g, pdfIncludeWhen(form) as string).get, form).toBe(true);
+    }
+    for (const form of [`IRS8959`, `IRS8960`, `IRS1040SA`, `IRS1040SD`, `PA40`, `IRS1040S8812`, `IRS1040EIC`]) {
+      const included = get(g, pdfIncludeWhen(form) as string);
+      expect(included.complete && included.get === true, form).toBe(false);
+    }
+    for (const p of [`/stateTaxLiability`, `/stateRefund`, `/stateAmountOwed`]) {
+      expect(get(g, p).complete, p).toBe(false);
+    }
+  });
+
+  it(`golden-profileAE-complete.json is the persisted profileAEFlSingleK1Amt return`, () => {
+    const exported = JSON.parse(
+      fs.readFileSync(
+        path.resolve(
+          __dirname,
+          `../../../../../backend/src/test/resources/submission-blocking/golden-profileAE-complete.json`
+        ),
+        `utf8`
+      )
+    ).facts;
+    expect(exported).toEqual(JSON.parse(g.toJSON()));
+  });
+
+  it(`nothing stops the return`, () => {
+    expect(get(g, `/flowIsKnockedOut`).complete).toBe(true);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartIII`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartIII`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartIIIBox12CodesBThroughI`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartIIIBox12CodesBThroughI`).get).toBe(false);
+    expectNotStopped(g);
+  });
+});
+
+describe(`golden end-to-end scenario (synthetic data): profile AE negative rows (each stops the return)`, () => {
+  const estatePath = `/scheduleEEstates/#${profileAEEstateId}`;
+  const stops = (facts: Record<string, unknown>, knockout: string) => {
+    const n = graph(facts);
+    expect(submissionBlockingFacts).toContain(knockout);
+    expect(get(n, knockout).complete, knockout).toBe(true);
+    expect(get(n, knockout).get, knockout).toBe(true);
+    expect(get(n, `/flowIsKnockedOut`).complete).toBe(true);
+    expect(get(n, `/flowIsKnockedOut`).get).toBe(true);
+    return n;
+  };
+
+  it(`AMT preference items stop the return`, () => {
+    stops(
+      { ...profileAEFlSingleK1Amt, '/hasAmtPreferenceItems': createBooleanWrapper(true) },
+      `/flowKnockoutAmtPreferenceItems`
+    );
+  });
+
+  it(`Schedule K-1 (Form 1041) box 12 code B stops the return`, () => {
+    stops(
+      {
+        ...profileAEFlSingleK1Amt,
+        [`${estatePath}/hasBox12CodesBThroughI`]: createBooleanWrapper(true),
+      },
+      `/flowKnockoutScheduleEPartIIIBox12CodesBThroughI`
+    );
   });
 });

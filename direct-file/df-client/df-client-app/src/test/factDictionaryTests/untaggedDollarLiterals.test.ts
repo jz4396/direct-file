@@ -210,6 +210,18 @@ const EXCEPTIONS: Record<string, Exception> = {
     kind: `structural`,
     reason: `half-up guard for the Form 1040ME rate schedule. Refs #93.`,
   },
+  '/orFederalTaxCapForStatus': {
+    kind: `structural`,
+    reason: `half of the cited $8,750 federal tax subtraction cap when married filing separately. Refs #93.`,
+  },
+  '/orTimes100': {
+    kind: `structural`,
+    reason: `one hundred times the exact Form OR-40 tax, so the half-up guard can compare cents. Refs #93.`,
+  },
+  '/orRoundedTax': {
+    kind: `structural`,
+    reason: `half-up guard for the Form OR-40 tax rate charts. Refs #93.`,
+  },
   '/laTaxTimes100': {
     kind: `structural`,
     reason: `one hundred times the exact IT-540 line 11, so the half-up guard can compare cents. Refs #93.`,

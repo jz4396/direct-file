@@ -1,0 +1,123 @@
+# Cadenas del Formulario OR-40 de Oregón (#93 slice 14). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    or-40: Declaración de Oregón
+dataviews:
+  /flow/your-taxes/amount:
+    /orResidencyStatus: Dónde vivió para su declaración de Oregón
+    /orHasAdditionsOrSubtractions: Sumas u otras restas de Oregón
+    /orItemizes: Deducción detallada de Oregón
+    /orHasCredits: Créditos de Oregón
+    /orHasOtherPayments: Pagos estimados u otros pagos de Oregón
+    /orSeverelyDisabled: Exención por discapacidad grave de Oregón
+    /orMfsSpouseItemizes: El cónyuge detalla deducciones en una declaración separada de Oregón
+    enums:
+      /orResidencyOptions:
+        fullYear: Viví en Oregón todo el año
+        partYear: Viví en Oregón parte del año
+        nonresident: No viví en Oregón
+fields:
+  /orResidencyOptions:
+    fullYear: Viví en Oregón todo el año
+    partYear: Viví en Oregón parte del año
+    nonresident: No viví en Oregón
+headings:
+  /heading/your-taxes/amount/or-residency: ¿Cuál de estas opciones describe su declaración de Oregón?
+  /heading/your-taxes/amount/or-adjustments: ¿Tiene una suma de Oregón u otra resta?
+  /heading/your-taxes/amount/or-itemize: ¿Detalla deducciones en su declaración de Oregón?
+  /heading/your-taxes/amount/or-credits: ¿Tiene un crédito de Oregón que esta herramienta no calcula?
+  /heading/your-taxes/amount/or-payments: ¿Tiene un pago estimado de Oregón u otro pago?
+  /heading/your-taxes/amount/or-disability: ¿Califica para la exención por discapacidad grave?
+  /heading/your-taxes/amount/or-mfs-spouse: ¿Su cónyuge detalla las deducciones?
+  /heading/knockout/or-part-year: Esta herramienta todavía no admite esta residencia de Oregón
+  /heading/knockout/or-adjustments: Esta herramienta todavía no admite sumas u otras restas de Oregón
+  /heading/knockout/or-dependents: Esta herramienta todavía no admite dependientes en una declaración de Oregón
+  /heading/knockout/or-itemize: Esta herramienta todavía no admite deducciones detalladas de Oregón
+  /heading/knockout/or-credits: Esta herramienta todavía no admite estos créditos de Oregón
+  /heading/knockout/or-payments: Esta herramienta todavía no admite estos pagos de Oregón
+  /heading/knockout/or-disability: Esta herramienta todavía no admite la exención por discapacidad grave
+  /heading/knockout/or-mfs-spouse: Esta herramienta todavía no admite un cónyuge que detalla deducciones
+  /heading/knockout/or-claimed: Esta herramienta todavía no admite una declaración de Oregón de alguien que puede ser reclamado
+  /heading/knockout/or-w2: Esta herramienta todavía no admite este W-2 en una declaración de Oregón
+  /heading/knockout/or-other-income: Esta herramienta todavía no admite declaraciones de Oregón con ingresos distintos de los salarios del W-2
+  /heading/knockout/or-federal-tax: Esta herramienta todavía no admite esta resta del impuesto federal
+  /heading/knockout/or-phaseout: Esta herramienta todavía no admite una declaración de Oregón por encima de este ingreso
+  /heading/knockout/or-underpayment: Esta herramienta todavía no admite el interés por pago insuficiente de Oregón
+info:
+  /info/your-taxes/amount/or-residency:
+    body:
+      Un año completo significa que usted, y su cónyuge si presenta una declaración conjunta, vivió en Oregón todo el año. Los residentes de parte del año y los no residentes usan otra declaración.
+  /info/your-taxes/amount/or-adjustments:
+    body:
+      Responda sí si tiene una suma de Oregón o una resta distinta de la resta del impuesto federal sobre el ingreso. La deducción federal para personas mayores no cuenta.
+  /info/your-taxes/amount/or-itemize:
+    body:
+      Responda sí si va a detallar deducciones en su declaración de Oregón. Una deducción detallada federal también necesita otra declaración.
+  /info/your-taxes/amount/or-credits:
+    body:
+      Responda sí si tiene un crédito distinto del crédito por exención personal. Eso incluye el kicker, una contribución política, el crédito por ingreso del trabajo, el Oregon Kids Credit u otro crédito.
+  /info/your-taxes/amount/or-payments:
+    body:
+      Responda sí si tiene un pago estimado, un pago con una prórroga, un reembolso aplicado del año pasado o un impuesto de una entidad de traspaso.
+  /info/your-taxes/amount/or-disability:
+    body:
+      Responda sí si usted o su cónyuge califica para la exención por discapacidad grave. La ceguera por sí sola no es esa exención.
+  /info/your-taxes/amount/or-mfs-spouse:
+    body:
+      Responda sí si su cónyuge detalla deducciones en una declaración separada de Oregón. Su deducción estándar sería entonces cero.
+  /info/knockout/or-part-year:
+    alertText: Esta residencia de Oregón todavía no está admitida
+    body:
+      Tendrá que presentar otra declaración de Oregón.
+  /info/knockout/or-adjustments:
+    alertText: Las sumas y otras restas de Oregón no están admitidas
+    body:
+      Esos ajustes de Oregón no se calculan aquí.
+  /info/knockout/or-dependents:
+    alertText: Los dependientes no están admitidos en esta declaración de Oregón
+    body:
+      Los créditos por dependientes no se calculan aquí.
+  /info/knockout/or-itemize:
+    alertText: Las deducciones detalladas de Oregón no están admitidas
+    body:
+      El anexo de deducciones detalladas de Oregón no se calcula aquí.
+  /info/knockout/or-credits:
+    alertText: Estos créditos de Oregón no están admitidos
+    body:
+      Los créditos distintos del crédito por exención personal no se calculan aquí.
+  /info/knockout/or-payments:
+    alertText: Estos pagos de Oregón no están admitidos
+    body:
+      Los pagos estimados y otros pagos no se calculan aquí.
+  /info/knockout/or-disability:
+    alertText: La exención por discapacidad grave no está admitida
+    body:
+      Esa exención adicional no se calcula aquí.
+  /info/knockout/or-mfs-spouse:
+    alertText: Un cónyuge que detalla deducciones no está admitido
+    body:
+      La deducción estándar es cero cuando su cónyuge detalla deducciones, y esa declaración no se calcula aquí.
+  /info/knockout/or-claimed:
+    alertText: Esta declaración de Oregón no está admitida
+    body:
+      La deducción estándar limitada para alguien que puede ser reclamado como dependiente no se calcula aquí.
+  /info/knockout/or-w2:
+    alertText: Este W-2 no está admitido en una declaración de Oregón
+    body:
+      Los salarios de Oregón necesitan una línea de Oregón en el W-2.
+  /info/knockout/or-other-income:
+    alertText: Esta declaración de Oregón tiene ingresos distintos de los salarios del W-2
+    body:
+      Los ingresos distintos de los salarios del W-2 no se calculan en esta declaración de Oregón.
+  /info/knockout/or-federal-tax:
+    alertText: Esta resta del impuesto federal no está admitida
+    body:
+      La hoja que ajusta la resta del impuesto federal sobre el ingreso no se calcula aquí.
+  /info/knockout/or-phaseout:
+    alertText: Este ingreso de Oregón está por encima del límite admitido
+    body:
+      La reducción gradual de la resta del impuesto federal no se calcula aquí.
+  /info/knockout/or-underpayment:
+    alertText: El interés por pago insuficiente de Oregón no está admitido
+    body:
+      El formulario de interés por pago insuficiente no se calcula aquí.

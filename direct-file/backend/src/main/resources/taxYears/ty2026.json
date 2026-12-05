@@ -436,6 +436,33 @@
       "medium": "pdf",
       "kind": "priorYear",
       "sha256": "e6b029c3a113b55f308c4b58fc1d67b5f4eb26079b2247290483fa9673a0cd09"
+    },
+    "or-estimate-2026": {
+      "title": "2026 Oregon Publication OR-ESTIMATE (150-101-026, Rev. 10-07-25)",
+      "url": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-estimate_101-026_2026.pdf",
+      "medium": "pdf",
+      "kind": "final",
+      "sha256": "6abb5d87494ce16da8f32b93b812bd95c830acb0763294b8e0bcff420bee96b1"
+    },
+    "or-40-2025": {
+      "title": "2025 Form OR-40 (150-101-040), used as the interim 2026 template until the 2026 form is posted",
+      "url": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40_101-040_2025.pdf",
+      "medium": "pdf",
+      "kind": "priorYear",
+      "sha256": "eaa5ca450083c7717e46846ce69d1b71ea64bcc58ae48d7f9c25ed9c8e9a56e6"
+    },
+    "or-10-instr-2025": {
+      "title": "2025 Instructions for Form OR-10 (150-101-031-1), Table 3 federal tax subtraction phaseout start",
+      "url": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-10-instructions_101-031-1_2025.pdf",
+      "medium": "pdf",
+      "kind": "priorYear",
+      "sha256": "0c126fe76ac89ce24169f104ad4d4716e77ae993b6313a94d1f030b08f3db6d4"
+    },
+    "ors-316-695": {
+      "title": "ORS 316.695",
+      "url": "https://oregon.public.law/statutes/ors_316.695",
+      "medium": "statute",
+      "kind": "statute"
     }
   },
   "parameters": [
@@ -8830,6 +8857,200 @@
       "repinFrom": "2026 IT-540 instructions",
       "tracking": "#93"
     }
+  },
+  {
+    "fact": "/orRate475",
+    "file": "orPit.xml",
+    "values": ["Rational:475/10000"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Not over $4,550 4.75% of taxable income", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orRate675",
+    "file": "orPit.xml",
+    "values": ["Rational:675/10000"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "$216 plus 6.75% of excess over $4,550", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orRate875",
+    "file": "orPit.xml",
+    "values": ["Rational:875/10000"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "$678 plus 8.75% of excess over $11,400", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orRate990",
+    "file": "orPit.xml",
+    "values": ["Rational:99/1000"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "$10,618 plus 9.9% of excess over $125,000", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orChartSLimit1",
+    "file": "orPit.xml",
+    "values": ["Dollar:4550"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Not over $4,550", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orChartSLimit2",
+    "file": "orPit.xml",
+    "values": ["Dollar:11400"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Over $4,550 but not over $11,400", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orChartSLimit3",
+    "file": "orPit.xml",
+    "values": ["Dollar:125000"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Over $11,400 but not over $125,000", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orChartSBase2",
+    "file": "orPit.xml",
+    "values": ["Dollar:216"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "$216 plus 6.75% of excess over $4,550", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orChartSBase3",
+    "file": "orPit.xml",
+    "values": ["Dollar:678"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "$678 plus 8.75% of excess over $11,400", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orChartSBase4",
+    "file": "orPit.xml",
+    "values": ["Dollar:10618"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "$10,618 plus 9.9% of excess over $125,000", "section": "Chart S"}]
+  },
+  {
+    "fact": "/orChartJLimit1",
+    "file": "orPit.xml",
+    "values": ["Dollar:9100"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Not over $9,100", "section": "Chart J"}]
+  },
+  {
+    "fact": "/orChartJLimit2",
+    "file": "orPit.xml",
+    "values": ["Dollar:22800"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Over $9,100 but not over $22,800", "section": "Chart J"}]
+  },
+  {
+    "fact": "/orChartJLimit3",
+    "file": "orPit.xml",
+    "values": ["Dollar:250000"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Over $22,800 but not over $250,000", "section": "Chart J"}]
+  },
+  {
+    "fact": "/orChartJBase2",
+    "file": "orPit.xml",
+    "values": ["Dollar:432"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "$432 plus 6.75% of excess over $9,100", "section": "Chart J"}]
+  },
+  {
+    "fact": "/orChartJBase3",
+    "file": "orPit.xml",
+    "values": ["Dollar:1357"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "$1,357 plus 8.75% of excess over $22,800", "section": "Chart J"}]
+  },
+  {
+    "fact": "/orChartJBase4",
+    "file": "orPit.xml",
+    "values": ["Dollar:21237"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "$21,237 plus 9.9% of excess over $250,000", "section": "Chart J"}]
+  },
+  {
+    "fact": "/orStandardDeductionSingleOrMfs",
+    "file": "orPit.xml",
+    "values": ["Dollar:2900"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Single or married filing separately: $2,900.", "section": "Standard deduction"}]
+  },
+  {
+    "fact": "/orStandardDeductionHoh",
+    "file": "orPit.xml",
+    "values": ["Dollar:4650"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Head of household: $4,650.", "section": "Standard deduction"}]
+  },
+  {
+    "fact": "/orStandardDeductionJointOrQss",
+    "file": "orPit.xml",
+    "values": ["Dollar:5800"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Married filing jointly or Qualifying surviving spouse: $5,800", "section": "Standard deduction"}]
+  },
+  {
+    "fact": "/orAdditionalSingleOrHoh",
+    "file": "orPit.xml",
+    "values": ["Dollar:1200"],
+    "cite": [{
+      "source": "ors-316-695",
+      "section": "§ 316.695(7)",
+      "url": "https://oregon.public.law/statutes/ors_316.695",
+      "quote": "In the case of an individual who is not married and is not a surviving spouse, paragraphs (a) and (b) of this subsection shall be applied by substituting \"$1,200\" for \"$1,000.\""
+    }]
+  },
+  {
+    "fact": "/orAdditionalMarriedOrQss",
+    "file": "orPit.xml",
+    "values": ["Dollar:1000"],
+    "cite": [{
+      "source": "ors-316-695",
+      "section": "§ 316.695(7)",
+      "url": "https://oregon.public.law/statutes/ors_316.695",
+      "quote": "The taxpayer shall be entitled to an additional amount, as referred to in subsection (1)(c)(A) and (D) of this section, of $1,000"
+    }]
+  },
+  {
+    "fact": "/orFederalTaxSubtractionCap",
+    "file": "orPit.xml",
+    "values": ["Dollar:8750"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Federal tax subtraction: $0 to $8,750", "section": "Oregon indexed figures"}]
+  },
+  {
+    "fact": "/orExemptionCredit",
+    "file": "orPit.xml",
+    "values": ["Dollar:260"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Personal exemption credit: $260", "section": "Oregon indexed figures"}]
+  },
+  {
+    "fact": "/orExemptionAgiSingleOrMfs",
+    "file": "orPit.xml",
+    "values": ["Dollar:100000"],
+    "cite": [{"source": "or-estimate-2026", "page": 4, "quote": "The exemption credit is $0 if your federal AGI is over $100,000 and your filing status is Single or Married filing separately", "section": "Personal exemption credit"}]
+  },
+  {
+    "fact": "/orExemptionAgiJointHohQss",
+    "file": "orPit.xml",
+    "values": ["Dollar:200000"],
+    "cite": [{"source": "or-estimate-2026", "page": 4, "quote": "or over $200,000 if your filing status is Married filing jointly, Head of household, or Qualifying surviving spouse", "section": "Personal exemption credit"}]
+  },
+  {
+    "fact": "/orPhaseoutStartSingleOrMfs",
+    "file": "orPit.xml",
+    "values": ["Dollar:125000"],
+    "cite": [{"source": "or-10-instr-2025", "page": 6, "quote": "If your federal AGI is more than $125,000 (single or married filing separately) or $250,000 (married filing jointly, qualifying surviving spouse, or head of household), don't complete Table 3.", "section": "Table 3"}],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: or-10-instr-2025 (priorYear).",
+      "repinFrom": "2026 Form OR-40 instructions or Publication OR-17",
+      "tracking": "#93"
+    }
+  },
+  {
+    "fact": "/orPhaseoutStartJointHohQss",
+    "file": "orPit.xml",
+    "values": ["Dollar:250000"],
+    "cite": [{"source": "or-10-instr-2025", "page": 6, "quote": "If your federal AGI is more than $125,000 (single or married filing separately) or $250,000 (married filing jointly, qualifying surviving spouse, or head of household), don't complete Table 3.", "section": "Table 3"}],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: or-10-instr-2025 (priorYear).",
+      "repinFrom": "2026 Form OR-40 instructions or Publication OR-17",
+      "tracking": "#93"
+    }
+  },
+  {
+    "fact": "/orUnderpaymentFloor",
+    "file": "orPit.xml",
+    "values": ["Dollar:1000"],
+    "cite": [{"source": "or-estimate-2026", "page": 1, "quote": "You must make estimated tax payments if you expect to owe tax of $1,000 or more", "section": "General information"}]
+  },
+  {
+    "fact": "/orUnderpaymentRate",
+    "file": "orPit.xml",
+    "values": ["Rational:90/100"],
+    "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Ninety percent (90%) of the tax after all credits to be shown on your 2026 return", "section": "Annualized payments"}]
   }
   ],
   "pendingReview": [

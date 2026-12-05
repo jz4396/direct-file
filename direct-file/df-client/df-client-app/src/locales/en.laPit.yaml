@@ -39,6 +39,7 @@ headings:
   /heading/knockout/la-payments: This tool doesn’t yet support these Louisiana payments
   /heading/knockout/la-w2: This tool doesn’t yet support this W-2 on a Louisiana return
   /heading/knockout/la-other-income: This tool doesn’t yet support Louisiana returns with income other than W-2 wages
+  /heading/knockout/la-filing-requirement: This tool doesn’t yet support a Louisiana return when a federal return is not required
 info:
   /info/your-taxes/amount/la-residency:
     body:
@@ -101,3 +102,7 @@ info:
     alertText: Income other than W-2 wages is not supported
     body:
       This Louisiana return is calculated from W-2 wages only.
+  /info/knockout/la-filing-requirement:
+    alertText: A federal return is not required
+    body:
+      Line 13 is zero when a federal return is not required. This tool stops instead of printing that zero.

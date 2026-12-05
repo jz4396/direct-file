@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,12 +44,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ScheduleATy2026PdfSmokeTest {
 
     static byte[] generate(Map<String, String> extraFactsJson) throws Exception {
-        return generate(extraFactsJson, false);
+        return generate(extraFactsJson, false, List.of());
+    }
+
+    /** Field-map fill that still writes a form refused only by the named knockouts. */
+    static byte[] generateIgnoring(Map<String, String> extraFactsJson, String... ignoredKnockouts) throws Exception {
+        return generate(extraFactsJson, false, List.of(ignoredKnockouts));
     }
 
     /** The public print path only, with no field-map fill: refused returns throw. */
     static byte[] generatePublicPrint(Map<String, String> extraFactsJson) throws Exception {
-        return generate(extraFactsJson, true);
+        return generate(extraFactsJson, true, List.of());
     }
 
     /**
@@ -60,10 +66,11 @@ class ScheduleATy2026PdfSmokeTest {
         JsonNode root = mapper.readTree(new ClassPathResource(classpathJson).getInputStream());
         Map<String, FactTypeWithItem> facts =
                 mapper.convertValue(root.get("facts"), new TypeReference<Map<String, FactTypeWithItem>>() {});
-        return printFacts(facts, true);
+        return printFacts(facts, true, List.of());
     }
 
-    private static byte[] generate(Map<String, String> extraFactsJson, boolean publicPrintOnly) throws Exception {
+    private static byte[] generate(Map<String, String> extraFactsJson, boolean publicPrintOnly, List<String> ignored)
+            throws Exception {
         ObjectMapper mapper = new ObjectMapper();
         JsonNode root =
                 mapper.readTree(new ClassPathResource("pdf-smoke/schedule-d-8949-synthetic.json").getInputStream());
@@ -72,10 +79,11 @@ class ScheduleATy2026PdfSmokeTest {
         for (var e : extraFactsJson.entrySet()) {
             facts.put(e.getKey(), mapper.readValue(e.getValue(), FactTypeWithItem.class));
         }
-        return printFacts(facts, publicPrintOnly);
+        return printFacts(facts, publicPrintOnly, ignored);
     }
 
-    private static byte[] printFacts(Map<String, FactTypeWithItem> facts, boolean publicPrintOnly) throws Exception {
+    private static byte[] printFacts(Map<String, FactTypeWithItem> facts, boolean publicPrintOnly, List<String> ignored)
+            throws Exception {
         ObjectMapper mapper = new ObjectMapper();
         GenericApplicationContext ctx = new GenericApplicationContext();
         ctx.refresh();
@@ -105,7 +113,15 @@ class ScheduleATy2026PdfSmokeTest {
             }
         }
         // Form 8995 prints (#17). A return another knockout still refuses is filled here for its field maps.
-        return PrintRefusingKnockoutsTest.printForFieldMaps(pdfService, taxReturn, factGraphService.getGraph(facts));
+        if (ignored.isEmpty()) {
+            return PrintRefusingKnockoutsTest.printForFieldMaps(
+                    pdfService, taxReturn, factGraphService.getGraph(facts));
+        }
+        List<String> checks = new ArrayList<>(PrintRefusingKnockoutsTest.FIELD_MAP_CHECKS);
+        checks.removeAll(ignored);
+        try (InputStream in = pdfService.getTaxReturn("en", taxReturn, false, checks)) {
+            return in.readAllBytes();
+        }
     }
 
     static String bool(boolean b) {

@@ -52,7 +52,7 @@ c94550b7d4b735b11e9901c5dbff5dab0aa6dcbbefab04864c61cd5275cafec8  pdf/2026/IRS88
 2306f4f334a8b3b1ed73fd5045dec86eed194902923462bf485431c756f66982  pdf/2026/IRS8960/en/f8960--dft.pdf  pages=2  mapped=18  unmapped=20
 5b692171ee43a4596eabfcaad83bea920e6356c492656a1648f2aaf018cd1d35  pdf/2026/IRS8962/en/f8962--dft.pdf  pages=3  mapped=102  unmapped=39
 d698390e2990de21b8df9ccb485f9309b817707d4871581118337bf7c1b14fd8  pdf/2026/IRS8995/en/f8995--dft.pdf  pages=2  mapped=35  unmapped=1
-e6b029c3a113b55f308c4b58fc1d67b5f4eb26079b2247290483fa9673a0cd09  pdf/2026/IT540/en/2025_it-540.pdf  pages=17  mapped=57  unmapped=433
+e6b029c3a113b55f308c4b58fc1d67b5f4eb26079b2247290483fa9673a0cd09  pdf/2026/IT540/en/2025_it-540.pdf  pages=17  mapped=58  unmapped=432
 dfff7caae33d2527ae9655f562a3469835556cc6ec6ab40297641caf10379fdb  pdf/2026/KS40/en/2025_k-40.pdf  pages=2  mapped=83  unmapped=47
 0bb62498fda14b515084b83fb4467f379f17d08a712f6390b1cd2fceecb04a07  pdf/2026/MA1/en/2025_form-1.pdf  pages=4  mapped=103  unmapped=60
 3f4f6f04e4a82de0b938a0d7e780039730cb60a41561f788aa515c638eabb970  pdf/2026/MAHC/en/2025_schedule-hc.pdf  pages=4  mapped=16  unmapped=56
@@ -62,6 +62,7 @@ d7706c7902a60755575b9cb369962537011a01683be04ca19ec184a65eaa29d0  pdf/2026/NJ1/e
 d3e8250468622d6e6debb0ae271af35f464c4996b1ace36a97df72cbb8dc16f4  pdf/2026/NMPIT1/en/2025_pit-1.pdf  pages=2  mapped=33  unmapped=0
 45f6a7b5e67511c3a72c8c3416edd752f37574222240b2830abe59d02bf03901  pdf/2026/NYIT2/en/2025_it-2.pdf  pages=2  mapped=30  unmapped=56
 cfe63039ffa4374f5fff67b7d2b37c5bdb802211fac55c69386e8f15c20d3e08  pdf/2026/NYIT201/en/2025_it-201.pdf  pages=4  mapped=96  unmapped=118
+eaa5ca450083c7717e46846ce69d1b71ea64bcc58ae48d7f9c25ed9c8e9a56e6  pdf/2026/OR40/en/2025_or-40.pdf  pages=8  mapped=73  unmapped=72
 fcd7648601f3ce5a7a258be49c54aa1c604e1c61c1fe9175351451ac6087d8b3  pdf/2026/PA40/en/2025_pa-40.pdf  pages=2  mapped=50  unmapped=42
 c6d8f5cdd63045e1e40b6deeced2c80b23006b7700befe3b8f0c430f2b40a0d4  pdf/2026/PA40B/en/2025_pa-40b.pdf  pages=5  mapped=7  unmapped=12
 520555065fec4b85f757fa5cd2f3564c507464954553e376d1922bc7a75b8098  pdf/2026/PA40C/en/pa-40c.pdf  pages=8  mapped=58  unmapped=153

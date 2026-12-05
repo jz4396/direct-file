@@ -39,6 +39,7 @@ headings:
   /heading/knockout/la-payments: Esta herramienta todavía no admite estos pagos de Luisiana
   /heading/knockout/la-w2: Esta herramienta todavía no admite este W-2 en una declaración de Luisiana
   /heading/knockout/la-other-income: Esta herramienta todavía no admite declaraciones de Luisiana con ingresos que no sean salarios del W-2
+  /heading/knockout/la-filing-requirement: Esta herramienta todavía no admite una declaración de Luisiana cuando no se requiere una declaración federal
 info:
   /info/your-taxes/amount/la-residency:
     body:
@@ -101,3 +102,7 @@ info:
     alertText: Los ingresos que no sean salarios del W-2 no están admitidos
     body:
       Esta declaración de Luisiana se calcula solo con salarios del W-2.
+  /info/knockout/la-filing-requirement:
+    alertText: No se requiere una declaración federal
+    body:
+      La línea 13 es cero cuando no se requiere una declaración federal. Esta herramienta se detiene en lugar de imprimir ese cero.

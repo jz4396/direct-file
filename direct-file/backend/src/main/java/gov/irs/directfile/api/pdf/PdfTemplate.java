@@ -158,6 +158,8 @@ abstract class PdfTemplate {
             new NyIt2PdfForm("NYIT2"),
             // #93 slice 13: Form 1040ME. No local return. 2025 Form 1040ME is the interim template.
             new Me1040MePdfForm("ME1040ME"),
+            // #93 slice 14: Form OR-40. No local return. 2025 Form OR-40 is the interim template.
+            new Or40PdfForm("OR40"),
             // #93 slice 15: Form IT-540. No local return. 2025 Form IT-540 is the interim template.
             new It540PdfForm("IT540"));
 

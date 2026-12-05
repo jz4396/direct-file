@@ -6,7 +6,7 @@
 # Source: https://dam.ldr.la.gov/taxforms/IT540WEB-BC-2025-F.pdf
 # Included when /stateReturnIsLa. Stops in laPit refuse the package, so the zero lines below are the supported entry.
 # Whole dollars, no commas, no decimals. Zero prints 0. Lines 9A through 9D stay blank when the filer does not itemize.
-# The fillable form has no line 18 field. It540PdfForm fills the ~it540* pseudo-facts.
+# Line 17 is INSCRDREDUCED. Line 18 is ORP2CRS. It540PdfForm fills the ~it540* pseudo-facts.
 # Checkbox fields 22A and 22B are lines 23A and 23B. Export value "no" marks No use tax due and No usage fee due.
 includeWhen: /stateReturnIsLa
 otherRequiredFacts:
@@ -49,7 +49,8 @@ form:
   RFCCC: /laLine14
   RFSRCR: /laLine15
   LAEIC: /laLine16
-  ORP2CRS: /laLine17
+  INSCRDREDUCED: /laLine17
+  ORP2CRS: /laLine18
   TLRFP2CRS: /laLine19
   OPARP2C: /laLine20
   NRP3CRS: /laLine21

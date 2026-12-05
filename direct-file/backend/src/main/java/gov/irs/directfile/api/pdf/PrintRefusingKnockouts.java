@@ -312,6 +312,24 @@ public final class PrintRefusingKnockouts {
             "/flowKnockoutMeOtherPayments",
             "/flowKnockoutMePhaseout",
             "/flowKnockoutMeUnderpayment",
+            // #93 slice 14: Form OR-40 full-year resident W-2 only. ORS 316.037, 316.085, 316.680, and 316.695.
+            // Chart S and Chart J, the standard deduction, the $8,750 federal tax subtraction, and the $260
+            // exemption credit are the 2026 Publication OR-ESTIMATE figures. Federal AGI above the subtraction
+            // phaseout start stops. The 2025 Form OR-40 is the interim template.
+            "/flowKnockoutOrPartYearOrNonresident",
+            "/flowKnockoutOrW2NotOregon",
+            "/flowKnockoutOrOtherFederalIncome",
+            "/flowKnockoutOrAdditionsOrSubtractions",
+            "/flowKnockoutOrDependents",
+            "/flowKnockoutOrItemizedDeductions",
+            "/flowKnockoutOrCredits",
+            "/flowKnockoutOrOtherPayments",
+            "/flowKnockoutOrPhaseout",
+            "/flowKnockoutOrUnderpayment",
+            "/flowKnockoutOrClaimedAsDependent",
+            "/flowKnockoutOrSevereDisability",
+            "/flowKnockoutOrMfsSpouseItemizes",
+            "/flowKnockoutOrFederalTaxWorksheet",
             // #93 slice 15: Form IT-540 full-year resident W-2 only. La. R.S. 47:32(A), 47:294, and 47:297.8.
             "/flowKnockoutLaPartYearOrNonresident",
             "/flowKnockoutLaMfs",
@@ -323,6 +341,7 @@ public final class PrintRefusingKnockouts {
             "/flowKnockoutLaUseTaxOrVehicleFee",
             "/flowKnockoutLaEstimatedOrExtension",
             "/flowKnockoutLaW2NotLouisiana",
+            "/flowKnockoutLaNotRequiredToFile",
             // Form 2210 Part II box applies: Form 2210 (2026) draft, p. 1, "If box B, C, or D applies, you must figure
             // your penalty and file Form 2210." and "If box A or E applies (but not B, C, or D), file only page 1 of
             // Form 2210." There is no Form 2210 template, so the package would omit it and leave line 38 blank.

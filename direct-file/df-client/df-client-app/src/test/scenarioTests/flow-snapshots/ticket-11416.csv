@@ -152,6 +152,15 @@ Subcategory: /flow/your-taxes/estimated-taxes-paid
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-intro
 /flow/your-taxes/estimated-taxes-paid/est-tax-payments-y-n
 Subcategory: /flow/your-taxes/amount
+/flow/your-taxes/amount/or-residency
+/flow/your-taxes/amount/or-adjustments
+/flow/your-taxes/amount/or-itemize
+/flow/your-taxes/amount/or-credits
+/flow/your-taxes/amount/or-payments
+/flow/your-taxes/amount/or-disability
+/flow/your-taxes/amount/or-other-income-knockout
+/flow/your-taxes/amount/or-phaseout-knockout
+/flow/your-taxes/amount/or-underpayment-knockout
 /flow/your-taxes/amount/est-tax-penalty-waiver
 /flow/your-taxes/amount/est-tax-penalty-annualized
 /flow/your-taxes/amount/est-tax-penalty-withholding-dates

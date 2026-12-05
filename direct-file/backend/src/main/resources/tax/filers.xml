@@ -2605,6 +2605,25 @@
       </Derived>
     </Fact>
 
+    <Fact path="/livedInOr">
+      <Name>The filer(s) lives in Oregon</Name>
+      <Description>#93 slice 14: /filerResidenceAndIncomeState is Oregon. ORS 316.037 imposes the
+        individual income tax. Wired into stateReturn /stateReturnIsOr, /stateReturnComputed, and the state
+        Switches the way a computed return is wired. Oregon is already in /scopedStateOptions. Form OR-40 has
+        no local return.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Equal>
+          <Left>
+            <Enum optionsPath="/scopedStateOptions">or</Enum>
+          </Left>
+          <Right>
+            <Dependency path="/filerResidenceAndIncomeState" />
+          </Right>
+        </Equal>
+      </Derived>
+    </Fact>
+
     <Fact path="/livedInLa">
       <Name>The filer(s) lives in Louisiana</Name>
       <Description>#93 slice 15: /filerResidenceAndIncomeState is Louisiana. La. R.S. 47:32(A) imposes the
