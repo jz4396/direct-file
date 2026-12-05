@@ -5,7 +5,9 @@
 # (https://www.irs.gov/instructions/i1040sse, SHA-256 prefix 7054fa6c86d89301), p. 2: "If both spouses have
 # self-employment income, each must file a separate Schedule SE."
 #
-# Included when /secondaryFilerSeTaxApplies. Line 8a is only this spouse's W-2 boxes 3 and 7
+# Included when /secondaryFilerSeTaxApplies. Line 2 is the combined net profit from all of this spouse's
+# Schedule C businesses. 2026 draft Instructions for Schedule SE, PDF p. 3: "combined net earnings from all
+# of your businesses." Line 8a is only this spouse's W-2 boxes 3 and 7
 # (/secondaryFilerScheduleSELine8a). 26 U.S.C. 1402(b)(1). The primary filer's wages stay on IRS1040SSE.
 # Church employee income (lines 5a and 5b) is not mapped: the spouse's church employee income stops the
 # return (scheduleSE /hadSecondaryFilerChurchEmployeeIncome). Lines 8b and 8c stay blank for the same

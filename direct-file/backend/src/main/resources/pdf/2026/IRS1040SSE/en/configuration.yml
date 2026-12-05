@@ -14,10 +14,12 @@
 # $100 after the 92.35% factor is -0-). Tested per filer. Every line maps the primary filer's own Schedule SE chain
 # (scheduleSE.xml /primaryFiler... facts), not the combined /seNetEarningsFromSelfEmployment or /selfEmploymentTax:
 # 2026 draft i1040sse, Joint Returns: "If both spouses have self-employment income, each must file a separate Schedule
-# SE." The spouse's own Schedule SE is IRS1040SSESPOUSE, included when /secondaryFilerSeTaxApplies. One
-# secondary-filer business is allowed on a joint return. More than one, a qualified joint venture, and a
-# community-property state still stop submission (scheduleC /flowKnockoutScheduleCSpouseBusiness and the stops
-# next to it). The spouse's church employee income stops the return
+# SE." The spouse's own Schedule SE is IRS1040SSESPOUSE, included when /secondaryFilerSeTaxApplies. More than
+# one secondary-filer Schedule C is allowed on a joint return. That one Schedule SE is the combined net
+# earnings from all of that spouse's businesses (2026 draft Instructions for Schedule SE, PDF p. 3). A spouse
+# business on a return that is not married filing jointly, a qualified joint venture that is not one Schedule C
+# for each spouse, and a community-property state still stop submission
+# (scheduleC /flowKnockoutScheduleCSpouseBusiness and the stops next to it). The spouse's church employee income stops the return
 # (scheduleSE /hadSecondaryFilerChurchEmployeeIncome; 26 U.S.C. 3121(w), 1402(b), 1402(j)). That income is not
 # entered on the primary filer's line 5a. The person with this Schedule SE is the primary filer.
 #

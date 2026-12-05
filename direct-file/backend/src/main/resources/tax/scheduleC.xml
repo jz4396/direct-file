@@ -282,9 +282,9 @@
     <Fact path="/scheduleCSecondaryFilerNetProfitOrLoss">
       <Name>Secondary filer's Schedule C net profit or (loss)</Name>
       <Description>
-        #118. Sum of /scheduleCBusinesses/*/netProfitOrLoss for the businesses the secondary filer owns: the
-        line 3 of
-        that spouse's own Schedule SE. 2026 draft Instructions for Schedule SE, PDF p. 3: "If both spouses have
+        #118. Sum of /scheduleCBusinesses/*/netProfitOrLoss for every business the secondary filer owns. That
+        spouse files one Schedule SE, and this sum is line 3 of that Schedule SE. 2026 draft Instructions for
+        Schedule SE, PDF p. 3: "combined net earnings from all of your businesses" and "If both spouses have
         self-employment income, each must file a separate Schedule SE." $0 on a return that isn't a joint return
         (only a
         joint return reports a spouse's business) or when the filer answered no to self-employment income;
@@ -667,18 +667,23 @@
     </Fact>
 
     <Fact path="/flowKnockoutScheduleCSpouseBusiness">
-      <Name>Knockout: more than one spouse-owned Schedule C, or a spouse business off a joint return</Name>
+      <Name>Knockout: a spouse-owned Schedule C on a return that is not married filing jointly</Name>
       <Description>
-        One secondary-filer business is allowed on a joint return. That spouse files their own Schedule C and
-        their own Schedule SE (scheduleSE /secondaryFilerSelfEmploymentTax). 2026 Instructions for Schedule SE
-        (https://www.irs.gov/instructions/i1040sse, SHA-256 prefix 7054fa6c86d89301), p. 2: "If both spouses have
-        self-employment income, each must file a separate Schedule SE." Line 8a of that Schedule SE is only the
-        spouse's own W-2 boxes 3 and 7 (26 U.S.C. 1402(b)(1),
-        https://www.law.cornell.edu/uscode/text/26/1402#b_1). Schedule 1 lines 3 and 15, Schedule 2 line 4, Form
-        8959, and Form 8995 combine both spouses. Still stopped: more than one business owned by the secondary
-        filer, and any secondary-filer business on a return that is not married filing jointly (that net is not
-        reported on a Schedule SE). A qualified joint venture that is not the supported one-each election,
-        and a community-property state, stop on the facts below. A loss on either filer's own Schedule C
+        A joint return may include more than one Schedule C owned by the secondary filer. 2026 draft
+        Instructions for Schedule C (https://www.irs.gov/pub/irs-dft/i1040sc--dft.pdf, SHA-256
+        27a6e185504f442c363b2d659a33cfc61613b669025cb2bd3de2ec81599009f9, Oct 8, 2026), PDF p. 4: "complete a
+        separate Schedule C for each". That spouse files one Schedule SE
+        (scheduleSE /secondaryFilerSelfEmploymentTax). 2026 draft Instructions for Schedule SE
+        (https://www.irs.gov/pub/irs-dft/i1040sse--dft.pdf, SHA-256
+        8c6b42b7d5852813bd03030c05afcd7d3126f3271a463ed007918165a0e388d3), PDF p. 3: "combined net earnings
+        from all of your businesses" and "If both spouses have self-employment income, each must file a separate
+        Schedule SE." Line 8a of that Schedule SE is only the spouse's own W-2 boxes 3 and 7 (26 U.S.C.
+        1402(b)(1), https://www.law.cornell.edu/uscode/text/26/1402#b_1). Schedule 1 lines 3 and 15, Schedule 2
+        line 4, and Form 8959 combine both spouses. Form 8995 lists each business on its own line 1 row. Treas.
+        Reg. 1.199A-3(b)(1)(vi) (https://www.law.cornell.edu/cfr/text/26/1.199A-3). Still stopped: any
+        secondary-filer business on a return that is not married filing jointly (that net is not reported on a
+        Schedule SE). A qualified joint venture that is not the supported one-each election, and a
+        community-property state, stop on the facts below. A loss on either filer's own Schedule C
         with the CDCC and a Form 2441 line 13 prior-year dependent care benefits carryover stays on
         /flowKnockoutScheduleCEarnedIncomeCredits. W-2 box 10 benefits and elected combat pay do not.
         A profit on each filer's Schedule C does not stop a joint return there. A loss without that
@@ -697,23 +702,6 @@
             </When>
             <Then>
               <False />
-            </Then>
-          </Case>
-          <Case>
-            <When>
-              <GreaterThan>
-                <Left>
-                  <CollectionSize>
-                    <Dependency path="/scheduleCSecondaryFilerBusinesses" />
-                  </CollectionSize>
-                </Left>
-                <Right>
-                  <Int>1</Int>
-                </Right>
-              </GreaterThan>
-            </When>
-            <Then>
-              <True />
             </Then>
           </Case>
           <Case>
@@ -860,8 +848,9 @@
       <Description>
         Asked on a joint return that has at least one secondary-filer Schedule C business, so a second business
         on either side can still answer yes and stop. 26 U.S.C. 761(f). A return that is not married filing
-        jointly does not ask it. More than one secondary-filer business is also stopped by
-        /flowKnockoutScheduleCSpouseBusiness.
+        jointly does not ask it. More than one secondary-filer business on a joint return is not
+        /flowKnockoutScheduleCSpouseBusiness. A yes that is not exactly one Schedule C for each spouse stops on
+        /flowKnockoutScheduleCQualifiedJointVenture.
       </Description>
       <Derived>
         <Switch>
@@ -1536,7 +1525,7 @@
         /scheduleCPrimaryFilerNetProfitOrLoss or /scheduleCSecondaryFilerNetProfitOrLoss, not the
         combined net. A loss with W-2 box 10 benefits, or with combat pay, does not stop. A loss
         does not stop the CTC/ACTC. A childless EITC does not stop on the loss.
-        Stopped elsewhere: more than one spouse-owned business, a spouse business off a
+        Stopped elsewhere: a spouse business off a
         joint return
         (/flowKnockoutScheduleCSpouseBusiness), a qualified joint venture that does not meet the
         election conditions, and a community-property state,

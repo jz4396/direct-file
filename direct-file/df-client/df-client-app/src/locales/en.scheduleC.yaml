@@ -32,7 +32,7 @@ headings:
   /heading/income/schedule-c/amounts: Enter gross receipts and expenses
   /heading/knockout/schedule-c-qbi: This tool can’t figure your qualified business income deduction
   /heading/knockout/schedule-c-qualified-joint-venture: This qualified joint venture can't be filed here
-  /heading/knockout/schedule-c-spouse-business: This tool can't file more than one business for your spouse
+  /heading/knockout/schedule-c-spouse-business: This tool can't file your spouse's business unless you file jointly
   /heading/knockout/schedule-c-community-property:
     This tool can't file your spouse's business from a community property state
   /heading/income/schedule-c/farm:
@@ -180,8 +180,8 @@ info:
     alertText:
       body:
         - p: >-
-            This tool can file one business owned by your spouse on a joint return. More than one spouse-owned
-            business, or a spouse-owned business when you are not filing jointly, has to be filed another way.
+            Your spouse can have more than one Schedule C on a joint return. Each business is its own Schedule C.
+            A spouse-owned business when you are not filing jointly has to be filed another way.
   /info/knockout/schedule-c-community-property:
     alertText:
       body:

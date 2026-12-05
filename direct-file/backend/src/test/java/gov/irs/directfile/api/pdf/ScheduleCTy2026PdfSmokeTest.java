@@ -1056,6 +1056,85 @@ class ScheduleCTy2026PdfSmokeTest {
     }
 
     /**
+     * Two spouse-owned Schedule Cs on one joint return. Primary W-2 $50,000. Spouse business A net $32,000 and
+     * business B net $8,000. 2026 draft Instructions for Schedule C, PDF p. 4: "complete a separate Schedule C
+     * for each". One spouse Schedule SE. 2026 draft Instructions for Schedule SE, PDF p. 3: "combined net
+     * earnings from all of your businesses." Line 3 is $40,000, line 4a is $36,940, line 10 is $4,581, line 11
+     * is $1,071, line 12 is $5,652, and line 13 is $2,826. Form 8995 lists each business. Treas. Reg.
+     * 1.199A-3(b)(1)(vi): business A $29,739, business B $7,435, line 2 $37,174. Line 5 follows the existing
+     * half-up round of 37,174 × 20% = 7,434.80, which is $7,435. AGI is $87,174. Taxable income before the QBI
+     * deduction is $54,974.
+     */
+    @Test
+    void twoSpouseScheduleCsPrintOneScheduleSeAndSeparateForm8995Rows() throws Exception {
+        byte[] bytes = generate(twoSpouseScheduleCs());
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> a = scheduleCPageNamed(doc, "Business A");
+            Map<String, String> b = scheduleCPageNamed(doc, "Business B");
+            for (Map<String, String> sc : List.of(a, b)) {
+                assertTrue(value(sc, "Page1[0].f1_1[0]").toUpperCase().contains("BLAIR"), "spouse proprietor");
+                assertEquals("900000002", value(sc, "Page1[0].f1_2[0]").replaceAll("\\D", ""), "spouse SSN");
+            }
+            amount(a, "Page1[0].f1_51[0]", 32000, "A line 31");
+            amount(b, "Page1[0].f1_51[0]", 8000, "B line 31");
+
+            List<String> proprietors = scheduleSeProprietors(doc);
+            assertEquals(1, proprietors.size(), "one spouse Schedule SE");
+            assertTrue(proprietors.get(0).toUpperCase().contains("BLAIR"), proprietors.toString());
+            assertFalse(proprietors.get(0).toUpperCase().contains("AVERY"), proprietors.toString());
+            Map<String, String> se = scheduleSePageNamed(doc, "BLAIR");
+            amount(se, "Page1[0].f1_5[0]", 40000, "2");
+            amount(se, "Page1[0].f1_6[0]", 40000, "3");
+            amount(se, "Page1[0].f1_7[0]", 36940, "4a");
+            blank(se, "Page1[0].f1_14[0]", "8a (spouse has no W-2)");
+            amount(se, "Page1[0].f1_19[0]", 4581, "10");
+            amount(se, "Page1[0].f1_20[0]", 1071, "11");
+            amount(se, "Page1[0].f1_21[0]", 5652, "12");
+            amount(se, "Page1[0].f1_22[0]", 2826, "13");
+
+            Map<String, String> f8995 = fieldsOnPages(doc, "Form 8995 (2026)");
+            assertEquals("Business A", value(f8995, "Table[0].Row1i[0].f1_3[0]").trim(), "line 1(i) name");
+            amount(f8995, "Table[0].Row1i[0].f1_5[0]", 29739, "line 1(i)(c)");
+            assertEquals("Business B", value(f8995, "Table[0].Row1ii[0].f1_6[0]").trim(), "line 1(ii) name");
+            amount(f8995, "Table[0].Row1ii[0].f1_8[0]", 7435, "line 1(ii)(c)");
+            amount(f8995, "Page1[0].f1_18[0]", 37174, "line 2");
+            amount(f8995, "Page1[0].f1_21[0]", 7435, "line 5 = round(7,434.80)");
+            amount(f8995, "Page1[0].f1_27[0]", 54974, "line 11");
+
+            Map<String, String> f1040 = fieldsOnPages(doc, "Form 1040 (2026)");
+            amount(f1040, "Page1[0].f1_75[0]", 87174, "AGI");
+            Map<String, String> s1 = fieldsOnPages(doc, "Schedule 1 (Form 1040) 2026");
+            amount(s1, "Page1[0].f1_07[0]", 40000, "Schedule 1 line 3");
+            amount(s1, "Page2[0].f2_05[0]", 2826, "Schedule 1 line 15");
+        }
+    }
+
+    private static Map<String, String> twoSpouseScheduleCs() {
+        String spouse = "859c03d1-af4a-447f-96aa-d19397048a48";
+        String second = "b0000000-5e00-4000-8000-000000000002";
+        String first = ScheduleSETy2026PdfSmokeTest.BIZ;
+        String w2 = ScheduleSETy2026PdfSmokeTest.W2;
+        Map<String, String> m = ScheduleSETy2026PdfSmokeTest.spouseOwnedScheduleC();
+        m.put("/formW2s/#" + w2 + "/writableWages", dollar("50000.00"));
+        m.put("/formW2s/#" + w2 + "/writableOasdiWages", dollar("50000.00"));
+        m.put("/formW2s/#" + w2 + "/writableMedicareWages", dollar("50000.00"));
+        m.put("/scheduleCBusinesses", ScheduleATy2026PdfSmokeTest.collection(first, second));
+        m.put("/scheduleCBusinesses/#" + first + "/businessName", string("Business A"));
+        m.put("/scheduleCBusinesses/#" + first + "/writableGrossReceipts", dollar("32000.00"));
+        m.put("/scheduleCBusinesses/#" + first + "/writableTotalExpenses", dollar("0.00"));
+        m.put(
+                "/scheduleCBusinesses/#" + first + "/filer",
+                Form8959Form8960Ty2026PdfSmokeTest.collectionItem(spouse));
+        String b = "/scheduleCBusinesses/#" + second + "/";
+        m.put(b + "filer", Form8959Form8960Ty2026PdfSmokeTest.collectionItem(spouse));
+        m.put(b + "businessName", string("Business B"));
+        m.put(b + "writableGrossReceipts", dollar("8000.00"));
+        m.put(b + "writableTotalExpenses", dollar("0.00"));
+        ScheduleSETy2026PdfSmokeTest.qbiAnswers(m, second);
+        return m;
+    }
+
+    /**
      * Qualified joint venture, 26 U.S.C. 761(f). 2026 Instructions for Schedule C draft, PDF p. 2: each spouse
      * files a separate Schedule C. MFJ, both W-2s $0, each share line 1 $30,000, line 28 $10,000, line 31
      * $20,000. Each Schedule SE line 4a is $18,470 and line 12 is $2,826 (18,470 × 0.153 = $2,825.91 before the
@@ -1186,6 +1265,41 @@ class ScheduleCTy2026PdfSmokeTest {
         }
         assertNotNull(found, "a Schedule SE page contains " + name);
         return found;
+    }
+
+    /** Proprietor names on Schedule SE pages that have a name field. One entry per Schedule SE. */
+    private static List<String> scheduleSeProprietors(PDDocument doc) throws Exception {
+        PDFTextStripper stripper = new PDFTextStripper();
+        var form = doc.getDocumentCatalog().getAcroForm();
+        List<String> names = new java.util.ArrayList<>();
+        for (int i = 0; i < doc.getNumberOfPages(); i++) {
+            stripper.setStartPage(i + 1);
+            stripper.setEndPage(i + 1);
+            if (!stripper.getText(doc).contains(ScheduleSETy2026PdfSmokeTest.SE_FOOTER)) {
+                continue;
+            }
+            Set<COSBase> widgets = new HashSet<>();
+            for (PDAnnotation annotation : doc.getPage(i).getAnnotations()) {
+                if (annotation instanceof PDAnnotationWidget widget) {
+                    widgets.add(widget.getCOSObject());
+                }
+            }
+            String proprietor = null;
+            for (PDField field : form.getFieldTree()) {
+                if (field instanceof PDTerminalField terminal) {
+                    for (PDAnnotationWidget widget : terminal.getWidgets()) {
+                        if (widgets.contains(widget.getCOSObject())
+                                && field.getFullyQualifiedName().endsWith("f1_1[0]")) {
+                            proprietor = field.getValueAsString();
+                        }
+                    }
+                }
+            }
+            if (proprietor != null && !proprietor.isBlank()) {
+                names.add(proprietor.trim());
+            }
+        }
+        return names;
     }
 
     private static boolean checked(Map<String, String> fields, String suffix) {
