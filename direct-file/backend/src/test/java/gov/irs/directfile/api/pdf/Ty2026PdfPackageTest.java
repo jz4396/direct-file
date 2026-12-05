@@ -209,7 +209,8 @@ class Ty2026PdfPackageTest {
             Map.entry("NJ1", "New Jersey NJ-1040; these scenarios are not New Jersey residents"),
             Map.entry("NYIT201", "New York IT-201; these scenarios are not New York residents"),
             Map.entry("NYIT2", "New York IT-2; these scenarios are not New York residents"),
-            Map.entry("ME1040ME", "Maine Form 1040ME; these scenarios are not Maine residents"));
+            Map.entry("ME1040ME", "Maine Form 1040ME; these scenarios are not Maine residents"),
+            Map.entry("IT540", "Louisiana Form IT-540; these scenarios are not Louisiana residents"));
 
     static final ObjectMapper MAPPER = new ObjectMapper();
     static FactGraphService factGraphService;

@@ -1,0 +1,1043 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<FactDictionaryModule>
+  <Facts>
+    <!--
+      #93 slice 15: 2026 Form IT-540 for a full-year Louisiana resident with W-2 wages only.
+      La. R.S. 47:32(A): the tax on an individual's net income is three percent.
+      https://www.legis.la.gov/legis/Law.aspx?d=101946
+      LDR Revenue Information Bulletin No. 25-012: a flat 3% tax rate on all taxable income.
+      La. R.S. 47:294: the standard deduction is indexed by the CPI-U. LDR Revenue Information Bulletin
+      No. 26-019 (September 28, 2026): 2026 standard deduction $12,838 single or married filing separately,
+      and $25,676 married filing jointly, head of household, or qualified surviving spouse.
+      The 2026 form is not posted. The 2025 IT-540-WEB-BC is the interim template. Its line 8 still prints
+      $12,500 and $25,000. Amounts entered are the 2026 indexed dollars.
+      2025 IT-540, page 2 of 4: line 7 is federal AGI, not below zero. Line 8 is the standard deduction.
+      Lines 9A through 9D are blank because a federal itemizer stops. Line 10 is line 7 minus line 8, not
+      below zero. Line 11 is line 10 times .03, rounded to the nearest dollar. Line 12 is zero because a
+      Schedule C credit stops. Line 13 equals line 11.
+      Page 3 of 4: lines 14, 15, and 17 are zero because those credits stop. Line 16 is 5 percent of the
+      federal earned income credit, rounded to the nearest dollar. La. R.S. 47:297.8. 2025 IT-540
+      instructions, line 16. Line 18 equals line 16. Line 19 is line 13 minus line 18, not below zero.
+      Line 20 is line 18 minus line 13, not below zero. Line 21 is zero because Schedule J stops.
+      Line 22 equals line 19. Lines 23A and 23B are zero because a Yes stops. Line 24 equals line 22.
+      Line 25 equals line 20. Line 26 is zero because Schedule I stops. Line 27 is Louisiana withholding.
+      Lines 28, 29, and 30 are zero because a carryforward is not asked and an estimated or extension
+      payment stops. Line 31 is line 25 plus line 27. Line 32 is line 31 minus line 24, not below zero.
+      Line 33 is zero. Line 34 equals line 32. Line 35 is zero. Line 36 equals line 34. Line 37 is zero.
+      Line 38 equals line 36. Line 39 is line 24 minus line 31, not below zero. Lines 40 through 46 are
+      zero, so line 47 equals line 39.
+      Dollar times Rational scales to cents half-even before Round half-up. /laRoundedTax and /laRoundedEic
+      subtract $1 only when that result exceeds the exact product by more than 50 cents.
+      A stop below is BlockSubmissionOnTrue and print-refusing. Out-of-scope lines are not calculated.
+    -->
+
+    <Fact path="/laStandardDeductionSingle">
+      <Name>Louisiana standard deduction, single or married filing separately</Name>
+      <Description>IT-540 line 8 for filing status 1 or 3. La. R.S. 47:294 indexes the statutory amount by
+        the CPI-U. LDR Revenue Information Bulletin No. 26-019: $12,838 for tax year 2026. The 2025 form
+        still prints $12,500. Married filing separately stops.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>12838</Dollar>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laStandardDeductionJoint">
+      <Name>Louisiana standard deduction, joint, head of household, or qualified surviving spouse</Name>
+      <Description>IT-540 line 8 for filing status 2, 4, or 5. La. R.S. 47:294 indexes the statutory amount
+        by the CPI-U. LDR Revenue Information Bulletin No. 26-019: $25,676 for tax year 2026. The 2025 form
+        still prints $25,000.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>25676</Dollar>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laTaxRate">
+      <Name>Louisiana individual income tax rate</Name>
+      <Description>IT-540 line 11. La. R.S. 47:32(A): the tax on the taxable income of an individual is
+        computed at the rate of three percent on net income. LDR Revenue Information Bulletin No. 25-012:
+        a flat 3% tax rate. The 2025 form says multiply line 10 by .03 and round to the nearest dollar.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>3/100</Rational>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laEicRate">
+      <Name>Louisiana earned income credit rate</Name>
+      <Description>IT-540 line 16. La. R.S. 47:297.8. 2025 IT-540 instructions, line 16: the refundable
+        credit is equal to 5 percent of the federal earned income credit. Rounded to the nearest dollar.
+        The 2026 instructions are not posted.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>5/100</Rational>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laZero">
+      <Name>Zero on an IT-540 line this return leaves at zero</Name>
+      <Description>A supported return has no Schedule C, F, J, or I credit, no lines 14 or 15, no use tax,
+        no vehicle fee, no donations, and no penalty. Those lines are zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dollar>0</Dollar>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laResidencyOptions">
+      <Name>Louisiana residency answers</Name>
+      <Description>Full-year resident is the supported IT-540. Part-year residents and nonresidents use a
+        different return.</Description>
+      <Derived>
+        <EnumOptions>
+          <String>fullYear</String>
+          <String>partYear</String>
+          <String>nonresident</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laResidencyStatus">
+      <Name>Louisiana residency</Name>
+      <Description>Full year means you, and your spouse if you file jointly, lived in Louisiana all year.
+        Part-year and nonresident stop. 2025 Form IT-540 is the resident return.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Enum optionsPath="/laResidencyOptions" />
+      </Writable>
+    </Fact>
+
+    <Fact path="/laResidencyIsPartYearOrNonresident">
+      <Name>Louisiana residency is part-year or nonresident</Name>
+      <Description>True for a part-year resident or a nonresident. Incomplete until /laResidencyStatus is answered.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Not>
+          <Equal>
+            <Left><Dependency path="/laResidencyStatus" /></Left>
+            <Right><Enum optionsPath="/laResidencyOptions">fullYear</Enum></Right>
+          </Equal>
+        </Not>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laHasScheduleEExemption">
+      <Name>Louisiana Schedule E exempt income</Name>
+      <Description>Yes when any Louisiana Schedule E exemption applies. Those exemptions are not calculated.
+        Line 7 is federal AGI with the Schedule E box left blank.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/laHasLines14Or15">
+      <Name>Louisiana refundable child care credit or school readiness credit</Name>
+      <Description>Yes for IT-540 line 14 or line 15. Those credits are not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/laHasSchedulesCfji">
+      <Name>Louisiana Schedule C, F, J, or I credit</Name>
+      <Description>Yes for a priority 1 credit on Schedule C, a priority 2 credit on Schedule F, a priority 3
+        credit on Schedule J, or a priority 4 credit on Schedule I. Those schedules are not calculated.
+        Lines 12, 17, 21, and 26 stay zero.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/laHasUseTax">
+      <Name>Louisiana consumer use tax</Name>
+      <Description>IT-540 line 23A. Yes when any consumer use tax is due. The amount is not calculated.
+        A supported return marks No use tax due.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/laHasVehicleFee">
+      <Name>Louisiana electric or hybrid vehicle road usage fee</Name>
+      <Description>IT-540 line 23B. Yes when Form R-19000A applies. The fee is not calculated. A supported
+        return marks No usage fee due.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/laUseTaxOrVehicleFee">
+      <Name>Line 23A or line 23B is yes</Name>
+      <Description>Either consumer use tax or the electric or hybrid vehicle road usage fee.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <Dependency path="/laHasUseTax" />
+          <Dependency path="/laHasVehicleFee" />
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laHasEstimatedOrExtension">
+      <Name>Louisiana estimated payment or extension payment</Name>
+      <Description>Yes for IT-540 line 29 or line 30. Those payments are not calculated. A credit carried
+        forward from last year, line 28, stays zero and is not asked.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/laLine7">
+      <Name>IT-540 line 7 federal adjusted gross income</Name>
+      <Description>Federal AGI, not below zero. A Schedule E exemption stops, so the Schedule E box is not
+        marked. 2025 Form IT-540, line 7.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Dependency module="taxCalculations" path="/agi" />
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine8">
+      <Name>IT-540 line 8 Louisiana standard deduction</Name>
+      <Description>$12,838 for single or married filing separately. $25,676 for married filing jointly, head
+        of household, or qualified surviving spouse. LDR Revenue Information Bulletin No. 26-019.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusSingle" /></When>
+            <Then><Dependency path="/laStandardDeductionSingle" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusMFS" /></When>
+            <Then><Dependency path="/laStandardDeductionSingle" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When>
+            <Then><Dependency path="/laStandardDeductionJoint" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusHOH" /></When>
+            <Then><Dependency path="/laStandardDeductionJoint" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusQSS" /></When>
+            <Then><Dependency path="/laStandardDeductionJoint" /></Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine10">
+      <Name>IT-540 line 10 Louisiana taxable income</Name>
+      <Description>Line 7 minus line 8. Line 9D is blank because a federal itemizer stops. If less than zero,
+        enter 0. 2025 Form IT-540, line 10.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/laLine7" /></Minuend>
+            <Subtrahends><Dependency path="/laLine8" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laTaxRaw">
+      <Name>Line 11 before the dollar round</Name>
+      <Description>Line 10 times 3 percent, before rounding to the nearest dollar.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Multiply>
+          <Dependency path="/laLine10" />
+          <Dependency path="/laTaxRate" />
+        </Multiply>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laTaxCentRound">
+      <Name>Line 11 after the cent-then-dollar round</Name>
+      <Description>Round of line 10 times 3 percent.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Round><Dependency path="/laTaxRaw" /></Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laTaxTimes100">
+      <Name>One hundred times the exact line 11</Name>
+      <Description>One hundred times line 10, times the 3 percent rate, so the half-up guard can compare cents.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Multiply>
+          <Dependency path="/laLine10" />
+          <Multiply><Dependency path="/laTaxRate" /><Int>100</Int></Multiply>
+        </Multiply>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laRoundedTax">
+      <Name>Line 11 rounded once</Name>
+      <Description>One half-up round. Subtract $1 when the cent-then-dollar result exceeds the exact product by more than 50 cents.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Subtract>
+                    <Minuend><Multiply><Dependency path="/laTaxCentRound" /><Int>100</Int></Multiply></Minuend>
+                    <Subtrahends><Dependency path="/laTaxTimes100" /></Subtrahends>
+                  </Subtract>
+                </Left>
+                <Right><Dollar>50</Dollar></Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Subtract>
+                <Minuend><Dependency path="/laTaxCentRound" /></Minuend>
+                <Subtrahends><Dollar>1</Dollar></Subtrahends>
+              </Subtract>
+            </Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/laTaxCentRound" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine11">
+      <Name>IT-540 line 11 Louisiana income tax</Name>
+      <Description>Line 10 times .03, rounded once half up to the dollar. La. R.S. 47:32(A). 2025 Form IT-540, line 11.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laRoundedTax" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine12">
+      <Name>IT-540 line 12 nonrefundable priority 1 credits</Name>
+      <Description>Zero. A Schedule C credit stops. 2025 Form IT-540, line 12.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine13">
+      <Name>IT-540 line 13 tax liability after priority 1 credits</Name>
+      <Description>Line 11 minus line 12. Line 12 is zero, so this equals line 11. 2025 Form IT-540, line 13.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laLine11" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine14">
+      <Name>IT-540 line 14 refundable child care credit</Name>
+      <Description>Zero. Line 14 stops. 2025 Form IT-540, line 14.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine15">
+      <Name>IT-540 line 15 refundable school readiness credit</Name>
+      <Description>Zero. Line 15 stops. 2025 Form IT-540, line 15.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laEicRaw">
+      <Name>Line 16 before the dollar round</Name>
+      <Description>Federal earned income credit times 5 percent, before rounding to the nearest dollar.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Multiply>
+          <Dependency module="eitc" path="/earnedIncomeCredit" />
+          <Dependency path="/laEicRate" />
+        </Multiply>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laEicCentRound">
+      <Name>Line 16 after the cent-then-dollar round</Name>
+      <Description>Round of the federal earned income credit times 5 percent.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Round><Dependency path="/laEicRaw" /></Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laEicTimes100">
+      <Name>One hundred times the exact line 16</Name>
+      <Description>One hundred times the federal earned income credit, times the 5 percent rate, so the half-up guard can compare cents.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Multiply>
+          <Dependency module="eitc" path="/earnedIncomeCredit" />
+          <Multiply><Dependency path="/laEicRate" /><Int>100</Int></Multiply>
+        </Multiply>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laRoundedEic">
+      <Name>Line 16 rounded once</Name>
+      <Description>One half-up round. Subtract $1 when the cent-then-dollar result exceeds the exact product by more than 50 cents.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <Subtract>
+                    <Minuend><Multiply><Dependency path="/laEicCentRound" /><Int>100</Int></Multiply></Minuend>
+                    <Subtrahends><Dependency path="/laEicTimes100" /></Subtrahends>
+                  </Subtract>
+                </Left>
+                <Right><Dollar>50</Dollar></Right>
+              </GreaterThan>
+            </When>
+            <Then>
+              <Subtract>
+                <Minuend><Dependency path="/laEicCentRound" /></Minuend>
+                <Subtrahends><Dollar>1</Dollar></Subtrahends>
+              </Subtract>
+            </Then>
+          </Case>
+          <Case><When><True /></When><Then><Dependency path="/laEicCentRound" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine16">
+      <Name>IT-540 line 16 Louisiana earned income credit</Name>
+      <Description>5 percent of the federal earned income credit, rounded once half up to the dollar.
+        La. R.S. 47:297.8. 2025 IT-540 instructions, line 16.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laRoundedEic" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine17">
+      <Name>IT-540 line 17 other refundable priority 2 credits</Name>
+      <Description>Zero. Schedule F stops. 2025 Form IT-540, line 17.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine18">
+      <Name>IT-540 line 18 total refundable priority 2 credits</Name>
+      <Description>Lines 14, 15, and 17 are zero, so this equals line 16. 2025 Form IT-540, line 18. The
+        fillable form has no line 18 field.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laLine16" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine19">
+      <Name>IT-540 line 19 tax liability after priority 2 credits</Name>
+      <Description>Line 13 minus line 18, not below zero. 2025 Form IT-540, line 19.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/laLine13" /></Minuend>
+            <Subtrahends><Dependency path="/laLine18" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine20">
+      <Name>IT-540 line 20 overpayment after priority 2 credits</Name>
+      <Description>Line 18 minus line 13, not below zero. 2025 Form IT-540, line 20.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/laLine18" /></Minuend>
+            <Subtrahends><Dependency path="/laLine13" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine21">
+      <Name>IT-540 line 21 nonrefundable priority 3 credits</Name>
+      <Description>Zero. Schedule J stops. 2025 Form IT-540, line 21.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine22">
+      <Name>IT-540 line 22 adjusted Louisiana income tax</Name>
+      <Description>Line 19 minus line 21. Line 21 is zero, so this equals line 19. 2025 Form IT-540, line 22.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laLine19" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine23a">
+      <Name>IT-540 line 23A consumer use tax</Name>
+      <Description>Zero. A Yes stops. 2025 Form IT-540, line 23A.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine23b">
+      <Name>IT-540 line 23B electric and hybrid vehicle road usage fee</Name>
+      <Description>Zero. A Yes stops. 2025 Form IT-540, line 23B.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine24">
+      <Name>IT-540 line 24 total income tax, use tax, and vehicle fee</Name>
+      <Description>Line 22 plus lines 23A and 23B. Those two lines are zero, so this equals line 22.
+        2025 Form IT-540, line 24.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laLine22" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine25">
+      <Name>IT-540 line 25 overpayment of priority 2 credits</Name>
+      <Description>The amount from line 20. 2025 Form IT-540, line 25.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laLine20" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine26">
+      <Name>IT-540 line 26 refundable priority 4 credits</Name>
+      <Description>Zero. Schedule I stops. 2025 Form IT-540, line 26.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/formW2s/*/laWithholding">
+      <Name>This W-2 Louisiana withholding</Name>
+      <Description>Unrounded box 17 when box 15 is Louisiana. A blank box 15 or a blank box 17 contributes zero. The total is rounded once.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete><Dependency path="../writableState" /></IsComplete>
+                <Equal>
+                  <Left><Dependency path="../writableState" /></Left>
+                  <Right><Enum optionsPath="/incomeFormStateOptions">sameState</Enum></Right>
+                </Equal>
+                <IsComplete><Dependency path="../writableStateWithholding" /></IsComplete>
+              </All>
+            </When>
+            <Then><Dependency path="../writableStateWithholding" /></Then>
+          </Case>
+          <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine27">
+      <Name>IT-540 line 27 Louisiana income tax withheld</Name>
+      <Description>Round of the sum of box 17 on Louisiana W-2s. 2025 Form IT-540, line 27.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round>
+          <CollectionSum><Dependency path="/formW2s/*/laWithholding" /></CollectionSum>
+        </Round>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine28">
+      <Name>IT-540 line 28 credit carried forward</Name>
+      <Description>Zero. A credit carried forward from last year is not entered. 2025 Form IT-540, line 28.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine29">
+      <Name>IT-540 line 29 estimated payments</Name>
+      <Description>Zero. An estimated payment stops. 2025 Form IT-540, line 29.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine30">
+      <Name>IT-540 line 30 extension payment</Name>
+      <Description>Zero. An extension payment stops. 2025 Form IT-540, line 30.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laZero" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine31">
+      <Name>IT-540 line 31 total refundable credits and payments</Name>
+      <Description>Line 25 plus line 27. Lines 26, 28, 29, and 30 are zero. 2025 Form IT-540, line 31.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Add>
+          <Dependency path="/laLine25" />
+          <Dependency path="/laLine27" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine32">
+      <Name>IT-540 line 32 overpayment</Name>
+      <Description>Line 31 minus line 24, not below zero. There is no underpayment penalty on the supported
+        return. 2025 Form IT-540, line 32.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/laLine31" /></Minuend>
+            <Subtrahends><Dependency path="/laLine24" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine34">
+      <Name>IT-540 line 34 adjusted overpayment</Name>
+      <Description>Line 32. Line 33, the underpayment penalty, is zero. 2025 Form IT-540, line 34.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laLine32" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine36">
+      <Name>IT-540 line 36 subtotal</Name>
+      <Description>Line 34. Line 35, donations, is zero. 2025 Form IT-540, line 36.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laLine34" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine38">
+      <Name>IT-540 line 38 amount to be refunded</Name>
+      <Description>Line 36. Line 37, the credit forward, is zero. The refund is a paper check. 2025 Form IT-540, line 38.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/laLine36" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/laLine39">
+      <Name>IT-540 line 39 amount you owe</Name>
+      <Description>Line 24 minus line 31, not below zero. Lines 40 through 46 are zero, so line 47 equals this
+        amount. 2025 Form IT-540, line 39.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+          <Subtract>
+            <Minuend><Dependency path="/laLine24" /></Minuend>
+            <Subtrahends><Dependency path="/laLine31" /></Subtrahends>
+          </Subtract>
+          <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/formW2s/*/laBox15Stops">
+      <Name>This W-2 is outside the Louisiana wages this return calculates</Name>
+      <Description>Box 15 is blank or is not Louisiana, or box 1 is more than zero and box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><IsComplete><Dependency path="../writableState" /></IsComplete></Not></When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <Equal>
+                <Left><Dependency path="../writableState" /></Left>
+                <Right><Enum optionsPath="/incomeFormStateOptions">differentState</Enum></Right>
+              </Equal>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <GreaterThan><Left><Dependency path="../wages" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+                <Not><IsComplete><Dependency path="../writableStateWages" /></IsComplete></Not>
+              </All>
+            </When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laAnyW2Stops">
+      <Name>Any W-2 is outside the Louisiana wages this return calculates</Name>
+      <Description>Count of W-2s whose box 15 is blank or is not Louisiana, or whose box 1 is more than zero while box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+          <Left><Count><Dependency path="/formW2s/*/laBox15Stops" /></Count></Left>
+          <Right><Int>0</Int></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/laHasOtherFederalIncome">
+      <Name>Federal income other than W-2 wages, or a digital asset, or an adjustment</Name>
+      <Description>Interest, tax-exempt interest, Social Security, a sale, 1099-MISC, a 1099-R, Schedule C, Schedule E, a digital asset, or AGI that is not W-2 wages.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+          <All>
+            <IsComplete><Dependency module="income" path="/totalIncome" /></IsComplete>
+            <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+            <NotEqual>
+              <Left><Dependency module="income" path="/totalIncome" /></Left>
+              <Right><Dependency module="formW2s" path="/wages" /></Right>
+            </NotEqual>
+          </All>
+          <GreaterThan><Left><Dependency module="interest" path="/taxExemptInterest" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <GreaterThan><Left><Dependency module="socialSecurity" path="/socialSecurityBenefits" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+          <Dependency module="scheduleD" path="/soldCapitalAssets" />
+          <Dependency module="form1099Misc" path="/has1099Misc" />
+          <GreaterThan><Left><CollectionSize><Dependency module="form1099Rs" path="/form1099Rs" /></CollectionSize></Left><Right><Int>0</Int></Right></GreaterThan>
+          <Dependency module="scheduleC" path="/hasScheduleCBusinesses" />
+          <Dependency module="scheduleE" path="/hasScheduleEIncome" />
+          <Dependency module="scheduleE" path="/scheduleEHasPartIIIncome" />
+          <Dependency module="income" path="/receivedDigitalAssets" />
+          <Dependency module="income" path="/disposedDigitalAssets" />
+          <All>
+            <IsComplete><Dependency module="taxCalculations" path="/agi" /></IsComplete>
+            <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+            <NotEqual>
+              <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+              <Right><Dependency module="formW2s" path="/wages" /></Right>
+            </NotEqual>
+          </All>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaPartYearOrNonresident">
+      <Name>Flow knockout: Louisiana residency is not a full year</Name>
+      <Description>Part-year or nonresident. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/laResidencyIsPartYearOrNonresident" /></IsComplete></Not></When>
+            <Then><Dependency path="/laResidencyIsPartYearOrNonresident" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/laResidencyIsPartYearOrNonresident" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaMfs">
+      <Name>Flow knockout: married filing separately</Name>
+      <Description>Filing status 3. The standard deduction for that status is not used on a return this tool files. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency module="filingStatus" path="/isFilingStatusMFS" /></IsComplete></Not></When>
+            <Then><Dependency module="filingStatus" path="/isFilingStatusMFS" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="filingStatus" path="/isFilingStatusMFS" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaItemizedDeductions">
+      <Name>Flow knockout: federal itemized deductions</Name>
+      <Description>The federal return itemizes. Lines 9A through 9D are left blank. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency module="scheduleA" path="/itemizesDeductions" /></IsComplete></Not></When>
+            <Then><Dependency module="scheduleA" path="/itemizesDeductions" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency module="scheduleA" path="/itemizesDeductions" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaScheduleE">
+      <Name>Flow knockout: Louisiana Schedule E exemption</Name>
+      <Description>Any Louisiana Schedule E exemption. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/laHasScheduleEExemption" /></IsComplete></Not></When>
+            <Then><Dependency path="/laHasScheduleEExemption" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/laHasScheduleEExemption" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaOtherFederalIncome">
+      <Name>Flow knockout: income other than W-2 wages</Name>
+      <Description>Interest, a sale, a retirement form, a business, a digital asset, or AGI that is not W-2 wages. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/laHasOtherFederalIncome" /></IsComplete></Not></When>
+            <Then><Dependency path="/laHasOtherFederalIncome" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/laHasOtherFederalIncome" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaLines14And15">
+      <Name>Flow knockout: lines 14 and 15</Name>
+      <Description>Refundable child care credit or school readiness credit. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/laHasLines14Or15" /></IsComplete></Not></When>
+            <Then><Dependency path="/laHasLines14Or15" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/laHasLines14Or15" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaSchedulesCfji">
+      <Name>Flow knockout: Schedules C, F, J, and I</Name>
+      <Description>A Schedule C, F, J, or I credit. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/laHasSchedulesCfji" /></IsComplete></Not></When>
+            <Then><Dependency path="/laHasSchedulesCfji" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/laHasSchedulesCfji" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaUseTaxOrVehicleFee">
+      <Name>Flow knockout: line 23A or line 23B</Name>
+      <Description>Consumer use tax or the electric or hybrid vehicle road usage fee. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/laUseTaxOrVehicleFee" /></IsComplete></Not></When>
+            <Then><Dependency path="/laUseTaxOrVehicleFee" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/laUseTaxOrVehicleFee" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaEstimatedOrExtension">
+      <Name>Flow knockout: Louisiana estimated or extension payment</Name>
+      <Description>Line 29 or line 30. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/laHasEstimatedOrExtension" /></IsComplete></Not></When>
+            <Then><Dependency path="/laHasEstimatedOrExtension" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/laHasEstimatedOrExtension" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/flowKnockoutLaW2NotLouisiana">
+      <Name>Flow knockout: W-2 is not a Louisiana wage form</Name>
+      <Description>Box 15 is blank or is not Louisiana, or box 16 is blank while box 1 is more than zero. Complete false when this is not a Louisiana return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When><Not><IsComplete><Dependency path="/laAnyW2Stops" /></IsComplete></Not></When>
+            <Then><Dependency path="/laAnyW2Stops" /></Then>
+          </Case>
+          <Case>
+            <When><Dependency path="/laAnyW2Stops" /></When>
+            <Then><True /></Then>
+          </Case>
+          <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>

@@ -1,0 +1,103 @@
+# Cadenas del Formulario IT-540 de Luisiana (#93 slice 15). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    la-it540: Declaración de Luisiana
+dataviews:
+  /flow/your-taxes/amount:
+    /laResidencyStatus: Dónde vivió para su declaración de Luisiana
+    /laHasScheduleEExemption: Exención del Anexo E de Luisiana
+    /laHasLines14Or15: Crédito de cuidado infantil o de preparación escolar de Luisiana
+    /laHasSchedulesCfji: Anexos C, F, J o I de Luisiana
+    /laHasUseTax: Impuesto de uso del consumidor de Luisiana
+    /laHasVehicleFee: Tarifa de uso de carretera para vehículos de Luisiana
+    /laHasEstimatedOrExtension: Pago estimado o de prórroga de Luisiana
+    enums:
+      /laResidencyOptions:
+        fullYear: Viví en Luisiana todo el año
+        partYear: Viví en Luisiana parte del año
+        nonresident: No viví en Luisiana
+fields:
+  /laResidencyOptions:
+    fullYear: Viví en Luisiana todo el año
+    partYear: Viví en Luisiana parte del año
+    nonresident: No viví en Luisiana
+headings:
+  /heading/your-taxes/amount/la-residency: ¿Cuál de estas opciones describe su declaración de Luisiana?
+  /heading/your-taxes/amount/la-schedule-e: ¿Tiene una exención del Anexo E de Luisiana?
+  /heading/your-taxes/amount/la-lines-14-15: ¿Tiene un crédito de cuidado infantil o de preparación escolar de Luisiana?
+  /heading/your-taxes/amount/la-credits: ¿Tiene un crédito en el Anexo C, F, J o I de Luisiana?
+  /heading/your-taxes/amount/la-use-tax: ¿Debe el impuesto de uso del consumidor de Luisiana?
+  /heading/your-taxes/amount/la-vehicle-fee: ¿Debe la tarifa de uso de carretera para vehículos eléctricos o híbridos de Luisiana?
+  /heading/your-taxes/amount/la-payments: ¿Tiene un pago estimado o un pago de prórroga de Luisiana?
+  /heading/knockout/la-part-year: Esta herramienta todavía no admite esta residencia de Luisiana
+  /heading/knockout/la-mfs: Esta herramienta todavía no admite casado que presenta por separado en una declaración de Luisiana
+  /heading/knockout/la-itemize: Esta herramienta todavía no admite deducciones detalladas federales en una declaración de Luisiana
+  /heading/knockout/la-schedule-e: Esta herramienta todavía no admite una exención del Anexo E de Luisiana
+  /heading/knockout/la-lines-14-15: Esta herramienta todavía no admite estos créditos de Luisiana
+  /heading/knockout/la-credits: Esta herramienta todavía no admite estos anexos de créditos de Luisiana
+  /heading/knockout/la-use-tax: Esta herramienta todavía no admite el impuesto de uso de Luisiana ni la tarifa de uso de carretera
+  /heading/knockout/la-payments: Esta herramienta todavía no admite estos pagos de Luisiana
+  /heading/knockout/la-w2: Esta herramienta todavía no admite este W-2 en una declaración de Luisiana
+  /heading/knockout/la-other-income: Esta herramienta todavía no admite declaraciones de Luisiana con ingresos que no sean salarios del W-2
+info:
+  /info/your-taxes/amount/la-residency:
+    body:
+      Un año completo significa que usted, y su cónyuge si presentan una declaración conjunta, vivieron en Luisiana todo el año. Los residentes de parte del año y los no residentes usan otra declaración.
+  /info/your-taxes/amount/la-schedule-e:
+    body:
+      Responda sí si aplica alguna exención del Anexo E de Luisiana. Los salarios federales sin exención se anotan en la línea 7.
+  /info/your-taxes/amount/la-lines-14-15:
+    body:
+      Responda sí para el crédito reembolsable de cuidado infantil de la línea 14 o el crédito reembolsable de preparación escolar de la línea 15.
+  /info/your-taxes/amount/la-credits:
+    body:
+      Responda sí para un crédito de prioridad 1 del Anexo C, un crédito de prioridad 2 del Anexo F, un crédito de prioridad 3 del Anexo J o un crédito de prioridad 4 del Anexo I.
+  /info/your-taxes/amount/la-use-tax:
+    body:
+      Responda sí si debe el impuesto de uso del consumidor de la línea 23A. Responda no si no debe nada. No se anota como cero.
+  /info/your-taxes/amount/la-vehicle-fee:
+    body:
+      Responda sí si debe la tarifa de uso de carretera para vehículos eléctricos o híbridos de la línea 23B. Responda no si no debe nada. No se anota como cero.
+  /info/your-taxes/amount/la-payments:
+    body:
+      Responda sí para un pago estimado de la línea 29 o un pago con prórroga de la línea 30.
+  /info/knockout/la-part-year:
+    alertText: Esta residencia de Luisiana todavía no está admitida
+    body:
+      Tendrá que presentar otra declaración de Luisiana.
+  /info/knockout/la-mfs:
+    alertText: Casado que presenta por separado no está admitido en esta declaración de Luisiana
+    body:
+      Una declaración separada de Luisiana no se calcula aquí.
+  /info/knockout/la-itemize:
+    alertText: Las deducciones detalladas federales no están admitidas en esta declaración de Luisiana
+    body:
+      Las líneas 9A a 9D no se calculan aquí.
+  /info/knockout/la-schedule-e:
+    alertText: Una exención del Anexo E de Luisiana no está admitida
+    body:
+      El Anexo E de Luisiana no se calcula aquí.
+  /info/knockout/la-lines-14-15:
+    alertText: Estos créditos de Luisiana no están admitidos
+    body:
+      El crédito reembolsable de cuidado infantil y el crédito de preparación escolar no se calculan aquí.
+  /info/knockout/la-credits:
+    alertText: Estos anexos de créditos de Luisiana no están admitidos
+    body:
+      Los Anexos C, F, J e I no se calculan aquí.
+  /info/knockout/la-use-tax:
+    alertText: El impuesto de uso de Luisiana y la tarifa del vehículo no están admitidos
+    body:
+      Las líneas 23A y 23B no se calculan aquí.
+  /info/knockout/la-payments:
+    alertText: Estos pagos de Luisiana no están admitidos
+    body:
+      Los pagos estimados y los pagos de prórroga no se calculan aquí.
+  /info/knockout/la-w2:
+    alertText: Este W-2 no está admitido en una declaración de Luisiana
+    body:
+      Cada W-2 necesita un estado de Luisiana y salarios de Luisiana.
+  /info/knockout/la-other-income:
+    alertText: Los ingresos que no sean salarios del W-2 no están admitidos
+    body:
+      Esta declaración de Luisiana se calcula solo con salarios del W-2.

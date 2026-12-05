@@ -1568,6 +1568,111 @@ export const AmountSubcategory = (
         <KnockoutButton i18nKey='button.knockout' />
       </Screen>
     </SubSubcategory>
+    {/* #93 slice 15: full-year Louisiana resident, W-2 wages only. No local return. */}
+    <SubSubcategory route='la-it540'>
+      <Screen route='la-residency' condition='/stateReturnIsLa'>
+        <Heading i18nKey='/heading/your-taxes/amount/la-residency' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/la-residency' />
+        <Enum path='/laResidencyStatus' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='la-part-year-knockout' condition='/flowKnockoutLaPartYearOrNonresident' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-part-year' />
+        <DFAlert i18nKey='/info/knockout/la-part-year' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='la-mfs-knockout' condition='/flowKnockoutLaMfs' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-mfs' />
+        <DFAlert i18nKey='/info/knockout/la-mfs' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='la-itemize-knockout' condition='/flowKnockoutLaItemizedDeductions' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-itemize' />
+        <DFAlert i18nKey='/info/knockout/la-itemize' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='la-schedule-e' condition='/stateReturnIsLa'>
+        <Heading i18nKey='/heading/your-taxes/amount/la-schedule-e' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/la-schedule-e' />
+        <Boolean path='/laHasScheduleEExemption' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='la-schedule-e-knockout' condition='/flowKnockoutLaScheduleE' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-schedule-e' />
+        <DFAlert i18nKey='/info/knockout/la-schedule-e' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='la-lines-14-15' condition='/stateReturnIsLa'>
+        <Heading i18nKey='/heading/your-taxes/amount/la-lines-14-15' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/la-lines-14-15' />
+        <Boolean path='/laHasLines14Or15' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='la-lines-14-15-knockout' condition='/flowKnockoutLaLines14And15' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-lines-14-15' />
+        <DFAlert i18nKey='/info/knockout/la-lines-14-15' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='la-credits' condition='/stateReturnIsLa'>
+        <Heading i18nKey='/heading/your-taxes/amount/la-credits' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/la-credits' />
+        <Boolean path='/laHasSchedulesCfji' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='la-credits-knockout' condition='/flowKnockoutLaSchedulesCfji' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-credits' />
+        <DFAlert i18nKey='/info/knockout/la-credits' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='la-use-tax' condition='/stateReturnIsLa'>
+        <Heading i18nKey='/heading/your-taxes/amount/la-use-tax' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/la-use-tax' />
+        <Boolean path='/laHasUseTax' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='la-vehicle-fee' condition='/stateReturnIsLa'>
+        <Heading i18nKey='/heading/your-taxes/amount/la-vehicle-fee' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/la-vehicle-fee' />
+        <Boolean path='/laHasVehicleFee' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='la-use-tax-knockout' condition='/flowKnockoutLaUseTaxOrVehicleFee' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-use-tax' />
+        <DFAlert i18nKey='/info/knockout/la-use-tax' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='la-payments' condition='/stateReturnIsLa'>
+        <Heading i18nKey='/heading/your-taxes/amount/la-payments' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/la-payments' />
+        <Boolean path='/laHasEstimatedOrExtension' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='la-payments-knockout' condition='/flowKnockoutLaEstimatedOrExtension' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-payments' />
+        <DFAlert i18nKey='/info/knockout/la-payments' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='la-w2-knockout' condition='/flowKnockoutLaW2NotLouisiana' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-w2' />
+        <DFAlert i18nKey='/info/knockout/la-w2' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='la-other-income-knockout' condition='/flowKnockoutLaOtherFederalIncome' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/la-other-income' />
+        <DFAlert i18nKey='/info/knockout/la-other-income' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+    </SubSubcategory>
     {/* #77 Form 6251 cases this tool doesn't compute */}
     <Screen route='amt-mfs-add-back-knockout' condition='/flowKnockoutAmtMfsAddBack' isKnockout={true}>
       <IconDisplay name='ErrorOutline' size={9} isCentered />

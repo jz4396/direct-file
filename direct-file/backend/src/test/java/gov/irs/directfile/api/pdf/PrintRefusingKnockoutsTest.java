@@ -371,6 +371,16 @@ class PrintRefusingKnockoutsTest {
                 "/flowKnockoutMeOtherPayments",
                 "/flowKnockoutMePhaseout",
                 "/flowKnockoutMeUnderpayment",
+                "/flowKnockoutLaPartYearOrNonresident",
+                "/flowKnockoutLaMfs",
+                "/flowKnockoutLaItemizedDeductions",
+                "/flowKnockoutLaScheduleE",
+                "/flowKnockoutLaOtherFederalIncome",
+                "/flowKnockoutLaLines14And15",
+                "/flowKnockoutLaSchedulesCfji",
+                "/flowKnockoutLaUseTaxOrVehicleFee",
+                "/flowKnockoutLaEstimatedOrExtension",
+                "/flowKnockoutLaW2NotLouisiana",
                 FORM_2210_KNOCKOUT)); // Form 2210 Part II box B, C, D, A or E
         expected.addAll(PTC_KNOCKOUTS); // Form 8962 unresolved, or a case the draft does not compute
         expected.addAll(List.of(
@@ -446,8 +456,9 @@ class PrintRefusingKnockoutsTest {
         // Worksheet 1-2, line 3 (a dependent's Form 2555, lines 45 and 50) is Form 8962 line 2b, so
         // /flowKnockoutPtcDependentForm2555 is not a print refusal. 212 minus 1 is 211.
         // A supported accrued-interest subtraction prints on the same path. 211 plus 0 is 211.
+        // #93 slice 15 adds the ten Louisiana stops. 211 plus 10 is 221.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(211, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(221, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
@@ -1099,6 +1110,19 @@ class PrintRefusingKnockoutsTest {
             if (idReturn.complete() && Boolean.TRUE.equals(idReturn.get())) {
                 for (String path : PrintRefusingKnockouts.FACT_PATHS) {
                     if (!path.startsWith("/flowKnockoutId")) {
+                        continue;
+                    }
+                    Result<Object> knock = graph.get(path);
+                    if (!(knock.complete() && Boolean.FALSE.equals(knock.get()))) {
+                        expected.add(path);
+                    }
+                }
+            }
+            // #93 slice 15: a Louisiana resident return refuses while a Louisiana stop is unanswered or true.
+            Result<Object> laReturn = graph.get("/stateReturnIsLa");
+            if (laReturn.complete() && Boolean.TRUE.equals(laReturn.get())) {
+                for (String path : PrintRefusingKnockouts.FACT_PATHS) {
+                    if (!path.startsWith("/flowKnockoutLa")) {
                         continue;
                     }
                     Result<Object> knock = graph.get(path);

@@ -1,0 +1,103 @@
+# Louisiana Form IT-540 strings (#93 slice 15). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    la-it540: Louisiana return
+dataviews:
+  /flow/your-taxes/amount:
+    /laResidencyStatus: Where you lived for your Louisiana return
+    /laHasScheduleEExemption: Louisiana Schedule E exemption
+    /laHasLines14Or15: Louisiana child care or school readiness credit
+    /laHasSchedulesCfji: Louisiana Schedules C, F, J, or I
+    /laHasUseTax: Louisiana consumer use tax
+    /laHasVehicleFee: Louisiana vehicle road usage fee
+    /laHasEstimatedOrExtension: Louisiana estimated or extension payment
+    enums:
+      /laResidencyOptions:
+        fullYear: I lived in Louisiana all year
+        partYear: I lived in Louisiana for part of the year
+        nonresident: I did not live in Louisiana
+fields:
+  /laResidencyOptions:
+    fullYear: I lived in Louisiana all year
+    partYear: I lived in Louisiana for part of the year
+    nonresident: I did not live in Louisiana
+headings:
+  /heading/your-taxes/amount/la-residency: Which of these describes your Louisiana return?
+  /heading/your-taxes/amount/la-schedule-e: Do you have a Louisiana Schedule E exemption?
+  /heading/your-taxes/amount/la-lines-14-15: Do you have a Louisiana child care credit or school readiness credit?
+  /heading/your-taxes/amount/la-credits: Do you have a credit on Louisiana Schedule C, F, J, or I?
+  /heading/your-taxes/amount/la-use-tax: Do you owe Louisiana consumer use tax?
+  /heading/your-taxes/amount/la-vehicle-fee: Do you owe the Louisiana electric or hybrid vehicle road usage fee?
+  /heading/your-taxes/amount/la-payments: Do you have a Louisiana estimated payment or extension payment?
+  /heading/knockout/la-part-year: This tool doesn’t yet support this Louisiana residency
+  /heading/knockout/la-mfs: This tool doesn’t yet support married filing separately on a Louisiana return
+  /heading/knockout/la-itemize: This tool doesn’t yet support federal itemized deductions on a Louisiana return
+  /heading/knockout/la-schedule-e: This tool doesn’t yet support a Louisiana Schedule E exemption
+  /heading/knockout/la-lines-14-15: This tool doesn’t yet support these Louisiana credits
+  /heading/knockout/la-credits: This tool doesn’t yet support these Louisiana credit schedules
+  /heading/knockout/la-use-tax: This tool doesn’t yet support Louisiana use tax or the vehicle road usage fee
+  /heading/knockout/la-payments: This tool doesn’t yet support these Louisiana payments
+  /heading/knockout/la-w2: This tool doesn’t yet support this W-2 on a Louisiana return
+  /heading/knockout/la-other-income: This tool doesn’t yet support Louisiana returns with income other than W-2 wages
+info:
+  /info/your-taxes/amount/la-residency:
+    body:
+      A full year means you, and your spouse if you file jointly, lived in Louisiana all year. Part-year residents and nonresidents use a different return.
+  /info/your-taxes/amount/la-schedule-e:
+    body:
+      Answer yes if any exemption on Louisiana Schedule E applies. Federal wages with no exemption are entered on line 7.
+  /info/your-taxes/amount/la-lines-14-15:
+    body:
+      Answer yes for the refundable child care credit on line 14 or the refundable school readiness credit on line 15.
+  /info/your-taxes/amount/la-credits:
+    body:
+      Answer yes for a priority 1 credit on Schedule C, a priority 2 credit on Schedule F, a priority 3 credit on Schedule J, or a priority 4 credit on Schedule I.
+  /info/your-taxes/amount/la-use-tax:
+    body:
+      Answer yes if you owe consumer use tax on line 23A. Answer no if none is due. No is entered as zero.
+  /info/your-taxes/amount/la-vehicle-fee:
+    body:
+      Answer yes if you owe the electric or hybrid vehicle road usage fee on line 23B. Answer no if none is due. No is entered as zero.
+  /info/your-taxes/amount/la-payments:
+    body:
+      Answer yes for an estimated payment on line 29 or a payment with an extension on line 30.
+  /info/knockout/la-part-year:
+    alertText: This Louisiana residency is not supported yet
+    body:
+      You will need to file a different Louisiana return.
+  /info/knockout/la-mfs:
+    alertText: Married filing separately is not supported on this Louisiana return
+    body:
+      A separate Louisiana return is not calculated here.
+  /info/knockout/la-itemize:
+    alertText: Federal itemized deductions are not supported on this Louisiana return
+    body:
+      Lines 9A through 9D are not calculated here.
+  /info/knockout/la-schedule-e:
+    alertText: A Louisiana Schedule E exemption is not supported
+    body:
+      Louisiana Schedule E is not calculated here.
+  /info/knockout/la-lines-14-15:
+    alertText: These Louisiana credits are not supported
+    body:
+      The refundable child care credit and the school readiness credit are not calculated here.
+  /info/knockout/la-credits:
+    alertText: These Louisiana credit schedules are not supported
+    body:
+      Schedules C, F, J, and I are not calculated here.
+  /info/knockout/la-use-tax:
+    alertText: Louisiana use tax and the vehicle fee are not supported
+    body:
+      Lines 23A and 23B are not calculated here.
+  /info/knockout/la-payments:
+    alertText: These Louisiana payments are not supported
+    body:
+      Estimated payments and extension payments are not calculated here.
+  /info/knockout/la-w2:
+    alertText: This W-2 is not supported on a Louisiana return
+    body:
+      Each W-2 needs a Louisiana state and Louisiana wages.
+  /info/knockout/la-other-income:
+    alertText: Income other than W-2 wages is not supported
+    body:
+      This Louisiana return is calculated from W-2 wages only.
