@@ -13,7 +13,7 @@ import gov.irs.directfile.models.FactEvaluationResult;
  *
  * <p>The amount column has no dollar sign and no thousands separator ({@code 3000.00}). A negative amount is the
  * subtraction, printed in parentheses ({@code (1000.00)}) so it matches that column. Part I line 1 uses the same
- * parentheses for "Nominee Distribution" and for "Accrued Interest".
+ * parentheses for "Nominee Distribution", "Accrued Interest", and "U.S. Savings Bond Interest Previously Reported".
  */
 class Irs1040SbPdfForm extends PdfForm {
     /**
