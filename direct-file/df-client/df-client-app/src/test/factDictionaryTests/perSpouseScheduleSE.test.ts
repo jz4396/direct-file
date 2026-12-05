@@ -370,4 +370,68 @@ describe(`Per-spouse Schedule SE (#118)`, () => {
     expect(str(`/form8959Line18`)).toBe(`166.00`);
     expect(Number(str(`/form8959Line12`)) + Number(str(`/form8959Line18`))).toBe(256);
   });
+
+  it(`MFJ, primary W-2 $50,000, spouse Schedule C A $32,000 and B $8,000: one spouse Schedule SE and two Form 8995 rows`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutScheduleCSpouseBusiness`,
+      `/secondaryFilerSeReportedLine3`,
+      `/secondaryFilerSeReportedLine4a`,
+      `/secondaryFilerSeSocialSecurityTax`,
+      `/secondaryFilerSeMedicareTax`,
+      `/secondaryFilerSelfEmploymentTax`,
+      `/secondaryFilerDeductibleSelfEmploymentTax`,
+      `/form8995Line1iQbi`,
+      `/form8995Line1iiQbi`,
+      `/form8995Line2`,
+      `/form8995Line5`,
+      `/form8995Line11`,
+      `/agi`,
+    ];
+    const { get, str } = graph({
+      ...mfj,
+      ...w2s({ id: W1, owner: primaryFilerId, wages: 50000 }),
+      ...businesses({ id: B1, owner: spouseId, gross: 32000 }, { id: B2, owner: spouseId, gross: 8000 }),
+      ...readyForReturn(B1, B2),
+      [`/scheduleCBusinesses/#${B1}/businessName`]: createStringWrapper(`Business A`),
+      [`/scheduleCBusinesses/#${B2}/businessName`]: createStringWrapper(`Business B`),
+    });
+    expect(get(`/flowKnockoutScheduleCSpouseBusiness`).get).toBe(false);
+    expect(get(`/flowKnockoutScheduleCQualifiedJointVenture`).get).toBe(false);
+    expect(get(`/flowKnockoutScheduleCCommunityProperty`).get).toBe(false);
+    expect(get(`/secondaryFilerSeTaxApplies`).get).toBe(true);
+    expect(get(`/primaryFilerSeTaxApplies`).get).toBe(false);
+    // 2026 draft Instructions for Schedule SE, PDF p. 3: combined net earnings from all of that spouse's
+    // businesses, on one Schedule SE. Line 3 = 32,000 + 8,000 = 40,000.
+    expect(str(`/scheduleCSecondaryFilerNetProfitOrLoss`)).toBe(`40000.00`);
+    expect(str(`/secondaryFilerSeReportedNetProfit`)).toBe(`40000.00`);
+    expect(str(`/secondaryFilerSeReportedLine3`)).toBe(`40000.00`);
+    // Line 4a: 40,000 × 0.9235 = 36,940. 26 U.S.C. 1402(a)(12).
+    expect(str(`/secondaryFilerSeReportedLine4a`)).toBe(`36940.00`);
+    // Line 10: round(36,940 × 0.124) = round(4,580.56) = 4,581. 26 U.S.C. 1401(a).
+    // Line 11: round(36,940 × 0.029) = round(1,071.26) = 1,071. 26 U.S.C. 1401(b)(1).
+    // Line 12 = 5,652. Line 13 = round(5,652 × 50%) = 2,826. 26 U.S.C. 164(f).
+    expect(str(`/secondaryFilerSeSocialSecurityTax`)).toBe(`4581.00`);
+    expect(str(`/secondaryFilerSeMedicareTax`)).toBe(`1071.00`);
+    expect(str(`/secondaryFilerSelfEmploymentTax`)).toBe(`5652.00`);
+    expect(str(`/secondaryFilerDeductibleSelfEmploymentTax`)).toBe(`2826.00`);
+    expect(str(`/primaryFilerSelfEmploymentTax`)).toBe(`0.00`);
+    // Treas. Reg. 1.199A-3(b)(1)(vi). The smaller row's share is round(2,826 × 8,000 / 40,000) =
+    // round(565.20) = 565. Business A takes the remainder, 2,826 − 565 = 2,261.
+    // Column (c): 32,000 − 2,261 = 29,739 and 8,000 − 565 = 7,435. Line 2 = 40,000 − 2,826 = 37,174.
+    expect(str(`/form8995Line1iName`)).toBe(`Business A`);
+    expect(str(`/form8995Line1iQbi`)).toBe(`29739.00`);
+    expect(str(`/form8995Line1iiName`)).toBe(`Business B`);
+    expect(str(`/form8995Line1iiQbi`)).toBe(`7435.00`);
+    expect(str(`/form8995Line2`)).toBe(`37174.00`);
+    // 37,174 × 20% = 7,434.80. Form 8995 line 5 keeps the existing half-up round, so the stored line is $7,435.
+    expect((37174 * 20) / 100).toBe(7434.8);
+    expect(str(`/form8995Line5`)).toBe(`7435.00`);
+    // AGI = 50,000 + 40,000 − 2,826 = 87,174. Standard deduction $32,200 (Rev. Proc. 2025-32 §4.14).
+    // Taxable income before the QBI deduction = 87,174 − 32,200 = 54,974.
+    expect(str(`/agi`)).toBe(`87174.00`);
+    expect(str(`/standardDeduction`)).toBe(`32200.00`);
+    expect(str(`/form8995Line11`)).toBe(`54974.00`);
+  });
 });

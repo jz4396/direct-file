@@ -321,7 +321,7 @@ describe(`Qualified joint venture (#84)`, () => {
       '/scheduleCIsQualifiedJointVenture': createBooleanWrapper(true),
     });
     expect(spouseSide.get(`/scheduleCQjvReasonSecondBusiness`).get).toBe(true);
-    expect(spouseSide.get(`/flowKnockoutScheduleCSpouseBusiness`).get).toBe(true);
+    expect(spouseSide.get(`/flowKnockoutScheduleCSpouseBusiness`).get).toBe(false);
     expect(spouseSide.get(`/flowKnockoutScheduleCQualifiedJointVenture`).get).toBe(true);
   });
 

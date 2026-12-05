@@ -2,7 +2,7 @@
 # The dependency-audit job fails if this set and the scan differ.
 # Columns: project, package, severity, advisory ids.
 direct-file/df-client	@remix-run/router	high	1112052
-direct-file/df-client	@vitest/coverage-v8	critical	via:vitest
+direct-file/df-client	@vitest/coverage-v8	critical	via:test-exclude,via:vitest
 direct-file/df-client	@vitest/ui	critical	via:vitest
 direct-file/df-client	brace-expansion	high	1123896,1123897,1130588,1130589,1130736,1130737,1240104,1240105,1240108,1240109
 direct-file/df-client	browserslist	high	1153171,1153172
@@ -23,7 +23,7 @@ direct-file/df-client	react-router-dom	high	via:@remix-run/router,via:react-rout
 direct-file/df-client	rollup	high	1113515
 direct-file/df-client	source-map-js	high	1241209
 direct-file/df-client	tinypool	critical	1241260,1241261
-direct-file/df-client	tmp	high	1120654
+direct-file/df-client	tmp	high	1120654,via:rimraf
 direct-file/df-client	vite	high	1242658,via:esbuild
 direct-file/df-client	vitest	critical	1139528,via:@vitest/ui,via:tinypool
 direct-file/df-client	zod	high	1243066
