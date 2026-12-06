@@ -46,6 +46,8 @@ headings:
     ¿Usted, la persona que aparece primero en la declaración, tuvo ingresos como empleado de una iglesia?
   /heading/income/schedule-c/church-employee-amount: ¿Cuántos ingresos tuvo como empleado de una iglesia?
   /heading/income/schedule-c/spouse-church-employee: ¿Su cónyuge tuvo ingresos como empleado de una iglesia?
+  /heading/income/schedule-c/spouse-church-employee-amount:
+    ¿Cuántos ingresos como empleado de una iglesia tuvo su cónyuge?
   /heading/income/schedule-c/optional-method:
     ¿Quiere usar el método opcional que no es de agricultura para calcular el impuesto sobre el trabajo por cuenta
     propia?
@@ -221,8 +223,15 @@ info:
       o de una organización controlada por una iglesia que eligió no pagar los impuestos del empleador del Seguro Social
       y Medicare. No incluyen el pago por servicios como ministro, miembro de una orden religiosa o practicante de la
       Ciencia Cristiana. Cada cónyuge calcula el impuesto sobre el trabajo por cuenta propia en un Anexo SE separado.
-      Esta herramienta calcula las líneas 5a y 5b solo para la persona que aparece primero. Conteste que sí si su
-      cónyuge tiene ingresos como empleado de una iglesia. Tendrá que usar otra manera de presentar.
+      Conteste que sí si su cónyuge los tiene. La siguiente pantalla pide el monto, que va en las líneas 5a y 5b del
+      Anexo SE de su cónyuge.
+  /info/income/schedule-c/spouse-church-employee-amount:
+    body: >-
+      Anote los ingresos como empleado de una iglesia de su cónyuge del Formulario W-2. Esa es la línea 5a del Anexo SE
+      de su cónyuge. No anote los ingresos como empleado de una iglesia de la persona que aparece primero en la
+      declaración. La línea 5b es ese monto por 92.35 por ciento. Si la línea 5b es menor de $100, es cero y esos
+      ingresos no están sujetos al impuesto sobre el trabajo por cuenta propia. Si las otras ganancias netas de su
+      cónyuge son menores de $400, la línea 4c es cero y el formulario continúa.
   /info/income/schedule-c/optional-method:
     body: >-
       El método opcional que no es de agricultura es la línea 4b y las líneas 16 y 17 de la Parte II del Anexo SE. Puede
@@ -263,10 +272,8 @@ info:
             Esta declaración necesita una línea del Anexo SE que esta herramienta no calcula. Eso incluye ingresos de
             agricultura, pagos del Programa de Reservas para la Conservación, el método opcional de agricultura, el
             ministerio o una exención del Formulario 4361 o 4029, ingresos de notario sin otras ganancias netas de $400
-            o más, una cantidad de notario en una pérdida o por encima de la línea 31 del Anexo C, salarios del
-            Formulario 8919 o
-            los ingresos como empleado de una iglesia de su cónyuge. Tendrá que usar otra manera de presentar esta
-            declaración.
+            o más, una cantidad de notario en una pérdida o por encima de la línea 31 del Anexo C, o salarios del
+            Formulario 8919. Tendrá que usar otra manera de presentar esta declaración.
   /info/knockout/schedule-se-nonfarm-optional-method:
     alertText:
       body:
@@ -620,6 +627,8 @@ fields:
       "no": "No"
   /churchEmployeeIncome:
     name: "Línea 5a, ingresos como empleado de una iglesia del Formulario W-2"
+  /secondaryFilerChurchEmployeeIncome:
+    name: "Línea 5a del cónyuge, ingresos como empleado de una iglesia del Formulario W-2"
   /usesSeOptionalMethod:
     boolean:
       "yes": Sí

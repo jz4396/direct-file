@@ -434,4 +434,81 @@ describe(`Per-spouse Schedule SE (#118)`, () => {
     expect(str(`/standardDeduction`)).toBe(`32200.00`);
     expect(str(`/form8995Line11`)).toBe(`54974.00`);
   });
+
+  /**
+   * Spouse Schedule C $300 and spouse church employee income. 2026 Schedule SE, PDF p. 1, lines 4c, 5a, 5b,
+   * and 6, and line 7 $184,500. 26 U.S.C. 1402(a)(12), 1402(b)(2), 1402(j)(2)(B), and 3121(w)(1).
+   * 2026 Instructions for Schedule SE, PDF p. 1 ($108.28) and PDF p. 3 (enter -0- on line 4c and go to line 5a).
+   */
+  it(`spouse church employee income is on the spouse's Schedule SE`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/secondaryFilerSeReportedLine4a`,
+      `/secondaryFilerSeReportedLine4c`,
+      `/secondaryFilerSeLine5a`,
+      `/secondaryFilerSeLine5b`,
+      `/secondaryFilerSeIncome`,
+      `/secondaryFilerScheduleSELine8a`,
+      `/secondaryFilerSeRemainingSocialSecurityWageBase`,
+      `/secondaryFilerSeSocialSecurityTax`,
+      `/secondaryFilerSeMedicareTax`,
+      `/secondaryFilerSelfEmploymentTax`,
+      `/secondaryFilerDeductibleSelfEmploymentTax`,
+      `/secondaryFilerSeTaxApplies`,
+      `/flowKnockoutScheduleSEOutOfScope`,
+    ];
+    const w2 = `e1180000-0000-4000-8000-000000000021`;
+    const spouseSe = (church: string, oasdi: string) =>
+      graph({
+        ...mfj,
+        ...w2s({ id: w2, owner: spouseId, wages: 20000 }),
+        [`/formW2s/#${w2}/writableOasdiWages`]: createDollarWrapper(oasdi),
+        ...businesses({ id: B1, owner: spouseId, gross: 300 }),
+        ...readyForReturn(B1),
+        '/hadSecondaryFilerChurchEmployeeIncome': createBooleanWrapper(true),
+        '/secondaryFilerChurchEmployeeIncome': createDollarWrapper(church),
+      });
+
+    // Line 4a = round(300 × 0.9235) = 277, under $400, so line 4c is 0. Line 5b = 20,000 × 0.9235 = 18,470.
+    // Line 6 = 18,470. Line 9 = 184,500. Line 10 = round(18,470 × 0.124) = 2,290.
+    // Line 11 = round(18,470 × 0.029) = 536. Line 12 = 2,826. Line 13 = 1,413.
+    const base = spouseSe(`20000.00`, `0.00`);
+    expect(base.str(`/secondaryFilerSeReportedLine4a`)).toBe(`277.00`);
+    expect(base.str(`/secondaryFilerSeReportedLine4c`)).toBe(`0.00`);
+    expect(base.str(`/secondaryFilerSeLine5a`)).toBe(`20000.00`);
+    expect(base.str(`/secondaryFilerSeLine5b`)).toBe(`18470.00`);
+    expect(base.str(`/secondaryFilerSeIncome`)).toBe(`18470.00`);
+    expect(base.str(`/secondaryFilerScheduleSELine8a`)).toBe(`0.00`);
+    expect(base.str(`/secondaryFilerSeRemainingSocialSecurityWageBase`)).toBe(`184500.00`);
+    expect(base.str(`/secondaryFilerSeSocialSecurityTax`)).toBe(`2290.00`);
+    expect(base.str(`/secondaryFilerSeMedicareTax`)).toBe(`536.00`);
+    expect(base.str(`/secondaryFilerSelfEmploymentTax`)).toBe(`2826.00`);
+    expect(base.str(`/secondaryFilerDeductibleSelfEmploymentTax`)).toBe(`1413.00`);
+    expect(base.get(`/flowKnockoutScheduleSEOutOfScope`).get).toBe(false);
+    expect(base.str(`/primaryFilerSeLine5a`)).toBe(`0.00`);
+
+    // Box 3 $184,000 leaves $500 of the $184,500 wage base. Line 10 = round(500 × 0.124) = 62.
+    // Line 12 = 62 + 536 = 598. Line 13 = round(598 × 50%) = 299.
+    const capped = spouseSe(`20000.00`, `184000.00`);
+    expect(capped.str(`/secondaryFilerScheduleSELine8a`)).toBe(`184000.00`);
+    expect(capped.str(`/secondaryFilerSeRemainingSocialSecurityWageBase`)).toBe(`500.00`);
+    expect(capped.str(`/secondaryFilerSeSocialSecurityTax`)).toBe(`62.00`);
+    expect(capped.str(`/secondaryFilerSeMedicareTax`)).toBe(`536.00`);
+    expect(capped.str(`/secondaryFilerSelfEmploymentTax`)).toBe(`598.00`);
+    expect(capped.str(`/secondaryFilerDeductibleSelfEmploymentTax`)).toBe(`299.00`);
+
+    // $108.28 × 0.9235 = $99.99658, which rounds to $100. Line 10 = 12, line 11 = 3, line 12 = 15, line 13 = 8.
+    const floor = spouseSe(`108.28`, `0.00`);
+    expect(floor.str(`/secondaryFilerSeLine5b`)).toBe(`100.00`);
+    expect(floor.str(`/secondaryFilerSeSocialSecurityTax`)).toBe(`12.00`);
+    expect(floor.str(`/secondaryFilerSeMedicareTax`)).toBe(`3.00`);
+    expect(floor.str(`/secondaryFilerSelfEmploymentTax`)).toBe(`15.00`);
+    expect(floor.str(`/secondaryFilerDeductibleSelfEmploymentTax`)).toBe(`8.00`);
+    expect(floor.get(`/secondaryFilerSeTaxApplies`).get).toBe(true);
+
+    // $108.27 × 0.9235 rounds to $99.99, under $100. Line 4c is under $400, so there is no spouse Schedule SE.
+    const under = spouseSe(`108.27`, `0.00`);
+    expect(under.str(`/secondaryFilerSeLine5b`)).toBe(`0.00`);
+    expect(under.get(`/secondaryFilerSeTaxApplies`).get).toBe(false);
+    expect(under.str(`/secondaryFilerSelfEmploymentTax`)).toBe(`0.00`);
+  });
 });
