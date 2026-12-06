@@ -1679,6 +1679,141 @@ export const AmountSubcategory = (
         <KnockoutButton i18nKey='button.knockout' />
       </Screen>
     </SubSubcategory>
+    {/* #93 slice 16: full-year California resident, W-2 wages only. No local return. */}
+    <SubSubcategory route='ca-540'>
+      <Screen route='ca-residency' condition='/stateReturnIsCa'>
+        <Heading i18nKey='/heading/your-taxes/amount/ca-residency' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ca-residency' />
+        <Enum path='/caResidencyStatus' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ca-part-year-knockout' condition='/flowKnockoutCaPartYearOrNonresident' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-part-year' />
+        <DFAlert i18nKey='/info/knockout/ca-part-year' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-filing-status-knockout' condition='/flowKnockoutCaFilingStatus' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-filing-status' />
+        <DFAlert i18nKey='/info/knockout/ca-filing-status' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-w2-knockout' condition='/flowKnockoutCaW2NotCalifornia' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-w2' />
+        <DFAlert i18nKey='/info/knockout/ca-w2' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-other-income-knockout' condition='/flowKnockoutCaOtherFederalIncome' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-other-income' />
+        <DFAlert i18nKey='/info/knockout/ca-other-income' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-adjustments' condition='/stateReturnIsCa'>
+        <Heading i18nKey='/heading/your-taxes/amount/ca-adjustments' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ca-adjustments' />
+        <Boolean path='/caHasScheduleCaAdjustments' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ca-adjustments-knockout' condition='/flowKnockoutCaScheduleCaAdjustments' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-adjustments' />
+        <DFAlert i18nKey='/info/knockout/ca-adjustments' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-dependents-knockout' condition='/flowKnockoutCaDependents' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-dependents' />
+        <DFAlert i18nKey='/info/knockout/ca-dependents' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-age-knockout' condition='/flowKnockoutCaAgeOrBlind' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-age' />
+        <DFAlert i18nKey='/info/knockout/ca-age' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-claimed-knockout' condition='/flowKnockoutCaClaimedAsDependent' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-claimed' />
+        <DFAlert i18nKey='/info/knockout/ca-claimed' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-itemize' condition='/stateReturnIsCa'>
+        <Heading i18nKey='/heading/your-taxes/amount/ca-itemize' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ca-itemize' />
+        <Boolean path='/caItemizes' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ca-itemize-knockout' condition='/flowKnockoutCaItemizedDeductions' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-itemize' />
+        <DFAlert i18nKey='/info/knockout/ca-itemize' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-phaseout-knockout' condition='/flowKnockoutCaExemptionCreditPhaseout' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-phaseout' />
+        <DFAlert i18nKey='/info/knockout/ca-phaseout' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-bhst-knockout' condition='/flowKnockoutCaBehavioralHealthServicesTax' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-bhst' />
+        <DFAlert i18nKey='/info/knockout/ca-bhst' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-eitc-knockout' condition='/flowKnockoutCaEarnedIncomeCredit' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-eitc' />
+        <DFAlert i18nKey='/info/knockout/ca-eitc' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-renters' condition='/stateReturnIsCa'>
+        <Heading i18nKey='/heading/your-taxes/amount/ca-renters' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ca-renters' />
+        <Boolean path='/caClaimsRentersCredit' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ca-renters-knockout' condition='/flowKnockoutCaRentersCredit' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-renters' />
+        <DFAlert i18nKey='/info/knockout/ca-renters' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-use-tax' condition='/stateReturnIsCa'>
+        <Heading i18nKey='/heading/your-taxes/amount/ca-use-tax' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ca-use-tax' />
+        <Boolean path='/caHasUseTax' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ca-use-tax-knockout' condition='/flowKnockoutCaUseTax' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-use-tax' />
+        <DFAlert i18nKey='/info/knockout/ca-use-tax' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-health' condition='/stateReturnIsCa'>
+        <Heading i18nKey='/heading/your-taxes/amount/ca-health' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ca-health' />
+        <Boolean path='/caFullYearHealthCoverage' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='ca-health-knockout' condition='/flowKnockoutCaHealthCoverage' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-health' />
+        <DFAlert i18nKey='/info/knockout/ca-health' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+      <Screen route='ca-underpayment-knockout' condition='/flowKnockoutCaUnderpayment' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/ca-underpayment' />
+        <DFAlert i18nKey='/info/knockout/ca-underpayment' headingLevel='h3' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+    </SubSubcategory>
     {/* #93 slice 14: full-year Oregon resident, W-2 wages only. No local return. */}
     <SubSubcategory route='or-40'>
       <Screen route='or-residency' condition='/stateReturnIsOr'>

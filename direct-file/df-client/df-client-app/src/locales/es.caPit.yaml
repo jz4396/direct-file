@@ -1,0 +1,128 @@
+# Cadenas del Formulario 540 de California (#93, tramo 16). Las combina locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    ca-540: Declaración de California
+dataviews:
+  /flow/your-taxes/amount:
+    /caResidencyStatus: Dónde vivió para su declaración de California
+    /caHasScheduleCaAdjustments: Ajuste del Anexo CA de California
+    /caItemizes: Deducciones detalladas de California
+    /caClaimsRentersCredit: Crédito para inquilinos de California
+    /caHasUseTax: Impuesto de uso de California
+    /caFullYearHealthCoverage: Cobertura de salud durante todo el año
+    enums:
+      /caResidencyOptions:
+        fullYear: Viví en California todo el año
+        partYear: Viví en California parte del año
+        nonresident: No viví en California
+fields:
+  /caResidencyOptions:
+    fullYear: Viví en California todo el año
+    partYear: Viví en California parte del año
+    nonresident: No viví en California
+headings:
+  /heading/your-taxes/amount/ca-residency: ¿Cuál de estas opciones describe su declaración de California?
+  /heading/your-taxes/amount/ca-adjustments: ¿Tiene una suma o una resta de California?
+  /heading/your-taxes/amount/ca-itemize: ¿Detallará las deducciones en su declaración de California?
+  /heading/your-taxes/amount/ca-renters: ¿Reclamará el crédito para inquilinos de California?
+  /heading/your-taxes/amount/ca-use-tax: ¿Debe el impuesto de uso de California?
+  /heading/your-taxes/amount/ca-health: ¿Tuvo cobertura de salud durante todo el año?
+  /heading/knockout/ca-part-year: Esta herramienta todavía no admite esta residencia de California
+  /heading/knockout/ca-filing-status: Esta herramienta todavía no admite este estado civil en una declaración de California
+  /heading/knockout/ca-w2: Esta herramienta todavía no admite este W-2 en una declaración de California
+  /heading/knockout/ca-other-income: Esta herramienta todavía no admite declaraciones de California con ingresos que no sean salarios del W-2
+  /heading/knockout/ca-adjustments: Esta herramienta todavía no admite una suma o una resta de California
+  /heading/knockout/ca-dependents: Esta herramienta todavía no admite dependientes en una declaración de California
+  /heading/knockout/ca-age: Esta herramienta todavía no admite la edad de 65 años o la ceguera en una declaración de California
+  /heading/knockout/ca-claimed: Esta herramienta todavía no admite a un contribuyente que puede ser reclamado como dependiente
+  /heading/knockout/ca-itemize: Esta herramienta todavía no admite deducciones detalladas en una declaración de California
+  /heading/knockout/ca-phaseout: Esta herramienta todavía no admite el límite del crédito por exención de California
+  /heading/knockout/ca-bhst: Esta herramienta todavía no admite el impuesto de servicios de salud conductual de California
+  /heading/knockout/ca-eitc: Esta herramienta todavía no admite el crédito por ingreso del trabajo de California
+  /heading/knockout/ca-renters: Esta herramienta todavía no admite el crédito para inquilinos de California
+  /heading/knockout/ca-use-tax: Esta herramienta todavía no admite el impuesto de uso de California
+  /heading/knockout/ca-health: Esta herramienta todavía no admite una penalidad de responsabilidad compartida de California
+  /heading/knockout/ca-underpayment: Esta herramienta todavía no admite una penalidad por pago insuficiente de California
+info:
+  /info/your-taxes/amount/ca-residency:
+    body:
+      Un año completo significa que usted, y su cónyuge si presenta una declaración conjunta, vivió en California todo el año. Los residentes de parte del año y los no residentes usan el Formulario 540NR.
+  /info/your-taxes/amount/ca-adjustments:
+    body:
+      Responda sí por el Seguro Social, intereses de obligaciones de los Estados Unidos, un ajuste de una HSA o cualquier otro monto del Anexo CA. Responda no si las líneas 14 y 16 son cero.
+  /info/your-taxes/amount/ca-itemize:
+    body:
+      Responda sí si detallará las deducciones en su declaración de California, aunque su declaración federal haya usado la deducción estándar.
+  /info/your-taxes/amount/ca-renters:
+    body:
+      Responda sí si reclamará el crédito no reembolsable para inquilinos. Responda no si no lo reclamará.
+  /info/your-taxes/amount/ca-use-tax:
+    body:
+      Responda sí si debe el impuesto de uso. Responda no si no debe impuesto de uso. No se anota como cero.
+  /info/your-taxes/amount/ca-health:
+    body:
+      Responda sí si usted, su cónyuge si presenta una declaración conjunta y cualquier persona que reclame tuvieron cobertura esencial mínima durante todo el año. Sí marca la casilla de la línea 92 y la penalidad es cero.
+  /info/knockout/ca-part-year:
+    alertText: Esta residencia de California todavía no está admitida
+    body:
+      Tendrá que presentar el Formulario 540NR.
+  /info/knockout/ca-filing-status:
+    alertText: Este estado civil no está admitido en esta declaración de California
+    body:
+      Esta herramienta presenta el Formulario 540 solo para solteros y para casados que presentan una declaración conjunta.
+  /info/knockout/ca-w2:
+    alertText: Este W-2 no está admitido en una declaración de California
+    body:
+      Cada W-2 necesita un estado de California y salarios de California.
+  /info/knockout/ca-other-income:
+    alertText: Los ingresos que no sean salarios del W-2 no están admitidos
+    body:
+      Esta declaración de California se calcula solo con salarios del W-2.
+  /info/knockout/ca-adjustments:
+    alertText: Una suma o una resta de California no está admitida
+    body:
+      El Anexo CA no se calcula aquí.
+  /info/knockout/ca-dependents:
+    alertText: Los dependientes no están admitidos en esta declaración de California
+    body:
+      El crédito por exención de dependientes no se calcula aquí.
+  /info/knockout/ca-age:
+    alertText: La edad de 65 años o la ceguera no está admitida en esta declaración de California
+    body:
+      Los créditos por exención adicionales no se calculan aquí.
+  /info/knockout/ca-claimed:
+    alertText: Un contribuyente que puede ser reclamado como dependiente no está admitido
+    body:
+      La deducción estándar para dependientes no se calcula aquí.
+  /info/knockout/ca-itemize:
+    alertText: Las deducciones detalladas no están admitidas en esta declaración de California
+    body:
+      Las deducciones detalladas de California no se calculan aquí.
+  /info/knockout/ca-phaseout:
+    alertText: El límite del crédito por exención no está admitido
+    body:
+      La hoja de trabajo de limitación del AGI no se calcula aquí.
+  /info/knockout/ca-bhst:
+    alertText: El impuesto de servicios de salud conductual no está admitido
+    body:
+      El impuesto sobre el ingreso tributable de más de $1,000,000 no se calcula aquí.
+  /info/knockout/ca-eitc:
+    alertText: El crédito por ingreso del trabajo de California no está admitido
+    body:
+      El Formulario FTB 3514 no se calcula aquí.
+  /info/knockout/ca-renters:
+    alertText: El crédito para inquilinos no está admitido
+    body:
+      El crédito no reembolsable para inquilinos no se calcula aquí.
+  /info/knockout/ca-use-tax:
+    alertText: El impuesto de uso de California no está admitido
+    body:
+      El impuesto de uso de la línea 91 no se calcula aquí.
+  /info/knockout/ca-health:
+    alertText: Una penalidad de responsabilidad compartida no está admitida
+    body:
+      El Formulario FTB 3853 no se calcula aquí.
+  /info/knockout/ca-underpayment:
+    alertText: Una penalidad por pago insuficiente de California no está admitida
+    body:
+      El Formulario FTB 5805 no se calcula aquí.

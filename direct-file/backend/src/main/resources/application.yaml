@@ -624,6 +624,14 @@ direct-file:
         configuration-location: pdf/2026/IT540/en/configuration.yml
         configuration-location-type: classpath
         cache-in-memory: true
+      - name: CA540
+        year: 2026
+        language-code: en
+        location: pdf/2026/CA540/en/2025_540.pdf
+        location-type: classpath
+        configuration-location: pdf/2026/CA540/en/configuration.yml
+        configuration-location-type: classpath
+        cache-in-memory: true
       - name: DF1099R
         year: 2026
         language-code: es

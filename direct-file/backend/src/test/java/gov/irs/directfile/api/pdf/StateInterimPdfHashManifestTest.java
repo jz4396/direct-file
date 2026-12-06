@@ -36,6 +36,7 @@ class StateInterimPdfHashManifestTest {
     static final String MRS = "https://www.maine.gov/revenue/";
     static final String OREGON = "https://www.oregon.gov/";
     static final String LDR = "https://dam.ldr.la.gov/";
+    static final String FTB = "https://www.ftb.ca.gov/";
 
     @Test
     void committedStateInterimPdfsMatchPinnedSha256() throws Exception {
@@ -115,8 +116,12 @@ class StateInterimPdfHashManifestTest {
                     assertTrue(
                             cols[1].matches("IT540/en/2025_.*\\.pdf"),
                             "Louisiana interim template keeps 2025 in the file name: " + row);
+                } else if (cols[2].startsWith(FTB)) {
+                    assertTrue(
+                            cols[1].matches("CA540/en/2025_.*\\.pdf"),
+                            "California interim template keeps 2025 in the file name: " + row);
                 } else {
-                    fail("source is the PA, Illinois, North Carolina, Arizona, Massachusetts, Idaho, Kansas, New Mexico, Wisconsin, New Jersey, New York, Maine, Oregon, or Louisiana department of revenue: "
+                    fail("source is the PA, Illinois, North Carolina, Arizona, Massachusetts, Idaho, Kansas, New Mexico, Wisconsin, New Jersey, New York, Maine, Oregon, Louisiana, or California department of revenue: "
                             + row);
                 }
                 MessageDigest sha = MessageDigest.getInstance("SHA-256");

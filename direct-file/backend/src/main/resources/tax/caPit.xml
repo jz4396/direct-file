@@ -1,0 +1,2015 @@
+<?xml-model href="./FactDictionaryModule.rng"?>
+<FactDictionaryModule>
+  <Facts>
+    <!--
+      #93 slice 16: 2026 Form 540 for a full-year California resident with W-2 wages only, single or married filing jointly.
+      Line 13 is federal AGI. Lines 14 and 16 are zero, so line 17 equals line 13.
+      Line 18 is the 2026 standard deduction: $5,900 single, $11,800 joint. Head of household and
+      qualified surviving spouse are also $11,800, and those statuses stop.
+      Line 19 is line 17 minus line 18, not below zero.
+      Line 31: taxable income of $100,000 or less uses the tax table at the $100 band's integer midpoint.
+      More than $100,000 uses the 2026 rate schedule. The product of the excess and the rate is rounded
+      half up to cents, the published base is added, and that sum is rounded half up to the dollar.
+      2026 rate schedules, page 1, the $125,000 joint example: 6,004 x .08 = 480.32; + 4,109.92 = 4,590.24; enter $4,590.
+      Line 32 is the exemption credit: $158 single, $316 joint. Lines 33, 35, 48, and 64 equal line 31 minus line 32,
+      not below zero, because the other tax and the credit lines on a supported return are zero.
+      Line 71 is California withholding from W-2 box 17. Line 92 is the full-year coverage box, and the penalty is zero.
+      Single, W-2 wages $85,000: line 19 is $79,100, line 31 is $3,674, line 32 is $158, and lines 33, 35, 48, and 64 are $3,516.
+      R&TC section 17041(a) and (h), section 17073.5, and section 17043(a).
+      The 2026 booklet is not posted. Exemption-credit phaseout uses the 2025 thresholds. The mental health
+      services tax threshold stays $1,000,000 because section 17043(c)(2) says the section 17041 recomputation
+      does not apply. CalEITC stops under federal AGI of $35,000 until the 2026 booklet posts. The 2025 FTB 3514
+      limit is federal AGI of less than $32,901, so $35,000 refuses some returns that do not qualify.
+      TODO: re-pin the phaseout, the underpayment floor, and the CalEITC stop when FTB posts the 2026 booklet.
+    -->
+
+    <Fact path="/caStandardDeductionSingle">
+      <Name>California standard deduction, single</Name>
+      <Description>Form 540 line 18 for single. 2026 indexed amount $5,900. Head of household and qualified surviving spouse use $11,800 and those statuses stop, so a non-joint return uses $5,900 while that stop is true. R&amp;TC section 17073.5.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>5900</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caStandardDeductionJoint">
+      <Name>California standard deduction, married filing jointly</Name>
+      <Description>Form 540 line 18 for married filing jointly. 2026 indexed amount $11,800. Section 17073.5(d)(4) makes the joint amount twice the single amount. 5,900 times 2 is 11,800.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>11800</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caExemptionCreditSingle">
+      <Name>California personal exemption credit, single</Name>
+      <Description>Form 540 line 32 for single. 2026 personal exemption credit $158. The 2025 form still prints $153. The amount entered is $158.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>158</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caExemptionCreditJoint">
+      <Name>California personal exemption credit, married filing jointly</Name>
+      <Description>Form 540 line 32 for married filing jointly. 2026 personal and senior exemption credit for joint filers $316.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>316</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caTaxTableLimit">
+      <Name>California tax table limit</Name>
+      <Description>Form 540 line 19 of $100,000 or less uses the tax table. More than $100,000 uses the rate schedule. 2026 California Tax Rate Schedules, page 1.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>100000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caPhaseoutSingle">
+      <Name>California exemption credit phaseout, single</Name>
+      <Description>2025 Form 540 instructions, line 32: federal AGI more than $252,203 for single limits the exemption credits. The 2026 booklet is not posted. Equal to $252,203 does not stop. TODO: re-pin when FTB posts the 2026 booklet.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>252203</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caPhaseoutJoint">
+      <Name>California exemption credit phaseout, married filing jointly</Name>
+      <Description>2025 Form 540 instructions, line 32: federal AGI more than $504,411 for married filing jointly limits the exemption credits. The 2026 booklet is not posted. Equal to $504,411 does not stop. TODO: re-pin when FTB posts the 2026 booklet.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>504411</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caBhstThreshold">
+      <Name>California mental health services tax threshold</Name>
+      <Description>Form 540 line 62. R&amp;TC section 17043(a) imposes 1 percent on taxable income in excess of $1,000,000. Section 17043(c)(2) says the section 17041 bracket recomputation does not apply, so the threshold is not indexed. Taxable income of exactly $1,000,000 does not stop. The 1 percent tax is not computed.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>1000000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caUnderpaymentFloor">
+      <Name>California underpayment penalty floor</Name>
+      <Description>2025 Form 540 instructions, line 100: a penalty may apply when the tax due is $500 or more and withholding is less than 90 percent of line 64. The 2026 booklet is not posted. Married filing separately uses $250 and that status stops. TODO: re-pin when FTB posts the 2026 booklet.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>500</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caUnderpaymentRate">
+      <Name>California withholding safe-harbor rate</Name>
+      <Description>2025 Form 540 instructions, line 100: withholding on line 71 less than 90 percent of the total tax on line 64. The 2026 booklet is not posted. TODO: re-pin when FTB posts the 2026 booklet.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>90/100</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/caOneDollar">
+      <Name>One dollar</Name>
+      <Description>R&amp;TC section 17041(h)(2)(B) rounds the indexed brackets to the nearest one dollar. Used to turn an integer count of dollars or cents into a Dollar.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>1</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caTableFirstBandTop">
+      <Name>Top of the first tax-table band</Name>
+      <Description>The first tax-table band is $1 through $50. The midpoint is $25. 2025 Form 540 booklet, pages 69 through 73.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>50</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caTableFirstMidpoint">
+      <Name>Midpoint of the first tax-table band</Name>
+      <Description>Integer midpoint of $1 through $50. The 2025 table prints $0 of tax at that midpoint for single and joint.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>25</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caTableBandOrigin">
+      <Name>Start of the $100 tax-table bands</Name>
+      <Description>Bands from $51 through $100,000 start at $51, $151, and so on. The last band is $99,951 through $100,000.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>51</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caTableBandSpan">
+      <Name>Width of a $100 tax-table band, minus one dollar</Name>
+      <Description>A full band runs from its floor through 99 dollars higher. The last band stops at $100,000.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>99</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caTableHalf">
+      <Name>One half, for an integer tax-table midpoint</Name>
+      <Description>StepwiseMultiply by 1/2 is integer division. (low + high) divided by 2, toward zero. A half-dollar midpoint is not used.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>1/2</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/caMillRoundAddend">
+      <Name>Five mills, to round half up to the cent</Name>
+      <Description>Add 5 mills, then integer-divide by 10. That is half up to the nearest cent before the published base is added.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>5</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caMillsPerTen">
+      <Name>Ten mills per cent</Name>
+      <Description>Integer-divide a mill count by 10 after adding 5, which rounds half up to cents.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>1/10</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/caCentsPerDollar">
+      <Name>Cents in a dollar</Name>
+      <Description>Divides a cent count by 100. Not a tax rate.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Rational>1/100</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/caEitcAgiStop">
+      <Name>California earned income tax credit AGI stop</Name>
+      <Description>Stops when federal AGI is under $35,000. The 2025 FTB 3514 instructions require federal AGI of less than $32,901, and earned income of at least $1 and not more than $32,900. $35,000 is wider than that posted limit, so some returns that do not qualify still stop. The 2026 booklet is not posted. TODO: re-pin to the 2026 CalEITC AGI limit. Exactly $35,000 does not stop.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>35000</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caZero">
+      <Name>Zero on a Form 540 line this return leaves at zero</Name>
+      <Description>A supported return has no California adjustment, no other tax, no special credit, no use tax, no estimate, no contribution, and no penalty.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dollar>0</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxOver1">
+      <Name>Schedule X bracket 1 floor</Name>
+      <Description>2026 Schedule X, single or married filing separately, amount the taxable income is over. Bracket 1. Head of household stops, so a non-joint return uses Schedule X.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>0</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxBase1">
+      <Name>Schedule X bracket 1 base in cents</Name>
+      <Description>2026 Schedule X published tax at the floor, in cents. Bracket 1. The published base is used as printed. It is not recomputed from the prior bracket.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>0</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxOver2">
+      <Name>Schedule X bracket 2 floor</Name>
+      <Description>2026 Schedule X, single or married filing separately, amount the taxable income is over. Bracket 2. Head of household stops, so a non-joint return uses Schedule X.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>11456</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxBase2">
+      <Name>Schedule X bracket 2 base in cents</Name>
+      <Description>2026 Schedule X published tax at the floor, in cents. Bracket 2. The published base is used as printed. It is not recomputed from the prior bracket.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>11456</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxOver3">
+      <Name>Schedule X bracket 3 floor</Name>
+      <Description>2026 Schedule X, single or married filing separately, amount the taxable income is over. Bracket 3. Head of household stops, so a non-joint return uses Schedule X.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>27157</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxBase3">
+      <Name>Schedule X bracket 3 base in cents</Name>
+      <Description>2026 Schedule X published tax at the floor, in cents. Bracket 3. The published base is used as printed. It is not recomputed from the prior bracket.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>42858</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxOver4">
+      <Name>Schedule X bracket 4 floor</Name>
+      <Description>2026 Schedule X, single or married filing separately, amount the taxable income is over. Bracket 4. Head of household stops, so a non-joint return uses Schedule X.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>42861</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxBase4">
+      <Name>Schedule X bracket 4 base in cents</Name>
+      <Description>2026 Schedule X published tax at the floor, in cents. Bracket 4. The published base is used as printed. It is not recomputed from the prior bracket.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>105674</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxOver5">
+      <Name>Schedule X bracket 5 floor</Name>
+      <Description>2026 Schedule X, single or married filing separately, amount the taxable income is over. Bracket 5. Head of household stops, so a non-joint return uses Schedule X.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>59498</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxBase5">
+      <Name>Schedule X bracket 5 base in cents</Name>
+      <Description>2026 Schedule X published tax at the floor, in cents. Bracket 5. The published base is used as printed. It is not recomputed from the prior bracket.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>205496</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxOver6">
+      <Name>Schedule X bracket 6 floor</Name>
+      <Description>2026 Schedule X, single or married filing separately, amount the taxable income is over. Bracket 6. Head of household stops, so a non-joint return uses Schedule X.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>75197</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxBase6">
+      <Name>Schedule X bracket 6 base in cents</Name>
+      <Description>2026 Schedule X published tax at the floor, in cents. Bracket 6. The published base is used as printed. It is not recomputed from the prior bracket.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>331088</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxOver7">
+      <Name>Schedule X bracket 7 floor</Name>
+      <Description>2026 Schedule X, single or married filing separately, amount the taxable income is over. Bracket 7. Head of household stops, so a non-joint return uses Schedule X.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>384109</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxBase7">
+      <Name>Schedule X bracket 7 base in cents</Name>
+      <Description>2026 Schedule X published tax at the floor, in cents. Bracket 7. The published base is used as printed. It is not recomputed from the prior bracket.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>3203970</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxOver8">
+      <Name>Schedule X bracket 8 floor</Name>
+      <Description>2026 Schedule X, single or married filing separately, amount the taxable income is over. Bracket 8. Head of household stops, so a non-joint return uses Schedule X.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>460927</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxBase8">
+      <Name>Schedule X bracket 8 base in cents</Name>
+      <Description>2026 Schedule X published tax at the floor, in cents. Bracket 8. The published base is used as printed. It is not recomputed from the prior bracket.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>3995195</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxOver9">
+      <Name>Schedule X bracket 9 floor</Name>
+      <Description>2026 Schedule X, single or married filing separately, amount the taxable income is over. Bracket 9. Head of household stops, so a non-joint return uses Schedule X.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>768213</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxBase9">
+      <Name>Schedule X bracket 9 base in cents</Name>
+      <Description>2026 Schedule X published tax at the floor, in cents. Bracket 9. The published base is used as printed. It is not recomputed from the prior bracket.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>7467527</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyOver1">
+      <Name>Schedule Y bracket 1 floor</Name>
+      <Description>2026 Schedule Y, married filing jointly or qualifying surviving spouse, amount the taxable income is over. Bracket 1.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>0</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyBase1">
+      <Name>Schedule Y bracket 1 base in cents</Name>
+      <Description>2026 Schedule Y published tax at the floor, in cents. Bracket 1.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>0</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyOver2">
+      <Name>Schedule Y bracket 2 floor</Name>
+      <Description>2026 Schedule Y, married filing jointly or qualifying surviving spouse, amount the taxable income is over. Bracket 2.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>22912</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyBase2">
+      <Name>Schedule Y bracket 2 base in cents</Name>
+      <Description>2026 Schedule Y published tax at the floor, in cents. Bracket 2.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>22912</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyOver3">
+      <Name>Schedule Y bracket 3 floor</Name>
+      <Description>2026 Schedule Y, married filing jointly or qualifying surviving spouse, amount the taxable income is over. Bracket 3.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>54314</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyBase3">
+      <Name>Schedule Y bracket 3 base in cents</Name>
+      <Description>2026 Schedule Y published tax at the floor, in cents. Bracket 3.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>85716</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyOver4">
+      <Name>Schedule Y bracket 4 floor</Name>
+      <Description>2026 Schedule Y, married filing jointly or qualifying surviving spouse, amount the taxable income is over. Bracket 4.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>85722</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyBase4">
+      <Name>Schedule Y bracket 4 base in cents</Name>
+      <Description>2026 Schedule Y published tax at the floor, in cents. Bracket 4.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>211348</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyOver5">
+      <Name>Schedule Y bracket 5 floor</Name>
+      <Description>2026 Schedule Y, married filing jointly or qualifying surviving spouse, amount the taxable income is over. Bracket 5.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>118996</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyBase5">
+      <Name>Schedule Y bracket 5 base in cents</Name>
+      <Description>2026 Schedule Y published tax at the floor, in cents. Bracket 5.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>410992</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyOver6">
+      <Name>Schedule Y bracket 6 floor</Name>
+      <Description>2026 Schedule Y, married filing jointly or qualifying surviving spouse, amount the taxable income is over. Bracket 6.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>150394</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyBase6">
+      <Name>Schedule Y bracket 6 base in cents</Name>
+      <Description>2026 Schedule Y published tax at the floor, in cents. Bracket 6.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>662176</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyOver7">
+      <Name>Schedule Y bracket 7 floor</Name>
+      <Description>2026 Schedule Y, married filing jointly or qualifying surviving spouse, amount the taxable income is over. Bracket 7.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>768218</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyBase7">
+      <Name>Schedule Y bracket 7 base in cents</Name>
+      <Description>2026 Schedule Y published tax at the floor, in cents. Bracket 7.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>6407939</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyOver8">
+      <Name>Schedule Y bracket 8 floor</Name>
+      <Description>2026 Schedule Y, married filing jointly or qualifying surviving spouse, amount the taxable income is over. Bracket 8.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>921854</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyBase8">
+      <Name>Schedule Y bracket 8 base in cents</Name>
+      <Description>2026 Schedule Y published tax at the floor, in cents. Bracket 8.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>7990390</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyOver9">
+      <Name>Schedule Y bracket 9 floor</Name>
+      <Description>2026 Schedule Y, married filing jointly or qualifying surviving spouse, amount the taxable income is over. Bracket 9.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>1536426</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyBase9">
+      <Name>Schedule Y bracket 9 base in cents</Name>
+      <Description>2026 Schedule Y published tax at the floor, in cents. Bracket 9.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>14935054</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxCeiling1">
+      <Name>Schedule X bracket 1 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 1 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSxOver2" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxCeiling2">
+      <Name>Schedule X bracket 2 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 2 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSxOver3" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxCeiling3">
+      <Name>Schedule X bracket 3 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 3 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSxOver4" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxCeiling4">
+      <Name>Schedule X bracket 4 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 4 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSxOver5" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxCeiling5">
+      <Name>Schedule X bracket 5 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 5 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSxOver6" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxCeiling6">
+      <Name>Schedule X bracket 6 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 6 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSxOver7" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxCeiling7">
+      <Name>Schedule X bracket 7 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 7 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSxOver8" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSxCeiling8">
+      <Name>Schedule X bracket 8 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 8 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSxOver9" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyCeiling1">
+      <Name>Schedule Y bracket 1 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 1 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSyOver2" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyCeiling2">
+      <Name>Schedule Y bracket 2 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 2 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSyOver3" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyCeiling3">
+      <Name>Schedule Y bracket 3 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 3 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSyOver4" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyCeiling4">
+      <Name>Schedule Y bracket 4 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 4 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSyOver5" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyCeiling5">
+      <Name>Schedule Y bracket 5 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 5 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSyOver6" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyCeiling6">
+      <Name>Schedule Y bracket 6 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 6 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSyOver7" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyCeiling7">
+      <Name>Schedule Y bracket 7 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 7 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSyOver8" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caSyCeiling8">
+      <Name>Schedule Y bracket 8 ceiling</Name>
+      <Description>The next bracket floor, as a Dollar, so line 19 can be compared with it. Bracket 8 applies when income is over its floor and not over this ceiling.</Description>
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caSyOver9" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caMill1">
+      <Name>Bracket 1 rate in mills</Name>
+      <Description>Rate for bracket 1 in mills per dollar. 10 is 1 percent, 20 is 2 percent, 40 is 4 percent, 60 is 6 percent, 80 is 8 percent, 93 is 9.3 percent, 103 is 10.3 percent, 113 is 11.3 percent, and 123 is 12.3 percent. R&amp;TC section 17041(a). The indexed dollars are the 2026 schedule.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>10</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caMill2">
+      <Name>Bracket 2 rate in mills</Name>
+      <Description>Rate for bracket 2 in mills per dollar. 10 is 1 percent, 20 is 2 percent, 40 is 4 percent, 60 is 6 percent, 80 is 8 percent, 93 is 9.3 percent, 103 is 10.3 percent, 113 is 11.3 percent, and 123 is 12.3 percent. R&amp;TC section 17041(a). The indexed dollars are the 2026 schedule.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>20</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caMill3">
+      <Name>Bracket 3 rate in mills</Name>
+      <Description>Rate for bracket 3 in mills per dollar. 10 is 1 percent, 20 is 2 percent, 40 is 4 percent, 60 is 6 percent, 80 is 8 percent, 93 is 9.3 percent, 103 is 10.3 percent, 113 is 11.3 percent, and 123 is 12.3 percent. R&amp;TC section 17041(a). The indexed dollars are the 2026 schedule.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>40</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caMill4">
+      <Name>Bracket 4 rate in mills</Name>
+      <Description>Rate for bracket 4 in mills per dollar. 10 is 1 percent, 20 is 2 percent, 40 is 4 percent, 60 is 6 percent, 80 is 8 percent, 93 is 9.3 percent, 103 is 10.3 percent, 113 is 11.3 percent, and 123 is 12.3 percent. R&amp;TC section 17041(a). The indexed dollars are the 2026 schedule.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>60</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caMill5">
+      <Name>Bracket 5 rate in mills</Name>
+      <Description>Rate for bracket 5 in mills per dollar. 10 is 1 percent, 20 is 2 percent, 40 is 4 percent, 60 is 6 percent, 80 is 8 percent, 93 is 9.3 percent, 103 is 10.3 percent, 113 is 11.3 percent, and 123 is 12.3 percent. R&amp;TC section 17041(a). The indexed dollars are the 2026 schedule.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>80</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caMill6">
+      <Name>Bracket 6 rate in mills</Name>
+      <Description>Rate for bracket 6 in mills per dollar. 10 is 1 percent, 20 is 2 percent, 40 is 4 percent, 60 is 6 percent, 80 is 8 percent, 93 is 9.3 percent, 103 is 10.3 percent, 113 is 11.3 percent, and 123 is 12.3 percent. R&amp;TC section 17041(a). The indexed dollars are the 2026 schedule.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>93</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caMill7">
+      <Name>Bracket 7 rate in mills</Name>
+      <Description>Rate for bracket 7 in mills per dollar. 10 is 1 percent, 20 is 2 percent, 40 is 4 percent, 60 is 6 percent, 80 is 8 percent, 93 is 9.3 percent, 103 is 10.3 percent, 113 is 11.3 percent, and 123 is 12.3 percent. R&amp;TC section 17041(a). The indexed dollars are the 2026 schedule.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>103</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caMill8">
+      <Name>Bracket 8 rate in mills</Name>
+      <Description>Rate for bracket 8 in mills per dollar. 10 is 1 percent, 20 is 2 percent, 40 is 4 percent, 60 is 6 percent, 80 is 8 percent, 93 is 9.3 percent, 103 is 10.3 percent, 113 is 11.3 percent, and 123 is 12.3 percent. R&amp;TC section 17041(a). The indexed dollars are the 2026 schedule.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>113</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caMill9">
+      <Name>Bracket 9 rate in mills</Name>
+      <Description>Rate for bracket 9 in mills per dollar. 10 is 1 percent, 20 is 2 percent, 40 is 4 percent, 60 is 6 percent, 80 is 8 percent, 93 is 9.3 percent, 103 is 10.3 percent, 113 is 11.3 percent, and 123 is 12.3 percent. R&amp;TC section 17041(a). The indexed dollars are the 2026 schedule.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Int>123</Int>
+      </Derived>
+    </Fact>
+    <Fact path="/caResidencyOptions">
+      <Name>California residency answers</Name>
+      <Description>Full-year resident is the supported Form 540. Part-year residents and nonresidents use Form 540NR.</Description>
+      <Derived>
+        <EnumOptions>
+        <String>fullYear</String>
+        <String>partYear</String>
+        <String>nonresident</String>
+        </EnumOptions>
+      </Derived>
+    </Fact>
+    <Fact path="/caResidencyStatus">
+      <Name>California residency</Name>
+      <Description>Full year means you, and your spouse if you file jointly, lived in California all year. Part-year and nonresident stop.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Enum optionsPath="/caResidencyOptions" />
+      </Writable>
+    </Fact>
+    <Fact path="/caResidencyIsPartYearOrNonresident">
+      <Name>California residency is part-year or nonresident</Name>
+      <Description>True for a part-year resident or a nonresident. Incomplete until residency is answered.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Not>
+        <Equal>
+        <Left><Dependency path="/caResidencyStatus" /></Left>
+        <Right><Enum optionsPath="/caResidencyOptions">fullYear</Enum></Right>
+        </Equal>
+        </Not>
+      </Derived>
+    </Fact>
+    <Fact path="/caHasScheduleCaAdjustments">
+      <Name>California Schedule CA adjustments</Name>
+      <Description>Yes for a California subtraction or addition, including Social Security, U.S. obligation interest, an HSA adjustment, or any other Schedule CA amount. Lines 14 and 16 stay zero when the answer is no.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/caItemizes">
+      <Name>Itemized deductions on Schedule CA</Name>
+      <Description>Yes when the filer will itemize on California Schedule CA, including when the federal return used the standard deduction. California itemized deductions are not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/caClaimsRentersCredit">
+      <Name>California nonrefundable renter's credit</Name>
+      <Description>Yes to claim the nonrefundable renter's credit on line 46. That credit is not calculated. A filer who does not claim it is not stopped because of the AGI limit.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/caHasUseTax">
+      <Name>California use tax</Name>
+      <Description>Yes when use tax is owed on line 91. No leaves line 91 at zero and checks that no use tax is owed.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/caFullYearHealthCoverage">
+      <Name>Full-year minimum essential coverage</Name>
+      <Description>Yes when you, your spouse if you file jointly, and anyone you claim had minimum essential coverage all year. Yes checks line 92 and the penalty is zero. No stops. Form FTB 3853 is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/caLine18">
+      <Name>Form 540 line 18 standard deduction</Name>
+      <Description>The joint deduction on a joint return. The single deduction otherwise. Head of household and qualified surviving spouse stop.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+        <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/caStandardDeductionJoint" /></Then></Case>
+        <Case><When><True /></When><Then><Dependency path="/caStandardDeductionSingle" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine13">
+      <Name>Form 540 line 13 federal AGI</Name>
+      <Description>Federal AGI. 2025 Form 540, line 13.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency module="taxCalculations" path="/agi" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine14">
+      <Name>Form 540 line 14 California subtractions</Name>
+      <Description>Zero. A Schedule CA subtraction stops.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine15">
+      <Name>Form 540 line 15</Name>
+      <Description>Line 13 minus line 14. Line 14 is zero, so this equals line 13.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Subtract>
+        <Minuend><Dependency path="/caLine13" /></Minuend>
+        <Subtrahends><Dependency path="/caLine14" /></Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine16">
+      <Name>Form 540 line 16 California additions</Name>
+      <Description>Zero. A Schedule CA addition stops.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine17">
+      <Name>Form 540 line 17</Name>
+      <Description>Line 15 plus line 16. Both adjustments are zero, so this equals line 13.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Add>
+        <Dependency path="/caLine15" />
+        <Dependency path="/caLine16" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine19">
+      <Name>Form 540 line 19 taxable income</Name>
+      <Description>Line 17 minus line 18, not below zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+        <Subtract>
+        <Minuend><Dependency path="/caLine17" /></Minuend>
+        <Subtrahends><Dependency path="/caLine18" /></Subtrahends>
+        </Subtract>
+        <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/caBandFloor">
+      <Name>Tax-table band floor</Name>
+      <Description>For taxable income from $51 through $100,000, the band floor is ((income minus 51) floored to a multiple of 100) plus 51. The $1 through $50 band is handled separately.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Add>
+        <StepwiseMultiply>
+        <Multiplicand>
+        <Subtract>
+        <Minuend><Dependency path="/caLine19" /></Minuend>
+        <Subtrahends><Dependency path="/caTableBandOrigin" /></Subtrahends>
+        </Subtract>
+        </Multiplicand>
+        <Rate><Rational>100/100</Rational></Rate>
+        </StepwiseMultiply>
+        <Dependency path="/caTableBandOrigin" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/caBandCeiling">
+      <Name>Tax-table band ceiling</Name>
+      <Description>The floor plus 99, but not past $100,000. The last row is $99,951 through $100,000.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <LesserOf>
+        <Add>
+        <Dependency path="/caBandFloor" />
+        <Dependency path="/caTableBandSpan" />
+        </Add>
+        <Dependency path="/caTaxTableLimit" />
+        </LesserOf>
+      </Derived>
+    </Fact>
+    <Fact path="/caBandMidpoint">
+      <Name>Tax-table integer midpoint</Name>
+      <Description>Integer midpoint of the band, (floor + ceiling) divided by 2 toward zero. The last band's midpoint is $99,975, not $100,000.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <StepwiseMultiply>
+        <Multiplicand>
+        <Add>
+        <Dependency path="/caBandFloor" />
+        <Dependency path="/caBandCeiling" />
+        </Add>
+        </Multiplicand>
+        <Rate><Dependency path="/caTableHalf" /></Rate>
+        </StepwiseMultiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caScheduleIncome">
+      <Name>Income used to figure Form 540 line 31</Name>
+      <Description>Zero when line 19 is not above zero. $25 when line 19 is $1 through $50. The integer band midpoint when line 19 is $51 through $100,000. Line 19 itself when it is more than $100,000.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+        <Case>
+        <When><LessThanOrEqual><Left><Dependency path="/caLine19" /></Left><Right><Dollar>0</Dollar></Right></LessThanOrEqual></When>
+        <Then><Dollar>0</Dollar></Then>
+        </Case>
+        <Case>
+        <When><LessThanOrEqual><Left><Dependency path="/caLine19" /></Left><Right><Dependency path="/caTableFirstBandTop" /></Right></LessThanOrEqual></When>
+        <Then><Dependency path="/caTableFirstMidpoint" /></Then>
+        </Case>
+        <Case>
+        <When><LessThanOrEqual><Left><Dependency path="/caLine19" /></Left><Right><Dependency path="/caTaxTableLimit" /></Right></LessThanOrEqual></When>
+        <Then><Dependency path="/caBandMidpoint" /></Then>
+        </Case>
+        <Case><When><True /></When><Then><Dependency path="/caLine19" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caBracketOverInt">
+      <Name>Selected bracket floor, in dollars, as an integer</Name>
+      <Description>The schedule amount this income is over. Married filing jointly uses Schedule Y. Any other status uses Schedule X. Head of household stops.</Description>
+      <Derived>
+        <Switch><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling1" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyOver1" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling2" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyOver2" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling3" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyOver3" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling4" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyOver4" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling5" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyOver5" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling6" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyOver6" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling7" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyOver7" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling8" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyOver8" /></Then></Case><Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/caSyOver9" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling1" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxOver1" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling2" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxOver2" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling3" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxOver3" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling4" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxOver4" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling5" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxOver5" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling6" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxOver6" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling7" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxOver7" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling8" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxOver8" /></Then></Case><Case><When><True /></When><Then><Dependency path="/caSxOver9" /></Then></Case></Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caBracketBaseInt">
+      <Name>Selected bracket base, in cents</Name>
+      <Description>The published tax at the floor of the selected bracket, in cents.</Description>
+      <Derived>
+        <Switch><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling1" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyBase1" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling2" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyBase2" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling3" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyBase3" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling4" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyBase4" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling5" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyBase5" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling6" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyBase6" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling7" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyBase7" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling8" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caSyBase8" /></Then></Case><Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/caSyBase9" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling1" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxBase1" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling2" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxBase2" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling3" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxBase3" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling4" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxBase4" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling5" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxBase5" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling6" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxBase6" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling7" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxBase7" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling8" /></Right></LessThanOrEqual></When><Then><Dependency path="/caSxBase8" /></Then></Case><Case><When><True /></When><Then><Dependency path="/caSxBase9" /></Then></Case></Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caBracketMillInt">
+      <Name>Selected bracket rate, in mills</Name>
+      <Description>Mills per dollar for the selected bracket. The same rates apply to Schedule X and Schedule Y.</Description>
+      <Derived>
+        <Switch><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling1" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caMill1" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling2" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caMill2" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling3" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caMill3" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling4" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caMill4" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling5" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caMill5" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling6" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caMill6" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling7" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caMill7" /></Then></Case><Case><When><All><Dependency module="filingStatus" path="/isFilingStatusMFJ" /><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSyCeiling8" /></Right></LessThanOrEqual></All></When><Then><Dependency path="/caMill8" /></Then></Case><Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/caMill9" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling1" /></Right></LessThanOrEqual></When><Then><Dependency path="/caMill1" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling2" /></Right></LessThanOrEqual></When><Then><Dependency path="/caMill2" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling3" /></Right></LessThanOrEqual></When><Then><Dependency path="/caMill3" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling4" /></Right></LessThanOrEqual></When><Then><Dependency path="/caMill4" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling5" /></Right></LessThanOrEqual></When><Then><Dependency path="/caMill5" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling6" /></Right></LessThanOrEqual></When><Then><Dependency path="/caMill6" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling7" /></Right></LessThanOrEqual></When><Then><Dependency path="/caMill7" /></Then></Case><Case><When><LessThanOrEqual><Left><Dependency path="/caScheduleIncome" /></Left><Right><Dependency path="/caSxCeiling8" /></Right></LessThanOrEqual></When><Then><Dependency path="/caMill8" /></Then></Case><Case><When><True /></When><Then><Dependency path="/caMill9" /></Then></Case></Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caBracketFloor">
+      <Name>Selected bracket floor in dollars</Name>
+      <Description>The integer floor turned into a Dollar.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caBracketOverInt" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caExcess">
+      <Name>Schedule income over the bracket floor</Name>
+      <Description>The amount the rate applies to. Not below zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+        <Subtract>
+        <Minuend><Dependency path="/caScheduleIncome" /></Minuend>
+        <Subtrahends><Dependency path="/caBracketFloor" /></Subtrahends>
+        </Subtract>
+        <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/caMillCount">
+      <Name>Excess times the rate, in mills</Name>
+      <Description>Whole dollars of excess times the mill factor. 93 mills is 9.3 percent.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Multiply>
+        <Dependency path="/caExcess" />
+        <Dependency path="/caBracketMillInt" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caCentCount">
+      <Name>Excess times the rate, rounded half up to cents</Name>
+      <Description>Add 5 mills and integer-divide by 10. 2026 rate schedules, Step 3, round to two decimals.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <StepwiseMultiply>
+        <Multiplicand>
+        <Add>
+        <Dependency path="/caMillCount" />
+        <Dependency path="/caMillRoundAddend" />
+        </Add>
+        </Multiplicand>
+        <Rate><Dependency path="/caMillsPerTen" /></Rate>
+        </StepwiseMultiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caBaseCentCount">
+      <Name>Published base, as a cent count</Name>
+      <Description>The published base in cents, held as a Dollar count before it is added to the rounded product.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Multiply>
+        <Dependency path="/caOneDollar" />
+        <Dependency path="/caBracketBaseInt" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caTotalCentCount">
+      <Name>Base plus the cent-rounded product</Name>
+      <Description>2026 rate schedules, Step 4: add the rounded product to the tax amount for the range.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Add>
+        <Dependency path="/caCentCount" />
+        <Dependency path="/caBaseCentCount" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/caTaxBeforeRound">
+      <Name>Line 31 before the dollar round</Name>
+      <Description>The cent total divided by 100. 4,590.24 in the published $125,000 joint example.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Multiply>
+        <Dependency path="/caTotalCentCount" />
+        <Dependency path="/caCentsPerDollar" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine31">
+      <Name>Form 540 line 31 tax</Name>
+      <Description>The cent-rounded product plus the published base, rounded half up to the dollar. The $125,000 joint example enters $4,590. Single taxable income of $79,100 enters $3,674. Single taxable income of $100,580 enters $5,672.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round><Dependency path="/caTaxBeforeRound" /></Round>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine32">
+      <Name>Form 540 line 32 exemption credits</Name>
+      <Description>$316 on a joint return and $158 otherwise. A dependent, age 65, or blindness stops, so those credits are not added.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+        <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/caExemptionCreditJoint" /></Then></Case>
+        <Case><When><True /></When><Then><Dependency path="/caExemptionCreditSingle" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine33">
+      <Name>Form 540 line 33</Name>
+      <Description>Line 31 minus line 32, not below zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+        <Subtract>
+        <Minuend><Dependency path="/caLine31" /></Minuend>
+        <Subtrahends><Dependency path="/caLine32" /></Subtrahends>
+        </Subtract>
+        <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine34">
+      <Name>Form 540 line 34</Name>
+      <Description>Zero. Other taxes on this line stops or is not claimed.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine40">
+      <Name>Form 540 line 40</Name>
+      <Description>Zero. Nonrefundable child and dependent care credit on this line stops or is not claimed.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine43">
+      <Name>Form 540 line 43</Name>
+      <Description>Zero. Special credits on this line stops or is not claimed.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine44">
+      <Name>Form 540 line 44</Name>
+      <Description>Zero. Nonrefundable renter's credit worksheet on this line stops or is not claimed.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine45">
+      <Name>Form 540 line 45</Name>
+      <Description>Zero. Other nonrefundable credits on this line stops or is not claimed.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine46">
+      <Name>Form 540 line 46</Name>
+      <Description>Zero. Nonrefundable renter's credit on this line stops or is not claimed.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine35">
+      <Name>Form 540 line 35</Name>
+      <Description>Line 33 plus line 34. Line 34 is zero, so this equals line 33.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Add>
+        <Dependency path="/caLine33" />
+        <Dependency path="/caLine34" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine47">
+      <Name>Form 540 line 47</Name>
+      <Description>Sum of lines 40 and 43 through 46. Each of those lines is zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine48">
+      <Name>Form 540 line 48</Name>
+      <Description>Line 35 minus line 47, not below zero. Line 47 is zero, so this equals line 35.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+        <Subtract>
+        <Minuend><Dependency path="/caLine35" /></Minuend>
+        <Subtrahends><Dependency path="/caLine47" /></Subtrahends>
+        </Subtract>
+        <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine61">
+      <Name>Form 540 line 61</Name>
+      <Description>Zero. Alternative minimum tax stops or does not apply on a supported return.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine62">
+      <Name>Form 540 line 62</Name>
+      <Description>Zero. Mental health services tax stops or does not apply on a supported return.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine63">
+      <Name>Form 540 line 63</Name>
+      <Description>Zero. Other taxes and credit recapture stops or does not apply on a supported return.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine64">
+      <Name>Form 540 line 64 total tax</Name>
+      <Description>Line 48 plus lines 61, 62, and 63. Those three lines are zero, so this equals line 48.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Add>
+        <Dependency path="/caLine48" />
+        <Dependency path="/caLine61" />
+        <Dependency path="/caLine62" />
+        <Dependency path="/caLine63" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/caStateWages">
+      <Name>This W-2 California wages</Name>
+      <Description>Box 16 when box 15 is California. Otherwise zero. Line 12 is the total, rounded to the dollar.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+        <Case>
+        <When>
+        <All>
+        <IsComplete><Dependency path="../writableState" /></IsComplete>
+        <Equal>
+        <Left><Dependency path="../writableState" /></Left>
+        <Right><Enum optionsPath="/incomeFormStateOptions">sameState</Enum></Right>
+        </Equal>
+        <IsComplete><Dependency path="../writableStateWages" /></IsComplete>
+        </All>
+        </When>
+        <Then><Dependency path="../writableStateWages" /></Then>
+        </Case>
+        <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine12">
+      <Name>Form 540 line 12 state wages</Name>
+      <Description>California wages from W-2 box 16, rounded to the dollar. Tax uses federal AGI on line 13.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round>
+        <CollectionSum><Dependency path="/formW2s/*/caStateWages" /></CollectionSum>
+        </Round>
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/caWithholding">
+      <Name>This W-2 California withholding</Name>
+      <Description>Box 17 when box 15 is California. Otherwise zero. Line 71 is the total, rounded to the dollar.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Switch>
+        <Case>
+        <When>
+        <All>
+        <IsComplete><Dependency path="../writableState" /></IsComplete>
+        <Equal>
+        <Left><Dependency path="../writableState" /></Left>
+        <Right><Enum optionsPath="/incomeFormStateOptions">sameState</Enum></Right>
+        </Equal>
+        <IsComplete><Dependency path="../writableStateWithholding" /></IsComplete>
+        </All>
+        </When>
+        <Then><Dependency path="../writableStateWithholding" /></Then>
+        </Case>
+        <Case><When><True /></When><Then><Dollar>0</Dollar></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine71">
+      <Name>Form 540 line 71 California withholding</Name>
+      <Description>Sum of W-2 box 17 for California, rounded to the dollar.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Round>
+        <CollectionSum><Dependency path="/formW2s/*/caWithholding" /></CollectionSum>
+        </Round>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine72">
+      <Name>Form 540 line 72</Name>
+      <Description>Zero. Estimated tax and other payments is not calculated on this return.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine73">
+      <Name>Form 540 line 73</Name>
+      <Description>Zero. Withholding from Form 592-B or 593 is not calculated on this return.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine74">
+      <Name>Form 540 line 74</Name>
+      <Description>Zero. Motion picture and television credit is not calculated on this return.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine75">
+      <Name>Form 540 line 75</Name>
+      <Description>Zero. Earned income tax credit is not calculated on this return.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine76">
+      <Name>Form 540 line 76</Name>
+      <Description>Zero. Young child tax credit is not calculated on this return.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine77">
+      <Name>Form 540 line 77</Name>
+      <Description>Zero. Foster youth tax credit is not calculated on this return.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine78">
+      <Name>Form 540 line 78 total payments</Name>
+      <Description>Sum of lines 71 through 77. Lines 72 through 77 are zero, so this equals line 71.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Add>
+        <Dependency path="/caLine71" />
+        <Dependency path="/caLine72" />
+        <Dependency path="/caLine73" />
+        <Dependency path="/caLine74" />
+        <Dependency path="/caLine75" />
+        <Dependency path="/caLine76" />
+        <Dependency path="/caLine77" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine91">
+      <Name>Form 540 line 91 use tax</Name>
+      <Description>Zero. An answer of yes stops. No use tax is owed.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine92">
+      <Name>Form 540 line 92 individual shared responsibility penalty</Name>
+      <Description>Zero when full-year coverage is checked. An answer of no stops, and Form FTB 3853 is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine93">
+      <Name>Form 540 line 93</Name>
+      <Description>Line 78 minus line 91, not below zero. Line 91 is zero, so this equals line 78.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+        <Subtract>
+        <Minuend><Dependency path="/caLine78" /></Minuend>
+        <Subtrahends><Dependency path="/caLine91" /></Subtrahends>
+        </Subtract>
+        <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine95">
+      <Name>Form 540 line 95 payments after the penalty</Name>
+      <Description>Line 93 minus line 92. Line 92 is zero, so this equals line 93. Line 94 is not used.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Subtract>
+        <Minuend><Dependency path="/caLine93" /></Minuend>
+        <Subtrahends><Dependency path="/caLine92" /></Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine97">
+      <Name>Form 540 line 97 overpaid tax</Name>
+      <Description>Line 95 minus line 64, not below zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+        <Subtract>
+        <Minuend><Dependency path="/caLine95" /></Minuend>
+        <Subtrahends><Dependency path="/caLine64" /></Subtrahends>
+        </Subtract>
+        <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine98">
+      <Name>Form 540 line 98 applied to estimated tax</Name>
+      <Description>Zero. Nothing is applied to next year's estimate.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine99">
+      <Name>Form 540 line 99 overpaid tax available</Name>
+      <Description>Line 97 minus line 98. Line 98 is zero, so this equals line 97.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Subtract>
+        <Minuend><Dependency path="/caLine97" /></Minuend>
+        <Subtrahends><Dependency path="/caLine98" /></Subtrahends>
+        </Subtract>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine100">
+      <Name>Form 540 line 100 tax due</Name>
+      <Description>Line 64 minus line 95, not below zero.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <GreaterOf>
+        <Subtract>
+        <Minuend><Dependency path="/caLine64" /></Minuend>
+        <Subtrahends><Dependency path="/caLine95" /></Subtrahends>
+        </Subtract>
+        <Dollar>0</Dollar>
+        </GreaterOf>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine110">
+      <Name>Form 540 line 110</Name>
+      <Description>Zero. Contributions is not calculated. An underpayment that meets the line 100 test stops before line 113 is figured.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine112">
+      <Name>Form 540 line 112</Name>
+      <Description>Zero. Interest is not calculated. An underpayment that meets the line 100 test stops before line 113 is figured.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine113">
+      <Name>Form 540 line 113</Name>
+      <Description>Zero. Underpayment penalty is not calculated. An underpayment that meets the line 100 test stops before line 113 is figured.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caZero" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine111">
+      <Name>Form 540 line 111 amount you owe</Name>
+      <Description>Line 100 plus line 110. Line 110 is zero. This is zero when line 99 is an overpayment.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Add>
+        <Dependency path="/caLine100" />
+        <Dependency path="/caLine110" />
+        </Add>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine115">
+      <Name>Form 540 line 115 refund</Name>
+      <Description>Line 99. Lines 110, 112, and 113 are zero, so the refund is the overpaid tax.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caLine99" />
+      </Derived>
+    </Fact>
+    <Fact path="/formW2s/*/caBox15Stops">
+      <Name>This W-2 is outside the California wages this return calculates</Name>
+      <Description>Box 15 is blank or is not California, or box 1 is more than zero and box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+        <Case><When><Not><IsComplete><Dependency path="../writableState" /></IsComplete></Not></When><Then><True /></Then></Case>
+        <Case>
+        <When>
+        <Equal>
+        <Left><Dependency path="../writableState" /></Left>
+        <Right><Enum optionsPath="/incomeFormStateOptions">differentState</Enum></Right>
+        </Equal>
+        </When>
+        <Then><True /></Then>
+        </Case>
+        <Case>
+        <When>
+        <All>
+        <GreaterThan><Left><Dependency path="../wages" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+        <Not><IsComplete><Dependency path="../writableStateWages" /></IsComplete></Not>
+        </All>
+        </When>
+        <Then><True /></Then>
+        </Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caAnyW2Stops">
+      <Name>Any W-2 is outside the California wages this return calculates</Name>
+      <Description>A W-2 whose box 15 is blank or is not California, or whose box 1 is more than zero while box 16 is blank.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+        <Left><Count><Dependency path="/formW2s/*/caBox15Stops" /></Count></Left>
+        <Right><Int>0</Int></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/caHasOtherFederalIncome">
+      <Name>Federal income other than W-2 wages</Name>
+      <Description>Interest, tax-exempt interest, Social Security, a sale, a 1099-MISC, a 1099-R, Schedule C, Schedule E, a digital asset, or AGI that is not W-2 wages.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+        <All>
+        <IsComplete><Dependency module="income" path="/totalIncome" /></IsComplete>
+        <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+        <NotEqual>
+        <Left><Dependency module="income" path="/totalIncome" /></Left>
+        <Right><Dependency module="formW2s" path="/wages" /></Right>
+        </NotEqual>
+        </All>
+        <GreaterThan><Left><Dependency module="interest" path="/taxExemptInterest" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+        <GreaterThan><Left><Dependency module="socialSecurity" path="/socialSecurityBenefits" /></Left><Right><Dollar>0</Dollar></Right></GreaterThan>
+        <Dependency module="scheduleD" path="/soldCapitalAssets" />
+        <Dependency module="form1099Misc" path="/has1099Misc" />
+        <GreaterThan><Left><CollectionSize><Dependency module="form1099Rs" path="/form1099Rs" /></CollectionSize></Left><Right><Int>0</Int></Right></GreaterThan>
+        <Dependency module="scheduleC" path="/hasScheduleCBusinesses" />
+        <Dependency module="scheduleE" path="/hasScheduleEIncome" />
+        <Dependency module="scheduleE" path="/scheduleEHasPartIIIncome" />
+        <Dependency module="income" path="/receivedDigitalAssets" />
+        <Dependency module="income" path="/disposedDigitalAssets" />
+        <All>
+        <IsComplete><Dependency module="taxCalculations" path="/agi" /></IsComplete>
+        <IsComplete><Dependency module="formW2s" path="/wages" /></IsComplete>
+        <NotEqual>
+        <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+        <Right><Dependency module="formW2s" path="/wages" /></Right>
+        </NotEqual>
+        </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/caHasDependents">
+      <Name>Dependents or a qualifying person</Name>
+      <Description>Anyone in the household, or a filer who is a qualifying person for the child and dependent care credit. The dependent exemption credit is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+        <GreaterThan>
+        <Left><CollectionSize><Dependency module="familyAndHousehold" path="/familyAndHousehold" /></CollectionSize></Left>
+        <Right><Int>0</Int></Right>
+        </GreaterThan>
+        <GreaterThan>
+        <Left><Dependency module="filers" path="/cdccQualifyingFilersCount" /></Left>
+        <Right><Int>0</Int></Right>
+        </GreaterThan>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/caAgeOrBlind">
+      <Name>Age 65 or blind</Name>
+      <Description>The primary filer is 65 or older or blind. On a joint return, either spouse. Lines 8 and 9 are not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+        <Dependency module="filers" path="/primaryFiler/age65OrOlder" />
+        <Dependency module="filers" path="/primaryFiler/isBlind" />
+        <All>
+        <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+        <Any>
+        <Dependency module="filers" path="/secondaryFiler/age65OrOlder" />
+        <Dependency module="filers" path="/secondaryFiler/isBlind" />
+        </Any>
+        </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/caClaimedAsDependent">
+      <Name>Filer can be claimed as a dependent</Name>
+      <Description>The primary filer can be claimed, or either spouse on a joint return. The dependent standard deduction is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+        <Dependency module="filers" path="/primaryFiler/canBeClaimed" />
+        <All>
+        <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+        <Dependency module="filers" path="/secondaryFiler/canBeClaimed" />
+        </All>
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/caFilingStatusStops">
+      <Name>Filing status other than single or joint</Name>
+      <Description>Married filing separately, head of household, or qualified surviving spouse. The form tells married filing separately to stop at the standard deduction.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+        <Not><Dependency module="filingStatus" path="/isFilingStatusSingle" /></Not>
+        <Not><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></Not>
+        </All>
+      </Derived>
+    </Fact>
+    <Fact path="/caItemizedStops">
+      <Name>Federal or California itemized deductions</Name>
+      <Description>The federal return itemizes, or the Schedule CA itemized answer is yes.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Any>
+        <Dependency module="scheduleA" path="/itemizesDeductions" />
+        <Dependency path="/caItemizes" />
+        </Any>
+      </Derived>
+    </Fact>
+    <Fact path="/caPhaseoutStops">
+      <Name>Exemption credits phase out</Name>
+      <Description>Federal AGI more than $252,203 single, or more than $504,411 joint. The AGI limitation worksheet is not calculated. Equal to the threshold does not stop.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+        <Case>
+        <When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When>
+        <Then>
+        <GreaterThan>
+        <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+        <Right><Dependency path="/caPhaseoutJoint" /></Right>
+        </GreaterThan>
+        </Then>
+        </Case>
+        <Case>
+        <When><True /></When>
+        <Then>
+        <GreaterThan>
+        <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+        <Right><Dependency path="/caPhaseoutSingle" /></Right>
+        </GreaterThan>
+        </Then>
+        </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caBhstStops">
+      <Name>Mental health services tax applies</Name>
+      <Description>Line 19 is more than $1,000,000. The 1 percent tax on line 62 is not computed. Exactly $1,000,000 does not stop.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <GreaterThan>
+        <Left><Dependency path="/caLine19" /></Left>
+        <Right><Dependency path="/caBhstThreshold" /></Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+    <Fact path="/caEitcStops">
+      <Name>California earned income tax credit may apply</Name>
+      <Description>Federal AGI under $35,000. Form FTB 3514 and line 75 are not calculated. Exactly $35,000 does not stop. The 2025 posted limit is less than $32,901. TODO: re-pin when the 2026 booklet is posted.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <LessThan>
+        <Left><Dependency module="taxCalculations" path="/agi" /></Left>
+        <Right><Dependency path="/caEitcAgiStop" /></Right>
+        </LessThan>
+      </Derived>
+    </Fact>
+    <Fact path="/caHealthCoverageStops">
+      <Name>Full-year health coverage was not had</Name>
+      <Description>The full-year coverage answer is no. The individual shared responsibility penalty is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Not><Dependency path="/caFullYearHealthCoverage" /></Not>
+      </Derived>
+    </Fact>
+    <Fact path="/caNinetyPercentOfTax">
+      <Name>Ninety percent of line 64</Name>
+      <Description>Line 64 times 90 percent. Withholding below this amount, together with line 100 of $500 or more, stops. The underpayment penalty on line 113 is not calculated.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Multiply>
+        <Dependency path="/caLine64" />
+        <Dependency path="/caUnderpaymentRate" />
+        </Multiply>
+      </Derived>
+    </Fact>
+    <Fact path="/caUnderpaymentStops">
+      <Name>Estimated tax underpayment may apply</Name>
+      <Description>Line 100 is at least $500 and line 71 is less than 90 percent of line 64. Withholding is treated as timely. A prior-year safe harbor is not calculated. Line 100 under $500 does not stop.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+        <GreaterThanOrEqual>
+        <Left><Dependency path="/caLine100" /></Left>
+        <Right><Dependency path="/caUnderpaymentFloor" /></Right>
+        </GreaterThanOrEqual>
+        <LessThan>
+        <Left><Dependency path="/caLine71" /></Left>
+        <Right><Dependency path="/caNinetyPercentOfTax" /></Right>
+        </LessThan>
+        </All>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaPartYearOrNonresident">
+      <Name>Flow knockout: California residency is not a full year</Name>
+      <Description>Part-year or nonresident. Form 540NR is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caResidencyIsPartYearOrNonresident" /></IsComplete></Not></When><Then><Dependency path="/caResidencyIsPartYearOrNonresident" /></Then></Case>
+        <Case><When><Dependency path="/caResidencyIsPartYearOrNonresident" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaW2NotCalifornia">
+      <Name>Flow knockout: a W-2 is not California wages</Name>
+      <Description>Box 15 is blank or is not California, or box 16 is blank while box 1 is more than zero. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caAnyW2Stops" /></IsComplete></Not></When><Then><Dependency path="/caAnyW2Stops" /></Then></Case>
+        <Case><When><Dependency path="/caAnyW2Stops" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaOtherFederalIncome">
+      <Name>Flow knockout: income other than W-2 wages</Name>
+      <Description>Federal income other than W-2 wages. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caHasOtherFederalIncome" /></IsComplete></Not></When><Then><Dependency path="/caHasOtherFederalIncome" /></Then></Case>
+        <Case><When><Dependency path="/caHasOtherFederalIncome" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaScheduleCaAdjustments">
+      <Name>Flow knockout: Schedule CA adjustment</Name>
+      <Description>A California addition or subtraction. Lines 14 and 16 are not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caHasScheduleCaAdjustments" /></IsComplete></Not></When><Then><Dependency path="/caHasScheduleCaAdjustments" /></Then></Case>
+        <Case><When><Dependency path="/caHasScheduleCaAdjustments" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaDependents">
+      <Name>Flow knockout: dependents</Name>
+      <Description>A dependent or a qualifying person. The dependent exemption is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caHasDependents" /></IsComplete></Not></When><Then><Dependency path="/caHasDependents" /></Then></Case>
+        <Case><When><Dependency path="/caHasDependents" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaAgeOrBlind">
+      <Name>Flow knockout: age 65 or blind</Name>
+      <Description>Age 65 or blindness. Lines 8 and 9 are not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caAgeOrBlind" /></IsComplete></Not></When><Then><Dependency path="/caAgeOrBlind" /></Then></Case>
+        <Case><When><Dependency path="/caAgeOrBlind" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaClaimedAsDependent">
+      <Name>Flow knockout: claimed as a dependent</Name>
+      <Description>The filer can be claimed as a dependent. The dependent standard deduction is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caClaimedAsDependent" /></IsComplete></Not></When><Then><Dependency path="/caClaimedAsDependent" /></Then></Case>
+        <Case><When><Dependency path="/caClaimedAsDependent" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaFilingStatus">
+      <Name>Flow knockout: filing status</Name>
+      <Description>Not single and not married filing jointly. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caFilingStatusStops" /></IsComplete></Not></When><Then><Dependency path="/caFilingStatusStops" /></Then></Case>
+        <Case><When><Dependency path="/caFilingStatusStops" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaItemizedDeductions">
+      <Name>Flow knockout: itemized deductions</Name>
+      <Description>Federal itemized deductions, or California itemized deductions. Schedule CA Part II is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caItemizedStops" /></IsComplete></Not></When><Then><Dependency path="/caItemizedStops" /></Then></Case>
+        <Case><When><Dependency path="/caItemizedStops" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaExemptionCreditPhaseout">
+      <Name>Flow knockout: exemption credit phaseout</Name>
+      <Description>Federal AGI above the 2025 phaseout threshold. The limitation worksheet is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caPhaseoutStops" /></IsComplete></Not></When><Then><Dependency path="/caPhaseoutStops" /></Then></Case>
+        <Case><When><Dependency path="/caPhaseoutStops" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaBehavioralHealthServicesTax">
+      <Name>Flow knockout: mental health services tax</Name>
+      <Description>Taxable income above $1,000,000. Line 62 is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caBhstStops" /></IsComplete></Not></When><Then><Dependency path="/caBhstStops" /></Then></Case>
+        <Case><When><Dependency path="/caBhstStops" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaEarnedIncomeCredit">
+      <Name>Flow knockout: California earned income tax credit</Name>
+      <Description>Federal AGI under $35,000. Form FTB 3514 is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caEitcStops" /></IsComplete></Not></When><Then><Dependency path="/caEitcStops" /></Then></Case>
+        <Case><When><Dependency path="/caEitcStops" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaRentersCredit">
+      <Name>Flow knockout: renter's credit</Name>
+      <Description>The nonrefundable renter's credit. Line 46 is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caClaimsRentersCredit" /></IsComplete></Not></When><Then><Dependency path="/caClaimsRentersCredit" /></Then></Case>
+        <Case><When><Dependency path="/caClaimsRentersCredit" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaUseTax">
+      <Name>Flow knockout: use tax</Name>
+      <Description>Use tax is owed. Line 91 is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caHasUseTax" /></IsComplete></Not></When><Then><Dependency path="/caHasUseTax" /></Then></Case>
+        <Case><When><Dependency path="/caHasUseTax" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaHealthCoverage">
+      <Name>Flow knockout: health coverage</Name>
+      <Description>Full-year minimum essential coverage was not had. Form FTB 3853 is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caHealthCoverageStops" /></IsComplete></Not></When><Then><Dependency path="/caHealthCoverageStops" /></Then></Case>
+        <Case><When><Dependency path="/caHealthCoverageStops" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/flowKnockoutCaUnderpayment">
+      <Name>Flow knockout: underpayment</Name>
+      <Description>Line 100 is at least $500 and withholding is under 90 percent of line 64. Form FTB 5805 is not calculated. Complete false when this is not a California return.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+        <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caUnderpaymentStops" /></IsComplete></Not></When><Then><Dependency path="/caUnderpaymentStops" /></Then></Case>
+        <Case><When><Dependency path="/caUnderpaymentStops" /></When><Then><True /></Then></Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+  </Facts>
+</FactDictionaryModule>
+

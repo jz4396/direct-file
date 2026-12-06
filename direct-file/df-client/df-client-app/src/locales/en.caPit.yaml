@@ -1,0 +1,128 @@
+# California Form 540 strings (#93 slice 16). Overlay merged by locales/featureLocales.ts.
+subsubcategories:
+  /flow/your-taxes/amount:
+    ca-540: California return
+dataviews:
+  /flow/your-taxes/amount:
+    /caResidencyStatus: Where you lived for your California return
+    /caHasScheduleCaAdjustments: California Schedule CA adjustment
+    /caItemizes: California itemized deductions
+    /caClaimsRentersCredit: California renter's credit
+    /caHasUseTax: California use tax
+    /caFullYearHealthCoverage: Full-year health coverage
+    enums:
+      /caResidencyOptions:
+        fullYear: I lived in California all year
+        partYear: I lived in California for part of the year
+        nonresident: I did not live in California
+fields:
+  /caResidencyOptions:
+    fullYear: I lived in California all year
+    partYear: I lived in California for part of the year
+    nonresident: I did not live in California
+headings:
+  /heading/your-taxes/amount/ca-residency: Which of these describes your California return?
+  /heading/your-taxes/amount/ca-adjustments: Do you have a California addition or subtraction?
+  /heading/your-taxes/amount/ca-itemize: Will you itemize deductions on your California return?
+  /heading/your-taxes/amount/ca-renters: Will you claim the California renter's credit?
+  /heading/your-taxes/amount/ca-use-tax: Do you owe California use tax?
+  /heading/your-taxes/amount/ca-health: Did you have full-year health coverage?
+  /heading/knockout/ca-part-year: This tool doesn’t yet support this California residency
+  /heading/knockout/ca-filing-status: This tool doesn’t yet support this filing status on a California return
+  /heading/knockout/ca-w2: This tool doesn’t yet support this W-2 on a California return
+  /heading/knockout/ca-other-income: This tool doesn’t yet support California returns with income other than W-2 wages
+  /heading/knockout/ca-adjustments: This tool doesn’t yet support a California addition or subtraction
+  /heading/knockout/ca-dependents: This tool doesn’t yet support dependents on a California return
+  /heading/knockout/ca-age: This tool doesn’t yet support age 65 or blindness on a California return
+  /heading/knockout/ca-claimed: This tool doesn’t yet support a filer who can be claimed as a dependent
+  /heading/knockout/ca-itemize: This tool doesn’t yet support itemized deductions on a California return
+  /heading/knockout/ca-phaseout: This tool doesn’t yet support the California exemption credit limit
+  /heading/knockout/ca-bhst: This tool doesn’t yet support the California behavioral health services tax
+  /heading/knockout/ca-eitc: This tool doesn’t yet support the California earned income tax credit
+  /heading/knockout/ca-renters: This tool doesn’t yet support the California renter's credit
+  /heading/knockout/ca-use-tax: This tool doesn’t yet support California use tax
+  /heading/knockout/ca-health: This tool doesn’t yet support a California shared responsibility penalty
+  /heading/knockout/ca-underpayment: This tool doesn’t yet support a California underpayment penalty
+info:
+  /info/your-taxes/amount/ca-residency:
+    body:
+      A full year means you, and your spouse if you file jointly, lived in California all year. Part-year residents and nonresidents use Form 540NR.
+  /info/your-taxes/amount/ca-adjustments:
+    body:
+      Answer yes for Social Security, U.S. obligation interest, an HSA adjustment, or any other amount on Schedule CA. Answer no if lines 14 and 16 are zero.
+  /info/your-taxes/amount/ca-itemize:
+    body:
+      Answer yes if you will itemize on your California return, even if your federal return used the standard deduction.
+  /info/your-taxes/amount/ca-renters:
+    body:
+      Answer yes if you will claim the nonrefundable renter's credit. Answer no if you will not claim it.
+  /info/your-taxes/amount/ca-use-tax:
+    body:
+      Answer yes if you owe use tax. Answer no if no use tax is owed. No is entered as zero.
+  /info/your-taxes/amount/ca-health:
+    body:
+      Answer yes if you, your spouse if you file jointly, and anyone you claim had full-year minimum essential coverage. Yes checks the line 92 box and the penalty is zero.
+  /info/knockout/ca-part-year:
+    alertText: This California residency is not supported yet
+    body:
+      You will need to file Form 540NR.
+  /info/knockout/ca-filing-status:
+    alertText: This filing status is not supported on this California return
+    body:
+      This tool files Form 540 for single and married filing jointly only.
+  /info/knockout/ca-w2:
+    alertText: This W-2 is not supported on a California return
+    body:
+      Each W-2 needs a California state and California wages.
+  /info/knockout/ca-other-income:
+    alertText: Income other than W-2 wages is not supported
+    body:
+      This California return is calculated with W-2 wages only.
+  /info/knockout/ca-adjustments:
+    alertText: A California addition or subtraction is not supported
+    body:
+      Schedule CA is not calculated here.
+  /info/knockout/ca-dependents:
+    alertText: Dependents are not supported on this California return
+    body:
+      The dependent exemption credit is not calculated here.
+  /info/knockout/ca-age:
+    alertText: Age 65 or blindness is not supported on this California return
+    body:
+      The extra exemption credits are not calculated here.
+  /info/knockout/ca-claimed:
+    alertText: A filer who can be claimed as a dependent is not supported
+    body:
+      The dependent standard deduction is not calculated here.
+  /info/knockout/ca-itemize:
+    alertText: Itemized deductions are not supported on this California return
+    body:
+      California itemized deductions are not calculated here.
+  /info/knockout/ca-phaseout:
+    alertText: The exemption credit limit is not supported
+    body:
+      The AGI limitation worksheet is not calculated here.
+  /info/knockout/ca-bhst:
+    alertText: The behavioral health services tax is not supported
+    body:
+      The tax on taxable income over $1,000,000 is not calculated here.
+  /info/knockout/ca-eitc:
+    alertText: The California earned income tax credit is not supported
+    body:
+      Form FTB 3514 is not calculated here.
+  /info/knockout/ca-renters:
+    alertText: The renter's credit is not supported
+    body:
+      The nonrefundable renter's credit is not calculated here.
+  /info/knockout/ca-use-tax:
+    alertText: California use tax is not supported
+    body:
+      Use tax on line 91 is not calculated here.
+  /info/knockout/ca-health:
+    alertText: A shared responsibility penalty is not supported
+    body:
+      Form FTB 3853 is not calculated here.
+  /info/knockout/ca-underpayment:
+    alertText: A California underpayment penalty is not supported
+    body:
+      Form FTB 5805 is not calculated here.

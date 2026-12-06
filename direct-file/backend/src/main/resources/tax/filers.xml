@@ -2780,9 +2780,10 @@
 
     <Fact path="/livedInCa">
       <Name>The filer(s) lives in California</Name>
-      <Description>California does not support transferring data from Direct File, so we need a
-        condition so that we can
-        provide relavent content to the filer(s) living there.</Description>
+      <Description>#93 slice 16: /filerResidenceAndIncomeState is California. California imposes a
+        personal income tax. Wired into stateReturn /stateReturnIsCa, /stateReturnComputed, and the state
+        Switches the way a computed return is wired. California is already in /scopedStateOptions and in
+        /livesInCommunityPropertyState. Form 540 has no local return.</Description>
       <Derived>
         <Equal>
           <Left>

@@ -19,6 +19,7 @@
       Maine (#93 slice 13) is a computed return: /livedInMe and /stateReturnIsMe feed /stateReturnComputed and these Switches the same way. Form 1040ME has no local return.
       Oregon (#93 slice 14) is a computed return: /livedInOr and /stateReturnIsOr feed /stateReturnComputed and these Switches the same way. Form OR-40 has no local return.
       Louisiana (#93 slice 15) is a computed return: /livedInLa and /stateReturnIsLa feed /stateReturnComputed and these Switches the same way. Form IT-540 has no local return. Louisiana is in /livesInCommunityPropertyState.
+      California (#93 slice 16) is a computed return: /livedInCa and /stateReturnIsCa feed /stateReturnComputed and these Switches the same way. Form 540 has no local return. California is in /livesInCommunityPropertyState.
     -->
     <Fact path="/stateReturnIsPa">
       <Name>State return: Pennsylvania</Name>
@@ -219,6 +220,21 @@
             <Dependency module="filers" path="/filerResidenceAndIncomeState" />
           </IsComplete>
           <Dependency module="filers" path="/livedInLa" />
+        </All>
+      </Derived>
+    </Fact>
+    <Fact path="/stateReturnIsCa">
+      <Name>State return: California</Name>
+      <Description>#93 slice 16: the filer chose California as the one state they lived in and earned income in.
+        filers /livedInCa. Full-year W-2 wages are caPit Form 540. Part-year, nonresident, and the other stops
+        are BlockSubmissionOnTrue facts on that module. No local return.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+          <IsComplete>
+            <Dependency module="filers" path="/filerResidenceAndIncomeState" />
+          </IsComplete>
+          <Dependency module="filers" path="/livedInCa" />
         </All>
       </Derived>
     </Fact>
@@ -441,12 +457,13 @@
           <Dependency path="/stateReturnIsMe" />
           <Dependency path="/stateReturnIsOr" />
           <Dependency path="/stateReturnIsLa" />
+          <Dependency path="/stateReturnIsCa" />
         </Any>
       </Derived>
     </Fact>
     <Fact path="/stateTaxLiability">
       <Name>stateTaxLiability</Name>
-      <Description>#78 state framework: State tax liability (PA-40 line 12, IL-1040 line 12, D-400 line 15, Form 140 line 46, Form 1 line 22, Form 40 line 20, Form K-40 line 8, Wisconsin Form 1 line 22, NJ-1040 line 50, IT-201 line 62, Form 1040ME line 24, Form OR-40 line 29, or IT-540 line 13). Undefined when no state return is computed.</Description>
+      <Description>#78 state framework: State tax liability (PA-40 line 12, IL-1040 line 12, D-400 line 15, Form 140 line 46, Form 1 line 22, Form 40 line 20, Form K-40 line 8, Wisconsin Form 1 line 22, NJ-1040 line 50, IT-201 line 62, Form 1040ME line 24, Form OR-40 line 29, IT-540 line 13, or Form 540 line 64). Undefined when no state return is computed.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
@@ -562,12 +579,20 @@
               <Dependency module="laPit" path="/laLine13" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <Dependency path="/stateReturnIsCa" />
+            </When>
+            <Then>
+              <Dependency module="caPit" path="/caLine64" />
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
     <Fact path="/stateTaxWithheld">
       <Name>stateTaxWithheld</Name>
-      <Description>#78 state framework: State tax withheld (PA-40 line 13, IL-1040 line 25, D-400 lines 20a and 20b, Form 140 line 53, Form 1 line 38, Form 40 line 46, Form K-40 line 19, Wisconsin Form 1 line 28, NJ-1040 line 55, IT-201 line 72, Form 1040ME line 25a, Form OR-40 line 33, or IT-540 line 27). Undefined when no state return is computed.</Description>
+      <Description>#78 state framework: State tax withheld (PA-40 line 13, IL-1040 line 25, D-400 lines 20a and 20b, Form 140 line 53, Form 1 line 38, Form 40 line 46, Form K-40 line 19, Wisconsin Form 1 line 28, NJ-1040 line 55, IT-201 line 72, Form 1040ME line 25a, Form OR-40 line 33, IT-540 line 27, or Form 540 line 71). Undefined when no state return is computed.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
@@ -683,12 +708,20 @@
               <Dependency module="laPit" path="/laLine27" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <Dependency path="/stateReturnIsCa" />
+            </When>
+            <Then>
+              <Dependency module="caPit" path="/caLine71" />
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
     <Fact path="/stateRefund">
       <Name>stateRefund</Name>
-      <Description>#78 state framework: State overpayment (PA-40 line 29, IL-1040 line 38, D-400 line 34, Form 140 refund, Form 1 line 54, Form 40 line 56, Form K-40 line 43, Wisconsin Form 1 line 41, NJ-1040 line 80, IT-201 line 78, Form 1040ME line 34b, Form OR-40 line 53, or IT-540 line 38). Undefined when no state return is computed.</Description>
+      <Description>#78 state framework: State overpayment (PA-40 line 29, IL-1040 line 38, D-400 line 34, Form 140 refund, Form 1 line 54, Form 40 line 56, Form K-40 line 43, Wisconsin Form 1 line 41, NJ-1040 line 80, IT-201 line 78, Form 1040ME line 34b, Form OR-40 line 53, IT-540 line 38, or Form 540 line 115). Undefined when no state return is computed.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
@@ -804,12 +837,20 @@
               <Dependency module="laPit" path="/laLine38" />
             </Then>
           </Case>
+          <Case>
+            <When>
+              <Dependency path="/stateReturnIsCa" />
+            </When>
+            <Then>
+              <Dependency module="caPit" path="/caLine115" />
+            </Then>
+          </Case>
         </Switch>
       </Derived>
     </Fact>
     <Fact path="/stateAmountOwed">
       <Name>stateAmountOwed</Name>
-      <Description>#78 state framework: State tax due (PA-40 line 26, IL-1040 line 41, D-400 line 27, Form 140 amount owed, Form 1 line 55, Form 40 line 51, Form K-40 line 32, Wisconsin Form 1 line 45, NJ-1040 line 79, IT-201 line 80, Form 1040ME line 35, Form OR-40 line 46, or IT-540 line 39). Undefined when no state return is computed.</Description>
+      <Description>#78 state framework: State tax due (PA-40 line 26, IL-1040 line 41, D-400 line 27, Form 140 amount owed, Form 1 line 55, Form 40 line 51, Form K-40 line 32, Wisconsin Form 1 line 45, NJ-1040 line 79, IT-201 line 80, Form 1040ME line 35, Form OR-40 line 46, IT-540 line 39, or Form 540 line 111). Undefined when no state return is computed.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
@@ -923,6 +964,14 @@
             </When>
             <Then>
               <Dependency module="laPit" path="/laLine39" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="/stateReturnIsCa" />
+            </When>
+            <Then>
+              <Dependency module="caPit" path="/caLine111" />
             </Then>
           </Case>
         </Switch>
@@ -1192,6 +1241,27 @@
               <Dependency module="laPit" path="/flowKnockoutLaEstimatedOrExtension" />
               <Dependency module="laPit" path="/flowKnockoutLaW2NotLouisiana" />
               <Dependency module="laPit" path="/flowKnockoutLaNotRequiredToFile" />
+            </Any>
+          </All>
+          <All>
+            <Dependency path="/stateReturnIsCa" />
+            <Any>
+              <Dependency module="caPit" path="/flowKnockoutCaPartYearOrNonresident" />
+              <Dependency module="caPit" path="/flowKnockoutCaW2NotCalifornia" />
+              <Dependency module="caPit" path="/flowKnockoutCaOtherFederalIncome" />
+              <Dependency module="caPit" path="/flowKnockoutCaScheduleCaAdjustments" />
+              <Dependency module="caPit" path="/flowKnockoutCaDependents" />
+              <Dependency module="caPit" path="/flowKnockoutCaAgeOrBlind" />
+              <Dependency module="caPit" path="/flowKnockoutCaClaimedAsDependent" />
+              <Dependency module="caPit" path="/flowKnockoutCaFilingStatus" />
+              <Dependency module="caPit" path="/flowKnockoutCaItemizedDeductions" />
+              <Dependency module="caPit" path="/flowKnockoutCaExemptionCreditPhaseout" />
+              <Dependency module="caPit" path="/flowKnockoutCaBehavioralHealthServicesTax" />
+              <Dependency module="caPit" path="/flowKnockoutCaEarnedIncomeCredit" />
+              <Dependency module="caPit" path="/flowKnockoutCaRentersCredit" />
+              <Dependency module="caPit" path="/flowKnockoutCaUseTax" />
+              <Dependency module="caPit" path="/flowKnockoutCaHealthCoverage" />
+              <Dependency module="caPit" path="/flowKnockoutCaUnderpayment" />
             </Any>
           </All>
         </Any>

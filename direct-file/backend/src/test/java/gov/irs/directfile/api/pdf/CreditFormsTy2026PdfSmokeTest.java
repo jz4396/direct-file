@@ -369,9 +369,9 @@ class CreditFormsTy2026PdfSmokeTest {
         // end of 2026), one care provider paid $2,000 for the younger child, no dependent care benefits.
         // The filer and both children have group-00 test SSNs, so 26 U.S.C. 24(h)(7) is met (see the class comment).
         // hoh-cdcc.json lives in New York. Dependents are outside IT-201, so this federal package is that return
-        // filed from California, which has an income tax and no computed return.
+        // filed from Connecticut, which has an income tax and no computed return.
         Map<String, FactTypeWithItem> facts =
-                Ty2026PdfPackageTest.filedFromCalifornia(scenarioFactsWithCtcSsns("hoh-cdcc.json"));
+                Ty2026PdfPackageTest.filedFromConnecticut(scenarioFactsWithCtcSsns("hoh-cdcc.json"));
         // Form 2441 and Schedule 8812 only: the filer is in a two-year EIC disallowance period
         // (26 U.S.C. 32(k)(1)(B)(ii)), so no Schedule EIC. A qualifying-child EIC that is not a shared qualifying
         // child prints Schedule EIC (#17).
@@ -478,7 +478,7 @@ class CreditFormsTy2026PdfSmokeTest {
     @Test
     void itinFilerWithQualifyingChildrenGetsOdcOnly() throws Exception {
         Map<String, FactTypeWithItem> facts =
-                Ty2026PdfPackageTest.filedFromCalifornia(scenarioFactsWithCtcSsns("hoh-cdcc.json"));
+                Ty2026PdfPackageTest.filedFromConnecticut(scenarioFactsWithCtcSsns("hoh-cdcc.json"));
         String primary = null;
         for (String k : facts.keySet()) {
             if (k.startsWith("/filers/#")
@@ -546,7 +546,12 @@ class CreditFormsTy2026PdfSmokeTest {
                 INVALID_TIN + " (9xx children declared ssn)");
         // hoh-cdcc-multiple-careproviders.json: four care providers and five qualifying persons, dependent care
         // benefits (Part III).
-        try (PDDocument doc = Loader.loadPDF(generateScenario("hoh-cdcc-multiple-careproviders.json"))) {
+        // The scenario lives in California. Dependents and care benefits are outside Form 540, so this federal
+        // package is that return filed from Connecticut.
+        try (PDDocument doc = Loader.loadPDF(generate(
+                "hoh-cdcc-multiple-careproviders.json",
+                Ty2026PdfPackageTest.filedFromConnecticut(
+                        scenarioFacts("hoh-cdcc-multiple-careproviders.json"))))) {
             List<String> texts = pageTexts(doc);
             List<Integer> p2441 = pages(texts, CreditFormsTy2026PdfSmokeTest::is2441);
             assertEquals(2, p2441.size(), "Form 2441 pages");
@@ -753,7 +758,7 @@ class CreditFormsTy2026PdfSmokeTest {
     }
 
     private static Map<String, FactTypeWithItem> hohCdcc() throws Exception {
-        return Ty2026PdfPackageTest.filedFromCalifornia(scenarioFactsWithCtcSsns("hoh-cdcc.json"));
+        return Ty2026PdfPackageTest.filedFromConnecticut(scenarioFactsWithCtcSsns("hoh-cdcc.json"));
     }
 
     private static final String HOH_FILER = "304ae232-4e05-4a26-8394-b583ef1c55aa";

@@ -437,6 +437,39 @@
       "kind": "priorYear",
       "sha256": "e6b029c3a113b55f308c4b58fc1d67b5f4eb26079b2247290483fa9673a0cd09"
     },
+    "ca-indexing-2026": {
+      "title": "Tax News October 2026, 2026 Indexing",
+      "url": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+      "medium": "web",
+      "kind": "final"
+    },
+    "ca-rates-2026": {
+      "title": "2026 California Tax Rate Schedules",
+      "url": "https://www.ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf",
+      "medium": "pdf",
+      "kind": "final",
+      "sha256": "17d22dcf30285cc45c692f6c7ad2805593d95d5c264887da14156d4b992643b3"
+    },
+    "ca-540-2025": {
+      "title": "2025 Form 540, used as the interim 2026 template until the 2026 form is posted",
+      "url": "https://www.ftb.ca.gov/forms/2025/2025-540.pdf",
+      "medium": "pdf",
+      "kind": "priorYear",
+      "sha256": "3be81dcc5d2be3d303596f6fa528e8fdb7cda6644afac6ccf869fc5ebeb7bf1c"
+    },
+    "ca-540-booklet-2025": {
+      "title": "2025 Form 540 Personal Income Tax Booklet, used until the 2026 booklet is posted",
+      "url": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "medium": "pdf",
+      "kind": "priorYear",
+      "sha256": "b48ee24bd2f9b9e74fe9a5bbc548d15bae0bd1ce53306bef1ff33fc76f8078c1"
+    },
+    "ca-rtc": {
+      "title": "California Revenue and Taxation Code",
+      "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC",
+      "medium": "statute",
+      "kind": "statute"
+    },
     "or-estimate-2026": {
       "title": "2026 Oregon Publication OR-ESTIMATE (150-101-026, Rev. 10-07-25)",
       "url": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-estimate_101-026_2026.pdf",
@@ -9051,6 +9084,929 @@
     "file": "orPit.xml",
     "values": ["Rational:90/100"],
     "cite": [{"source": "or-estimate-2026", "page": 3, "quote": "Ninety percent (90%) of the tax after all credits to be shown on your 2026 return", "section": "Annualized payments"}]
+  }
+,
+  {
+    "fact": "/caStandardDeductionSingle",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:5900"
+    ],
+    "cite": [
+      {
+        "source": "ca-indexing-2026",
+        "quote": "Standard deduction for single or married filing separate taxpayers $5,706 $5,900",
+        "section": "2026 Indexing"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17073.5(d)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17073.5.",
+        "quote": "For each taxable year beginning on or after January 1, 1988, the Franchise Tax Board shall recompute the standard deduction amounts prescribed in subdivision (a)."
+      }
+    ]
+  },
+  {
+    "fact": "/caStandardDeductionJoint",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:11800"
+    ],
+    "cite": [
+      {
+        "source": "ca-indexing-2026",
+        "quote": "Standard deduction for joint, surviving spouse, or head of household taxpayers $11,412 $11,800",
+        "section": "2026 Indexing"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17073.5(d)(4)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17073.5.",
+        "quote": "the amount provided in paragraph (2) of subdivision (a) shall be twice the amount provided in paragraph (1) of subdivision (a)."
+      }
+    ]
+  },
+  {
+    "fact": "/caExemptionCreditSingle",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:158"
+    ],
+    "cite": [
+      {
+        "source": "ca-indexing-2026",
+        "quote": "Personal exemption credit amount for single, separate, and head of household taxpayers $153 $158",
+        "section": "2026 Indexing"
+      }
+    ]
+  },
+  {
+    "fact": "/caExemptionCreditJoint",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:316"
+    ],
+    "cite": [
+      {
+        "source": "ca-indexing-2026",
+        "quote": "Personal and senior exemption credit amount for joint filers or surviving spouses $306 $316",
+        "section": "2026 Indexing"
+      }
+    ]
+  },
+  {
+    "fact": "/caTaxTableLimit",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:100000"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "Use only if your taxable income on Form 540, line 19 is more than $100,000. If $100,000 or less, use the Tax Table.",
+        "section": "Tax table"
+      }
+    ]
+  },
+  {
+    "fact": "/caPhaseoutSingle",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:252203"
+    ],
+    "cite": [
+      {
+        "source": "ca-540-booklet-2025",
+        "page": 14,
+        "quote": "Single or married/RDP filing separately $252,203",
+        "section": "Line 32"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ca-540-booklet-2025 (priorYear).",
+      "repinFrom": "2026 Form 540 booklet",
+      "tracking": "#93"
+    }
+  },
+  {
+    "fact": "/caPhaseoutJoint",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:504411"
+    ],
+    "cite": [
+      {
+        "source": "ca-540-booklet-2025",
+        "page": 14,
+        "quote": "Married/RDP filing jointly or qualifying surviving spouse/RDP $504,411",
+        "section": "Line 32"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ca-540-booklet-2025 (priorYear).",
+      "repinFrom": "2026 Form 540 booklet",
+      "tracking": "#93"
+    }
+  },
+  {
+    "fact": "/caBhstThreshold",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:1000000"
+    ],
+    "cite": [
+      {
+        "source": "ca-rtc",
+        "section": "§ 17043(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17043.",
+        "quote": "an additional tax shall be imposed at the rate of 1 percent on that portion of a taxpayer's taxable income in excess of one million dollars ($1,000,000)."
+      }
+    ]
+  },
+  {
+    "fact": "/caUnderpaymentFloor",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:500"
+    ],
+    "cite": [
+      {
+        "source": "ca-540-booklet-2025",
+        "page": 19,
+        "quote": "The tax due on line 100 is $500 or more ($250 or more if married/RDP filing separately).",
+        "section": "Line 100"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ca-540-booklet-2025 (priorYear).",
+      "repinFrom": "2026 Form 540 booklet",
+      "tracking": "#93"
+    }
+  },
+  {
+    "fact": "/caUnderpaymentRate",
+    "file": "caPit.xml",
+    "values": [
+      "Rational:90/100"
+    ],
+    "cite": [
+      {
+        "source": "ca-540-booklet-2025",
+        "page": 19,
+        "quote": "less than 90% of the amount of your total tax on line 64",
+        "section": "Line 100"
+      }
+    ],
+    "provisional": {
+      "reason": "Every form or instruction cite is draft or priorYear: ca-540-booklet-2025 (priorYear).",
+      "repinFrom": "2026 Form 540 booklet",
+      "tracking": "#93"
+    }
+  },
+  {
+    "fact": "/caOneDollar",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:1"
+    ],
+    "cite": [
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(h)(2)(B)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "round off the resulting products to the nearest one dollar ($1)."
+      }
+    ]
+  },
+  {
+    "fact": "/caSxOver1",
+    "file": "caPit.xml",
+    "values": [
+      "Int:0"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "0.00 + 1.00% of the amount over 0",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxBase1",
+    "file": "caPit.xml",
+    "values": [
+      "Int:0"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "0.00 + 1.00% of the amount over 0",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxOver2",
+    "file": "caPit.xml",
+    "values": [
+      "Int:11456"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "114.56 + 2.00% of the amount over 11,456",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxBase2",
+    "file": "caPit.xml",
+    "values": [
+      "Int:11456"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "114.56 + 2.00% of the amount over 11,456",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxOver3",
+    "file": "caPit.xml",
+    "values": [
+      "Int:27157"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "428.58 + 4.00% of the amount over 27,157",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxBase3",
+    "file": "caPit.xml",
+    "values": [
+      "Int:42858"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "428.58 + 4.00% of the amount over 27,157",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxOver4",
+    "file": "caPit.xml",
+    "values": [
+      "Int:42861"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "1,056.74 + 6.00% of the amount over 42,861",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxBase4",
+    "file": "caPit.xml",
+    "values": [
+      "Int:105674"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "1,056.74 + 6.00% of the amount over 42,861",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxOver5",
+    "file": "caPit.xml",
+    "values": [
+      "Int:59498"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "2,054.96 + 8.00% of the amount over 59,498",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxBase5",
+    "file": "caPit.xml",
+    "values": [
+      "Int:205496"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "2,054.96 + 8.00% of the amount over 59,498",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxOver6",
+    "file": "caPit.xml",
+    "values": [
+      "Int:75197"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "3,310.88 + 9.30% of the amount over 75,197",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxBase6",
+    "file": "caPit.xml",
+    "values": [
+      "Int:331088"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "3,310.88 + 9.30% of the amount over 75,197",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxOver7",
+    "file": "caPit.xml",
+    "values": [
+      "Int:384109"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "32,039.70 + 10.30% of the amount over 384,109",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxBase7",
+    "file": "caPit.xml",
+    "values": [
+      "Int:3203970"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "32,039.70 + 10.30% of the amount over 384,109",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxOver8",
+    "file": "caPit.xml",
+    "values": [
+      "Int:460927"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "39,951.95 + 11.30% of the amount over 460,927",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxBase8",
+    "file": "caPit.xml",
+    "values": [
+      "Int:3995195"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "39,951.95 + 11.30% of the amount over 460,927",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxOver9",
+    "file": "caPit.xml",
+    "values": [
+      "Int:768213"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "74,675.27 + 12.30% of the amount over 768,213",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSxBase9",
+    "file": "caPit.xml",
+    "values": [
+      "Int:7467527"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "74,675.27 + 12.30% of the amount over 768,213",
+        "section": "Schedule X"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyOver1",
+    "file": "caPit.xml",
+    "values": [
+      "Int:0"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "0.00 + 1.00% of the amount over 0",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyBase1",
+    "file": "caPit.xml",
+    "values": [
+      "Int:0"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "0.00 + 1.00% of the amount over 0",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyOver2",
+    "file": "caPit.xml",
+    "values": [
+      "Int:22912"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "229.12 + 2.00% of the amount over 22,912",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyBase2",
+    "file": "caPit.xml",
+    "values": [
+      "Int:22912"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "229.12 + 2.00% of the amount over 22,912",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyOver3",
+    "file": "caPit.xml",
+    "values": [
+      "Int:54314"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "857.16 + 4.00% of the amount over 54,314",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyBase3",
+    "file": "caPit.xml",
+    "values": [
+      "Int:85716"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "857.16 + 4.00% of the amount over 54,314",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyOver4",
+    "file": "caPit.xml",
+    "values": [
+      "Int:85722"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "2,113.48 + 6.00% of the amount over 85,722",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyBase4",
+    "file": "caPit.xml",
+    "values": [
+      "Int:211348"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "2,113.48 + 6.00% of the amount over 85,722",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyOver5",
+    "file": "caPit.xml",
+    "values": [
+      "Int:118996"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "4,109.92 + 8.00% of the amount over 118,996",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyBase5",
+    "file": "caPit.xml",
+    "values": [
+      "Int:410992"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "4,109.92 + 8.00% of the amount over 118,996",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyOver6",
+    "file": "caPit.xml",
+    "values": [
+      "Int:150394"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "6,621.76 + 9.30% of the amount over 150,394",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyBase6",
+    "file": "caPit.xml",
+    "values": [
+      "Int:662176"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "6,621.76 + 9.30% of the amount over 150,394",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyOver7",
+    "file": "caPit.xml",
+    "values": [
+      "Int:768218"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "64,079.39 + 10.30% of the amount over 768,218",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyBase7",
+    "file": "caPit.xml",
+    "values": [
+      "Int:6407939"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "64,079.39 + 10.30% of the amount over 768,218",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyOver8",
+    "file": "caPit.xml",
+    "values": [
+      "Int:921854"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "79,903.90 + 11.30% of the amount over 921,854",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyBase8",
+    "file": "caPit.xml",
+    "values": [
+      "Int:7990390"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "79,903.90 + 11.30% of the amount over 921,854",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyOver9",
+    "file": "caPit.xml",
+    "values": [
+      "Int:1536426"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "149,350.54 + 12.30% of the amount over 1,536,426",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caSyBase9",
+    "file": "caPit.xml",
+    "values": [
+      "Int:14935054"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "149,350.54 + 12.30% of the amount over 1,536,426",
+        "section": "Schedule Y"
+      }
+    ]
+  },
+  {
+    "fact": "/caMill1",
+    "file": "caPit.xml",
+    "values": [
+      "Int:10"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "0.00 + 1.00% of the amount over 0",
+        "section": "Schedule X"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "1% of the taxable income"
+      }
+    ]
+  },
+  {
+    "fact": "/caMill2",
+    "file": "caPit.xml",
+    "values": [
+      "Int:20"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "114.56 + 2.00% of the amount over 11,456",
+        "section": "Schedule X"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "1% of the taxable income"
+      }
+    ]
+  },
+  {
+    "fact": "/caMill3",
+    "file": "caPit.xml",
+    "values": [
+      "Int:40"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "428.58 + 4.00% of the amount over 27,157",
+        "section": "Schedule X"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "1% of the taxable income"
+      }
+    ]
+  },
+  {
+    "fact": "/caMill4",
+    "file": "caPit.xml",
+    "values": [
+      "Int:60"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "1,056.74 + 6.00% of the amount over 42,861",
+        "section": "Schedule X"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "1% of the taxable income"
+      }
+    ]
+  },
+  {
+    "fact": "/caMill5",
+    "file": "caPit.xml",
+    "values": [
+      "Int:80"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "2,054.96 + 8.00% of the amount over 59,498",
+        "section": "Schedule X"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "1% of the taxable income"
+      }
+    ]
+  },
+  {
+    "fact": "/caMill6",
+    "file": "caPit.xml",
+    "values": [
+      "Int:93"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "3,310.88 + 9.30% of the amount over 75,197",
+        "section": "Schedule X"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "1% of the taxable income"
+      }
+    ]
+  },
+  {
+    "fact": "/caMill7",
+    "file": "caPit.xml",
+    "values": [
+      "Int:103"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "32,039.70 + 10.30% of the amount over 384,109",
+        "section": "Schedule X"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "1% of the taxable income"
+      }
+    ]
+  },
+  {
+    "fact": "/caMill8",
+    "file": "caPit.xml",
+    "values": [
+      "Int:113"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "39,951.95 + 11.30% of the amount over 460,927",
+        "section": "Schedule X"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "1% of the taxable income"
+      }
+    ]
+  },
+  {
+    "fact": "/caMill9",
+    "file": "caPit.xml",
+    "values": [
+      "Int:123"
+    ],
+    "cite": [
+      {
+        "source": "ca-rates-2026",
+        "page": 1,
+        "quote": "74,675.27 + 12.30% of the amount over 768,213",
+        "section": "Schedule X"
+      },
+      {
+        "source": "ca-rtc",
+        "section": "§ 17041(a)",
+        "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17041.",
+        "quote": "1% of the taxable income"
+      }
+    ]
   }
   ],
   "pendingReview": [
