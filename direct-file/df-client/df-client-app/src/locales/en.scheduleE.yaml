@@ -91,7 +91,8 @@ info:
     body: >-
       Answer yes if you were a partner, an S corporation shareholder, or a beneficiary of an estate or trust, even if
       you had no rental or royalty income and even if you did not actually receive the money. A partnership or S
-      corporation can be reported when you materially participated. Interest and ordinary and qualified dividends from
+      corporation can be reported when you materially participated. It can also be reported when box 1 is income and
+      you did not materially participate. That income is passive. A loss still stops this return. Interest and ordinary and qualified dividends from
       that Schedule K-1 can be reported on Form 1040. Previously taxed earnings and profits stop this return. Other
       Schedule K-1 situations stop this return. A residual interest in a REMIC is a separate question. Do not answer yes
       here only because you received Schedule Q (Form 1066).
@@ -184,7 +185,8 @@ info:
   /info/income/schedule-e/k1-box1:
     body: >-
       Enter box 1, ordinary business income or loss. Answer yes to material participation if you were involved in the
-      operations on a regular, continuous, and substantial basis. That income goes in column (k), nonpassive income.
+      operations on a regular, continuous, and substantial basis. Income when you answer yes goes in column (k),
+      nonpassive income. Income when you answer no goes in column (h), passive income. A loss stops this return.
   /info/income/schedule-e/k1-box14:
     body: >-
       Enter the amount from box 14, code A. Enter 0 if that box is blank. An S corporation’s ordinary income is not
@@ -301,8 +303,10 @@ info:
       body:
         - p: >-
             This tool can report a domestic partnership or S corporation with ordinary business income when you
-            materially participated, including interest, dividends, and a capital gain from that Schedule K-1, and
-            Schedule K-1 (Form 1065) box 14 code A that is not from farming. A loss, a passive activity, a foreign
+            materially participated, and when box 1 is income and you did not, including interest, dividends, and a
+            capital gain from that Schedule K-1, and
+            Schedule K-1 (Form 1065) box 14 code A that is not from farming. A loss, a prior-year unallowed passive
+            loss, a foreign
             partnership, a publicly traded partnership, a distribution or other basis computation, a capital loss, a
             foreign-source long-term capital gain, farming, a reduction of that self-employment amount, a limited
             partner amount that is not only guaranteed payments for services,

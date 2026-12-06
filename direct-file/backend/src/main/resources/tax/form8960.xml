@@ -17,7 +17,9 @@
       -> /flowKnockoutForm8960Unsupported (only when MAGI is over the threshold; at or under it line 15 is $0
       and the tax is $0 whatever NII is)
     line 4a/5c K-1 income: material-participation box 1 that is not a trading business is not
-      26 U.S.C. 1411(c)(2) net investment income and is not added here. The same is true of
+      26 U.S.C. 1411(c)(2) net investment income and is not added here. Nonnegative box 1 without material
+      participation is a passive activity under 26 U.S.C. 1411(c)(2)(A) and is added from Schedule E line
+      29a column (h). The same is true of
       Schedule E line 37 nonpassive box 6. Box 8 is other rental income, a rental activity under
       26 U.S.C. 469(c)(2) and 469(c)(4) without regard to material participation, and is not
       469(c)(7) rental real estate professional income. A nonnegative amount is on line 4a. A loss stops
@@ -30,7 +32,7 @@
       26 U.S.C. 1411(c)(1)(A). Material-participation box 6 is not included. A negative box 5, a negative
       box 7, a negative box 8, a prior-year unallowed passive loss, passive income other than those
       nonnegative amounts, a trading business,
-      a PTP, boxes 3, 4a, 4b, 4c, and 9 through 14 (including box 14 code I and code H), and Part IV stop
+      a PTP, a passive loss, boxes 3, 4a, 4b, 4c, and 9 through 14 (including box 14 code I and code H), and Part IV stop
       the return (scheduleE /flowKnockoutScheduleEPartII). Boxes 3 and 4a reach line 5a through Schedule D.
     line 3 nonqualified annuities (1099-R code D) -> form1099Rs /knockoutForForm1099RDistributionCode (pre-existing)
     line 13 Form 2555 / CFC / PFIC MAGI adjustments: not collected anywhere in the app (no inputs exist)
@@ -112,11 +114,14 @@
         is
         scheduleC /scheduleCNetProfitOrLoss and the Schedule E piece is scheduleE /scheduleENetIncome (Part I
         rents and
-        royalties only). Schedule E line 32 (nonpassive partnership and S corporation box 1) is not
+        royalties only). Schedule E line 32 column (k) (nonpassive partnership and S corporation box 1) is not
         net investment income
         under 26 U.S.C. 1411(c)(2) when the filer materially participates and the
         activity is not a trading business, so
-        it is not added. Form 1065 box 4a is Schedule E line 28 column (k) and is not on line 4a. 26 U.S.C.
+        it is not added. Line 29a column (h) is nonnegative box 1 without material participation. 26 U.S.C.
+        1411(c)(2)(A) (https://www.law.cornell.edu/uscode/text/26/1411) treats that passive activity as a
+        section 1411 trade or business, so /scheduleEPartIILine29aColumnH is added. Form 1065 box 4a is
+        Schedule E line 28 column (k) and is not on line 4a. 26 U.S.C.
         1411(c)(6) (https://www.law.cornell.edu/uscode/text/26/1411) excludes an item taken into account in
         determining self-employment income. Box 4a is already in box 14 code A, which 26 U.S.C. 1402(a)
         covers. Box 4b is column (k) and is not on line 4a. 26 U.S.C. 1402(a)(13) excludes it from
@@ -137,7 +142,7 @@
         reports box 5 on "Schedule E, line 33, column (f)." 26 U.S.C. 469(e)(1)(A). 26 U.S.C. 1411(c)(1)(A)
         includes that portfolio income, so /scheduleEPartIIIBox5ColumnF is added here. Material-participation
         box 6 stays off this line. 26 U.S.C. 1411(c)(2). A negative box 5,
-        a negative box 7, a negative box 8, a prior-year unallowed passive loss, other passive amounts, and
+        a negative box 7, a negative box 8, a prior-year unallowed passive loss, a passive Part II loss, and
         Part IV stop the return. line 6
         (farm) is not supported. Whenever Schedule C or
         Part I is present and MAGI is over the threshold, the line 4b
@@ -153,6 +158,7 @@
           <Dependency module="scheduleE" path="/scheduleEPartIIIBox7ColumnD" />
           <Dependency module="scheduleE" path="/scheduleEPartIIIBox8ColumnD" />
           <Dependency module="scheduleE" path="/scheduleEPartIIIBox5ColumnF" />
+          <Dependency module="scheduleE" path="/scheduleEPartIILine29aColumnH" />
         </Add>
       </Derived>
     </Fact>
@@ -160,14 +166,11 @@
     <Fact path="/form8960Line4c">
       <Name>Form 8960 line 4c</Name>
       <Description>
-        f8960 (2026 draft) line 4c: "Combine lines 4a and 4b". Line 4b ("Adjustment for net income or loss
-        derived in the ordinary course of a non-section 1411 trade or business included on line 4a") requires the
-        26
-        U.S.C. 1411(c)(2) passive-activity / trading classification, which is not collected: when line 4a can
-        be nonzero
-        and the threshold is exceeded, /flowKnockoutForm8960Unsupported stops the return. Line 4b is
-        therefore never used
-        on a submitted return with tax on Form 8960, and line 4c = line 4a.
+        f8960 (2026 draft) line 4c: "Combine lines 4a and 4b". Line 4b is the adjustment for net income or loss
+        derived in the ordinary course of a non-section 1411 trade or business included on line 4a. Nonnegative
+        box 1 without material participation is a passive activity under 26 U.S.C. 1411(c)(2)(A), so it stays
+        on line 4a and is not removed on line 4b. Schedule C and Schedule E Part I still stop when MAGI is over
+        the threshold (/flowKnockoutForm8960Unsupported). Line 4b is not computed, and line 4c = line 4a.
       </Description>
       <Derived>
         <Dependency path="/form8960Line4a" />
@@ -518,14 +521,15 @@
         26
         U.S.C. 1411(c)(2) and is not on line 4a. Schedule E line 37 nonpassive box 6 is not 1411(c)(2) net
         investment
-        income and is not on line 4a. Nonnegative Schedule K-1 (Form 1041) box 7 is on line 4a
+        income and is not on line 4a. Nonnegative Part II box 1 without material participation is on line 4a
+        (26 U.S.C. 1411(c)(2)(A); scheduleE /scheduleEPartIILine29aColumnH). Nonnegative Schedule K-1 (Form 1041) box 7 is on line 4a
         (26 U.S.C. 1411(c)(1)(A)(i); scheduleE /scheduleEPartIIIBox7ColumnD). Nonnegative box 8 is on the
         same line (26 U.S.C. 1411(c)(1)(A)(i); 26 U.S.C. 469(c)(2); 26 U.S.C. 469(c)(4); scheduleE
         /scheduleEPartIIIBox8ColumnD). Nonnegative box 5 is on the
         same line (26 U.S.C. 1411(c)(1)(A); 26 U.S.C. 469(e)(1)(A); scheduleE /scheduleEPartIIIBox5ColumnF).
         A negative box 5, a negative box 7, a negative box 8, and a prior-year unallowed
         passive loss stop
-        the return. Other passive K-1 income, a
+        the return. A passive Part II loss, other passive K-1 income, a
         trading business, a PTP, a negative Form 1065 box 4b, or a positive box 4b when line 13 is over
         line 14, stop the return. A box 4c that is not box 4a plus box 4b leaves the K-1 incomplete.
         Boxes 9 through 14 (including box 14 code I and code H), and Part IV stop the return.

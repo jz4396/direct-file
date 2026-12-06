@@ -17,11 +17,14 @@
 # Line 39 is $0 when the REMIC answer is no and incomplete when it is yes. The same amount is Schedule 1 line 5.
 #
 # Part II prints the supported path already computed in scheduleE.xml. Line 28 rows A-D: column (a) name,
-# column (b) P or S, column (k), line 29a column (k), lines 30 and 32, and line 27 No. Rows from E on print on
+# column (b) P or S, column (h) for nonnegative box 1 without material participation, column (k), line 29a
+# columns (h) and (k), lines 30 and 32, and line 27 No. Rows from E on print on
 # one generated continuation page, with the same columns, appended to this form. 26 U.S.C. 702(a), 1366(a).
 # Column (d) EIN is not collected except when Form 1120-S box 17 code V asks for it. Columns (c), (e), (f), (g),
-# (h), (i), and (j) stay blank because a supported return has them unchecked or zero, and a yes on any of them
-# refuses the print (/flowKnockoutScheduleEPartII). More than 20 entities refuses the print
+# (i), and (j) stay blank because a supported return has them unchecked or zero, and a yes on any of them
+# refuses the print (/flowKnockoutScheduleEPartII). Column (h) prints the passive amount. A zero row stays
+# blank; line 29a column (h) is ExportZero, so a zero total prints 0. Partner's Instructions for Schedule K-1
+# (Form 1065) (2025), PDF p. 14, box 1 item 2a. More than 20 entities refuses the print
 # (/flowKnockoutScheduleEPartIIMoreThanTwenty). 2026 draft Instructions for Schedule E, PDF p. 10 (SHA-256 prefix
 # 71d19faaf741cf3c): attach a continuation sheet and complete the totals for lines 29a and 29b. Lines 29a, 30, and
 # 32 already sum every entity. The instructions do not set a maximum; 20 is the cap this package prints.
@@ -99,13 +102,18 @@ form:
           f2_17[0]: /scheduleEK1s/[3]/employerIdentificationNumber # "Row: D. Column: (d) Employer identification number."
       Table_Line28g-k[0]:
         RowA[0]:
+          f2_19[0]: /scheduleEK1s/[0]/columnH # "(h) Passive income from Schedule K-1."
           f2_22[0]: /scheduleEK1s/[0]/columnK # "(k) Nonpassive income from Schedule K-1."
         RowB[0]:
+          f2_24[0]: /scheduleEK1s/[1]/columnH
           f2_27[0]: /scheduleEK1s/[1]/columnK
         RowC[0]:
+          f2_29[0]: /scheduleEK1s/[2]/columnH
           f2_32[0]: /scheduleEK1s/[2]/columnK
         RowD[0]:
+          f2_34[0]: /scheduleEK1s/[3]/columnH
           f2_37[0]: /scheduleEK1s/[3]/columnK
+      f2_39[0]: /scheduleEPartIILine29aColumnH # "29a. (h) Passive income from Schedule K-1."
       f2_42[0]: /scheduleEPartIILine29aColumnK # "29a. (k) Nonpassive income from Schedule K-1."
       f2_48[0]: /scheduleEPartIILine30 # "30. Add columns (h) and (k) of line 29a."
       # f2_49[0]: line 31. Always $0 when line 30 is complete, and $0 prints blank.

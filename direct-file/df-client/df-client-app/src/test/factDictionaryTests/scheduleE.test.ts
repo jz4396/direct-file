@@ -25,7 +25,8 @@ import {
  * Schedule E Part I MVP (#38). Cites live in backend/src/main/resources/tax/scheduleE.xml:
  * Schedule E (2026 draft) lines 3, 4, 20, 21, 26 -> Schedule 1 line 5; 26 U.S.C. 61(a)(5)-(6), 212;
  * knockouts: 469 / 465 / 461(l) (loss), Form 4562 (depreciation), 280A (personal use), 32(i)(2)(C).
- * Part II (#85): line 28 column (k) for domestic partnership or S corporation box 1, material participation.
+ * Part II (#85): line 28 column (k) for domestic partnership or S corporation box 1 with material
+ * participation, and column (h) for nonnegative box 1 without it. A passive loss still stops.
  * Part III (#85): line 33 column (f) for domestic estate or trust box 6 with material participation, plus
  * nonnegative box 5. Nonnegative box 7 is line 33 column (d) and Schedule 1 line 5. A loss and a prior-year
  * unallowed passive loss stop the return. Box 5 is net investment income on Form 8960. Material-participation
@@ -441,6 +442,8 @@ describe(`Schedule E Part II ordinary income (#85)`, () => {
       ...k1(partnershipId, `12000`, `P`),
     });
     expect(get(g, `/scheduleEPartIILine28AColumnK`).get.toString()).toBe(`12000.00`);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/columnH`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/scheduleEPartIILine29aColumnH`).get.toString()).toBe(`0.00`);
     expect(get(g, `/scheduleEPartIILine29aColumnK`).get.toString()).toBe(`12000.00`);
     expect(get(g, `/scheduleEPartIILine30`).get.toString()).toBe(`12000.00`);
     expect(get(g, `/scheduleEPartIILine31`).get.toString()).toBe(`0.00`);
@@ -484,11 +487,6 @@ describe(`Schedule E Part II ordinary income (#85)`, () => {
       `box 1 loss`,
       `/flowKnockoutScheduleEPartIILoss`,
       { [`/scheduleEK1s/#${partnershipId}/box1`]: createDollarWrapper(`-1000`) },
-    ],
-    [
-      `no material participation`,
-      `/flowKnockoutScheduleEPartIINotMaterialParticipation`,
-      { [`/scheduleEK1s/#${partnershipId}/materiallyParticipates`]: createBooleanWrapper(false) },
     ],
     [
       `box 14 code A reduced by expenses`,
@@ -3443,5 +3441,185 @@ describe(`Schedule K-1 (Form 1120-S) box 17 code V on Form 8995`, () => {
     const pa = box17vGraph(60000, box17vStatement(), residence(`pa`));
     expect(get(pa, `/flowKnockoutPaUnsupportedIncome`).get).toBe(true);
     expect(get(pa, `/flowIsKnockedOut`).get).toBe(true);
+  });
+});
+
+/**
+ * Nonnegative passive K-1 box 1 is Schedule E line 28 column (h) and Form 8960 line 4a.
+ * Partner's Instructions for Schedule K-1 (Form 1065) (2025), https://www.irs.gov/pub/irs-pdf/i1065sk1.pdf,
+ * PDF p. 14, box 1 item 2a. Shareholder's Instructions for Schedule K-1 (Form 1120-S) (2025),
+ * https://www.irs.gov/pub/irs-pdf/i1120ssk.pdf, PDF p. 6, box 1 item 2a. Instructions for Schedule E (2026),
+ * https://www.irs.gov/pub/irs-pdf/i1040se.pdf, PDF p. 12, line 28, and PDF pp. 10-11. Instructions for Form
+ * 8582 (2026), https://www.irs.gov/pub/irs-pdf/i8582.pdf, PDF p. 1, Who Must File. 26 U.S.C. 1411(c)(2)(A).
+ */
+describe(`Schedule E Part II nonnegative passive box 1 (#85)`, () => {
+  const passiveWages = (type: `P` | `S`, box1: string, extra: Record<string, unknown> = {}) => {
+    const id = type === `P` ? partnershipId : sCorpId;
+    const minimal = Object.fromEntries(
+      Object.entries(filerWithW2NoDeductionsNoCreditsBaseData).filter(([k]) => !k.startsWith(`/formW2s`))
+    );
+    return setupFactGraph({
+      ...minimal,
+      ...baseFilerData,
+      ...singleFilerData,
+      [`/filers/#${primaryFilerId}/canBeClaimed`]: createBooleanWrapper(false),
+      '/flowHasSeenDeductions': createBooleanWrapper(true),
+      ...makeW2Data(210000),
+      [`/formW2s/#${w2Id}/writableMedicareWages`]: createDollarWrapper(`210000`),
+      [`/formW2s/#${w2Id}/writableMedicareWithholding`]: createDollarWrapper(`3135`),
+      '/interestReports': createCollectionWrapper([]),
+      ...partIIGate,
+      '/scheduleEK1s': createCollectionWrapper([id]),
+      ...k1(id, box1, type, {
+        [`/scheduleEK1s/#${id}/materiallyParticipates`]: createBooleanWrapper(false),
+      }),
+      ...residence(`fl`),
+      ...extra,
+    }).factGraph;
+  };
+
+  it(`a single Florida filer with passive box 1 of $40,000 owes the pinned tax`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/scheduleEK1s/*/columnH`,
+      `/scheduleEPartIILine28AColumnH`,
+      `/scheduleEPartIILine29aColumnH`,
+      `/scheduleEPartIILine30`,
+      `/scheduleEPartIILine32`,
+      `/scheduleELine41`,
+      `/schedule1Line5`,
+      `/agi`,
+      `/taxableIncome`,
+      `/tentativeTaxFromTaxableIncome`,
+      `/form8960Line4a`,
+      `/form8960Line17`,
+      `/form8959Line7`,
+      `/form8959Line24`,
+      `/amt`,
+      `/flowKnockoutScheduleEPartIINotMaterialParticipation`,
+      `/flowIsKnockedOut`,
+    ];
+    // W-2 $210,000 plus column (h) $40,000 is AGI $250,000. Taxable income is $250,000 − $16,100 = $233,900.
+    // Rev. Proc. 2025-32 §1(j)(2)(C): $41,024 + 32% × ($233,900 − $201,775) = $51,304. 26 U.S.C. 1411(a)(1)
+    // and 1411(b): min($40,000, $250,000 − $200,000) × 3.8% = $1,520. 26 U.S.C. 3101(b)(2): 0.9% ×
+    // ($210,000 − $200,000) = $90, and box 6 of $3,135 withholds that $90. No QBI statement, so no section
+    // 199A deduction. Box 14 code A is $0, so there is no self-employment tax.
+    const g = passiveWages(`P`, `40000`);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/columnH`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/columnK`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/scheduleEPartIILine28AColumnH`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/scheduleEPartIILine29aColumnH`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/scheduleEPartIILine29aColumnK`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/scheduleEPartIILine30`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/scheduleEPartIILine31`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/scheduleEPartIILine32`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/scheduleELine41`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/schedule1Line5`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/agi`).get.toString()).toBe(`250000.00`);
+    expect(get(g, `/standardDeduction`).get.toString()).toBe(`16100.00`);
+    expect(get(g, `/taxableIncome`).get.toString()).toBe(`233900.00`);
+    expect(get(g, `/tentativeTaxFromTaxableIncome`).get.toString()).toBe(`51304.00`);
+    expect(get(g, `/qualifiedBusinessIncomeDeduction`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/primaryFilerSeNetProfit`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/form8960Line4a`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/form8960Line12`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/form8960Line13`).get.toString()).toBe(`250000.00`);
+    expect(get(g, `/form8960Line16`).get.toString()).toBe(`40000.00`);
+    expect(get(g, `/form8960Line17`).get.toString()).toBe(`1520.00`);
+    expect(get(g, `/form8959Line1`).get.toString()).toBe(`210000.00`);
+    expect(get(g, `/form8959Line7`).get.toString()).toBe(`90.00`);
+    expect(get(g, `/form8959Line24`).get.toString()).toBe(`90.00`);
+    expect(get(g, `/amt`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/form6251Required`).get).toBe(false);
+    expect(get(g, `/flowKnockoutForm8960Unsupported`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartIINotMaterialParticipation`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(false);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
+  });
+
+  it(`an S corporation passive box 1 of $4,000 is column (h) and Form 8960 line 4a`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/scheduleEK1s/*/columnH`,
+      `/scheduleEPartIILine32`,
+      `/form8960Line4a`,
+      `/flowKnockoutScheduleEPartIINotMaterialParticipation`,
+      `/flowIsKnockedOut`,
+    ];
+    // Shareholder's Instructions for Schedule K-1 (Form 1120-S) (2025), PDF p. 6, box 1 item 2a.
+    const g = passiveWages(`S`, `4000`);
+    expect(get(g, `/scheduleEK1s/#${sCorpId}/columnH`).get.toString()).toBe(`4000.00`);
+    expect(get(g, `/scheduleEK1s/#${sCorpId}/columnK`).get.toString()).toBe(`0.00`);
+    expect(get(g, `/scheduleEPartIILine32`).get.toString()).toBe(`4000.00`);
+    expect(get(g, `/schedule1Line5`).get.toString()).toBe(`4000.00`);
+    expect(get(g, `/form8960Line4a`).get.toString()).toBe(`4000.00`);
+    expect(get(g, `/flowKnockoutScheduleEPartIINotMaterialParticipation`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(false);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(false);
+  });
+
+  it(`stops a passive box 1 loss`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutScheduleEPartIILoss`,
+      `/flowKnockoutScheduleEPartIINotMaterialParticipation`,
+      `/flowKnockoutScheduleEPartII`,
+      `/flowIsKnockedOut`,
+    ];
+    // Partner's Instructions (2025), PDF p. 14, box 1 item 2b: a loss follows Form 8582. Instructions for
+    // Form 8582 (2026), PDF p. 1, Who Must File. Form 8582 is not computed.
+    const g = passiveWages(`P`, `-1000`);
+    expect(get(g, `/flowKnockoutScheduleEPartIILoss`).get).toBe(true);
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/passiveBox1NotSupported`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartIINotMaterialParticipation`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(true);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
+  });
+
+  it(`stops a prior-year unallowed loss even when passive box 1 is income`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutScheduleEPartIILine27`,
+      `/flowKnockoutScheduleEPartIINotMaterialParticipation`,
+      `/flowIsKnockedOut`,
+    ];
+    // Instructions for Schedule E (2026), PDF p. 12, line 27: a prior-year unallowed passive loss is not
+    // netted against current-year income. Instructions for Form 8582 (2026), PDF p. 1.
+    const g = passiveWages(`P`, `40000`, { '/scheduleEPartIILine27': createBooleanWrapper(true) });
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/isSupportedOrdinaryIncome`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartIINotMaterialParticipation`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleEPartIILine27`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(true);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
+  });
+
+  it(`stops a publicly traded partnership even when box 1 is passive income`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutScheduleEPartIIForeignOrPtp`,
+      `/flowKnockoutScheduleEPartIINotMaterialParticipation`,
+      `/flowIsKnockedOut`,
+    ];
+    // Partner's Instructions (2025), PDF p. 14, box 1 item 2a: a PTP follows the PTP rules, not column (h).
+    const g = passiveWages(`P`, `40000`, {
+      [`/scheduleEK1s/#${partnershipId}/isPubliclyTradedPartnership`]: createBooleanWrapper(true),
+    });
+    expect(get(g, `/scheduleEK1s/#${partnershipId}/passiveBox1NotSupported`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartIIForeignOrPtp`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartIINotMaterialParticipation`).get).toBe(true);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
+  });
+
+  it(`stops a Part I loss even when passive box 1 is income`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutScheduleELoss`,
+      `/flowKnockoutScheduleEPartIINotMaterialParticipation`,
+      `/flowIsKnockedOut`,
+    ];
+    // Instructions for Form 8582 (2026), PDF p. 1. A Part I loss is not netted against column (h).
+    const g = passiveWages(`P`, `40000`, {
+      ...supported,
+      '/hadScheduleEIncome': createBooleanWrapper(true),
+      '/scheduleEHasPartIIIncome': createBooleanWrapper(true),
+      '/scheduleEAnyPropertyLoss': createBooleanWrapper(true),
+    });
+    expect(get(g, `/flowKnockoutScheduleEPartIINotMaterialParticipation`).get).toBe(false);
+    expect(get(g, `/flowKnockoutScheduleELoss`).get).toBe(true);
+    expect(get(g, `/flowIsKnockedOut`).get).toBe(true);
   });
 });

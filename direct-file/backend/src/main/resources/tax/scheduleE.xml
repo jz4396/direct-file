@@ -13,8 +13,10 @@
   knocked out with BlockSubmissionOnTrue.
 
   Part II supported path (every entity on line 28): domestic partnership (P) or S corporation (S), column
-  (c) unchecked; box 1 ordinary business income >= 0; material participation yes, so the amount is column
-  (k); no column (e) or (f); line 27 no. Form 1065 boxes 5, 6a, and 6b, and Form 1120-S boxes 4, 5a,
+  (c) unchecked; box 1 ordinary business income >= 0. Material participation puts that amount in column
+  (k). No material participation puts nonnegative box 1 in column (h) when a partnership's box 4a and box
+  4b are both zero. A passive loss, a prior-year unallowed loss, and a PTP stay stops. No column (e) or
+  (f); line 27 no. Form 1065 boxes 5, 6a, and 6b, and Form 1120-S boxes 4, 5a,
   and 5b, are interest and dividends on Form 1040 lines 2b, 3b, and 3a, and on Schedule B when required.
   They are not line 28. 26 U.S.C. 469(e)(1)(A): that portfolio income is not passive. Previously taxed
   earnings and profits in the dividend boxes stop the return; the section 959 exclusion is not computed.
@@ -355,8 +357,9 @@
         652(a)
         (https://www.law.cornell.edu/uscode/text/26/652), 662(a)
         (https://www.law.cornell.edu/uscode/text/26/662).
-        A yes is the gate for Part II. The supported path (ordinary nonpassive box 1, and nonfarm Form 1065
-        box 14 code A on Schedule SE line 2) is computed on line 32. A loss, passive activity, foreign
+        A yes is the gate for Part II. The supported path (ordinary box 1 in column (k), or nonnegative
+        passive box 1 in column (h), and nonfarm Form 1065 box 14 code A on Schedule SE line 2) is computed
+        on line 32. A loss, a passive activity other than that column (h) income, a foreign
         partnership, PTP, column (e) or (f), any amount other than box 1 and box 14 code A, an unsupported
         QBI statement (box 20 code Z or box 17 code V), or line 27 stops the return. A supported code Z or
         code V statement is Form 8995 line 1. Part III is computed only on its
@@ -1501,13 +1504,16 @@
         26 U.S.C. 469(h)(1) (https://www.law.cornell.edu/uscode/text/26/469): a taxpayer materially
         participates
         when involved in the operations of the activity "on a regular, continuous, and substantial basis."
-        2026 draft Instructions for Schedule E, PDF pp. 11-12: "If you have passive activity income, complete
-        column (h)
-        of Part II, for that activity. If you have nonpassive income or losses, complete columns
-        (i) through (k) of Part
-        II, as appropriate." Yes puts nonnegative box 1 in column (k). No is passive
-        and stops the return (column (h) is
-        not filed in this slice).
+        Instructions for Schedule E (2026), https://www.irs.gov/pub/irs-pdf/i1040se.pdf, PDF pp. 10-11: "If
+        you have passive activity income, complete column (h) of Part II, for that activity. If you have
+        nonpassive income or losses, complete columns (i) through (k) of Part II, as appropriate." sha256
+        35e59e2ba83f5b2c74f78451eda447a70c61cbd87ea1a72a18ef6d3cc6bc67a7. Yes puts nonnegative box 1 in
+        column (k). No puts nonnegative box 1 in column (h). A loss still stops the return. Partner's
+        Instructions for Schedule K-1 (Form 1065) (2025), https://www.irs.gov/pub/irs-pdf/i1065sk1.pdf, PDF
+        p. 14, box 1 item 2a, sha256 659063e0aaa36e445cc58409c164c3376054eeb05f9184ef142392942bf2cfbb.
+        Shareholder's Instructions for Schedule K-1 (Form 1120-S) (2025),
+        https://www.irs.gov/pub/irs-pdf/i1120ssk.pdf, PDF p. 6, box 1 item 2a, sha256
+        fb6194da1d1f9e898385f4a5b3df1355f04c478f9422d969b182d4dc04f2a355.
       </Description>
       <Writable>
         <Boolean />
@@ -3300,6 +3306,29 @@
       </Derived>
     </Fact>
 
+    <Fact path="/scheduleEK1s/*/passiveBox1NotSupported">
+      <Name>Passive box 1 is not the supported column (h) case</Name>
+      <Description>
+        True when the filer does not materially participate and this K-1 is not the supported nonnegative
+        box 1 path. A passive loss, a publicly traded partnership, nonzero Form 1065 box 4a or box 4b, and
+        any other unsupported box are true. Complete false when the filer materially participates, and when
+        nonnegative box 1 is column (h). Instructions for Form 8582 (2026),
+        https://www.irs.gov/pub/irs-pdf/i8582.pdf, PDF p. 1, Who Must File, sha256
+        088401a600b390e625cc0ab0c79842d8cbe2db4f3a4dd505db7a7114f287ddea. Partner's Instructions for Schedule
+        K-1 (Form 1065) (2025), https://www.irs.gov/pub/irs-pdf/i1065sk1.pdf, PDF p. 14, box 1 items 2a and
+        2b, sha256 659063e0aaa36e445cc58409c164c3376054eeb05f9184ef142392942bf2cfbb.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <All>
+          <Dependency path="../doesNotMateriallyParticipate" />
+          <Not>
+            <Dependency path="../isSupportedOrdinaryIncome" />
+          </Not>
+        </All>
+      </Derived>
+    </Fact>
+
     <Fact path="/scheduleEK1s/*/box14CodeAIsNonzero">
       <Name>Box 14 code A is not zero</Name>
       <Derived>
@@ -4486,8 +4515,9 @@
         Shareholder's Instructions for Schedule K-1 (Form 1120-S) (2025), PDF p. 7, Boxes 4, 5a, and 5b, do
         the same. 26 U.S.C. 6102(a) (https://www.law.cornell.edu/uscode/text/26/6102): "the fractional part of
         a dollar shall be disregarded unless it amounts to one-half dollar or more, in which case it shall be
-        increased to one dollar." Passive income and losses are not entered here; those returns stop. Box 4a
-        and box 4b on a passive K-1 are not column (h).
+        increased to one dollar." Nonnegative box 1 without material participation is column (h), not column
+        (k). A loss stops the return. Box 4a and box 4b on a passive K-1 are not column (h). A nonzero box 4a
+        or box 4b when the partner does not materially participate still stops the return.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
@@ -4567,10 +4597,17 @@
     <Fact path="/scheduleEK1s/*/columnH">
       <Name>Line 28 column (h) passive income</Name>
       <Description>
-        Schedule E (2026) draft, PDF p. 3, column (h): "Passive income from Schedule K-1". Used only so line
-        30 can add columns (h) and (k) when the activity is passive. A passive activity stops the return
-        before filing,
-        so a submitted return has column (h) at zero.
+        Schedule E (2026) draft, PDF p. 3, column (h): "Passive income from Schedule K-1". Nonnegative box 1
+        when the filer does not materially participate is entered here and is added on line 30. A loss is
+        not entered: Form 8582 is required, and that return stops. Partner's Instructions for Schedule K-1
+        (Form 1065) (2025), https://www.irs.gov/pub/irs-pdf/i1065sk1.pdf, PDF p. 14, box 1 item 2a, sha256
+        659063e0aaa36e445cc58409c164c3376054eeb05f9184ef142392942bf2cfbb. Shareholder's Instructions for
+        Schedule K-1 (Form 1120-S) (2025), https://www.irs.gov/pub/irs-pdf/i1120ssk.pdf, PDF p. 6, box 1 item
+        2a, sha256 fb6194da1d1f9e898385f4a5b3df1355f04c478f9422d969b182d4dc04f2a355. Instructions for
+        Schedule E (2026), https://www.irs.gov/pub/irs-pdf/i1040se.pdf, PDF pp. 10-11, sha256
+        35e59e2ba83f5b2c74f78451eda447a70c61cbd87ea1a72a18ef6d3cc6bc67a7. Instructions for Form 8582 (2026),
+        https://www.irs.gov/pub/irs-pdf/i8582.pdf, PDF p. 1, Who Must File, sha256
+        088401a600b390e625cc0ab0c79842d8cbe2db4f3a4dd505db7a7114f287ddea. 26 U.S.C. 1411(c)(2)(A).
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
@@ -4628,14 +4665,51 @@
         boxes, and the net capital gain boxes, net capital gain at least zero, no foreign-source long-term
         capital gain, no previously taxed earnings and profits, no clean renewable energy bond interest in
         Form 1065 box 5, qualified dividends not larger than ordinary dividends, column (e) and column (f)
-        unchecked, and material participation yes. A partnership also needs box 4b at least zero, and when
-        box 4b is greater than zero, modified adjusted gross income at or under
+        unchecked, and either material participation or nonnegative box 1 with no material participation.
+        No material participation is supported only when box 1 is not negative and, for a partnership, box 4a
+        and box 4b are both zero, so the income is column (h) only. A partnership also needs box 4b at least
+        zero, and when box 4b is greater than zero, modified adjusted gross income at or under
         /netInvestmentIncomeTaxThreshold. Box 4c must equal box 4a plus box 4b, and box 14 code A must be at
         least box 4a when box 4a is greater than zero. An S corporation is not asked those questions.
+        Partner's Instructions for Schedule K-1 (Form 1065) (2025), https://www.irs.gov/pub/irs-pdf/i1065sk1.pdf,
+        PDF p. 14, box 1 item 2a, and PDF p. 15, box 4a, sha256
+        659063e0aaa36e445cc58409c164c3376054eeb05f9184ef142392942bf2cfbb. Shareholder's Instructions for
+        Schedule K-1 (Form 1120-S) (2025), https://www.irs.gov/pub/irs-pdf/i1120ssk.pdf, PDF p. 6, box 1 item
+        2a, sha256 fb6194da1d1f9e898385f4a5b3df1355f04c478f9422d969b182d4dc04f2a355.
       </Description>
       <Derived>
         <All>
-          <Dependency path="../materiallyParticipates" />
+          <Any>
+            <Dependency path="../materiallyParticipates" />
+            <All>
+              <Not>
+                <Dependency path="../materiallyParticipates" />
+              </Not>
+              <Any>
+                <Not>
+                  <Dependency path="../isPartnership" />
+                </Not>
+                <All>
+                  <Equal>
+                    <Left>
+                      <Dependency path="../form1065Box4a" />
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </Equal>
+                  <Equal>
+                    <Left>
+                      <Dependency path="../form1065Box4b" />
+                    </Left>
+                    <Right>
+                      <Dollar>0</Dollar>
+                    </Right>
+                  </Equal>
+                </All>
+              </Any>
+            </All>
+          </Any>
           <Not>
             <Dependency path="../isForeignPartnership" />
           </Not>
@@ -4929,6 +5003,18 @@
       </Derived>
     </Fact>
 
+    <Fact path="/scheduleEPartIILine28AColumnH">
+      <Name>Schedule E line 28A column (h)</Name>
+      <Description>
+        Passive income on line 28, row A. Same amount as that entity's column (h): nonnegative box 1 when the
+        filer does not materially participate. Cite on /scheduleEK1s/*/columnH.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dependency path="/scheduleEPartIILine28A/columnH" />
+      </Derived>
+    </Fact>
+
     <Fact path="/scheduleEPartIILine29aColumnK">
       <Name>Schedule E line 29a column (k)</Name>
       <Description>
@@ -5017,8 +5103,11 @@
     <Fact path="/scheduleEPartIILine29aColumnH">
       <Name>Schedule E line 29a column (h)</Name>
       <Description>
-        Sum of line 28 column (h). On a return that can be filed this is zero: passive income stops the
-        return. Same completeness rule as column (k).
+        Sum of line 28 column (h). Nonnegative box 1 without material participation is included. A loss
+        leaves the column incomplete and stops the return. Same completeness rule as column (k). Instructions
+        for Schedule E (2026), https://www.irs.gov/pub/irs-pdf/i1040se.pdf, PDF p. 12, line 28, and PDF pp.
+        10-11, sha256 35e59e2ba83f5b2c74f78451eda447a70c61cbd87ea1a72a18ef6d3cc6bc67a7. 26 U.S.C. 1411(c)(2)(A)
+        includes this amount on Form 8960 line 4a.
       </Description>
       <Export downstreamFacts="true" />
       <ExportZero />
@@ -5254,13 +5343,22 @@
     </Fact>
 
     <Fact path="/flowKnockoutScheduleEPartIINotMaterialParticipation">
-      <Name>Knockout: passive partnership or S corporation (no material participation)</Name>
+      <Name>Knockout: passive K-1 other than nonnegative box 1</Name>
       <Description>
         26 U.S.C. 469(c)(1) (https://www.law.cornell.edu/uscode/text/26/469): a passive activity is a trade
-        or business in which the taxpayer does not materially participate. Column (h) and section 1411 net
-        investment
-        income are not computed for that activity. Complete false when
-        /scheduleEHasPartIIIncome is false.
+        or business in which the taxpayer does not materially participate. Nonnegative box 1 is column (h)
+        and is not this stop. A passive loss, a publicly traded partnership, nonzero Form 1065 box 4a or box
+        4b, and any other unsupported passive K-1 are. A prior-year unallowed loss stops on
+        /flowKnockoutScheduleEPartIILine27. Complete false when /scheduleEHasPartIIIncome is false.
+        Partner's Instructions for Schedule K-1 (Form 1065) (2025), https://www.irs.gov/pub/irs-pdf/i1065sk1.pdf,
+        PDF p. 14, box 1 item 2a, sha256 659063e0aaa36e445cc58409c164c3376054eeb05f9184ef142392942bf2cfbb.
+        Shareholder's Instructions for Schedule K-1 (Form 1120-S) (2025),
+        https://www.irs.gov/pub/irs-pdf/i1120ssk.pdf, PDF p. 6, box 1 item 2a, sha256
+        fb6194da1d1f9e898385f4a5b3df1355f04c478f9422d969b182d4dc04f2a355. Instructions for Schedule E (2026),
+        https://www.irs.gov/pub/irs-pdf/i1040se.pdf, PDF p. 12, line 28, sha256
+        35e59e2ba83f5b2c74f78451eda447a70c61cbd87ea1a72a18ef6d3cc6bc67a7. Instructions for Form 8582 (2026),
+        https://www.irs.gov/pub/irs-pdf/i8582.pdf, PDF p. 1, sha256
+        088401a600b390e625cc0ab0c79842d8cbe2db4f3a4dd505db7a7114f287ddea.
       </Description>
       <BlockSubmissionOnTrue />
       <Export downstreamFacts="true" />
@@ -5270,7 +5368,7 @@
           <GreaterThan>
             <Left>
               <Count>
-                <Dependency path="/scheduleEK1s/*/doesNotMateriallyParticipate" />
+                <Dependency path="/scheduleEK1s/*/passiveBox1NotSupported" />
               </Count>
             </Left>
             <Right>
@@ -10041,7 +10139,8 @@
       <Name>Schedule E Part II supported path is complete</Name>
       <Description>
         The filer answered yes, line 27 is no, and Part IV is no. Every listed partnership or S corporation
-        is supported ordinary nonpassive income. Part III is no, or every estate or trust is the supported
+        is supported ordinary income, in column (k) or nonnegative passive box 1 in column (h). Part III is
+        no, or every estate or trust is the supported
         path. A
         trust-only return may finish the partnership list with no entities.
       </Description>
@@ -10181,9 +10280,12 @@
 
         Net investment income. 26 U.S.C. 1411(c)(2) includes a passive activity or trading in financial
         instruments
-        or commodities. Material-participation box 1 that is not a trading business is not added
-        to Form 8960 line 4a.
-        Passive, trading, PTP, and any other box stop the return. Interest and dividends (Form 1065
+        or commodities. 26 U.S.C. 1411(c)(2)(A): a passive activity within the meaning of section 469 is a
+        section 1411 trade or business, so nonnegative box 1 without material participation is Form 8960
+        line 4a (/scheduleEPartIILine29aColumnH). Material-participation box 1 that is not a trading business
+        is not added to Form 8960 line 4a.
+        A passive loss, a prior-year unallowed loss, trading, a PTP, and any other box stop the return.
+        Interest and dividends (Form 1065
         boxes 5, 6a, and 6b, or Form 1120-S boxes 4, 5a, and 5b) are Form 1040 lines 2b, 3b, and 3a, not
         line 28. A nonnegative Form 1065 box 8 or box 9a, or Form 1120-S box 7 or box 8a, is Schedule D
         line 5 or line 12. A loss, a foreign-source long-term capital gain, and boxes 9b, 9c, 8b, and 8c
