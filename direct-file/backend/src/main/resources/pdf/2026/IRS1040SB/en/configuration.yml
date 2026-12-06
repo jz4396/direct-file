@@ -23,7 +23,8 @@
 # Not mapped, left blank. A supported return never has an amount for these lines. A yes refuses the print
 # (interest /flowKnockoutInterestScheduleBSubtraction):
 #   3    Excludable interest on series EE and I U.S. savings bonds issued after 1989 (f1_32). Form 8815 is not
-#        computed. Line 4 is line 2 because line 3 is not claimed.
+#        computed. Yes on that exclusion refuses the print (interest /flowKnockoutForm8815). Line 4 is line 2
+#        because line 3 is not claimed.
 # Line 7a question 1 Yes prints. Question 2 (c1_2) prints Yes or No. Line 7b (f1_65, f1_66) prints the country
 # names when FinCEN Form 114 is required. 2026 draft Instructions PDF pp. 3–4. Line 8 Yes and "required to file
 # Form 8938?" Yes refuse the print (/flowPrintRefuseScheduleBPartIII). An unanswered question 2 does too.

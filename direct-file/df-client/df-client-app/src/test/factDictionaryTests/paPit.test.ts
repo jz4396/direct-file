@@ -69,6 +69,7 @@ const interest = (box1: number, box3 = 0) => ({
   [`/interestReports/#${intId}/has1099`]: createBooleanWrapper(true),
   [`/interestReports/#${intId}/writable1099Amount`]: createDollarWrapper(`${box1}`),
   [`/interestReports/#${intId}/writableInterestOnGovernmentBonds`]: createDollarWrapper(`${box3}`),
+  ...(box3 > 0 ? { '/excludesInterestOnEducationSavingsBonds': createBooleanWrapper(false) } : {}),
 });
 const sale = (proceeds: number, basis: number) => ({
   '/form8949Transactions': createCollectionWrapper([txId]),

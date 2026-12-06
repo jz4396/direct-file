@@ -78,6 +78,8 @@ class PrintRefusingKnockoutsTest {
     static final String PTC_SCENARIO = "ptc-annual-amounts-rounding.json";
 
     static final String INTEREST_SUBTRACTION_KNOCKOUT = "/flowKnockoutInterestScheduleBSubtraction";
+    /** Form 8815 education savings bond exclusion. Schedule B line 3 is not computed. */
+    static final String FORM_8815_KNOCKOUT = "/flowKnockoutForm8815";
     /** Fail-closed print gate. Not an operand of {@code /flowIsKnockedOut}. */
     static final String SCHEDULE_B_PART_III_PRINT_REFUSE = "/flowPrintRefuseScheduleBPartIII";
 
@@ -400,6 +402,7 @@ class PrintRefusingKnockoutsTest {
         expected.addAll(PTC_KNOCKOUTS); // Form 8962 unresolved, or a case the draft does not compute
         expected.addAll(List.of(
                 INTEREST_SUBTRACTION_KNOCKOUT, // Schedule B line 1 subtraction this tool does not compute
+                FORM_8815_KNOCKOUT, // Form 8815 education savings bond exclusion
                 SCHEDULE_B_PART_III_PRINT_REFUSE, // Schedule B Part III blank or Yes; not /flowIsKnockedOut
                 SCHEDULE_E_LOSS_KNOCKOUT, // Schedule E Part I loss
                 SCHEDULE_E_DEPRECIATION_KNOCKOUT, // Form 4562
@@ -477,7 +480,8 @@ class PrintRefusingKnockoutsTest {
         // #93 slice 15 adds the eleven Louisiana stops. 225 plus 11 is 236.
         // Form 8962 with every month an income-based special enrollment period adds no path. 236 plus 0 is 236.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(236, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        // Form 8815 education savings bond exclusion is /flowKnockoutForm8815. 236 plus 1 is 237.
+        assertEquals(237, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
@@ -1533,6 +1537,60 @@ class PrintRefusingKnockoutsTest {
         Result<Object> result = graph.get(path);
         assertTrue(result.complete(), path + " complete");
         assertEquals(Boolean.FALSE, result.get(), path);
+    }
+
+    /**
+     * Form 8815 is asked only when some 1099-INT box 3 is more than $0 and the filer is not married filing separately.
+     * Yes refuses the print. Unanswered refuses because it is incomplete. Married filing separately, and no box 3, are
+     * complete false even when a Yes is still stored.
+     */
+    @Test
+    void form8815QuestionFollowsBox3AndFilingStatus() throws Exception {
+        FactGraphService fgs = CreditFormsTy2026PdfSmokeTest.factGraphService();
+        String id = "88150000-0000-4000-8000-000000000001";
+        String bond = "/interestReports/#" + id + "/";
+
+        Graph asked = fgs.getGraph(smoke(box3Facts(id, bond, "500.00", false)));
+        Result<Object> ask = asked.get("/askForm8815");
+        assertTrue(ask.complete(), "/askForm8815");
+        assertEquals(Boolean.TRUE, ask.get());
+        assertCompleteFalse(asked, FORM_8815_KNOCKOUT);
+
+        Graph yes = fgs.getGraph(smoke(box3Facts(id, bond, "500.00", true)));
+        Result<Object> stopped = yes.get(FORM_8815_KNOCKOUT);
+        assertTrue(stopped.complete());
+        assertEquals(Boolean.TRUE, stopped.get());
+        assertTrue(PrintRefusingKnockouts.refusingPaths(yes).contains(FORM_8815_KNOCKOUT));
+
+        Graph unanswered = fgs.getGraph(smoke(box3Facts(id, bond, "500.00", null)));
+        assertFalse(unanswered.get(FORM_8815_KNOCKOUT).complete(), "unanswered Form 8815 stays incomplete");
+        assertTrue(PrintRefusingKnockouts.refusingPaths(unanswered).contains(FORM_8815_KNOCKOUT));
+
+        Graph noBox3 = fgs.getGraph(smoke(box3Facts(id, bond, "0.00", true)));
+        assertCompleteFalse(noBox3, "/askForm8815");
+        assertCompleteFalse(noBox3, FORM_8815_KNOCKOUT);
+        assertFalse(PrintRefusingKnockouts.refusingPaths(noBox3).contains(FORM_8815_KNOCKOUT));
+
+        Map<String, String> mfsFacts = box3Facts(id, bond, "500.00", true);
+        mfsFacts.put(
+                "/filingStatus",
+                PaPit40ScheduleSpTy2026PdfSmokeTest.enumValue("marriedFilingSeparately", "/filingStatusOptions"));
+        Graph mfs = fgs.getGraph(smoke(mfsFacts));
+        assertCompleteFalse(mfs, "/askForm8815");
+        assertCompleteFalse(mfs, FORM_8815_KNOCKOUT);
+        assertFalse(PrintRefusingKnockouts.refusingPaths(mfs).contains(FORM_8815_KNOCKOUT));
+    }
+
+    /** One 1099-INT. {@code answer} null leaves the Form 8815 question blank. */
+    private static Map<String, String> box3Facts(String id, String bond, String box3, Boolean answer) {
+        Map<String, String> extra = new HashMap<>();
+        extra.put("/interestReports", ScheduleATy2026PdfSmokeTest.collection(id));
+        extra.put(bond + "has1099", ScheduleATy2026PdfSmokeTest.bool(true));
+        extra.put(bond + "writableInterestOnGovernmentBonds", ScheduleATy2026PdfSmokeTest.dollar(box3));
+        if (answer != null) {
+            extra.put("/excludesInterestOnEducationSavingsBonds", ScheduleATy2026PdfSmokeTest.bool(answer));
+        }
+        return extra;
     }
 
     /** The supported AMT scenario switched to married filing separately, so line 4 is over the add-back threshold. */

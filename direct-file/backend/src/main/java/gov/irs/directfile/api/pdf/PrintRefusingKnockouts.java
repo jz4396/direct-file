@@ -382,6 +382,10 @@ public final class PrintRefusingKnockouts {
             // a computed state return, or rows that do not fit. OID Adjustment is not collected. ABP Adjustment stays
             // on /flowKnockoutHasBonds. The path is unchanged.
             "/flowKnockoutInterestScheduleBSubtraction",
+            // Form 8815 (2026) line 14 is Schedule B line 3. Yes stops; this tool does not prepare Form 8815.
+            // Married filing separately is not asked (26 U.S.C. 135(d)(3)). Unanswered stays incomplete.
+            // No box 3, and married filing separately, are complete false even when a Yes is still stored.
+            "/flowKnockoutForm8815",
             // Schedule B line 7a question 1 Yes prints, with question 2 (FinCEN Form 114, 31 U.S.C. 5314) and
             // line 7b countries when the FBAR is required. 2026 draft Instructions for Schedule B, PDF pp. 3–4.
             // Line 8 Yes (Form 3520, 26 U.S.C. 6048), "required to file Form 8938?" Yes (26 U.S.C. 6038D),

@@ -674,5 +674,19 @@ export const InterestIncomeSubcategory = (
         </SubSubcategory>
       </Gate>
     </CollectionLoop>
+    <SubSubcategory route='int-income-form-8815'>
+      <Screen route='form-8815' condition='/askForm8815'>
+        <Heading i18nKey='/heading/income/interest/form-8815' batches={[`schedule-b-0`]} />
+        <InfoDisplay i18nKey='/info/income/interest/form-8815' />
+        <Boolean path='/excludesInterestOnEducationSavingsBonds' />
+        <SaveAndOrContinueButton />
+      </Screen>
+      <Screen route='form-8815-knockout' condition='/flowKnockoutForm8815' isKnockout={true}>
+        <IconDisplay name='ErrorOutline' size={9} isCentered />
+        <Heading i18nKey='/heading/knockout/form-8815' batches={[`schedule-b-0`]} />
+        <DFAlert i18nKey='/info/knockout/form-8815' headingLevel='h2' type='warning' />
+        <KnockoutButton i18nKey='button.knockout' />
+      </Screen>
+    </SubSubcategory>
   </Subcategory>
 );

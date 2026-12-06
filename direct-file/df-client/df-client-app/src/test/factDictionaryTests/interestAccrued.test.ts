@@ -115,6 +115,7 @@ const shell = (extra: Record<string, unknown>) => ({
   '/paHasExemptObligationDividends': createBooleanWrapper(false),
   '/paPartYearHasNonresidentPaSourcePay': createBooleanWrapper(false),
   '/paHasSpNontaxableIncome': createBooleanWrapper(false),
+  '/excludesInterestOnEducationSavingsBonds': createBooleanWrapper(false),
   ...extra,
 });
 const build = (extra: Record<string, unknown>) => setupFactGraph(shell(extra)).factGraph;

@@ -2,6 +2,7 @@
 subsubcategories:
   /flow/income/interest:
     int-income-schedule-b-subtractions: Interest that belongs to someone else
+    int-income-form-8815: Education savings bond interest exclusion
 headings:
   /heading/income/interest/nominee:
     Did you receive any of the interest on this 1099-INT for someone else (as a nominee)?
@@ -14,6 +15,9 @@ headings:
   /heading/income/interest/savings-bond-previously-reported-amount:
     How much of box 3 was already reported, or built up before you got the bond?
   /heading/knockout/interest-schedule-b-subtraction: This tool can’t subtract this interest on Schedule B
+  /heading/income/interest/form-8815:
+    Do you want to exclude U.S. savings bond interest you used for higher education expenses?
+  /heading/knockout/form-8815: This tool can’t prepare Form 8815
   /heading/income/interest/box-6-election: Do all of these apply to the foreign tax on your Forms 1099-INT?
 info:
   /info/income/interest/nominee:
@@ -47,6 +51,22 @@ info:
           This tool subtracts that amount on Schedule B line 1 as “U.S. Savings Bond Interest Previously Reported” and
           on Form 1040 line 2b. It does not change line 2a, and it does not subtract the amount on a state return
           computed here.
+  /info/income/interest/form-8815:
+    body:
+      - p:
+          If you cashed series EE or I U.S. savings bonds issued after 1989 and paid qualified higher education
+          expenses, you may be able to exclude some or all of that interest on Form 8815. That amount goes on Schedule
+          B, line 3. This tool doesn’t prepare Form 8815.
+  /info/knockout/form-8815:
+    alertText:
+      body:
+        - p:
+            Form 8815 figures the interest you can exclude, and that amount goes on Schedule B, line 3. This tool
+            doesn’t prepare Form 8815, so it can’t file this return.
+        - p: You’ll need another way to file.
+        - p: <Link1>Find other ways to file your federal taxes.</Link1>
+      urls:
+        Link1: https://www.irs.gov/filing/individuals/how-to-file
   /info/knockout/interest-schedule-b-subtraction:
     alertText:
       body:
@@ -82,6 +102,8 @@ fields:
     name: Accrued interest from box 1 that you paid the seller
   /interestReports/*/writableSavingsBondInterestPreviouslyReported:
     name: U.S. savings bond interest from box 3 that was already reported
+  /excludesInterestOnEducationSavingsBonds:
+    name: U.S. savings bond interest used for higher education expenses
 dataviews:
   /flow/income/interest:
     /interestReports/*/receivedAsNominee: Did you receive any of this interest as a nominee?
@@ -93,3 +115,5 @@ dataviews:
     /interestReports/*/paidAccruedInterest: Did you pay accrued interest to the seller of a bond?
     /interestReports/*/savingsBondInterestPreviouslyReported:
       Does box 3 include savings bond interest already reported or built up before you got the bond?
+    /excludesInterestOnEducationSavingsBonds:
+      Do you want to exclude U.S. savings bond interest used for higher education expenses?
