@@ -187,6 +187,56 @@
       </Derived>
     </Fact>
 
+    <Fact path="/flowKnockoutPtcMultiple1095AsUnsupported">
+      <Name>Knockout: more than one Form 1095-A that Form 8962 here does not compute</Name>
+      <Description>#88: more than one Form 1095-A is computed only for a mid-year switch to another plan in the
+        same state, with no month on both forms. 2026 draft Instructions for Form 8962
+        (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, SHA-256
+        06eb732540186302b2146e0ac61d86e39e4c9d28dc8b05969043e940797459fe), PDF p. 15, Line 10: "If you were enrolled
+        in a qualified health plan for fewer than 12 months during 2026, check "No" and continue to lines 12 through
+        23." PDF p. 16, line 11, column (b): "Enter the amount from column B of only one Form 1095-A—do not add the
+        amounts from each form." PDF p. 17, lines 12 through 23, column (a): "If you have more than one Form 1095-A
+        affecting a particular month, add the amounts together for that month"; column (b), same state: "Enter the
+        amount from column B of only one Form 1095-A—do not add the amounts from each form." A different column (b)
+        for that month is not that rule. Different states add column (b); that addition is not done. Part IV
+        allocation and Part V alternative calculation for year of marriage are not computed. Complete false when
+        there are not two Forms 1095-A. Replaces the flow-only /selfReportedHasMultiple1095As stop.</Description>
+      <Export downstreamFacts="true" />
+      <BlockSubmissionOnTrue />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="/hasMultiple1095As" />
+                </IsComplete>
+                <Dependency path="/hasMultiple1095As" />
+                <Any>
+                  <Dependency path="/ptcMultiple1095AsShareAMonth" />
+                  <Dependency path="/ptcMultiple1095AsDifferentStates" />
+                  <Dependency path="/ptcMultiple1095AsDifferentColumnB" />
+                  <Dependency path="/flowKnockoutPtcAllocationOfPolicyAmounts" />
+                  <Dependency path="/flowKnockoutPtcAlternativeCalculationForYearOfMarriage" />
+                </Any>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
     <Fact path="/writablePtcClaimingSelfEmployedHealthInsuranceDeduction">
       <Description>(writable) Are you claiming the self-employed health insurance deduction (Schedule 1 (Form 1040),
         line 17) on this return? 2026 draft Instructions for Form 8962
@@ -2362,14 +2412,12 @@
     </Fact>
 
     <Fact path="/tpNeedsToDelete1095A">
-      <Description>Whether the TP is prompted to delete a 1095-A (becasue we don't support more than 1)</Description>
+      <Description>#88: the Form 1095-A hub explains that these forms cannot be used when
+        /flowKnockoutPtcMultiple1095AsUnsupported is true. A same-state mid-year switch is kept. Complete false when
+        that stop is false, including when there is only one Form 1095-A.</Description>
       <BlockSubmissionOnTrue />
       <Derived>
-        <All>
-          <Dependency path="/hasPtcQualifyingPlan" />
-          <Dependency path="/applicableTaxPayerOrHasAptc" />
-          <Dependency path="/hasMultiple1095As" />
-        </All>
+        <Dependency path="/flowKnockoutPtcMultiple1095AsUnsupported" />
       </Derived>
     </Fact>
 
@@ -4095,6 +4143,691 @@
             <Int>2</Int>
           </Right>
         </GreaterThanOrEqual>
+      </Derived>
+    </Fact>
+
+
+    <Fact path="/ptcFirst1095A">
+      <Description>#88: the first Form 1095-A, used to compare Marketplace states.</Description>
+      <Derived>
+        <IndexOf>
+          <Collection>
+            <Dependency path="/1095As" />
+          </Collection>
+          <Index>
+            <Int>0</Int>
+          </Index>
+        </IndexOf>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ptcFirst1095AMarketplaceState">
+      <Description>#88: Marketplace state on the first Form 1095-A.</Description>
+      <Derived>
+        <Dependency path="/ptcFirst1095A/marketplaceState" />
+      </Derived>
+    </Fact>
+
+    <Fact path="/ptcMultiple1095AsDifferentStates">
+      <Description>#88: the Forms 1095-A are not all from the same state. 2026 draft Instructions for Form 8962, PDF
+        p. 17, lines 12 through 23, column (b): qualified health plans in different states add the column (b)
+        amounts. Those amounts are not added. Complete false when there are not two forms or every form has the
+        first form's state.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency path="/hasMultiple1095As" />
+                </IsComplete>
+                <Dependency path="/hasMultiple1095As" />
+              </All>
+            </When>
+            <Then>
+              <NotEqual>
+                <Left>
+                  <CollectionSize>
+                    <Filter path="/1095As">
+                      <Equal>
+                        <Left>
+                          <Dependency path="marketplaceState" />
+                        </Left>
+                        <Right>
+                          <Dependency path="/ptcFirst1095AMarketplaceState" />
+                        </Right>
+                      </Equal>
+                    </Filter>
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <CollectionSize>
+                    <Dependency path="/1095As" />
+                  </CollectionSize>
+                </Right>
+              </NotEqual>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ptcMultiple1095AsShareAMonth">
+      <Description>#88: two Forms 1095-A cover the same month. The policy is active that month, or that month is a
+        coverage month on both forms. 2026 draft Instructions for Form 8962, PDF p. 17, lines 12 through 23, column
+        (b): more than one Form 1095-A showing coverage in a particular month. A mid-year switch does not share a
+        month. Complete false when no month is on two forms.</Description>
+      <Derived>
+        <Any>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInJan" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasJanCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInFeb" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasFebCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInMar" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasMarCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInApr" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasAprCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInMay" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasMayCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInJun" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasJunCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInJul" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasJulCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInAug" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasAugCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInSep" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasSepCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInOct" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasOctCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInNov" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasNovCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/policyIsActiveInDec" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+          <GreaterThanOrEqual>
+            <Left>
+              <Count>
+                <Dependency path="/1095As/*/hasDecCoverageMonth" />
+              </Count>
+            </Left>
+            <Right>
+              <Int>2</Int>
+            </Right>
+          </GreaterThanOrEqual>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/ptcMultiple1095AsDifferentColumnB">
+      <Description>#88: two Forms 1095-A show coverage in the same month and column (b), the SLCSP premium, is not
+        the same. 2026 draft Instructions for Form 8962, PDF p. 16, line 11, column (b), and PDF p. 17, lines 12
+        through 23, column (b): the Marketplace enters the same SLCSP on each same-state form, and the return uses
+        one amount. A different amount is not computed. A form with no coverage that month contributes $0 and is not
+        counted. Complete false when no shared coverage month has two different SLCSP premiums.</Description>
+      <Derived>
+        <Any>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasJanCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumJan" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumJan" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasJanCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasFebCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumFeb" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumFeb" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasFebCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasMarCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumMar" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumMar" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasMarCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasAprCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumApr" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumApr" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasAprCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasMayCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumMay" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumMay" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasMayCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasJunCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumJun" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumJun" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasJunCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasJulCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumJul" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumJul" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasJulCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasAugCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumAug" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumAug" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasAugCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasSepCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumSep" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumSep" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasSepCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasOctCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumOct" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumOct" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasOctCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasNovCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumNov" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumNov" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasNovCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+          <All>
+            <GreaterThanOrEqual>
+              <Left>
+                <Count>
+                  <Dependency path="/1095As/*/hasDecCoverageMonth" />
+                </Count>
+              </Left>
+              <Right>
+                <Int>2</Int>
+              </Right>
+            </GreaterThanOrEqual>
+            <NotEqual>
+              <Left>
+                <CollectionSum>
+                  <Dependency path="/1095As/*/ptcMonthlySlcspPremiumDec" />
+                </CollectionSum>
+              </Left>
+              <Right>
+                <Multiply>
+                  <Maximum>
+                    <Dependency path="/1095As/*/ptcMonthlySlcspPremiumDec" />
+                  </Maximum>
+                  <Count>
+                    <Dependency path="/1095As/*/hasDecCoverageMonth" />
+                  </Count>
+                </Multiply>
+              </Right>
+            </NotEqual>
+          </All>
+        </Any>
       </Derived>
     </Fact>
 
@@ -7996,16 +8729,20 @@
       </Derived>
     </Fact>
 
-    <!-- It's unclear how we should actually be calculating this when we support multiple 1095-As -->
-    <!-- TODO: Update to check if any 1095 has the opposite -->
     <Fact path="/ptcCanReportAnnualTotals">
-      <Description>#88: Form 8962 line 10 Yes (line 11) only when a policy can use annual totals and no month is
-        excluded as an income-based special enrollment period month. 26 U.S.C. 36B(c)(3)(A)(iii): that month is not a
-        coverage month. Instructions for Form 8962 (2025), https://www.irs.gov/pub/irs-pdf/i8962.pdf, PDF p. 14, Line
-        10: fewer than 12 coverage months uses lines 12 through 23. See /hasAnyIncomeBasedSepMonth.</Description>
+      <Description>#88: Form 8962 line 10 Yes (line 11) only for one policy that can use annual totals, and only when
+        no month is excluded as an income-based special enrollment period month. 2026 draft Instructions for Form 8962
+        (https://www.irs.gov/pub/irs-dft/i8962--dft.pdf), PDF p. 15, Line 10: "If you were enrolled in a qualified
+        health plan for fewer than 12 months during 2026, check "No" and continue to lines 12 through 23." More than
+        one Form 1095-A never uses line 11. PDF p. 17: "If you checked "No" on line 10 and you are completing lines 12
+        through 23, do not complete line 11." 26 U.S.C. 36B(c)(3)(A)(iii): an income-based special enrollment period
+        month is not a coverage month.</Description>
       <Export mef="true" />
       <Derived>
         <All>
+          <Not>
+            <Dependency path="/hasMultiple1095As" />
+          </Not>
           <Not>
             <Dependency path="/hasAnyIncomeBasedSepMonth" />
           </Not>
@@ -8469,7 +9206,7 @@
     </Fact>
 
     <Fact path="/monthlyPtcPremiumForJan">
-      <Description>The monthly PTC premium for Jan</Description>
+      <Description>#88: Form 8962 line 12, column (a). 2026 draft Instructions for Form 8962, PDF p. 17: "If you have more than one Form 1095-A affecting a particular month, add the amounts together for that month." February through December add the same way.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
@@ -8769,7 +9506,7 @@
     </Fact>
 
     <Fact path="/monthlyPtcSlcspPremiumForJan">
-      <Description>The monthly PTC SLCSP premium for Jan</Description>
+      <Description>#88: Form 8962 line 12, column (b). 2026 draft Instructions for Form 8962, PDF p. 16, line 11, column (b), and PDF p. 17, lines 12 through 23, column (b): "Enter the amount from column B of only one Form 1095-A—do not add the amounts from each form." The amount is the SLCSP from the form that covers the month. A form with no coverage that month is $0, so the maximum is that one amount. The amounts are not added. February through December use the same rule.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>
@@ -8783,9 +9520,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumJan" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -8808,9 +9545,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumFeb" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -8833,9 +9570,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumMar" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -8858,9 +9595,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumApr" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -8883,9 +9620,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumMay" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -8908,9 +9645,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumJun" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -8933,9 +9670,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumJul" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -8958,9 +9695,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumAug" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -8983,9 +9720,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumSep" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -9008,9 +9745,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumOct" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -9033,9 +9770,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumNov" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -9058,9 +9795,9 @@
             </When>
             <Then>
               <Round>
-                <CollectionSum>
+                <Maximum>
                   <Dependency path="/1095As/*/ptcMonthlySlcspPremiumDec" />
-                </CollectionSum>
+                </Maximum>
               </Round>
             </Then>
           </Case>
@@ -10365,7 +11102,7 @@
     </Fact>
 
     <Fact path="/monthlyAptcPremiumForJan">
-      <Description>The monthly APTC premium for Jan</Description>
+      <Description>#88: Form 8962 line 12, column (f). 2026 draft Instructions for Form 8962, PDF p. 18: "If you have more than one Form 1095-A affecting a particular month, add the amounts together for that month and enter the total on the appropriate line in column (f) of Form 8962." February through December add the same way.</Description>
       <Export mef="true" />
       <ExportZero />
       <Derived>

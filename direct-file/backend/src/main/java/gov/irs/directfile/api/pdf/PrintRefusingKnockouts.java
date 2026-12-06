@@ -372,6 +372,11 @@ public final class PrintRefusingKnockouts {
             // A dependent's section 911 exclusion (26 U.S.C. 36B(d)(2)(B)(i); Form 2555, lines 45 and 50) is
             // Worksheet 1-2, line 3, and is added on Form 8962 line 2b. It is not a print refusal.
             "/flowKnockoutPtcForm8814",
+            // More than one Form 1095-A is computed only for a same-state mid-year switch with no shared month.
+            // 2026 draft Instructions for Form 8962, PDF p. 17: add column (a) and use one column (b). Two forms
+            // in the same month, different states, a different column (b), allocation, or the year-of-marriage
+            // alternative calculation are not computed. Replaces the flow-only /selfReportedHasMultiple1095As stop.
+            "/flowKnockoutPtcMultiple1095AsUnsupported",
             // Schedule B line 1 prints each payer in full, then a subtotal, then one subtraction. A supported nominee
             // amount prints as "Nominee Distribution". A supported accrued interest amount paid to the seller prints
             // as "Accrued Interest" (2026 draft Instructions for Schedule B, PDF p. 3 / printed p. 2, Part I Line 1).

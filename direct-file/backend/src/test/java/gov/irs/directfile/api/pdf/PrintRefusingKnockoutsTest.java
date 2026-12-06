@@ -65,7 +65,8 @@ class PrintRefusingKnockoutsTest {
             "/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl",
             "/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod",
             "/flowKnockoutPtcSelfEmployedHealthInsurance",
-            "/flowKnockoutPtcForm8814");
+            "/flowKnockoutPtcForm8814",
+            "/flowKnockoutPtcMultiple1095AsUnsupported");
     static final int FORM_8962_SCENARIO_COUNT = 7;
     /** Negative modified AGI, so Form 8962 line 5 is under 100%. */
     static final String PTC_BELOW_100_SCENARIO = "ptc-no-aptc-negative-magi.json";
@@ -476,8 +477,10 @@ class PrintRefusingKnockoutsTest {
         // Savings bond interest adds no path. 225 plus 0 is 225.
         // #93 slice 15 adds the eleven Louisiana stops. 225 plus 11 is 236.
         // Form 8962 with every month an income-based special enrollment period adds no path. 236 plus 0 is 236.
+        // A same-state mid-year switch of two Forms 1095-A adds
+        // /flowKnockoutPtcMultiple1095AsUnsupported. 236 plus 1 is 237.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(236, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(237, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
