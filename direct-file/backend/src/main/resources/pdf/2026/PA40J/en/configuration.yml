@@ -1,0 +1,99 @@
+# PA-40 Schedule J, Income from Estates or Trusts. YEAR-BASED MAPPING: 2025 FORM AS THE INTERIM TAX YEAR 2026
+# TEMPLATE. The PA Department of Revenue has not published the 2026 PA-40 J yet, so the 2025 form stands in.
+# PA-40 J (EX) 04-25 (FI). Page 1 control number 2502910058.
+# Source: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40j.pdf
+# committed byte-identical as 2025_pa-40j.pdf; SHA-256 bfc56cad90c2eb3040ca42728805c4f81ae25049b9adfd463b20b516195681c7
+# (pinned in pdf/2026/state-interim-pdf-sha256.txt). The file is the schedule, a blank page, and two pages of
+# instructions; skipTrailingPages drops the blank page and the instructions. No Spanish PA-40 J is published; English
+# only.
+#
+# Field names are the PDF's own fully qualified AcroForm names (PDFBox getField). PaScheduleJPdfForm fills the ~paJ*
+# pseudo-facts (upper case, SSN without dashes, one row per estate or trust). Amounts: whole dollars rounded half-up
+# (PA-40 IN (2025) p. 4), written as the form shows them (1,234.00); $0 prints blank.
+#
+# Included only when /paScheduleJSupported is true: a full-year PA resident who is not filing jointly, whose only
+# Schedule K-1 (Form 1041) amounts are boxes 1 and 2a, with no partnership or S corporation K-1, and with PA Schedule J
+# line 3 greater than $0. Column (c) is PA-41 Schedule RK-1 line 1 when that schedule was received, and box 1 plus
+# box 2a when it was not. Anything else leaves the fact false or incomplete. Boxes 3, 4a, 5, 6, 7, and 8, a part-year
+# return, a joint return, and NRK-1 withholding (PA-40 line 17) stay stopped.
+# computePseudoFacts returns false unless that fact is true, the filer is not joint, and line 3 is present and
+# positive, so a missing amount does not print as $0.
+#
+# Cites: 72 P.S. §7303(a)(8). PA-40 IN (2025) p. 19, LINE 7. 2025 PA-40 J, PDF p. 3, column (c): if an RK-1 or NRK-1
+# was received, enter line 1 of that schedule; if a federal Schedule K-1 was received instead, add lines 1 and 2a
+# (this path stops before the other boxes that column adds). PDF p. 3, line 3: add column (c) and enter the result on
+# PA-40 line 7. Positive amounts only. An estate or trust cannot distribute a loss.
+#
+# Mapped:
+#   Name and SSN of the filer shown first on the PA-40.
+#   Up to ten rows: name, T (taxpayer), RK-1 checkbox when an RK-1 was received, FEIN when known, column (c).
+#   Line 3 (/paScheduleJLine3), which is PA-40 line 7.
+# Not mapped, left blank:
+#   Line 2 (estate or trust income from a partnership or PA S corporation RK-1 or NRK-1). That income stays stopped.
+includeWhen: /paScheduleJSupported
+customMaps:
+  template:
+    skipTrailingPages: "3"
+otherRequiredFacts:
+  - /primaryFiler/fullName
+  - /primaryFiler/tin
+  - /isFilingStatusMFJ
+  - /scheduleEEstates
+  - /scheduleEEstates/*/entityName
+  - /scheduleEEstates/*/paScheduleJColumnC
+  - /scheduleEEstates/*/paReceivedRk1
+  - /scheduleEEstates/*/employerIdentificationNumber
+form:
+  "Name (if filing jointly, use name shown first on the PA-40)": ~paJName
+  "Enter the Social Security number shown first on the PA-40": ~paJSsn
+  "1i. - Enter the name of the estate or trust": ~paJRow0Name
+  "1i. T/S/J": ~paJRow0Whose
+  "1i. RK-1/NRK-1": ~paJRow0Rk1
+  "1i. FEIN": ~paJRow0Fein
+  "1i. (c) Income Amount Line 1": ~paJRow0Amount
+  "1ii. - Enter the name of the estate or trust": ~paJRow1Name
+  "1ii. T/S/J": ~paJRow1Whose
+  "1ii. RK-1/NRK-1": ~paJRow1Rk1
+  "1ii. FEIN": ~paJRow1Fein
+  "1ii. (c) Income Amount Line 2": ~paJRow1Amount
+  "1iii. - Enter the name of the estate or trust": ~paJRow2Name
+  "1iii. T/S/J": ~paJRow2Whose
+  "1iii. RK-1/NRK-1": ~paJRow2Rk1
+  "1iii. FEIN": ~paJRow2Fein
+  "1iii. (c) Income Amount Line 3": ~paJRow2Amount
+  "1iv. - Enter the name of the estate or trust": ~paJRow3Name
+  "1iv. T/S/J": ~paJRow3Whose
+  "1iv. RK-1/NRK-1": ~paJRow3Rk1
+  "1iv. FEIN": ~paJRow3Fein
+  "1iv. (c) Income Amount Line 4": ~paJRow3Amount
+  "1v. - Enter the name of the estate or trust": ~paJRow4Name
+  "1v. T/S/J": ~paJRow4Whose
+  "1v. RK-1/NRK-1": ~paJRow4Rk1
+  "1v. FEIN": ~paJRow4Fein
+  "1v. (c) Income Amount Line 5": ~paJRow4Amount
+  "1vi. - Enter the name of the estate or trust": ~paJRow5Name
+  "1vi. T/S/J": ~paJRow5Whose
+  "1vi. RK-1/NRK-1": ~paJRow5Rk1
+  "1vi. FEIN": ~paJRow5Fein
+  "1vi. (c) Income Amount Line 6": ~paJRow5Amount
+  "1vii. - Enter the name of the estate or trust": ~paJRow6Name
+  "1vii. T/S/J": ~paJRow6Whose
+  "1vii. RK-1/NRK-1": ~paJRow6Rk1
+  "1vii. FEIN": ~paJRow6Fein
+  "1vii. (c) Income Amount Line 7": ~paJRow6Amount
+  "1viii. - Enter the name of the estate or trust": ~paJRow7Name
+  "1viii. T/S/J": ~paJRow7Whose
+  "1viii. RK-1/NRK-1": ~paJRow7Rk1
+  "1viii. FEIN": ~paJRow7Fein
+  "1viii. (c) Income Amount Line 8": ~paJRow7Amount
+  "1ix. - Enter the name of the estate or trust": ~paJRow8Name
+  "1ix. T/S/J": ~paJRow8Whose
+  "1ix. RK-1/NRK-1": ~paJRow8Rk1
+  "1ix. FEIN": ~paJRow8Fein
+  "1ix. (c) Income Amount Line 9": ~paJRow8Amount
+  "1x. - Enter the name of the estate or trust": ~paJRow9Name
+  "1x. T/S/J": ~paJRow9Whose
+  "1x. RK-1/NRK-1": ~paJRow9Rk1
+  "1x. FEIN": ~paJRow9Fein
+  "1x. (c) Income Amount Line 10": ~paJRow9Amount
+  "3. - Add the amounts in Column (c) for Lines 1 and 2 and enter the result here and on Line 7 of your PA-40": /paScheduleJLine3

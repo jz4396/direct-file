@@ -55,18 +55,20 @@ public final class PrintRefusingKnockouts {
             // for a subtraction, so a nonzero box 6 refuses the Pennsylvania return rather than guessing. A non-PA
             // return, including Florida, is complete false. $0 or blank does not stop.
             "/flowKnockoutPaDividendInvestmentExpenses",
-            // PA-40 lines 7, 8, 10, 14, 16, 22 (Schedule G-L), 23 and 25, and Form REV-459B. PA-40 IN (2025)
-            // pp. 19-24. Line 15 estimated installment payments are computed (p. 21, LINE 15; 72 P.S. §7325).
-            // Line 18 is p. 22. Yes, an unanswered unsupported-items question, or an unanswered line 15 question
-            // on a PA-40, refuses the print. Line 17 (NRK-1) stays stopped
-            // with the partnership, S corporation, and estate/trust income this tool does not compute.
+            // PA-40 lines 8, 10, 14, 16, 17 (NRK-1 withholding), 22 (Schedule G-L), 23 and 25, and Form REV-459B.
+            // PA-40 IN (2025) pp. 19-24. Line 7 for Schedule K-1 (Form 1041) boxes 1 and 2a is computed (PA Schedule J).
+            // A nonzero box 5 still stops. Line 15 estimated installment payments are computed (p. 21, LINE 15;
+            // 72 P.S. §7325). Line 18 is p. 22. Yes, an unanswered unsupported-items question, or an unanswered line 15
+            // question on a PA-40, refuses the print.
             "/flowKnockoutPaUnsupportedItems",
             // Income this return does not classify (1099-R, 1099-MISC, tax-exempt interest, a missing box 16, a joint
             // sale, a forfeited-interest penalty). Full-year federally supported Schedule C is PA-40 line 4; a PA/FL
             // part-year resident with Schedule C, a joint Schedule C loss, or a yes to /paHasScheduleCTaxShelter
             // (PA-40 C Form 8271 / tax shelters) still stops. Full-year Schedule E Part I net is PA-40 line 6. A
-            // Schedule K-1, or Schedule E Part I income of a PA/FL part-year resident, still stops. PA-40 IN (2025)
-            // p. 17, p. 18, and p. 43. Tax Reform Code of 1971 §303(a)(2), §303(a)(4). 72 P.S. §7303(a).
+            // Schedule K-1 still stops, except a full-year Schedule K-1 (Form 1041) limited to boxes 1 and 2a
+            // (PA Schedule J, /paScheduleJInScope). Schedule E Part I income of a PA/FL part-year resident still
+            // stops. PA-40 IN (2025) p. 17, p. 18, p. 19 LINE 7, and p. 43. 2025 PA-40 J, PDF p. 3, column (c) and
+            // line 3. Tax Reform Code of 1971 §303(a)(2), §303(a)(4). 72 P.S. §7303(a)(8).
             "/flowKnockoutPaUnsupportedIncome",
             // Tax Forgiveness cases Schedule SP here does not compute. 72 P.S. §7304. PA-40 IN (2025) pp. 36-39.
             // When forgiveness is still possible, an unanswered nontaxable-income question stays incomplete.
@@ -94,7 +96,8 @@ public final class PrintRefusingKnockouts {
             "/flowKnockoutPaScheduleD",
             // A nonzero Schedule K-1 (Form 1041) box 3 or box 4a on a PA-40. Federal Schedule D lines 5 and 12
             // are not PA-40 line 5. PA-40 IN (2025) p. 19, LINE 7, reports estate or trust income on PA Schedule J
-            // from a PA-41 Schedule RK-1, and a beneficiary cannot report a loss. PA Schedule J is not produced.
+            // from a PA-41 Schedule RK-1, and a beneficiary cannot report a loss. PA Schedule J is produced only for
+            // boxes 1 and 2a; a nonzero box 3 or 4a still stops and line 7 stays $0.
             // 72 P.S. §7303(a)(3) and §7303(a)(8). Complete false when the return is not a PA-40 or both totals
             // are zero.
             "/flowKnockoutPaK11041CapitalGain",
@@ -111,7 +114,8 @@ public final class PrintRefusingKnockouts {
             // A nonzero Schedule K-1 (Form 1041) box 7 on any PA-40. Federal Schedule E line 33 column (d)
             // is not PA-40 line 6. PA-40 IN (2025) p. 19, LINE 7, reports estate or trust income on PA
             // Schedule J from a PA-41 Schedule RK-1, and a beneficiary cannot report a loss. PA Schedule J
-            // is not produced. 72 P.S. §7303(a)(8). Complete false when the return is not a PA-40 or box 7
+            // is produced only for boxes 1 and 2a; a nonzero box 7 still stops and line 7 stays $0.
+            // 72 P.S. §7303(a)(8). Complete false when the return is not a PA-40 or box 7
             // is zero.
             "/flowKnockoutPaK11041Box7",
             // #93 slice 3: Illinois stops. Each is complete false when the return is not an IL-1040, and incomplete

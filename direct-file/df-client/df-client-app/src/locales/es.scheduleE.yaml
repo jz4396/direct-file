@@ -34,6 +34,9 @@ headings:
   /heading/income/schedule-e/estate-capital-gains:
     Anote la ganancia o pérdida de capital del Anexo K-1 (Formulario 1041)
   /heading/income/schedule-e/estate-boxes: Anote el ingreso del Anexo K-1 (Formulario 1041)
+  /heading/income/schedule-e/estate-pa-rk1:
+    ¿Recibió un Anexo RK-1 del PA-41 para este caudal hereditario o fideicomiso?
+  /heading/income/schedule-e/estate-pa-rk1-line1: Anote la línea 1 del Anexo RK-1 del PA-41
   /heading/income/schedule-e/estate-box12: Anote la casilla 12, código A, del Anexo K-1 (Formulario 1041)
   /heading/income/schedule-e/estate-other:
     ¿Este Anexo K-1 declara algo además de las casillas 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, los códigos A a J de la casilla
@@ -152,6 +155,15 @@ info:
       importante. La casilla 7 es el ingreso neto de alquiler de bienes raíces. Una cantidad mayor que cero va en la
       columna (d). Una pérdida detiene esta declaración. La casilla 8 es otro ingreso de alquiler. Una cantidad mayor
       que cero va en la columna (d). Una pérdida detiene esta declaración.
+  /info/income/schedule-e/estate-pa-rk1:
+    body: >-
+      Pensilvania declara este ingreso en el Anexo J de PA, no como intereses ni dividendos. Conteste que sí si recibió
+      un Anexo RK-1 del PA-41 para este caudal hereditario o fideicomiso. Conteste que no si recibió solo el Anexo K-1
+      federal (Formulario 1041). Un anexo de no residente de Pensilvania (NRK-1) no es esta pregunta.
+  /info/income/schedule-e/estate-pa-rk1-line1:
+    body: >-
+      Anote la línea 1 del Anexo RK-1 del PA-41. Esa cantidad es la columna (c) del Anexo J de PA. Anote 0 si la línea 1
+      está en blanco. No anote una pérdida.
   /info/income/schedule-e/estate-box12:
     body: >-
       El código A es el ajuste para fines del impuesto mínimo. Va en la línea 2j del Formulario 6251. Anote 0 si el
@@ -626,6 +638,12 @@ fields:
     boolean:
       "yes": Sí, la casilla 14 incluye el código I
       "no": No, el código I está en blanco
+  /scheduleEEstates/*/paReceivedRk1:
+    boolean:
+      "yes": Sí, recibí un Anexo RK-1 del PA-41
+      "no": No, recibí solo el Anexo K-1 federal
+  /scheduleEEstates/*/paRk1Line1:
+    name: Anexo RK-1 del PA-41, línea 1
   /scheduleEEstates/*/employerIdentificationNumber: Número de identificación del empleador
   /scheduleEEstates/*/form1041Box14IQbi: Ingreso de negocio calificado de la declaración de la casilla 14 código I
   /scheduleEEstates/*/form1041Box14IMoreThanOneTrade:
@@ -929,6 +947,9 @@ dataviews:
       ¿Alguna casilla distinta de las casillas 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, los códigos A a J de la casilla 12 y el
       código I de la casilla 14 tiene una cantidad?
     /scheduleEEstates/*/hasBox14CodeI: ¿La casilla 14 incluye el código I, información de la sección 199A?
+    /scheduleEEstates/*/paReceivedRk1:
+      ¿Recibió un Anexo RK-1 del PA-41 para este caudal hereditario o fideicomiso?
+    /scheduleEEstates/*/paRk1Line1: Anexo RK-1 del PA-41, línea 1
     /scheduleEEstates/*/employerIdentificationNumber: Número de identificación del empleador
     /scheduleEEstates/*/form1041Box14IQbi: Ingreso de negocio calificado de la declaración de la casilla 14 código I
     /scheduleEEstates/*/form1041Box14IMoreThanOneTrade: ¿La declaración enumera más de un negocio?

@@ -211,7 +211,10 @@ class Ty2026PdfPackageTest {
             Map.entry("NYIT2", "New York IT-2; these scenarios are not New York residents"),
             Map.entry("ME1040ME", "Maine Form 1040ME; these scenarios are not Maine residents"),
             Map.entry("OR40", "Oregon Form OR-40; these scenarios are not Oregon residents"),
-            Map.entry("IT540", "Louisiana Form IT-540; these scenarios are not Louisiana residents"));
+            Map.entry("IT540", "Louisiana Form IT-540; these scenarios are not Louisiana residents"),
+            Map.entry(
+                    "PA40J",
+                    "PA-40 Schedule J; these scenarios have no Schedule K-1 (Form 1041) boxes 1 and 2a. PaScheduleJTy2026PdfSmokeTest prints it"));
 
     static final ObjectMapper MAPPER = new ObjectMapper();
     static FactGraphService factGraphService;

@@ -1180,3 +1180,106 @@ describe(`PA-40 school district code (#123, PA-40 IN (2025) pp. 5-6, 46-47)`, ()
     expect(get(g, `/paAskSchoolDistrictCode`).get).toBe(false);
   });
 });
+
+const estateId = `c8f2d3b1-2222-4333-8444-555566667777`;
+/** One Schedule K-1 (Form 1041): box 1 $1,200, box 2a $800, every other box zero. No partnership K-1. */
+const k11041 = (extra: Record<string, unknown> = {}) => ({
+  '/hadScheduleEIncome': createBooleanWrapper(false),
+  '/scheduleEHasPartIIIncome': createBooleanWrapper(true),
+  '/scheduleEPartIILine27': createBooleanWrapper(false),
+  '/scheduleEHasPartIIIIncome': createBooleanWrapper(true),
+  '/scheduleEHasPartIVIncome': createBooleanWrapper(false),
+  '/scheduleEK1sIsDone': createBooleanWrapper(true),
+  '/scheduleEK1s': createCollectionWrapper([]),
+  '/scheduleEEstatesIsDone': createBooleanWrapper(true),
+  '/scheduleEEstates': createCollectionWrapper([estateId]),
+  [`/scheduleEEstates/#${estateId}/entityName`]: createStringWrapper(`Harbor Trust`),
+  [`/scheduleEEstates/#${estateId}/isForeignBeneficiary`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/isForeignTrust`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/inconsistentTreatment`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/box1`]: createDollarWrapper(`1200`),
+  [`/scheduleEEstates/#${estateId}/box2a`]: createDollarWrapper(`800`),
+  [`/scheduleEEstates/#${estateId}/box2b`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${estateId}/box3`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${estateId}/box4a`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${estateId}/box5`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${estateId}/box6`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${estateId}/box7`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${estateId}/box8`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${estateId}/materiallyParticipates`]: createBooleanWrapper(true),
+  [`/scheduleEEstates/#${estateId}/box12CodeA`]: createDollarWrapper(`0`),
+  [`/scheduleEEstates/#${estateId}/hasBox12CodesBThroughI`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/hasBox12CodeJ`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/hasOtherK1Amount`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/hasBox14CodeI`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/basisLimitApplies`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/anyAmountNotAtRisk`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/passiveDeductionOrLoss`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/hasPriorYearUnallowedPassiveLoss`]: createBooleanWrapper(false),
+  ...extra,
+});
+
+describe(`PA-40 Schedule J for Schedule K-1 (Form 1041) boxes 1 and 2a (#419)`, () => {
+  it(`no RK-1: column (c) is box 1 plus box 2a, and it is line 7, not lines 2 or 3`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/paScheduleJInScope`,
+      `/paScheduleJLine3`,
+      `/paLine7`,
+      `/paLine2`,
+      `/paLine3`,
+      `/paLine9`,
+      `/paLine12`,
+      `/interestIncome`,
+      `/ordinaryDividends`,
+    ];
+    // 2025 PA-40 J, PDF p. 3, column (c): no RK-1, so add federal lines 1 and 2a. Line 3 is PA-40 line 7.
+    // PA-40 IN (2025) p. 19, LINE 7. 72 P.S. §7303(a)(8). W-2 box 16 $50,000. 52,000 × 0.0307 = 1,596.40.
+    // The PDF prints that tax as 1,596. Box 1 stays Form 1040 line 2b. Box 2a stays line 3b.
+    const g = build(singleFilerData, {
+      ...w2(50000, 50000, 0),
+      ...k11041({ [`/scheduleEEstates/#${estateId}/paReceivedRk1`]: createBooleanWrapper(false) }),
+    });
+    expect(get(g, `/paScheduleJInScope`).get).toBe(true);
+    expect(val(g, `/scheduleEEstates/#${estateId}/paScheduleJColumnC`)).toBe(`2000.00`);
+    expect(val(g, `/paScheduleJLine3`)).toBe(`2000.00`);
+    expect(val(g, `/paLine7`)).toBe(`2000.00`);
+    expect(val(g, `/paLine1a`)).toBe(`50000.00`);
+    expect(val(g, `/paLine9`)).toBe(`52000.00`);
+    expect(val(g, `/paLine12`)).toBe(`1596.40`);
+    expect(val(g, `/paLine2`)).toBe(`0.00`);
+    expect(val(g, `/paLine3`)).toBe(`0.00`);
+    expect(get(g, `/paScheduleBSupported`).get).toBe(false);
+    expect(val(g, `/interestIncome`)).toBe(`1200.00`);
+    expect(val(g, `/ordinaryDividends`)).toBe(`800.00`);
+    expect(get(g, `/flowKnockoutPaUnsupportedIncome`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaUnsupportedItems`).get).toBe(false);
+  });
+
+  it(`an RK-1 uses line 1, and the federal boxes stay on the federal return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/paScheduleJLine3`, `/paLine7`, `/paLine9`, `/paLine12`, `/interestIncome`];
+    // 2025 PA-40 J, PDF p. 3, column (c): an RK-1 uses line 1 of that schedule. 52,500 × 0.0307 = 1,611.75.
+    const g = build(singleFilerData, {
+      ...w2(50000, 50000, 0),
+      ...k11041({
+        [`/scheduleEEstates/#${estateId}/paReceivedRk1`]: createBooleanWrapper(true),
+        [`/scheduleEEstates/#${estateId}/paRk1Line1`]: createDollarWrapper(`2500`),
+      }),
+    });
+    expect(val(g, `/scheduleEEstates/#${estateId}/paScheduleJColumnC`)).toBe(`2500.00`);
+    expect(val(g, `/paLine7`)).toBe(`2500.00`);
+    expect(val(g, `/paLine9`)).toBe(`52500.00`);
+    expect(val(g, `/paLine12`)).toBe(`1611.75`);
+    expect(val(g, `/paLine2`)).toBe(`0.00`);
+    expect(val(g, `/paLine3`)).toBe(`0.00`);
+    expect(val(g, `/interestIncome`)).toBe(`1200.00`);
+    expect(val(g, `/ordinaryDividends`)).toBe(`800.00`);
+    expect(get(g, `/flowKnockoutPaUnsupportedIncome`).get).toBe(false);
+  });
+
+  it(`an unanswered RK-1 question leaves line 7 incomplete`, () => {
+    const g = build(singleFilerData, { ...w2(50000, 50000, 0), ...k11041() });
+    expect(get(g, `/paScheduleJInScope`).complete).toBe(false);
+    expect(get(g, `/paLine7`).complete).toBe(false);
+    expect(get(g, `/flowKnockoutPaUnsupportedIncome`).complete).toBe(false);
+  });
+});

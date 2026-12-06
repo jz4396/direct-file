@@ -480,6 +480,14 @@ direct-file:
         configuration-location: pdf/2026/PA40B/en/configuration.yml
         configuration-location-type: classpath
         cache-in-memory: true
+      - name: PA40J
+        year: 2026
+        language-code: en
+        location: pdf/2026/PA40J/en/2025_pa-40j.pdf
+        location-type: classpath
+        configuration-location: pdf/2026/PA40J/en/configuration.yml
+        configuration-location-type: classpath
+        cache-in-memory: true
       - name: PA40C
         year: 2026
         language-code: en

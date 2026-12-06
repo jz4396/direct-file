@@ -7646,7 +7646,304 @@
           <IsComplete>
             <Dependency path="../hasPriorYearUnallowedPassiveLoss" />
           </IsComplete>
+          <!-- Asked only on the full-year PA Schedule J path. A return that is not that path does not need an answer,
+               or this fact would stay incomplete for every estate. -->
+          <Any>
+            <Not>
+              <Dependency path="../paAskRk1" />
+            </Not>
+            <All>
+              <IsComplete>
+                <Dependency path="../paReceivedRk1" />
+              </IsComplete>
+              <Any>
+                <Not>
+                  <Dependency path="../paReceivedRk1" />
+                </Not>
+                <IsComplete>
+                  <Dependency path="../paRk1Line1" />
+                </IsComplete>
+              </Any>
+            </All>
+          </Any>
         </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/paScheduleJBlocked">
+      <Name>This estate or trust cannot use PA Schedule J</Name>
+      <Description>
+        True when box 3, box 4a, box 5, box 6, box 7, or box 8 is not zero, including a loss. 2025 PA-40 J
+        (https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40j.pdf),
+        PDF p. 3, column (c), also adds net positive boxes 3 and 4a, positive box 5 and/or 6, and net positive
+        boxes 7 and 8. This path does not. Those boxes keep the existing stops. Complete false when every one of
+        those boxes is zero. Incomplete while one is unanswered and none of the answered boxes is nonzero.
+      </Description>
+      <Derived>
+        <Any>
+          <Not>
+            <Equal>
+              <Left>
+                <Dependency path="../box3" />
+              </Left>
+              <Right>
+                <Dollar>0</Dollar>
+              </Right>
+            </Equal>
+          </Not>
+          <Not>
+            <Equal>
+              <Left>
+                <Dependency path="../box4a" />
+              </Left>
+              <Right>
+                <Dollar>0</Dollar>
+              </Right>
+            </Equal>
+          </Not>
+          <Not>
+            <Equal>
+              <Left>
+                <Dependency path="../box5" />
+              </Left>
+              <Right>
+                <Dollar>0</Dollar>
+              </Right>
+            </Equal>
+          </Not>
+          <Not>
+            <Equal>
+              <Left>
+                <Dependency path="../box6" />
+              </Left>
+              <Right>
+                <Dollar>0</Dollar>
+              </Right>
+            </Equal>
+          </Not>
+          <Not>
+            <Equal>
+              <Left>
+                <Dependency path="../box7" />
+              </Left>
+              <Right>
+                <Dollar>0</Dollar>
+              </Right>
+            </Equal>
+          </Not>
+          <Not>
+            <Equal>
+              <Left>
+                <Dependency path="../box8" />
+              </Left>
+              <Right>
+                <Dollar>0</Dollar>
+              </Right>
+            </Equal>
+          </Not>
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/paAskRk1">
+      <Name>Ask for a PA-41 Schedule RK-1 for this estate or trust</Name>
+      <Description>
+        Full-year PA-40 only, and not a joint return. True when box 1 plus box 2a is greater than zero and boxes
+        3, 4a, 5, 6, 7, and 8 are all zero. 2025 PA-40 J, PDF p. 3, column (c): if a PA-41 Schedule RK-1 or NRK-1
+        was received, use line 1 of that schedule; if a federal Schedule K-1 was received instead, add lines 1 and
+        2a. PA-40 IN (2025) p. 19, LINE 7. 72 P.S. §7303(a)(8). Complete false when the return is not a full-year
+        PA-40, when filing status is not known, when the return is joint, when a blocked box is nonzero, and when
+        box 1 plus box 2a is not greater than zero. NRK-1 withholding is PA-40 line 17 and stays on
+        /paHasUnsupportedItems. A part-year return stays on /flowKnockoutPaUnsupportedIncome.
+      </Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency module="stateReturn" path="/stateReturnIsPa" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency module="stateReturn" path="/stateReturnIsPa" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="../paScheduleJBlocked" />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <GreaterThan>
+                  <Left>
+                    <Add>
+                      <Dependency path="../box1" />
+                      <Dependency path="../box2a" />
+                    </Add>
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/paReceivedRk1">
+      <Name>PA-41 Schedule RK-1 received for this estate or trust</Name>
+      <Description>
+        Yes when the beneficiary received a PA-41 Schedule RK-1 for this estate or trust. No when the only
+        schedule received is the federal Schedule K-1 (Form 1041). 2025 PA-40 J, PDF p. 3, column (c). Asked
+        only when /paAskRk1 is true.
+      </Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/paRk1Line1">
+      <Name>PA-41 Schedule RK-1 line 1</Name>
+      <Description>
+        Line 1 of the PA-41 Schedule RK-1 for this estate or trust. 2025 PA-40 J, PDF p. 3, column (c): use that
+        line when an RK-1 was received. Positive amounts only. An estate or trust cannot distribute a loss to a
+        beneficiary. PA-40 IN (2025) p. 19, LINE 7. Asked only when /paReceivedRk1 is yes.
+      </Description>
+      <Writable>
+        <Dollar />
+        <Limit type="Min">
+          <Dollar>0</Dollar>
+        </Limit>
+      </Writable>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/paAskRk1Line1">
+      <Name>Ask for PA-41 Schedule RK-1 line 1</Name>
+      <Description>True when this estate or trust is on the PA Schedule J path and an RK-1 was received.</Description>
+      <Derived>
+        <All>
+          <Dependency path="../paAskRk1" />
+          <Dependency path="../paReceivedRk1" />
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/paScheduleJFederalBoxes">
+      <Name>Federal Schedule K-1 (Form 1041) boxes 1 and 2a</Name>
+      <Description>
+        Unrounded box 1 plus box 2a. Used only to decide whether PA Schedule J applies. Federal Form 1040 line 2b
+        and line 3b still use /scheduleEEstateK1Interest and /scheduleEEstateK1OrdinaryDividends. 2025 PA-40 J,
+        PDF p. 3, column (c).
+      </Description>
+      <Derived>
+        <Add>
+          <Dependency path="../box1" />
+          <Dependency path="../box2a" />
+        </Add>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/paScheduleJColumnC">
+      <Name>PA Schedule J column (c) for this estate or trust</Name>
+      <Description>
+        2025 PA-40 J, PDF p. 3, column (c). When an RK-1 was received, line 1 of that schedule, whole dollars
+        half-up. When it was not, box 1 plus box 2a, whole dollars half-up. Positive amounts only. $0 when this
+        estate or trust is not asked (/paAskRk1 is false), so the amount stays off PA-40 lines 2 and 3 and off
+        PA Schedule B. Incomplete while the RK-1 question, or line 1 after a yes, is unanswered. PA-40 IN (2025)
+        p. 4 (whole dollars) and p. 19, LINE 7. 72 P.S. §7303(a)(8).
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../paAskRk1" />
+              </Not>
+            </When>
+            <Then>
+              <Dollar>0</Dollar>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="../paReceivedRk1" />
+            </When>
+            <Then>
+              <GreaterOf>
+                <Dollar>0</Dollar>
+                <Round>
+                  <Dependency path="../paRk1Line1" />
+                </Round>
+              </GreaterOf>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="../paReceivedRk1" />
+              </Not>
+            </When>
+            <Then>
+              <GreaterOf>
+                <Dollar>0</Dollar>
+                <Round>
+                  <Dependency path="../paScheduleJFederalBoxes" />
+                </Round>
+              </GreaterOf>
+            </Then>
+          </Case>
+        </Switch>
       </Derived>
     </Fact>
 

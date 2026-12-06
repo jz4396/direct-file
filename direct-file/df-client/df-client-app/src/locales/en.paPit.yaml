@@ -127,9 +127,10 @@ info:
     body:
       - p:
           "Medical savings account, health savings account, 529 or ABLE contributions, or student loan interest you want
-          to deduct; income from an estate or trust; gambling or lottery winnings; a Pennsylvania extension payment; a
-          credit from last year’s Pennsylvania return; Form REV-459B to move estimated payments between accounts; credit
-          for tax paid to another state; other Pennsylvania credits (Schedules OC or DC); or use tax you owe."
+          to deduct; gambling or lottery winnings; a Pennsylvania extension payment; a credit from last year’s
+          Pennsylvania return; Form REV-459B to move estimated payments between accounts; Pennsylvania tax withheld on a
+          nonresident schedule (NRK-1); credit for tax paid to another state; other Pennsylvania credits (Schedules OC
+          or DC); or use tax you owe."
       - p: This tool doesn’t figure local earned income tax. File that with your local tax collector.
   /info/your-taxes/amount/pa-estimated-installment-payments:
     body:
