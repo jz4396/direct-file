@@ -496,7 +496,8 @@ describe(`Per-spouse Schedule SE (#118)`, () => {
     expect(capped.str(`/secondaryFilerSelfEmploymentTax`)).toBe(`598.00`);
     expect(capped.str(`/secondaryFilerDeductibleSelfEmploymentTax`)).toBe(`299.00`);
 
-    // $108.28 × 0.9235 = $99.99658, which rounds to $100. Line 10 = 12, line 11 = 3, line 12 = 15, line 13 = 8.
+    // Round the product to cents before the $100 test. $108.28 × 0.9235 = $99.9966, which rounds to
+    // $100.00, so line 5b prints $100. Line 10 = 12, line 11 = 3, line 12 = 15, line 13 = 8.
     const floor = spouseSe(`108.28`, `0.00`);
     expect(floor.str(`/secondaryFilerSeLine5b`)).toBe(`100.00`);
     expect(floor.str(`/secondaryFilerSeSocialSecurityTax`)).toBe(`12.00`);
@@ -505,7 +506,8 @@ describe(`Per-spouse Schedule SE (#118)`, () => {
     expect(floor.str(`/secondaryFilerDeductibleSelfEmploymentTax`)).toBe(`8.00`);
     expect(floor.get(`/secondaryFilerSeTaxApplies`).get).toBe(true);
 
-    // $108.27 × 0.9235 rounds to $99.99, under $100. Line 4c is under $400, so there is no spouse Schedule SE.
+    // $108.27 × 0.9235 = $99.987, which rounds to $99.99. That is under $100, so line 5b is 0.
+    // Line 4c is under $400, so there is no spouse Schedule SE.
     const under = spouseSe(`108.27`, `0.00`);
     expect(under.str(`/secondaryFilerSeLine5b`)).toBe(`0.00`);
     expect(under.get(`/secondaryFilerSeTaxApplies`).get).toBe(false);

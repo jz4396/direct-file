@@ -12,8 +12,10 @@
 # of your businesses." Line 8a is only this spouse's W-2 boxes 3 and 7
 # (/secondaryFilerScheduleSELine8a). 26 U.S.C. 1402(b)(1). The primary filer's wages stay on IRS1040SSE.
 # Lines 5a and 5b are this spouse's church employee income (26 U.S.C. 3121(w)(1)). Line 5b is line 5a
-# times 92.35%, and -0- when that result is under $100. $108.28 times 92.35% rounds to $100 and is line
-# 5b $100. Line 4c under $400 is -0- and the form continues (2026 Instructions for Schedule SE, PDF p. 3).
+# times 92.35%. That product is rounded to cents before the under-$100 test, then a qualifying line 5b
+# prints in whole dollars. $108.28 times 92.35% is $99.9966, which rounds to $100.00 and prints as $100.
+# $108.27 times 92.35% is $99.987, which rounds to $99.99, so line 5b is -0-. Line 4c under $400 is -0-
+# and the form continues (2026 Instructions for Schedule SE, PDF p. 3).
 # Line 6 is that line 4c plus line 5b. Lines 8b and 8c stay blank for the same reasons as the primary
 # filer's Schedule SE.
 # $0 amounts print blank. With line 8a at or above $184,500, lines 8d, 9, and 10 are $0 and print blank.

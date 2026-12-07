@@ -472,8 +472,9 @@ class ScheduleSETy2026PdfSmokeTest {
     }
 
     /**
-     * $108.28 × 0.9235 = $99.99658, which rounds to $100, so line 5b is $100. $108.27 rounds to $99.99 and is under
-     * $100. With line 4c under $400, that return has no spouse Schedule SE. 2026 Instructions for Schedule SE, PDF p. 1.
+     * Round line 5b to cents before the under-$100 test. $108.28 × 0.9235 = $99.9966, which rounds to $100.00,
+     * so line 5b prints $100. $108.27 × 0.9235 = $99.987, which rounds to $99.99, so line 5b is 0. With line 4c
+     * under $400, that return has no spouse Schedule SE. 2026 Instructions for Schedule SE, PDF p. 1.
      */
     @Test
     void spouseChurchEmployeeIncomeAtAndUnderThe100Floor() throws Exception {
