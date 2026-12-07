@@ -3,8 +3,11 @@ import { ConcretePath } from '@irs/js-factgraph-scala';
 import {
   createBooleanWrapper,
   createCollectionWrapper,
+  createDayWrapper,
   createDollarWrapper,
   createEnumWrapper,
+  createMultEnumWrapper,
+  createStringWrapper,
   createTinWrapper,
 } from '../persistenceWrappers.js';
 import { setupFactGraph } from '../setupFactGraph.js';
@@ -183,6 +186,81 @@ describe(`Form IT-540 full-year resident, W-2 wages only (#93 slice 15)`, () => 
     expect(get(g, `/flowKnockoutLaNotRequiredToFile`).get).toBe(true);
     expect(val(g, `/laLine10`)).toBe(`1162.00`);
     expect(val(g, `/laLine13`)).toBe(`35.00`);
+  });
+
+  /**
+   * Below the federal filing threshold, with advance payments of the premium tax credit. A federal return is
+   * required. Instructions for Form 1040 (draft), https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, PDF p. 15,
+   * Chart C, item 5. Treas. Reg. §1.6011-8(a). IRC §6011. Instructions for Form 8962 (draft),
+   * https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, PDF p. 4, Who Must File. 2025 Form IT-540, line 13, enters
+   * zero only when a federal return is not required. The line 7 box stays unmarked and line 13 is the computed tax.
+   * Single, W-2 $15,800. Form 1095-A premium $400, SLCSP $450, and advance PTC $440 every month.
+   */
+  it(`does not stop a below-threshold filer who received advance premium tax credit`, () => {
+    const policy = `93c00000-0000-4000-8000-000000000015`;
+    const p = `/1095As/#${policy}`;
+    const months = [`jan`, `feb`, `mar`, `apr`, `may`, `jun`, `jul`, `aug`, `sep`, `oct`, `nov`, `dec`];
+    const g = build(singleFilerData, {
+      ...w2(15800, 0, `sameState`),
+      '/writableHasPtcQualifyingPlan': createBooleanWrapper(true),
+      '/writableIsAdditionalPersonInEnrollmentFamily': createBooleanWrapper(false),
+      '/writableIsEnrolledWithOtherFamily': createBooleanWrapper(false),
+      '/writableHasEmployerSponsoredPlan': createBooleanWrapper(false),
+      '/writableHasAdvancedPtc': createBooleanWrapper(true),
+      '/writableSelfReportedHasMultiple1095As': createBooleanWrapper(false),
+      '/writableHasImmigrationStatusNotEligibleForMarketplace': createBooleanWrapper(false),
+      '/1095As': createCollectionWrapper([policy]),
+      [`${p}/marketplaceState`]: createEnumWrapper(`la`, `/statesAndDistrictsOptions`),
+      [`${p}/policyNumber`]: createStringWrapper(`54001`),
+      [`${p}/writablePolicyStartDate`]: createDayWrapper(`2026-01-01`),
+      [`${p}/writablePolicyEndDate`]: createDayWrapper(`2026-12-31`),
+      [`${p}/hasCoverageMonths`]: createBooleanWrapper(true),
+      [`${p}/coverageMonths`]: createMultEnumWrapper(months, `/1095As/*/monthOptions`),
+      [`${p}/hasChangeInCircumstance`]: createBooleanWrapper(false),
+      [`${p}/writablePremiumsOrSlcspChange`]: createBooleanWrapper(false),
+      [`${p}/writablePtcAnnualPremium`]: createDollarWrapper(`4800.00`),
+      [`${p}/writableSlcspAnnualPremium`]: createDollarWrapper(`5400.00`),
+      [`${p}/writableAptcAnnualAmount`]: createDollarWrapper(`5280.00`),
+      [`${p}/hasSeenLastAvailableScreen`]: createBooleanWrapper(true),
+      '/1095AsIsDone': createBooleanWrapper(true),
+      '/writableEnrolledDuringIncomeBasedSpecialEnrollmentPeriod': createBooleanWrapper(false),
+    });
+    expect(get(g, `/hasAdvancedPtc`).complete).toBe(true);
+    expect(get(g, `/hasAdvancedPtc`).get).toBe(true);
+    expect(get(g, `/flowKnockoutLaNotRequiredToFile`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutLaNotRequiredToFile`).get).toBe(false);
+    expect(val(g, `/laLine8`)).toBe(`12838.00`);
+    expect(val(g, `/laLine10`)).toBe(`2962.00`);
+    expect(val(g, `/laLine11`)).toBe(`89.00`);
+    expect(val(g, `/laLine13`)).toBe(`89.00`);
+    expect(val(g, `/laLine16`)).toBe(`14.00`);
+    expect(val(g, `/laLine19`)).toBe(`75.00`);
+    expect(val(g, `/netPtcAmountWhenNegative`)).toBe(`480.00`);
+    for (const k of [
+      `/flowKnockoutForm8962NeededOrUnresolved`,
+      `/flowKnockoutPtcAllocationOfPolicyAmounts`,
+      `/flowKnockoutPtcAlternativeCalculationForYearOfMarriage`,
+      `/flowKnockoutPtcSelfEmployedHealthInsurance`,
+      `/flowKnockoutPtcForm8814`,
+      `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`,
+      `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`,
+    ]) {
+      expect(get(g, k).complete, k).toBe(true);
+      expect(get(g, k).get, k).toBe(false);
+    }
+    clear(g);
+  });
+
+  it(`still stops a below-threshold filer who did not receive advance premium tax credit`, () => {
+    const g = build(singleFilerData, {
+      ...w2(15800, 0, `sameState`),
+      '/writableHasPtcQualifyingPlan': createBooleanWrapper(true),
+      '/writableHasAdvancedPtc': createBooleanWrapper(false),
+    });
+    expect(get(g, `/hasAdvancedPtc`).complete).toBe(true);
+    expect(get(g, `/hasAdvancedPtc`).get).toBe(false);
+    expect(get(g, `/flowKnockoutLaNotRequiredToFile`).complete).toBe(true);
+    expect(get(g, `/flowKnockoutLaNotRequiredToFile`).get).toBe(true);
   });
 
   it(`computes a single return with $16,200 of W-2 wages, just above the federal filing threshold`, () => {
