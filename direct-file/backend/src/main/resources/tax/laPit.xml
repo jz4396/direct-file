@@ -15,8 +15,10 @@
       Lines 9A through 9D are blank because a federal itemizer stops. Line 10 is line 7 minus line 8, not
       below zero. Line 11 is line 10 times .03, rounded to the nearest dollar. Line 12 is zero because a
       Schedule C credit stops. Line 13 equals line 11. A filer whose W-2 wages are below the federal
-      filing threshold stops, so that tax is not printed. The 2025 form says to enter zero on line 13
-      when a federal return is not required.
+      filing threshold, and who did not receive advance payments of the premium tax credit, stops.
+      2025 Form IT-540, above line 7, says to mark that box and enter zero on line 13 when a federal
+      return is not required. Advance payments make a federal return required, so the box stays
+      unmarked and line 13 is the computed tax.
       Page 3 of 4: lines 14, 15, and 17 are zero because those credits stop. Line 16 is 5 percent of the
       federal earned income credit, rounded to the nearest dollar. La. R.S. 47:297.8. 2025 IT-540
       instructions, line 16. Line 18 equals line 16. Line 19 is line 13 minus line 18, not below zero.
@@ -351,8 +353,9 @@
     <Fact path="/laLine13">
       <Name>IT-540 line 13 tax liability after priority 1 credits</Name>
       <Description>Line 11 minus line 12. Line 12 is zero, so this equals line 11. 2025 Form IT-540, line 13,
-        says to enter zero when the filer is not required to file a federal return. That case stops, so this
-        amount is not printed.</Description>
+        says to enter zero when the filer is not required to file a federal return. That case stops, unless
+        advance payments of the premium tax credit were received. Then this amount is line 11 and the
+        line 7 box stays unmarked.</Description>
       <Export downstreamFacts="true" />
       <ExportZero />
       <Derived>
@@ -1061,14 +1064,29 @@
 
     <Fact path="/flowKnockoutLaNotRequiredToFile">
       <Name>Flow knockout: not required to file a federal return</Name>
-      <Description>W-2 wages are below the federal filing threshold, so line 13 would have to be zero. This
-        tool stops instead of printing that zero. Complete false when this is not a Louisiana return.</Description>
+      <Description>W-2 wages are below the federal filing threshold and /hasAdvancedPtc is not true. 2025
+        Form IT-540, above line 7: if you are not required to file a federal return, mark the box and enter
+        zero on line 13. This tool stops instead of marking that box or printing that zero. Complete false
+        when this is not a Louisiana return. Complete false when /hasAdvancedPtc is true: a federal return
+        is required, line 13 is the computed tax, and the line 7 box stays unmarked. Instructions for Form
+        1040 (draft), https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf, PDF p. 15, Chart C, item 5. Treas.
+        Reg. §1.6011-8(a). IRC §6011. Instructions for Form 8962 (draft),
+        https://www.irs.gov/pub/irs-dft/i8962--dft.pdf, PDF p. 4, Who Must File.</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
       <Derived>
         <Switch>
           <Case>
             <When><Not><Dependency module="stateReturn" path="/stateReturnIsLa" /></Not></When>
+            <Then><False /></Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <IsComplete><Dependency module="ptc" path="/hasAdvancedPtc" /></IsComplete>
+                <Dependency module="ptc" path="/hasAdvancedPtc" />
+              </All>
+            </When>
             <Then><False /></Then>
           </Case>
           <Case>
