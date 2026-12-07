@@ -79,7 +79,7 @@ direct-file/df-client/package-lock.json	GHSA-968p-4wvh-cqc8	npm	@babel/runtime	7
 direct-file/df-client/package-lock.json	GHSA-9jcx-v3wj-wh4m	npm	react-router	6.27.0
 direct-file/df-client/package-lock.json	GHSA-9jrq-w75r-8gcw	npm	vite	5.4.15
 direct-file/df-client/package-lock.json	GHSA-c2c7-rcm5-vvqj	npm	picomatch	2.3.1
-# GHSA-c6wh-w8c3-cv3g / CVE-2026-144291 moderate glob ignore bypass when root or cwd contains braces. Transitive glob 7.2.3 under archiver-utils, rimraf, and test-exclude. The locked copy has no src/ignore.ts. Patched only in 14.0.6. Lockfile unchanged.
+# GHSA-c6wh-w8c3-cv3g / CVE-2026-144291 moderate. The ignore bypass is src/ignore.ts, which starts in glob 10. Locked 7.2.3 has no src/ignore.ts. Patched in 14.0.6, outside the ^7.1 ranges of rimraf, archiver-utils, and test-exclude. Lockfile unchanged.
 direct-file/df-client/package-lock.json	GHSA-c6wh-w8c3-cv3g	npm	glob	7.2.3
 # GHSA-c859-jr93-m5j4 / CVE-2026-140006 moderate minimatch.escape() literal mismatch. Dev copy 9.0.5 under @typescript-eslint/typescript-estree (^9.0.4). escape() starts in 7.4.0; patched only in 11.0.8. Lockfile unchanged.
 direct-file/df-client/package-lock.json	GHSA-c859-jr93-m5j4	npm	minimatch	9.0.5
