@@ -483,6 +483,140 @@ describe(`Schedule SE out-of-scope lines`, () => {
     expect(read(g, `/deductibleSelfEmploymentTax`).get.toString()).toBe(`707.00`);
   });
 
+  const churchW2 = `5e000000-0000-4000-8000-0000000000c1`;
+  /**
+   * Church W-2 only: no Schedule C and no K-1. Box 1 is the church wages and box 3 is $0.
+   * 26 U.S.C. 3121(w), 1402(j)(2)(B). 2026 Instructions for Schedule SE, PDF p. 3.
+   */
+  const churchW2Only = (amount: string, extra: Record<string, unknown> = {}) => ({
+    ...noW2,
+    '/hadSelfEmploymentIncome': createBooleanWrapper(false),
+    '/formW2s': createCollectionWrapper([churchW2]),
+    [`/formW2s/#${churchW2}/filer`]: createCollectionItemWrapper(primaryFilerId),
+    [`/formW2s/#${churchW2}/writableWages`]: createDollarWrapper(amount),
+    [`/formW2s/#${churchW2}/writableOasdiWages`]: createDollarWrapper(`0.00`),
+    '/hadChurchEmployeeIncome': createBooleanWrapper(true),
+    '/churchEmployeeIncome': createDollarWrapper(amount),
+    ...extra,
+  });
+
+  it(`church W-2 of $20,000 with box 3 of $0 and no other SE income is Schedule SE`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/primaryFilerChurchEmployeeQuestionsApply`,
+      `/primaryFilerSeLine5a`,
+      `/primaryFilerSeLine5b`,
+      `/primaryFilerSeSocialSecurityTax`,
+      `/primaryFilerSeMedicareTax`,
+      `/primaryFilerSelfEmploymentTax`,
+      `/primaryFilerDeductibleSelfEmploymentTax`,
+      `/selfEmploymentTax`,
+      `/deductibleSelfEmploymentTax`,
+      `/scheduleCSectionIsComplete`,
+      KO,
+    ];
+    // Issue #429. Single, church W-2 $20,000, box 3 = 0. Line 5a $20,000. Line 5b = 20,000 × 0.9235 = 18,470.
+    // Line 4c is -0-. Line 6 = 18,470. Line 10 = round(18,470 × 0.124) = 2,290. Line 11 = round(18,470 × 0.029) = 536.
+    // Line 12 = 2,826. Line 13 = round(2,826 × 50%) = 1,413. 26 U.S.C. 1402(a)(12), 1402(j)(2)(B), 1401, 164(f)(1).
+    const g = fg(churchW2Only(`20000.00`));
+    expect(read(g, `/primaryFilerChurchEmployeeQuestionsApply`).get).toBe(true);
+    expect(read(g, `/scheduleSEOutOfScopeQuestionsApply`).get).toBe(false);
+    expect(read(g, `/primaryFilerSeLine5a`).get.toString()).toBe(`20000.00`);
+    expect(read(g, `/primaryFilerSeLine5b`).get.toString()).toBe(`18470.00`);
+    expect(read(g, `/primaryFilerSeReportedLine4c`).get.toString()).toBe(`0.00`);
+    expect(read(g, `/primaryFilerSeIncome`).get.toString()).toBe(`18470.00`);
+    expect(read(g, `/primaryFilerSeSocialSecurityTax`).get.toString()).toBe(`2290.00`);
+    expect(read(g, `/primaryFilerSeMedicareTax`).get.toString()).toBe(`536.00`);
+    expect(read(g, `/primaryFilerSelfEmploymentTax`).get.toString()).toBe(`2826.00`);
+    expect(read(g, `/primaryFilerDeductibleSelfEmploymentTax`).get.toString()).toBe(`1413.00`);
+    expect(read(g, `/selfEmploymentTax`).get.toString()).toBe(`2826.00`);
+    expect(read(g, `/deductibleSelfEmploymentTax`).get.toString()).toBe(`1413.00`);
+    expect(read(g, `/primaryFilerSeTaxApplies`).get).toBe(true);
+    expect(read(g, `/scheduleCSectionIsComplete`).get).toBe(true);
+    expect(read(g, KO).complete).toBe(true);
+    expect(read(g, KO).get).toBe(false);
+  });
+
+  it(`$108.28 of church W-2 income with no other SE income is line 5b $100`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/primaryFilerSeLine5a`,
+      `/primaryFilerSeLine5b`,
+      `/primaryFilerSeSocialSecurityTax`,
+      `/primaryFilerSeMedicareTax`,
+      `/selfEmploymentTax`,
+      `/deductibleSelfEmploymentTax`,
+    ];
+    // $108.28 × 0.9235 = $99.99658, which rounds to $100.00 before the under-$100 test, so line 5b is $100.
+    // round(100 × 0.124) = 12; round(100 × 0.029) = 3; total 15. Half is 8. 26 U.S.C. 1402(j)(2)(B), 1401, 164(f)(1).
+    const g = fg(churchW2Only(`108.28`));
+    expect(read(g, `/primaryFilerSeLine5a`).get.toString()).toBe(`108.28`);
+    expect(read(g, `/primaryFilerSeLine5b`).get.toString()).toBe(`100.00`);
+    expect(read(g, `/primaryFilerSeIncome`).get.toString()).toBe(`100.00`);
+    expect(read(g, `/primaryFilerSeTaxApplies`).get).toBe(true);
+    expect(read(g, `/primaryFilerSeSocialSecurityTax`).get.toString()).toBe(`12.00`);
+    expect(read(g, `/primaryFilerSeMedicareTax`).get.toString()).toBe(`3.00`);
+    expect(read(g, `/selfEmploymentTax`).get.toString()).toBe(`15.00`);
+    expect(read(g, `/deductibleSelfEmploymentTax`).get.toString()).toBe(`8.00`);
+    expect(read(g, `/scheduleCSectionIsComplete`).get).toBe(true);
+  });
+
+  it(`$108.27 of church W-2 income with no other SE income is not self-employment tax`, ({ task }) => {
+    task.meta.testedFactPaths = [`/primaryFilerSeLine5b`, `/primaryFilerSeTaxApplies`, `/selfEmploymentTax`];
+    // $108.27 × 0.9235 = $99.987345, which rounds to $99.99 before the under-$100 test, so line 5b is -0-.
+    const g = fg(churchW2Only(`108.27`));
+    expect(read(g, `/primaryFilerSeLine5a`).get.toString()).toBe(`108.27`);
+    expect(read(g, `/primaryFilerSeLine5b`).get.toString()).toBe(`0.00`);
+    expect(read(g, `/primaryFilerSeIncome`).get.toString()).toBe(`0.00`);
+    expect(read(g, `/primaryFilerSeTaxApplies`).get).toBe(false);
+    expect(read(g, `/selfEmploymentTax`).get.toString()).toBe(`0.00`);
+    expect(read(g, `/deductibleSelfEmploymentTax`).get.toString()).toBe(`0.00`);
+    expect(read(g, `/scheduleCSectionIsComplete`).get).toBe(true);
+  });
+
+  it(`an unanswered church question on a church W-2 leaves the section incomplete and the tax at zero`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/primaryFilerChurchEmployeeQuestionsApply`,
+      `/churchEmployeeOnlyAnswersComplete`,
+      `/scheduleCSectionIsComplete`,
+      `/primaryFilerSeLine5a`,
+    ];
+    const { '/hadChurchEmployeeIncome': _yes, '/churchEmployeeIncome': _amount, ...unanswered } = churchW2Only(`20000.00`);
+    const g = fg(unanswered);
+    expect(read(g, `/primaryFilerChurchEmployeeQuestionsApply`).get).toBe(true);
+    expect(read(g, `/churchEmployeeOnlyAnswersComplete`).get).toBe(false);
+    expect(read(g, `/scheduleCSectionIsComplete`).complete).toBe(true);
+    expect(read(g, `/scheduleCSectionIsComplete`).get).toBe(false);
+    expect(read(g, `/primaryFilerSeLine5a`).get.toString()).toBe(`0.00`);
+    expect(read(g, `/selfEmploymentTax`).get.toString()).toBe(`0.00`);
+    expect(read(g, KO).complete).toBe(true);
+    expect(read(g, KO).get).toBe(false);
+  });
+
+  it(`a W-2 with social security wages does not ask the church question`, ({ task }) => {
+    task.meta.testedFactPaths = [`/primaryFilerChurchEmployeeQuestionsApply`, `/scheduleCSectionIsComplete`];
+    const g = fg({
+      ...churchW2Only(`20000.00`, {
+        [`/formW2s/#${churchW2}/writableOasdiWages`]: createDollarWrapper(`20000.00`),
+        '/hadChurchEmployeeIncome': createBooleanWrapper(false),
+      }),
+    });
+    expect(read(g, `/primaryFilerHasWagesWithNoSocialSecurityWages`).get).toBe(false);
+    expect(read(g, `/primaryFilerChurchEmployeeQuestionsApply`).get).toBe(false);
+    expect(read(g, `/primaryFilerSeLine5a`).get.toString()).toBe(`0.00`);
+    expect(read(g, `/selfEmploymentTax`).get.toString()).toBe(`0.00`);
+    expect(read(g, `/scheduleCSectionIsComplete`).get).toBe(true);
+  });
+
+  it(`a blank box 3 is not treated as church employee wages`, ({ task }) => {
+    task.meta.testedFactPaths = [`/formW2s/*/wagesWithNoSocialSecurityWages`, `/scheduleCSectionIsComplete`];
+    const { [`/formW2s/#${churchW2}/writableOasdiWages`]: _box3, ...blankBox3 } = churchW2Only(`20000.00`, {
+      '/hadChurchEmployeeIncome': createBooleanWrapper(false),
+    });
+    const g = fg(blankBox3);
+    expect(read(g, `/formW2s/#${churchW2}/wagesWithNoSocialSecurityWages`).get).toBe(false);
+    expect(read(g, `/primaryFilerChurchEmployeeQuestionsApply`).get).toBe(false);
+    expect(read(g, `/scheduleCSectionIsComplete`).get).toBe(true);
+  });
+
   it(`a yes without the line 5a amount stays incomplete`, ({ task }) => {
     task.meta.testedFactPaths = [`/primaryFilerSeLine5a`, `/scheduleCSectionIsComplete`, KO];
     const g = fg({

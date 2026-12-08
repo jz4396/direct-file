@@ -6986,6 +6986,76 @@
       </Derived>
     </Fact>
 
+    <Fact path="/formW2s/*/wagesWithNoSocialSecurityWages">
+      <Name>W-2 has wages and no social security wages</Name>
+      <Description>
+        True when this Form W-2 has box 1 greater than zero and box 3 equal to zero, and both boxes
+        are answered. A blank box 3 is not zero. 26 U.S.C. 3121(w)
+        (https://www.law.cornell.edu/uscode/text/26/3121#w): a church or qualified church-controlled
+        organization may elect that services performed in its employ are excluded from employment for
+        Social Security and Medicare, so those wages are box 1 and box 3 is zero. 26 U.S.C. 1402(j)
+        (https://www.law.cornell.edu/uscode/text/26/1402#j) is the self-employment tax on that income.
+        2026 Instructions for Schedule SE (https://www.irs.gov/pub/irs-pdf/i1040sse.pdf), PDF p. 1,
+        Employees of Churches and Church Organizations. This fact does not decide that the wages are
+        church employee income. The filer answers that question.
+      </Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <Not>
+                <All>
+                  <IsComplete>
+                    <Dependency path="../writableWages" />
+                  </IsComplete>
+                  <IsComplete>
+                    <Dependency path="../writableOasdiWages" />
+                  </IsComplete>
+                </All>
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <All>
+                <GreaterThan>
+                  <Left>
+                    <Dependency path="../wages" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </GreaterThan>
+                <Equal>
+                  <Left>
+                    <Dependency path="../oasdiWages" />
+                  </Left>
+                  <Right>
+                    <Dollar>0</Dollar>
+                  </Right>
+                </Equal>
+              </All>
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+
     <Fact path="/formW2s/*/belongsToPrimaryFiler">
       <Name>W2 belongs to primary filer</Name>
       <Description>The W2 belongs to the primary filer</Description>

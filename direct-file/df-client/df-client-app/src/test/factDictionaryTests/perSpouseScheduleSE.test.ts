@@ -67,7 +67,7 @@ const businesses = (...list: Business[]) => {
   return out;
 };
 
-type W2 = { id: string; owner: string; wages: number; withholding?: number };
+type W2 = { id: string; owner: string; wages: number; withholding?: number; oasdi?: number };
 const w2s = (...list: W2[]) => {
   let out: Record<string, unknown> = { '/formW2s': createCollectionWrapper(list.map((w) => w.id)) };
   for (const w of list) {
@@ -76,7 +76,7 @@ const w2s = (...list: W2[]) => {
       ...out,
       [`${p}/filer`]: createCollectionItemWrapper(w.owner),
       [`${p}/writableWages`]: createDollarWrapper(`${w.wages}`),
-      [`${p}/writableOasdiWages`]: createDollarWrapper(`${w.wages}`),
+      [`${p}/writableOasdiWages`]: createDollarWrapper(`${w.oasdi ?? w.wages}`),
       [`${p}/writableMedicareWages`]: createDollarWrapper(`${w.wages}`),
       [`${p}/writableFederalWithholding`]: createDollarWrapper(`${w.withholding ?? 0}`),
     };
@@ -512,5 +512,47 @@ describe(`Per-spouse Schedule SE (#118)`, () => {
     expect(under.str(`/secondaryFilerSeLine5b`)).toBe(`0.00`);
     expect(under.get(`/secondaryFilerSeTaxApplies`).get).toBe(false);
     expect(under.str(`/secondaryFilerSelfEmploymentTax`)).toBe(`0.00`);
+  });
+
+  it(`a spouse church W-2 with no other SE income uses the spouse's lines 5a and 5b`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/secondaryFilerChurchEmployeeQuestionsApply`,
+      `/askSecondaryFilerChurchEmployeeIncome`,
+      `/secondaryFilerSeLine5a`,
+      `/secondaryFilerSeLine5b`,
+      `/secondaryFilerSeSocialSecurityTax`,
+      `/secondaryFilerSeMedicareTax`,
+      `/secondaryFilerSelfEmploymentTax`,
+      `/secondaryFilerDeductibleSelfEmploymentTax`,
+      `/primaryFilerSeLine5a`,
+      `/selfEmploymentTax`,
+      `/scheduleCSectionIsComplete`,
+    ];
+    // Same pins as a primary filer whose only SE income is a church W-2, on the spouse's Schedule SE.
+    // 26 U.S.C. 3121(w)(1), 1402(j)(2)(B). No Schedule C.
+    const w2 = `e1180000-0000-4000-8000-000000000022`;
+    const { get, str } = graph({
+      ...mfj,
+      ...w2s({ id: w2, owner: spouseId, wages: 20000, oasdi: 0 }),
+      '/hadSelfEmploymentIncome': createBooleanWrapper(false),
+      '/hadSecondaryFilerChurchEmployeeIncome': createBooleanWrapper(true),
+      '/secondaryFilerChurchEmployeeIncome': createDollarWrapper(`20000.00`),
+    });
+    expect(get(`/scheduleSEOutOfScopeQuestionsApply`).get).toBe(false);
+    expect(get(`/secondaryFilerChurchEmployeeQuestionsApply`).get).toBe(true);
+    expect(get(`/askSecondaryFilerChurchEmployeeIncome`).get).toBe(true);
+    expect(str(`/primaryFilerSeLine5a`)).toBe(`0.00`);
+    expect(str(`/secondaryFilerSeLine5a`)).toBe(`20000.00`);
+    expect(str(`/secondaryFilerSeLine5b`)).toBe(`18470.00`);
+    expect(str(`/secondaryFilerSeReportedLine4c`)).toBe(`0.00`);
+    expect(str(`/secondaryFilerSeIncome`)).toBe(`18470.00`);
+    expect(str(`/secondaryFilerSeSocialSecurityTax`)).toBe(`2290.00`);
+    expect(str(`/secondaryFilerSeMedicareTax`)).toBe(`536.00`);
+    expect(str(`/secondaryFilerSelfEmploymentTax`)).toBe(`2826.00`);
+    expect(str(`/secondaryFilerDeductibleSelfEmploymentTax`)).toBe(`1413.00`);
+    expect(str(`/selfEmploymentTax`)).toBe(`2826.00`);
+    expect(str(`/deductibleSelfEmploymentTax`)).toBe(`1413.00`);
+    expect(get(`/scheduleCSectionIsComplete`).get).toBe(true);
+    expect(get(`/flowKnockoutScheduleSEOutOfScope`).get).toBe(false);
   });
 });

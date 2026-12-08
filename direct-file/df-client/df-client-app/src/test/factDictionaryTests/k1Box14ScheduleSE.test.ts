@@ -320,7 +320,6 @@ describe(`Schedule SE line 2 from Form 1065 box 14 code A (#84)`, () => {
     const screens = createFlowConfig(flowNodes);
     for (const route of [
       `schedule-c-farm`,
-      `schedule-c-church-employee`,
       `schedule-c-optional-method`,
       `schedule-c-minister`,
       `schedule-c-form-8919`,
@@ -329,6 +328,9 @@ describe(`Schedule SE line 2 from Form 1065 box 14 code A (#84)`, () => {
         `/scheduleSEOutOfScopeQuestionsApply`,
       ]);
     }
+    expect(screens.screensByRoute.get(`/flow/income/schedule-c/schedule-c-church-employee`)?.conditions).toEqual([
+      `/primaryFilerChurchEmployeeQuestionsApply`,
+    ]);
     expect(screens.screensByRoute.get(`/flow/income/schedule-c/schedule-c-notary-amount`)).toBeTruthy();
     expect(screens.screensByRoute.get(`/flow/income/schedule-c/schedule-c-church-employee-amount`)?.conditions).toEqual(
       [`/hadChurchEmployeeIncome`]

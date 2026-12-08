@@ -90,7 +90,7 @@ export const ScheduleCIncomeSubcategory = (
         <Boolean path='/hadFarmSelfEmploymentIncome' />
         <SaveAndOrContinueButton />
       </Screen>
-      <Screen route='schedule-c-church-employee' condition='/scheduleSEOutOfScopeQuestionsApply'>
+      <Screen route='schedule-c-church-employee' condition='/primaryFilerChurchEmployeeQuestionsApply'>
         <Heading i18nKey='/heading/income/schedule-c/church-employee' />
         <InfoDisplay i18nKey='/info/income/schedule-c/church-employee' />
         <Boolean path='/hadChurchEmployeeIncome' />
