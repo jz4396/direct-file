@@ -141,10 +141,11 @@ info:
     body:
       - p:
           "Aportaciones a una cuenta de ahorros médicos, cuenta de ahorros para la salud, plan 529 o ABLE, o intereses
-          de préstamos estudiantiles que desea deducir; ingresos de un caudal hereditario o fideicomiso; ganancias de
-          juegos de azar o lotería; un pago de prórroga de Pensilvania; un crédito de la declaración de Pensilvania del
-          año pasado; el Formulario REV-459B para trasladar pagos estimados entre cuentas; crédito por impuestos pagados
-          a otro estado; otros créditos de Pensilvania (Anexos OC o DC); o impuesto sobre el uso que adeuda."
+          de préstamos estudiantiles que desea deducir; ganancias de juegos de azar o lotería; un pago de prórroga de
+          Pensilvania; un crédito de la declaración de Pensilvania del año pasado; el Formulario REV-459B para trasladar
+          pagos estimados entre cuentas; impuesto de Pensilvania retenido en un anexo de no residente (NRK-1); crédito
+          por impuestos pagados a otro estado; otros créditos de Pensilvania (Anexos OC o DC); o impuesto sobre el uso
+          que adeuda."
       - p:
           Esta herramienta no calcula el impuesto local sobre ingresos del trabajo. Preséntelo ante su recaudador de
           impuestos local.

@@ -29,6 +29,8 @@ headings:
   /heading/income/schedule-e/estate-interest-dividends: Enter interest and dividends from Schedule K-1 (Form 1041)
   /heading/income/schedule-e/estate-capital-gains: Enter capital gain or loss from Schedule K-1 (Form 1041)
   /heading/income/schedule-e/estate-boxes: Enter the income from Schedule K-1 (Form 1041)
+  /heading/income/schedule-e/estate-pa-rk1: Did you receive a PA-41 Schedule RK-1 for this estate or trust?
+  /heading/income/schedule-e/estate-pa-rk1-line1: Enter line 1 from the PA-41 Schedule RK-1
   /heading/income/schedule-e/estate-box12: Enter Schedule K-1 (Form 1041) box 12, code A
   /heading/income/schedule-e/estate-other:
     Does this Schedule K-1 report anything besides boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, box 12 codes A through J, and box 14 code I?
@@ -134,6 +136,15 @@ info:
       substantial basis. Box 6 goes in column (f) when you materially participate. Box 7 is net rental real estate
       income. An amount greater than zero goes in column (d). A loss stops this return. Box 8 is other rental income.
       An amount greater than zero goes in column (d). A loss stops this return.
+  /info/income/schedule-e/estate-pa-rk1:
+    body: >-
+      Pennsylvania reports this income on PA Schedule J, not as interest or dividends. Answer yes if you received a
+      PA-41 Schedule RK-1 for this estate or trust. Answer no if you received only the federal Schedule K-1 (Form
+      1041). A Pennsylvania nonresident schedule (NRK-1) is not this question.
+  /info/income/schedule-e/estate-pa-rk1-line1:
+    body: >-
+      Enter line 1 of the PA-41 Schedule RK-1. That amount is PA Schedule J, column (c). Enter 0 if line 1 is blank.
+      Do not enter a loss.
   /info/income/schedule-e/estate-box12:
     body: >-
       Code A is the adjustment for minimum tax purposes. It goes on Form 6251, line 2j. Enter 0 if code A is blank.
@@ -574,6 +585,12 @@ fields:
     boolean:
       "yes": Yes, box 14 includes code I
       "no": No, code I is blank
+  /scheduleEEstates/*/paReceivedRk1:
+    boolean:
+      "yes": Yes, I received a PA-41 Schedule RK-1
+      "no": No, I received only the federal Schedule K-1
+  /scheduleEEstates/*/paRk1Line1:
+    name: PA-41 Schedule RK-1, line 1
   /scheduleEEstates/*/employerIdentificationNumber: Employer identification number
   /scheduleEEstates/*/form1041Box14IQbi: Qualified business income from the box 14 code I statement
   /scheduleEEstates/*/form1041Box14IMoreThanOneTrade:
@@ -873,6 +890,8 @@ dataviews:
     /scheduleEEstates/*/hasOtherK1Amount:
       Does any box other than boxes 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, box 12 codes A through J, and box 14 code I have an amount?
     /scheduleEEstates/*/hasBox14CodeI: Does box 14 include code I, section 199A information?
+    /scheduleEEstates/*/paReceivedRk1: Did you receive a PA-41 Schedule RK-1 for this estate or trust?
+    /scheduleEEstates/*/paRk1Line1: PA-41 Schedule RK-1, line 1
     /scheduleEEstates/*/employerIdentificationNumber: Employer identification number
     /scheduleEEstates/*/form1041Box14IQbi: Qualified business income from the box 14 code I statement
     /scheduleEEstates/*/form1041Box14IMoreThanOneTrade: Does the statement list more than one trade or business?

@@ -23,7 +23,8 @@
 # Line 6 is mapped (~pa40Line6 and the loss oval). Full-year federal Schedule E Part I net is /paLine6. Tax Reform
 # Code of 1971 §303(a)(4): "Net gains or income derived from or in the form of rents, royalties, patents and
 # copyrights." PA-40 IN (2025) p. 18, LINE 6: "You may use federal Schedule E, if using only Part I, and with the
-# following adjustments". $0 prints blank. A Schedule K-1, or Schedule E Part I income of a PA/FL part-year resident,
+# following adjustments". $0 prints blank. A Schedule K-1 still stops, except a full-year Schedule K-1 (Form 1041)
+# limited to boxes 1 and 2a, which is PA Schedule J (PA40J). Schedule E Part I income of a PA/FL part-year resident
 # is /flowKnockoutPaUnsupportedIncome and does not print.
 #
 # Not mapped, left blank. Each is either never entered on a supported return or is a stop that keeps the return
@@ -32,7 +33,10 @@
 # unless every listed path is complete and false, so a yes or an unanswered screener refuses the package instead of
 # printing the unmodeled line blank:
 #   1b                  unreimbursed employee business expenses: /flowKnockoutPaUnreimbursedEmployeeExpenses (#102).
-#   7, 8                estate/trust, gambling/lottery: /flowKnockoutPaUnsupportedItems.
+#   7                   estate or trust income from Schedule K-1 (Form 1041) boxes 1 and 2a (/paLine7). PA Schedule J
+#                       prints on that path (PA40J). Boxes 3, 4a, and 5-8, and a part-year return, still stop.
+#                       $0 prints blank.
+#   8                   gambling/lottery: /flowKnockoutPaUnsupportedItems.
 #   10 and Code         other deductions (Schedule O, 529, ABLE, MSA/HSA): /flowKnockoutPaUnsupportedItems.
 #   14, 16, REV-459B    prior-year credit, extension payment, and Form REV-459B (consent to transfer estimated
 #                       payments): /flowKnockoutPaUnsupportedItems. The REV-459B oval stays blank.
@@ -131,6 +135,7 @@ form:
   "5. Net Gain or Loss from Sale, etc. of Property": ~pa40Line5 # p. 17, LINE 5 (size of a loss; see the oval)
   "6. Loss": ~pa40Line6Loss # p. 15, same loss oval; p. 18, LINE 6
   "6. Net Income or Loss from Rents, etc": ~pa40Line6 # p. 18, LINE 6 (federal Schedule E Part I net; $0 blank)
+  "7. Estate or Trust income": /paLine7 # p. 19, LINE 7 (PA Schedule J line 3; boxes 1 and 2a, or RK-1 line 1; $0 blank)
   "9. Total PA Taxable Income": /paLine9 # p. 20, LINE 9 (losses are not added)
   "11. Adjusted PA Taxable Income": /paLine11 # p. 21, LINE 11 (9 minus 10)
   # Lines 12-30, page 2.

@@ -161,6 +161,18 @@ export const ScheduleEIncomeSubcategory = (
             <Boolean path='/scheduleEEstates/*/materiallyParticipates' />
             <SaveAndOrContinueButton />
           </Screen>
+          <Screen route='schedule-e-estate-pa-rk1' condition='/scheduleEEstates/*/paAskRk1'>
+            <Heading i18nKey='/heading/income/schedule-e/estate-pa-rk1' />
+            <InfoDisplay i18nKey='/info/income/schedule-e/estate-pa-rk1' />
+            <Boolean path='/scheduleEEstates/*/paReceivedRk1' />
+            <SaveAndOrContinueButton />
+          </Screen>
+          <Screen route='schedule-e-estate-pa-rk1-line1' condition='/scheduleEEstates/*/paAskRk1Line1'>
+            <Heading i18nKey='/heading/income/schedule-e/estate-pa-rk1-line1' />
+            <InfoDisplay i18nKey='/info/income/schedule-e/estate-pa-rk1-line1' />
+            <Dollar path='/scheduleEEstates/*/paRk1Line1' />
+            <SaveAndOrContinueButton />
+          </Screen>
           <Screen route='schedule-e-estate-box12'>
             <Heading i18nKey='/heading/income/schedule-e/estate-box12' />
             <InfoDisplay i18nKey='/info/income/schedule-e/estate-box12' />

@@ -127,9 +127,10 @@ abstract class PdfTemplate {
             // no ASN
             new PdfForm("DF1099R"),
 
-            // State returns follow the federal forms (#123): PA-40, PA-40 Schedule B, Schedule C, then Schedule SP.
+            // State returns follow the federal forms (#123): PA-40, Schedules B and J, Schedule C, then Schedule SP.
             new Pa40PdfForm("PA40"),
             new PaScheduleBPdfForm("PA40B"),
+            new PaScheduleJPdfForm("PA40J"),
             new PaScheduleCPdfForm("PA40C"),
             new PaScheduleSpPdfForm("PA40SP"),
             // #93 slice 3: IL-1040 and Schedule IL-WIT. No local return.
