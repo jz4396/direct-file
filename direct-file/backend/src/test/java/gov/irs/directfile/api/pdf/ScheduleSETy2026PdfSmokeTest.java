@@ -495,6 +495,75 @@ class ScheduleSETy2026PdfSmokeTest {
         }
     }
 
+    /**
+     * Single filer, church W-2 only, no Schedule C. Box 1 is the church wages and box 3 is $0.
+     * 26 U.S.C. 3121(w) and 1402(j)(2)(B).
+     */
+    static Map<String, String> churchEmployeeOnly(String church) {
+        Map<String, String> m = new HashMap<>();
+        m.put("/formW2s/#" + W2 + "/writableWages", dollar(church));
+        m.put("/formW2s/#" + W2 + "/writableOasdiWages", dollar("0.00"));
+        m.put("/formW2s/#" + W2 + "/writableOasdiWithholding", dollar("0.00"));
+        m.put("/formW2s/#" + W2 + "/writableMedicareWages", dollar("0.00"));
+        m.put("/formW2s/#" + W2 + "/writableMedicareWithholding", dollar("0.00"));
+        m.put("/formW2s/#" + W2 + "/employerName", string("Synthetic Church"));
+        m.put("/form8949Transactions", PaPit40ScheduleSpTy2026PdfSmokeTest.EMPTY_COLLECTION);
+        m.put("/hadSelfEmploymentIncome", bool(false));
+        m.put("/hadChurchEmployeeIncome", bool(true));
+        m.put("/churchEmployeeIncome", dollar(church));
+        Schedules123Ty2026PdfSmokeTest.standardDeduction(m);
+        return Ty2026PdfPackageTest.syntheticFiler(m);
+    }
+
+    /**
+     * Issue #429. Single, church W-2 $20,000, box 3 = 0, no other SE income. Line 5a 20,000; line 5b 18,470;
+     * line 10 2,290; line 11 536; line 12 2,826; line 13 1,413. 26 U.S.C. 1402(a)(12), 1402(j)(2)(B), 1401,
+     * 164(f)(1). 2026 Instructions for Schedule SE, PDF p. 3: enter -0- on line 4c and go to line 5a.
+     */
+    @Test
+    void churchEmployeeIncomeOnlyPrintsScheduleSE() throws Exception {
+        byte[] bytes = generate(churchEmployeeOnly("20000.00"));
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> se = fieldsOnPages(doc, SE_FOOTER);
+            assertFalse(se.isEmpty(), "Schedule SE printed");
+            blank(se, "Page1[0].f1_9[0]", "4c under $400");
+            amount(se, "Page1[0].f1_10[0]", 20000, "5a");
+            amount(se, "Page1[0].f1_11[0]", 18470, "5b");
+            amount(se, "Page1[0].f1_12[0]", 18470, "6");
+            blank(se, "Page1[0].f1_14[0]", "8a box 3 is 0");
+            amount(se, "Page1[0].f1_19[0]", 2290, "10");
+            amount(se, "Page1[0].f1_20[0]", 536, "11");
+            amount(se, "Page1[0].f1_21[0]", 2826, "12");
+            amount(se, "Page1[0].f1_22[0]", 1413, "13");
+            Map<String, String> s2 = fieldsOnPages(doc, "Schedule 2 (Form 1040) 2026");
+            amount(s2, "Page1[0].f1_15[0]", 2826, "Schedule 2 line 4");
+        }
+    }
+
+    /**
+     * Round line 5a times 92.35% to cents before the under-$100 test. $108.28 qualifies and prints line 5b of $100.
+     * $108.27 rounds to $99.99 and prints no Schedule SE. 2026 Instructions for Schedule SE, PDF p. 1.
+     */
+    @Test
+    void churchEmployeeIncomeOnlyAtAndUnderThe100Floor() throws Exception {
+        byte[] at = generate(churchEmployeeOnly("108.28"));
+        try (PDDocument doc = Loader.loadPDF(at)) {
+            Map<String, String> se = fieldsOnPages(doc, SE_FOOTER);
+            assertEquals(10828, cents(value(se, "Page1[0].f1_10[0]")), "5a");
+            amount(se, "Page1[0].f1_11[0]", 100, "5b");
+            amount(se, "Page1[0].f1_12[0]", 100, "6");
+            amount(se, "Page1[0].f1_19[0]", 12, "10");
+            amount(se, "Page1[0].f1_20[0]", 3, "11");
+            amount(se, "Page1[0].f1_21[0]", 15, "12");
+            amount(se, "Page1[0].f1_22[0]", 8, "13");
+        }
+        byte[] under = generate(churchEmployeeOnly("108.27"));
+        try (PDDocument doc = Loader.loadPDF(under)) {
+            String text = new PDFTextStripper().getText(doc);
+            assertFalse(text.contains(SE_FOOTER), "no Schedule SE when line 5b is under $100");
+        }
+    }
+
     /** Church employee income of $100 produces line 5b under $100, and line 4c under $400, so no Schedule SE. */
     @Test
     void churchEmployeeIncomeUnder100DoesNotPrintScheduleSE() throws Exception {

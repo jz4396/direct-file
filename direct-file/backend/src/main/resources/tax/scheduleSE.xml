@@ -703,10 +703,12 @@
         2026 draft Schedule SE (https://www.irs.gov/pub/irs-dft/f1040sse--dft.pdf, SHA-256
         a59fa5dcf2f0a8a5a71c46aa3837e9e8e605eeecc0a666bcb784a368900d141c), PDF p. 2, line 5a: "Enter your
         church employee
-        income from Form W-2." $0 when /hadChurchEmployeeIncome is no or not yet answered,
+        income from Form W-2."         $0 when /hadChurchEmployeeIncome is no or not yet answered,
         and when
-        /scheduleSEOutOfScopeQuestionsApply is not true, so other self-employment tax stays
-        complete. An answered yes
+        /primaryFilerChurchEmployeeQuestionsApply is not true, so other self-employment tax stays
+        complete. That fact is true for Schedule C or a nonzero Schedule K-1 (Form 1065) box 14 code A,
+        and also when this filer's only self-employment income is church employee income: a Form W-2
+        with box 1 greater than zero and box 3 equal to zero. An answered yes
         without /churchEmployeeIncome leaves line 5a incomplete.
         26 U.S.C. 1402(a)(14) and 1402(j)(1)(B): this amount is
         not combined into line 3. 26 U.S.C. 3121(w)(1) and 1402(b) are per person. The secondary filer's
@@ -718,7 +720,7 @@
             <When>
               <Not>
                 <IsComplete>
-                  <Dependency path="/scheduleSEOutOfScopeQuestionsApply" />
+                  <Dependency path="/primaryFilerChurchEmployeeQuestionsApply" />
                 </IsComplete>
               </Not>
             </When>
@@ -729,7 +731,7 @@
           <Case>
             <When>
               <Not>
-                <Dependency path="/scheduleSEOutOfScopeQuestionsApply" />
+                <Dependency path="/primaryFilerChurchEmployeeQuestionsApply" />
               </Not>
             </When>
             <Then>
@@ -1744,8 +1746,11 @@
         2026 Schedule SE (https://www.irs.gov/pub/irs-pdf/f1040sse.pdf, SHA-256
         a42f5a19c0e84a966a49b5f4ca021d3f49c4fda2e087da0b00bf2003525f8655), PDF p. 1, line 5a: "Enter your
         church employee income from Form W-2." $0 when the return is not married filing jointly, when
-        /scheduleSEOutOfScopeQuestionsApply is not true, and when /hadSecondaryFilerChurchEmployeeIncome is
-        no or not yet answered, so other self-employment tax stays complete. An answered yes without
+        /secondaryFilerChurchEmployeeQuestionsApply is not true, and when /hadSecondaryFilerChurchEmployeeIncome is
+        no or not yet answered, so other self-employment tax stays complete. That fact is true for Schedule C
+        or a nonzero Schedule K-1 (Form 1065) box 14 code A, and also when this spouse's only self-employment
+        income is church employee income: a Form W-2 with box 1 greater than zero and box 3 equal to zero.
+        An answered yes without
         /secondaryFilerChurchEmployeeIncome leaves line 5a incomplete. 26 U.S.C. 1402(a)(14) and
         1402(j)(1)(B): this amount is not combined into line 3. 26 U.S.C. 3121(w)(1) and 1402(b) are per
         person. The primary filer's church employee income stays on /primaryFilerSeLine5a.
@@ -1756,7 +1761,7 @@
             <When>
               <Not>
                 <IsComplete>
-                  <Dependency path="/scheduleSEOutOfScopeQuestionsApply" />
+                  <Dependency path="/secondaryFilerChurchEmployeeQuestionsApply" />
                 </IsComplete>
               </Not>
             </When>
@@ -1767,7 +1772,7 @@
           <Case>
             <When>
               <Not>
-                <Dependency path="/scheduleSEOutOfScopeQuestionsApply" />
+                <Dependency path="/secondaryFilerChurchEmployeeQuestionsApply" />
               </Not>
             </When>
             <Then>
@@ -2318,8 +2323,11 @@
 
     <!--
       Schedule SE lines this tool does not compute. Asked when /scheduleSEOutOfScopeQuestionsApply is true:
-      Schedule C self-employment income, or a nonzero Schedule K-1 (Form 1065) box 14 code A. A return with
-      neither stays complete false without these answers.
+      Schedule C self-employment income, or a nonzero Schedule K-1 (Form 1065) box 14 code A. Church
+      employee income is also asked when that filer's Form W-2 has box 1 greater than zero and box 3
+      equal to zero (/primaryFilerChurchEmployeeQuestionsApply and
+      /secondaryFilerChurchEmployeeQuestionsApply). A return with neither stays complete without these
+      answers, except for that church question.
     -->
 
     <Fact path="/scheduleSEOutOfScopeQuestionsApply">
@@ -2395,7 +2403,7 @@
         spouses have self-employment income, each must file a separate Schedule SE." A yes asks for
         /secondaryFilerChurchEmployeeIncome and does not stop the return. That amount is line 5a on the
         spouse's Schedule SE, not /primaryFilerSeLine5a. Asked on a joint return after
-        /scheduleSEOutOfScopeQuestionsApply is true.
+        /secondaryFilerChurchEmployeeQuestionsApply is true.
       </Description>
       <Export downstreamFacts="true" />
       <Writable>
@@ -2406,14 +2414,163 @@
     <Fact path="/askSecondaryFilerChurchEmployeeIncome">
       <Name>Ask the spouse church employee income question</Name>
       <Description>
-        The spouse question is asked on a joint return when the Schedule SE questions apply. 26 U.S.C.
-        3121(w)(1), 1402(b), and 1402(j)(2)(B). A return that is not married filing jointly does not ask it.
-        A yes then asks for /secondaryFilerChurchEmployeeIncome.
+        The spouse question is asked on a joint return when /secondaryFilerChurchEmployeeQuestionsApply
+        is true. 26 U.S.C. 3121(w)(1), 1402(b), and 1402(j)(2)(B). That includes a spouse whose only
+        self-employment income is church employee income. A return that is not married filing jointly
+        does not ask it. A yes then asks for /secondaryFilerChurchEmployeeIncome.
       </Description>
       <Derived>
         <All>
-          <Dependency path="/scheduleSEOutOfScopeQuestionsApply" />
+          <Dependency path="/secondaryFilerChurchEmployeeQuestionsApply" />
           <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+        </All>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerHasWagesWithNoSocialSecurityWages">
+      <Name>Primary filer has a W-2 with wages and no social security wages</Name>
+      <Description>
+        True when any of the primary filer's Forms W-2 has box 1 greater than zero and box 3 equal to
+        zero, and both boxes are answered. A blank box 3 is not zero. 26 U.S.C. 3121(w)
+        (https://www.law.cornell.edu/uscode/text/26/3121#w) and 1402(b)
+        (https://www.law.cornell.edu/uscode/text/26/1402#b) are per person, so only this filer's W-2s
+        count. This is the signal to ask /hadChurchEmployeeIncome when the return has no Schedule C
+        and no nonzero Schedule K-1 (Form 1065) box 14 code A.
+      </Description>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Count>
+              <Dependency module="formW2s" path="/primaryFilerW2s/*/wagesWithNoSocialSecurityWages" />
+            </Count>
+          </Left>
+          <Right>
+            <Int>0</Int>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerHasWagesWithNoSocialSecurityWages">
+      <Name>Spouse has a W-2 with wages and no social security wages</Name>
+      <Description>
+        True when any of the secondary filer's Forms W-2 has box 1 greater than zero and box 3 equal
+        to zero, and both boxes are answered. A blank box 3 is not zero. 26 U.S.C. 3121(w)(1)
+        (https://www.law.cornell.edu/uscode/text/26/3121#w) and 1402(b) are per person. This is the
+        signal to ask /hadSecondaryFilerChurchEmployeeIncome on a joint return that has no other
+        self-employment income.
+      </Description>
+      <Derived>
+        <GreaterThan>
+          <Left>
+            <Count>
+              <Dependency module="formW2s" path="/secondaryFilerW2s/*/wagesWithNoSocialSecurityWages" />
+            </Count>
+          </Left>
+          <Right>
+            <Int>0</Int>
+          </Right>
+        </GreaterThan>
+      </Derived>
+    </Fact>
+
+    <Fact path="/primaryFilerChurchEmployeeQuestionsApply">
+      <Name>Ask the primary filer about church employee income</Name>
+      <Description>
+        True when /scheduleSEOutOfScopeQuestionsApply is true, or when the primary filer has a Form W-2
+        with box 1 greater than zero and box 3 equal to zero. The second case is a filer whose only
+        self-employment income is church employee income. 26 U.S.C. 3121(w) and 1402(j)(2)(B). 2026
+        Instructions for Schedule SE (https://www.irs.gov/pub/irs-pdf/i1040sse.pdf), PDF p. 3: if the
+        only income subject to SE tax is church employee income, enter -0- on line 4c and go to line 5a.
+        2026 draft Instructions for Form 1040 (https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf), PDF
+        p. 15, Chart C item 4: wages of $108.28 or more from a church or qualified church-controlled
+        organization that is exempt from employer social security and Medicare taxes. The line 5a and
+        line 5b computation is /primaryFilerSeLine5a and /primaryFilerSeLine5b.
+      </Description>
+      <Derived>
+        <Any>
+          <Dependency path="/primaryFilerHasWagesWithNoSocialSecurityWages" />
+          <Dependency path="/scheduleSEOutOfScopeQuestionsApply" />
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/secondaryFilerChurchEmployeeQuestionsApply">
+      <Name>Spouse church employee income may apply</Name>
+      <Description>
+        True when /scheduleSEOutOfScopeQuestionsApply is true, or when the secondary filer has a Form
+        W-2 with box 1 greater than zero and box 3 equal to zero. The spouse question is still asked
+        only on a joint return (/askSecondaryFilerChurchEmployeeIncome). 26 U.S.C. 3121(w)(1) and
+        1402(j)(2)(B). The line 5a and line 5b computation is /secondaryFilerSeLine5a and
+        /secondaryFilerSeLine5b, the same lines as the primary filer.
+      </Description>
+      <Derived>
+        <Any>
+          <Dependency path="/secondaryFilerHasWagesWithNoSocialSecurityWages" />
+          <Dependency path="/scheduleSEOutOfScopeQuestionsApply" />
+        </Any>
+      </Derived>
+    </Fact>
+
+    <Fact path="/churchEmployeeOnlyAnswersComplete">
+      <Name>Church-only Schedule SE answers are complete</Name>
+      <Description>
+        True when each filer who has a Form W-2 with box 1 greater than zero and box 3 equal to zero
+        has answered the church employee income question, and a yes has the line 5a amount. A filer
+        without that W-2 does not have to answer. A blank box 3 is not box 3 equal to zero. Used when
+        the return has no Schedule C and no nonzero Schedule K-1 (Form 1065) box 14 code A, so the
+        other Schedule SE questions are not asked. 26 U.S.C. 3121(w) and 1402(j)(2)(B). 2026
+        Instructions for Schedule SE, PDF p. 3: church-only income enters -0- on line 4c and goes to
+        line 5a.
+      </Description>
+      <Derived>
+        <All>
+          <Any>
+            <Not>
+              <Dependency path="/primaryFilerHasWagesWithNoSocialSecurityWages" />
+            </Not>
+            <All>
+              <IsComplete>
+                <Dependency path="/hadChurchEmployeeIncome" />
+              </IsComplete>
+              <Any>
+                <Not>
+                  <Dependency path="/hadChurchEmployeeIncome" />
+                </Not>
+                <IsComplete>
+                  <Dependency path="/churchEmployeeIncome" />
+                </IsComplete>
+              </Any>
+            </All>
+          </Any>
+          <Any>
+            <Not>
+              <Dependency path="/secondaryFilerHasWagesWithNoSocialSecurityWages" />
+            </Not>
+            <All>
+              <IsComplete>
+                <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+              </IsComplete>
+              <Any>
+                <Not>
+                  <Dependency module="filingStatus" path="/isFilingStatusMFJ" />
+                </Not>
+                <All>
+                  <IsComplete>
+                    <Dependency path="/hadSecondaryFilerChurchEmployeeIncome" />
+                  </IsComplete>
+                  <Any>
+                    <Not>
+                      <Dependency path="/hadSecondaryFilerChurchEmployeeIncome" />
+                    </Not>
+                    <IsComplete>
+                      <Dependency path="/secondaryFilerChurchEmployeeIncome" />
+                    </IsComplete>
+                  </Any>
+                </All>
+              </Any>
+            </All>
+          </Any>
         </All>
       </Derived>
     </Fact>
@@ -3131,7 +3288,10 @@
         complete only after /churchEmployeeIncome is entered. On a joint return,
         /hadSecondaryFilerChurchEmployeeIncome must be answered. A yes is complete only after
         /secondaryFilerChurchEmployeeIncome is entered on that spouse's line 5a. A yes does not stop the
-        section. 26 U.S.C. 3121(w)(1), 1402(b), and 1402(j)(2)(B). The
+        section. 26 U.S.C. 3121(w)(1), 1402(b), and 1402(j)(2)(B). A return with no Schedule C and no
+        nonzero box 14 code A is still incomplete until a filer whose Form W-2 has box 1 greater than
+        zero and box 3 equal to zero answers the church employee income question. A yes needs the line
+        5a amount. That return files Schedule SE from lines 5a and 5b. The
         credit conflict
         (/flowKnockoutScheduleSENonfarmOptionalMethodCredits) is not part of this fact. A K-1-only
         return still has to
@@ -3147,9 +3307,12 @@
               </Not>
             </When>
             <Then>
-              <IsComplete>
-                <Dependency module="scheduleC" path="/hadSelfEmploymentIncome" />
-              </IsComplete>
+              <All>
+                <IsComplete>
+                  <Dependency module="scheduleC" path="/hadSelfEmploymentIncome" />
+                </IsComplete>
+                <Dependency path="/churchEmployeeOnlyAnswersComplete" />
+              </All>
             </Then>
           </Case>
           <Case>
