@@ -1761,6 +1761,153 @@
         </Switch>
       </Derived>
     </Fact>
+    <Fact path="/hasInterestOnGovernmentBonds">
+      <Name>Any 1099-INT has box 3 interest</Name>
+      <Description>True when any Form 1099-INT box 3 is more than $0. Complete false when the interest collection is
+        empty or incomplete. This asks the Form 8815 question.</Description>
+      <Derived>
+        <Switch>
+          <Case>
+            <When>
+              <IsComplete>
+                <Dependency path="/interestReports" />
+              </IsComplete>
+            </When>
+            <Then>
+              <GreaterThan>
+                <Left>
+                  <Count>
+                    <Dependency path="/interestReports/*/hasInterestOnGovernmentBonds" />
+                  </Count>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/askForm8815">
+      <Name>Ask the Form 8815 question</Name>
+      <Description>Asked when any Form 1099-INT box 3 is more than $0 and the filing status is not married filing
+        separately. Instructions for Form 8815 (2026) https://www.irs.gov/pub/irs-pdf/i8815.pdf (SHA-256
+        c2b10b3f73bb74e8d7c49e1a4ae7e00676ba4ad8adccfad2bef08bb1114281a4) p. 1: "Your filing status is any status
+        except married filing separately." 26 U.S.C. 135(d)(3) (https://www.law.cornell.edu/uscode/text/26/135).
+        Complete false when no box 3 is more than $0, when the filer is married filing separately, or when the filing
+        status is incomplete. The question is not shown in those cases.</Description>
+      <Derived>
+        <All>
+          <Dependency path="/hasInterestOnGovernmentBonds" />
+          <IsComplete>
+            <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+          </IsComplete>
+          <Not>
+            <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+          </Not>
+        </All>
+      </Derived>
+    </Fact>
+    <Fact path="/excludesInterestOnEducationSavingsBonds">
+      <Name>Exclude U.S. savings bond interest used for higher education expenses</Name>
+      <Description>Yes when the filer wants to exclude interest from series EE or I U.S. savings bonds issued after
+        1989 that were cashed and used for qualified higher education expenses. Form 8815 (2026)
+        https://www.irs.gov/pub/irs-pdf/f8815.pdf (SHA-256
+        d4d100ec4c5e18b5ecb5f0b185965a18a158a4d2da64c377dd2c40d344964419) p. 1, line 14: that excludable interest goes
+        on Schedule B (Form 1040), line 3. The same page, line 9: if modified adjusted gross income is $116,800 or
+        more ($182,650 or more if married filing jointly), the exclusion is not allowed. 26 U.S.C. 135(a)
+        (https://www.law.cornell.edu/uscode/text/26/135). This tool does not prepare Form 8815. Married filing
+        separately is not asked, and a stored answer is ignored.</Description>
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/flowKnockoutForm8815">
+      <Name>Knockout: Form 8815 education savings bond exclusion</Name>
+      <Description>True when the filer excludes interest on series EE or I U.S. savings bonds issued after 1989 that
+        were used for qualified higher education expenses. Form 8815 (2026) https://www.irs.gov/pub/irs-pdf/f8815.pdf
+        (SHA-256 d4d100ec4c5e18b5ecb5f0b185965a18a158a4d2da64c377dd2c40d344964419) p. 1, line 14: the excludable
+        amount goes on Schedule B (Form 1040), line 3. Line 9 of that form: modified adjusted gross income of
+        $116,800 or more ($182,650 or more if married filing jointly) stops the exclusion. This tool does not prepare
+        Form 8815, so line 3 stays blank and the return stops. A No leaves line 3 unclaimed and line 4 equal to line
+        2. Complete false when no Form 1099-INT box 3 is more than $0, including a stored Yes. Complete false for
+        married filing separately, including a stored Yes: the question is not asked and the answer is false.
+        26 U.S.C. 135(a) and 135(d)(3) (https://www.law.cornell.edu/uscode/text/26/135). Instructions for Form 8815
+        (2026) https://www.irs.gov/pub/irs-pdf/i8815.pdf (SHA-256
+        c2b10b3f73bb74e8d7c49e1a4ae7e00676ba4ad8adccfad2bef08bb1114281a4) p. 1: any filing status except married
+        filing separately. 2026 Instructions for Schedule B (Form 1040) https://www.irs.gov/pub/irs-pdf/i1040sb.pdf
+        (SHA-256 cb1efb3dd0da7c6ec7eaab7a8f59730c323a692ff96dba679fe94515facc73c0) PDF p. 2, Line 3. Incomplete while
+        box 3 is more than $0, the filer is not married filing separately, and the question is unanswered.</Description>
+      <BlockSubmissionOnTrue />
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+          <!-- No box 3: a stored Yes is ignored. -->
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/hasInterestOnGovernmentBonds" />
+              </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <!-- Married filing separately is not asked. This case is before Yes, so a stored Yes is false. -->
+          <Case>
+            <When>
+              <All>
+                <IsComplete>
+                  <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+                </IsComplete>
+                <Dependency module="filingStatus" path="/isFilingStatusMFS" />
+              </All>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <!-- Unanswered stays incomplete. A placeholder false would also refuse the print. -->
+          <Case>
+            <When>
+              <Not>
+                <IsComplete>
+                  <Dependency path="/excludesInterestOnEducationSavingsBonds" />
+                </IsComplete>
+              </Not>
+            </When>
+            <Then>
+              <Dependency path="/excludesInterestOnEducationSavingsBonds" />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Dependency path="/excludesInterestOnEducationSavingsBonds" />
+            </When>
+            <Then>
+              <True />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <True />
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+        </Switch>
+      </Derived>
+    </Fact>
     <Fact path="/flowKnockoutHasBonds">
       <Name>Knockout: 1099-INT boxes 10-13</Name>
       <Description>More than $0 in 1099-INT boxes 10-13. Box 8 is Form 1040 line 2a and is not part of this stop. Box 9

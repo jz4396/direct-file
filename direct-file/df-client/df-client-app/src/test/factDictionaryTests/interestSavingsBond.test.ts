@@ -10,7 +10,8 @@
 // Line 1 has 14 rows, so the subtotal and the subtraction do not fit when the payer count is greater than 12.
 // OID Adjustment is not collected. ABP Adjustment still stops (/flowKnockoutHasBonds). Form 1040 line 2a is unchanged.
 import { describe, it, expect } from 'vitest';
-import { ConcretePath } from '@irs/js-factgraph-scala';
+import { ConcretePath, DollarFactory } from '@irs/js-factgraph-scala';
+import { Path } from '../../flow/Path.js';
 import {
   createBooleanWrapper,
   createCollectionItemWrapper,
@@ -114,6 +115,8 @@ const shell = (extra: Record<string, unknown>) => ({
   '/paHasExemptObligationDividends': createBooleanWrapper(false),
   '/paPartYearHasNonresidentPaSourcePay': createBooleanWrapper(false),
   '/paHasSpNontaxableIncome': createBooleanWrapper(false),
+  // Form 8815 is not claimed. A blank answer would leave the new stop incomplete.
+  '/excludesInterestOnEducationSavingsBonds': createBooleanWrapper(false),
   ...extra,
 });
 const build = (extra: Record<string, unknown>) => setupFactGraph(shell(extra)).factGraph;
@@ -510,5 +513,25 @@ describe(`1099-INT U.S. savings bond interest previously reported on Schedule B 
     expect(get(g, KO).get).toBe(false);
     expect(get(g, `/scheduleBPartIShowsSavingsBondRows`).get).toBe(false);
     expect(get(g, `/interestIncome`).complete).toBe(false);
+  });
+
+  it(`editing box 3 from $500 to $300 makes a stored $400 previously reported amount stop the return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/interestReports/*/savingsBondInterestPreviouslyReportedOverBox3`, KO];
+    const { factGraph } = setupFactGraph(
+      shell({
+        ...state(`fl`),
+        ...wages(50000),
+        ...interest([{ id: i1, box1: `1000`, box3: 500, ...answeredNo, savings: true, savingsAmount: `400` }]),
+      })
+    );
+    expect(get(factGraph, `/interestReports/#${i1}/savingsBondInterestPreviouslyReportedOverBox3`).get).toBe(false);
+    expect(get(factGraph, KO).get).toBe(false);
+    factGraph.set(
+      Path.concretePath(`/interestReports/*/writableInterestOnGovernmentBonds`, i1),
+      DollarFactory(`300.00`).right
+    );
+    factGraph.save();
+    expect(get(factGraph, `/interestReports/#${i1}/savingsBondInterestPreviouslyReportedOverBox3`).get).toBe(true);
+    expect(get(factGraph, KO).get).toBe(true);
   });
 });

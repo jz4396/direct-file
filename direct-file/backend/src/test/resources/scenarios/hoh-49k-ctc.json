@@ -422,6 +422,10 @@
         ]
       }
     },
+    "/excludesInterestOnEducationSavingsBonds": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/flowHasSeenAmount": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true

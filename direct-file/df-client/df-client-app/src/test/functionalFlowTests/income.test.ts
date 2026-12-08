@@ -24,6 +24,8 @@ import {
   singleFilerWithHsaDeductions,
   mfjBothWithQualifiedHsaDeductions,
   mfjFilerData,
+  mfsFilerData,
+  singleFilerData,
   baseHSAFactsSkipToTestingPeriod,
 } from '../testData.js';
 import makeGivenFacts from './functionalFlowUtils.js';
@@ -3833,5 +3835,45 @@ describe(`1099-INT interest that Schedule B subtracts (#144)`, () => {
     expect(givenFacts(g).atPath(`${path}/1099-int-accrued-interest`, id, task)).toRouteNextTo(
       `${path}/1099-int-add-boxes-15-17?%2FinterestReports=${id}`
     );
+  });
+});
+
+describe(`Form 8815 education savings bond exclusion (#86)`, () => {
+  const path = `/flow/income/interest`;
+  const id = `0b1e355e-3d19-415d-8470-fbafd9f58361`;
+  const form = (status: Record<string, unknown>, box3: string, answer?: boolean) =>
+    setupFactGraph({
+      ...baseFilerData,
+      ...status,
+      '/interestReports': createCollectionWrapper([id]),
+      '/interestReportsIsDone': createBooleanWrapper(true),
+      [`/interestReports/#${id}/has1099`]: createBooleanWrapper(true),
+      [`/interestReports/#${id}/hasSeenLastAvailableScreen`]: createBooleanWrapper(true),
+      [`/interestReports/#${id}/writable1099Amount`]: createDollarWrapper(`1000`),
+      [`/interestReports/#${id}/writableInterestOnGovernmentBonds`]: createDollarWrapper(box3),
+      [`/interestReports/#${id}/writableTaxWithheld`]: createDollarWrapper(`0`),
+      [`/interestReports/#${id}/receivedAsNominee`]: createBooleanWrapper(false),
+      [`/interestReports/#${id}/paidAccruedInterest`]: createBooleanWrapper(false),
+      [`/interestReports/#${id}/savingsBondInterestPreviouslyReported`]: createBooleanWrapper(false),
+      ...(answer === undefined ? {} : { '/excludesInterestOnEducationSavingsBonds': createBooleanWrapper(answer) }),
+    }).factGraph;
+  const available = (route: string, g: ReturnType<typeof form>) => {
+    const screen = flow.screensByRoute.get(route);
+    if (!screen) throw new Error(`${route} does not exist in flow`);
+    return screen.isAvailable(g, null);
+  };
+
+  it(`box 3 greater than zero asks the question, and Yes reaches the stop`, ({ task }) => {
+    const asked = form(singleFilerData, `500`);
+    expect(available(`${path}/form-8815`, asked)).toBe(true);
+    expect(available(`${path}/form-8815-knockout`, asked)).toBe(false);
+    const yes = form(singleFilerData, `500`, true);
+    expect(givenFacts(yes).atPath(`${path}/form-8815`, null, task)).toRouteNextTo(`${path}/form-8815-knockout`);
+  });
+
+  it(`is not asked when box 3 is zero or the filer is married filing separately`, () => {
+    expect(available(`${path}/form-8815`, form(singleFilerData, `0`))).toBe(false);
+    expect(available(`${path}/form-8815`, form(mfsFilerData, `500`, true))).toBe(false);
+    expect(available(`${path}/form-8815-knockout`, form(mfsFilerData, `500`, true))).toBe(false);
   });
 });

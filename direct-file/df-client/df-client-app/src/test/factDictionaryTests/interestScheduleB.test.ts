@@ -64,6 +64,7 @@ const build = (...reports: [string, Answers][]) =>
   setupFactGraph({
     ...baseFilerData,
     ...singleFilerData,
+    '/excludesInterestOnEducationSavingsBonds': createBooleanWrapper(false),
     '/interestReports': createCollectionWrapper(reports.map(([id]) => id)),
     ...Object.assign({}, ...reports.map(([id, a]) => report(id, a))),
   }).factGraph;

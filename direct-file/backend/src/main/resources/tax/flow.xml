@@ -22,6 +22,8 @@
           <Dependency module="interest" path="/flowKnockoutHasBonds" />
           <Dependency module="interest" path="/flowKnockoutSpecifiedPrivateActivityBondInterestExceedsBox8" />
           <Dependency module="interest" path="/flowKnockoutInterestScheduleBSubtraction" />
+          <!-- Form 8815 line 14 is Schedule B line 3. Yes stops. Unanswered stays incomplete. MFS is not asked. -->
+          <Dependency module="interest" path="/flowKnockoutForm8815" />
           <!-- Unanswered Part III, including an unanswered line 7a question 2 or an unanswered Form 8938
                question, is /flowPrintRefuseScheduleBPartIII (print only), not this operand. A Yes on line 7a
                question 1 is not an operand: question 2 and line 7b print when every country fits. A checked

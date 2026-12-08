@@ -2,6 +2,7 @@
 subsubcategories:
   /flow/income/interest:
     int-income-schedule-b-subtractions: Intereses que pertenecen a otra persona
+    int-income-form-8815: Exclusión de intereses de bonos de ahorro para educación
 headings:
   /heading/income/interest/nominee:
     ¿Recibió alguno de los intereses de este Formulario 1099-INT para otra persona (como nominatario)?
@@ -15,6 +16,9 @@ headings:
   /heading/income/interest/savings-bond-previously-reported-amount:
     ¿Cuánto del encasillado 3 ya se declaró, o se acumuló antes de que usted recibiera el bono?
   /heading/knockout/interest-schedule-b-subtraction: Esta herramienta no puede restar estos intereses en el Anexo B
+  /heading/income/interest/form-8815:
+    ¿Quiere excluir intereses de bonos de ahorro de los EE. UU. que usó para gastos de educación superior?
+  /heading/knockout/form-8815: Esta herramienta no puede preparar el Formulario 8815
   /heading/income/interest/box-6-election:
     ¿Se cumplen todas estas condiciones para el impuesto extranjero de sus Formularios 1099-INT?
 info:
@@ -50,6 +54,22 @@ info:
           Esta herramienta resta esa cantidad en la línea 1 del Anexo B como “U.S. Savings Bond Interest Previously
           Reported” y en la línea 2b del Formulario 1040. No cambia la línea 2a, y no resta la cantidad en una
           declaración estatal que se calcula aquí.
+  /info/income/interest/form-8815:
+    body:
+      - p:
+          Si cobró bonos de ahorro de los EE. UU. de la serie EE o I emitidos después de 1989 y pagó gastos calificados
+          de educación superior, puede excluir parte o todos esos intereses en el Formulario 8815. Esa exclusión va en
+          la línea 3 del Anexo B. Esta herramienta no prepara el Formulario 8815.
+  /info/knockout/form-8815:
+    alertText:
+      body:
+        - p:
+            El Formulario 8815 calcula los intereses que puede excluir, y esa cantidad va en la línea 3 del Anexo B.
+            Esta herramienta no prepara el Formulario 8815, así que no puede presentar esta declaración.
+        - p: Necesitará otra manera de presentar.
+        - p: <Link1>Encuentre otras maneras de presentar sus impuestos federales.</Link1>
+      urls:
+        Link1: https://www.irs.gov/filing/individuals/how-to-file
   /info/knockout/interest-schedule-b-subtraction:
     alertText:
       body:
@@ -89,6 +109,8 @@ fields:
     name: Intereses acumulados del encasillado 1 que le pagó al vendedor
   /interestReports/*/writableSavingsBondInterestPreviouslyReported:
     name: Intereses de bonos de ahorro de los EE. UU. del encasillado 3 que ya se declararon
+  /excludesInterestOnEducationSavingsBonds:
+    name: Intereses de bonos de ahorro de los EE. UU. usados para gastos de educación superior
 dataviews:
   /flow/income/interest:
     /interestReports/*/receivedAsNominee: ¿Recibió alguno de estos intereses como nominatario?
@@ -100,3 +122,5 @@ dataviews:
     /interestReports/*/paidAccruedInterest: ¿Pagó intereses acumulados al vendedor de un bono?
     /interestReports/*/savingsBondInterestPreviouslyReported:
       ¿Incluye el encasillado 3 intereses de bonos de ahorro ya declarados o acumulados antes de recibir el bono?
+    /excludesInterestOnEducationSavingsBonds:
+      ¿Quiere excluir intereses de bonos de ahorro de los EE. UU. usados para gastos de educación superior?

@@ -21,6 +21,7 @@ import static gov.irs.directfile.api.pdf.Form8959Form8960Ty2026PdfSmokeTest.fiel
 import static gov.irs.directfile.api.pdf.Form8959Form8960Ty2026PdfSmokeTest.highIncomeScenario;
 import static gov.irs.directfile.api.pdf.PaPit40ScheduleSpTy2026PdfSmokeTest.EMPTY_COLLECTION;
 import static gov.irs.directfile.api.pdf.PaPit40ScheduleSpTy2026PdfSmokeTest.enumValue;
+import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.FORM_8815_KNOCKOUT;
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.INTEREST_SUBTRACTION_KNOCKOUT;
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.SCHEDULE_B_PART_III_PRINT_REFUSE;
 import static gov.irs.directfile.api.pdf.PrintRefusingKnockoutsTest.SCHEDULE_E_DEPRECIATION_KNOCKOUT;
@@ -474,6 +475,8 @@ class ScheduleBAndETy2026PdfSmokeTest {
         m.put(bond + "savingsBondInterestPreviouslyReported", bool(true));
         m.put(bond + "writableSavingsBondInterestPreviouslyReported", dollar("1600.00"));
         m.put(bond + "hasSeenLastAvailableScreen", bool(true));
+        // Box 3 is more than $0 and this return does not claim Form 8815.
+        m.put("/excludesInterestOnEducationSavingsBonds", bool(false));
         byte[] bytes = generate(m);
         try (PDDocument doc = Loader.loadPDF(bytes)) {
             Map<String, String> sb = fieldsOnPages(doc, SB_FOOTER);
@@ -1170,7 +1173,68 @@ class ScheduleBAndETy2026PdfSmokeTest {
         overBox3.put(bondPath + "savingsBondInterestPreviouslyReported", bool(true));
         overBox3.put(bondPath + "writableSavingsBondInterestPreviouslyReported", dollar("1600.00"));
         overBox3.put(bondPath + "hasSeenLastAvailableScreen", bool(true));
+        overBox3.put("/excludesInterestOnEducationSavingsBonds", bool(false));
         refuses(overBox3, INTEREST_SUBTRACTION_KNOCKOUT);
+    }
+
+    /** Box 3 with the savings-bond, nominee, and accrued questions answered, and Form 8815 left to the caller. */
+    static Map<String, String> box3Form(String box3) {
+        Map<String, String> m = partI();
+        m.put("/interestReports", collection(INT));
+        String p = "/interestReports/#" + INT + "/";
+        m.put(p + "payer", string("Treasury Direct"));
+        m.put(p + "filer", collectionItem(W2));
+        m.put(p + "has1099", bool(true));
+        m.put(p + "writable1099Amount", dollar("1000.00"));
+        m.put(p + "writableInterestOnGovernmentBonds", dollar(box3));
+        m.put(p + "receivedAsNominee", bool(false));
+        m.put(p + "paidAccruedInterest", bool(false));
+        m.put(p + "savingsBondInterestPreviouslyReported", bool(false));
+        m.put(p + "hasSeenLastAvailableScreen", bool(true));
+        return m;
+    }
+
+    /** The same form: box 3 and previously reported savings-bond interest, Form 8815 not claimed. */
+    static Map<String, String> previouslyReported(String box3, String previouslyReported) {
+        Map<String, String> m = box3Form(box3);
+        String p = "/interestReports/#" + INT + "/";
+        m.put(p + "savingsBondInterestPreviouslyReported", bool(true));
+        m.put(p + "writableSavingsBondInterestPreviouslyReported", dollar(previouslyReported));
+        m.put("/excludesInterestOnEducationSavingsBonds", bool(false));
+        return m;
+    }
+
+    @Test
+    void scheduleBRefusesWhenPreviouslyReportedSavingsBondInterestIsEditedBelowBox3() throws Exception {
+        Map<String, String> form = previouslyReported("500.00", "400.00");
+        assertDoesNotThrow(() -> generate(form));
+        form.put("/interestReports/#" + INT + "/writableInterestOnGovernmentBonds", dollar("300.00"));
+        refuses(form, INTEREST_SUBTRACTION_KNOCKOUT);
+    }
+
+    @Test
+    void scheduleBRefusesMixedNomineeOrAccruedInterestOnThatForm() throws Exception {
+        String p = "/interestReports/#" + INT + "/";
+        Map<String, String> nominee = previouslyReported("500.00", "400.00");
+        nominee.put(p + "receivedAsNominee", bool(true));
+        nominee.put(p + "writableNomineeInterest", dollar("100.00"));
+        refuses(nominee, INTEREST_SUBTRACTION_KNOCKOUT);
+
+        Map<String, String> accrued = previouslyReported("500.00", "400.00");
+        accrued.put(p + "paidAccruedInterest", bool(true));
+        accrued.put(p + "writableAccruedInterest", dollar("100.00"));
+        refuses(accrued, INTEREST_SUBTRACTION_KNOCKOUT);
+    }
+
+    @Test
+    void scheduleBRefusesForm8815YesAndAnUnansweredAnswer() throws Exception {
+        assertDoesNotThrow(() -> generate(box3Form("0.00")));
+
+        Map<String, String> yes = box3Form("500.00");
+        yes.put("/excludesInterestOnEducationSavingsBonds", bool(true));
+        refuses(yes, FORM_8815_KNOCKOUT);
+
+        refuses(box3Form("500.00"), FORM_8815_KNOCKOUT);
     }
 
     /** Every mapped field exists on the draft and its tooltip still names the line the map intends. */
