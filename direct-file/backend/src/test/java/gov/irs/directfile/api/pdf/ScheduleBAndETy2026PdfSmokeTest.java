@@ -602,7 +602,9 @@ class ScheduleBAndETy2026PdfSmokeTest {
                     ScheduleSETy2026PdfSmokeTest.value(se, "f2_6[0]").trim());
             assertEquals("P", ScheduleSETy2026PdfSmokeTest.value(se, "f2_7[0]").trim(), "column (b)");
             blank(se, "f2_8[0]", "column (d) EIN");
+            blank(se, "f2_19[0]", "column (h) is blank when the partner materially participates");
             amount(se, "f2_22[0]", 12000, "column (k)");
+            amount(se, "f2_39[0]", 0, "line 29a column (h) is zero");
             amount(se, "f2_42[0]", 12000, "line 29a column (k)");
             amount(se, "f2_48[0]", 12000, "line 30");
             blank(se, "f2_49[0]", "line 31");
@@ -615,6 +617,35 @@ class ScheduleBAndETy2026PdfSmokeTest {
             amount(se, "f3_4[0]", 20500, "line 41 = 8,500 + 12,000");
             Map<String, String> s1 = fieldsOnPages(doc, "Schedule 1 (Form 1040) 2026");
             amount(s1, "f1_09[0]", 20500, "Schedule 1 line 5 = line 41");
+        }
+    }
+
+    /**
+     * Nonnegative Form 1065 box 1 without material participation is Schedule E line 28 column (h), line 29a column
+     * (h), lines 30, 32, and 41, Schedule 1 line 5, and Form 8960 line 4a. Partner's Instructions for Schedule K-1
+     * (Form 1065) (2025), PDF p. 14, box 1 item 2a. 26 U.S.C. 1411(c)(2)(A). W-2 $210,000 plus box 1 $40,000. Column
+     * (k) stays blank.
+     */
+    @Test
+    void scheduleEPartIIPrintsPassiveColumnHAndForm8960Line4a() throws Exception {
+        byte[] bytes = generate(floridaPassiveBox1("40000.00"));
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> se = fieldsOnPages(doc, SE_FOOTER);
+            assertEquals(
+                    "Northwind Partners",
+                    ScheduleSETy2026PdfSmokeTest.value(se, "f2_6[0]").trim());
+            amount(se, "f2_19[0]", 40000, "column (h)");
+            blank(se, "f2_22[0]", "column (k)");
+            amount(se, "f2_39[0]", 40000, "line 29a column (h)");
+            amount(se, "f2_42[0]", 0, "line 29a column (k) is zero");
+            amount(se, "f2_48[0]", 40000, "line 30");
+            amount(se, "f2_50[0]", 40000, "line 32");
+            amount(se, "f3_4[0]", 40000, "line 41");
+            Map<String, String> s1 = fieldsOnPages(doc, "Schedule 1 (Form 1040) 2026");
+            amount(s1, "f1_09[0]", 40000, "Schedule 1 line 5");
+            Map<String, String> f8960 = fieldsOnPages(doc, "Form 8960 (2026)");
+            amount(f8960, "f1_6[0]", 40000, "Form 8960 line 4a");
+            amount(f8960, "f1_27[0]", 1520, "Form 8960 line 17");
         }
     }
 
@@ -1003,6 +1034,28 @@ class ScheduleBAndETy2026PdfSmokeTest {
     }
 
     /**
+     * No Schedule E Part I. Wages $210,000 and Medicare withholding $3,135. Nonnegative box 1 without material
+     * participation is column (h). Partner's Instructions for Schedule K-1 (Form 1065) (2025), PDF p. 14, box 1 item
+     * 2a. 26 U.S.C. 1411(c)(2)(A).
+     */
+    static Map<String, String> floridaPassiveBox1(String box1) {
+        Map<String, String> m = new HashMap<>();
+        m.put("/formW2s/#" + W2 + "/writableWages", dollar("210000.00"));
+        m.put("/formW2s/#" + W2 + "/writableMedicareWages", dollar("210000.00"));
+        m.put("/formW2s/#" + W2 + "/writableMedicareWithholding", dollar("3135.00"));
+        m.put("/form8949Transactions", EMPTY_COLLECTION);
+        m.put("/soldCapitalAssets", bool(false));
+        standardDeduction(m);
+        m.put("/hadScheduleEIncome", bool(false));
+        partIIGate(m);
+        m.put("/scheduleEK1s", collection(K1));
+        k1(m, K1, "Northwind Partners", "P", box1);
+        m.put("/scheduleEK1s/#" + K1 + "/materiallyParticipates", bool(false));
+        m.put("/filerResidenceAndIncomeState", enumValue("fl", "/scopedStateOptions"));
+        return syntheticFiler(m);
+    }
+
+    /**
      * Florida single filer, no Schedule E Part I. Schedule K-1 (Form 1041) box 5 of $1,000 is line 33 column (f),
      * line 37, Schedule 1 line 5, and Form 8960 line 4a. Box 5 of $1,000 plus material-participation box 6 of $5,000
      * is column (f) $6,000 and Schedule 1 line 5 $6,000, and Form 8960 line 4a stays $1,000. 2026 draft Schedule K-1
@@ -1208,7 +1261,9 @@ class ScheduleBAndETy2026PdfSmokeTest {
                         Map.entry("c2_1[1]", "27. No"),
                         Map.entry("f2_6[0]", "Column: (a) Name"),
                         Map.entry("f2_7[0]", "Enter P for partnership"),
+                        Map.entry("f2_19[0]", "(h) Passive income"),
                         Map.entry("f2_22[0]", "(k) Nonpassive income"),
+                        Map.entry("f2_39[0]", "29a. (h)"),
                         Map.entry("f2_42[0]", "29a. (k)"),
                         Map.entry("f2_48[0]", "30. Add columns"),
                         Map.entry("f2_50[0]", "32. Total partnership"),

@@ -103,7 +103,9 @@ info:
     body: >-
       Conteste que sí si fue socio, accionista de una sociedad anónima de tipo S o beneficiario de un caudal hereditario
       o fideicomiso, aunque no haya tenido ingresos de alquiler o regalías y aunque no haya recibido el dinero. Se puede
-      declarar una sociedad colectiva o de tipo S si usted participó de forma importante. Los intereses y los dividendos
+      declarar una sociedad colectiva o de tipo S si usted participó de forma importante. También se puede declarar si
+      la casilla 1 es ingreso y usted no participó de forma importante. Ese ingreso es pasivo. Una pérdida todavía
+      detiene esta declaración. Los intereses y los dividendos
       ordinarios y calificados de ese Anexo K-1 se pueden declarar en el Formulario 1040. Las ganancias y utilidades
       previamente gravadas detienen esta declaración. Otras situaciones del Anexo K-1 detienen esta declaración. Una
       participación residual en un REMIC es una pregunta aparte. No conteste que sí aquí solo porque recibió el Anexo Q
@@ -208,8 +210,9 @@ info:
   /info/income/schedule-e/k1-box1:
     body: >-
       Anote la casilla 1, ingreso o pérdida ordinaria del negocio. Conteste que sí a la participación importante si
-      intervino en las operaciones de forma regular, continua y considerable. Ese ingreso va en la columna (k), ingreso
-      no pasivo.
+      intervino en las operaciones de forma regular, continua y considerable. El ingreso cuando contesta que sí va en la
+      columna (k), ingreso no pasivo. El ingreso cuando contesta que no va en la columna (h), ingreso pasivo. Una
+      pérdida detiene esta declaración.
   /info/income/schedule-e/k1-box14:
     body: >-
       Anote la cantidad de la casilla 14, código A. Anote 0 si esa casilla está en blanco. El ingreso ordinario de una
@@ -405,9 +408,10 @@ info:
       body:
         - p: >-
             Esta herramienta puede declarar una sociedad colectiva nacional o una sociedad anónima de tipo S con ingreso
-            ordinario del negocio si usted participó de forma importante, incluidos los intereses, dividendos y una
+            ordinario del negocio si usted participó de forma importante, y si la casilla 1 es ingreso y usted no
+            participó, incluidos los intereses, dividendos y una
             ganancia de capital de ese Anexo K-1, y la casilla 14 código A del Anexo K-1 (Formulario 1065) que no es de
-            agricultura. Una pérdida, una actividad pasiva, una sociedad extranjera, una sociedad que cotiza en bolsa,
+            agricultura. Una pérdida, una pérdida pasiva no permitida de un año anterior, una sociedad extranjera, una sociedad que cotiza en bolsa,
             una distribución u otro cálculo de base, una pérdida de capital, una ganancia de capital a largo plazo de
             fuente extranjera, la agricultura, una reducción de esa cantidad del trabajo por cuenta propia, una cantidad
             de socio comanditario que no es solo pagos garantizados por servicios,
