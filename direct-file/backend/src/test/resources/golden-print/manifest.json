@@ -55,6 +55,16 @@
     "facts": "submission-blocking/golden-profileAE-complete.json"
   },
   {
+    "profile": "profileAFFlToPaWages",
+    "residence": "paPartYear",
+    "facts": "submission-blocking/golden-profileAF-complete.json"
+  },
+  {
+    "profile": "profileAGFlSingleItemizerAmt",
+    "residence": "fl",
+    "facts": "submission-blocking/golden-profileAG-complete.json"
+  },
+  {
     "profile": "profileBFloridaOnly",
     "residence": "fl",
     "facts": "golden-print/profileBFloridaOnly.json"

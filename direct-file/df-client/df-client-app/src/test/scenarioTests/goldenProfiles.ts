@@ -62,7 +62,11 @@
 // over $200,000, and Form 8960 is 3.8% of the $2,000 of interest, with no state return), and profile AE
 // (Golden AE: full-year Florida resident, single, under 65, no dependents, standard deduction, one W-2 of $180,000
 // and one Schedule K-1 (Form 1041) with box 1 interest $5,000 and box 12 code A $40,000, so Form 6251 line 2j
-// produces alternative minimum tax, with no NIIT, no Form 8959, and no state return).
+// produces alternative minimum tax, with no NIIT, no Form 8959, and no state return), and profile AF
+// (Golden AF: single filer who moves from Florida to Pennsylvania on April 1, wages only, so the PA-40 is a
+// part-year return with residency oval P and school code 22275), and profile AG
+// (Golden AG: full-year Florida resident, single, itemized real estate tax at the $40,400 cap, and Form 1099-INT
+// boxes 8 and 9, so Form 6251 line 2a and line 2g produce alternative minimum tax).
 // Every name, SSN, address, EIN and payer
 // in this file is made up. SSNs use the 900-999 area (never issued by SSA), with group numbers outside the ITIN
 // ranges, or group 00 (never issued by SSA either), so no fixture can match a real person. The expected figures are
@@ -137,6 +141,8 @@ export const GOLDEN_SSN_ALLOWLIST: readonly string[] = [
   `444-00-2030`,
   `444-00-2031`,
   `444-00-2032`,
+  `444-00-2033`,
+  `444-00-2034`,
 ];
 
 export const isGoldenTestTin = (tin: string) => GOLDEN_SSN_PATTERN.test(tin) || GOLDEN_SSN_ALLOWLIST.includes(tin);
@@ -2617,6 +2623,159 @@ export const profileAEFlSingleK1Amt = {
   [`/scheduleEEstates/#${profileAEEstateId}/hasPriorYearUnallowedPassiveLoss`]: createBooleanWrapper(false),
 };
 
+/**
+ * Profile AF (Golden AF, #135): single, under 65, not blind, no dependents. Moved from Florida to Pennsylvania.
+ * /paPartYearMoveDate is 2026-04-01, the first day in Pennsylvania, so the PA residency period is 04/01/2026 through
+ * 12/31/2026. Wages only. No Form 1099-INT: PA-40 IN (2025) p. 31 requires PA Schedule A when PA-taxable interest
+ * differs from the federal amount, and this tool does not produce that schedule. The year-end home is in
+ * Pennsylvania, so the school district code is asked (PA-40 IN (2025) p. 6).
+ *
+ * W-2 #1, Florida employer, Example Bayside Payroll LLC: boxes 1, 3, and 5 $30,000; box 2 $3,000. Box 4 is
+ * 6.2% × 30,000 = 1,860. 26 U.S.C. 3101(a). Box 6 is 1.45% × 30,000 = 435. 26 U.S.C. 3101(b)(1). Boxes 15, 16, and
+ * 17 are empty. The filer allocates $5,000 of this W-2 to the PA residency period
+ * (/formW2s/paPartYearResidentPeriodWages).
+ *
+ * W-2 #2, Pennsylvania employer, Example Keystone Payroll LLC: boxes 1, 3, 5, and 16 $60,000; box 2 $8,500; box 17
+ * $1,842. Box 4 is 6.2% × 60,000 = 3,720. Box 6 is 1.45% × 60,000 = 870. Neither employer paid over $200,000, so
+ * there is no 0.9%. 26 U.S.C. 3102(f)(1). /paPartYearHasNonresidentPaSourcePay is no.
+ *
+ * SSN is 444-00-2033, group 00, the next serial after Golden AE. Group 00 is never assigned by SSA. Fixed ids in the
+ * 13500000-0000-4000-8000-0000000035xx block: 3501 (FL W-2) and 3502 (PA W-2). Address 123 Example St, Harrisburg,
+ * PA 17101. School code 22275.
+ *
+ * Federal, Rev. Proc. 2025-32. Line 1z, line 9, and line 11 are 30,000 + 60,000 = 90,000. Line 12e is the single
+ * standard deduction $16,100 (§4.14(1)). Line 15 is 90,000 − 16,100 = 73,900. Taxable income is under $100,000, so
+ * line 16 uses the Tax Table. 2025 Instructions for Form 1040 p. 36. Row $73,900–$73,950, midpoint $73,925. §4.01
+ * Table 3: $5,800 plus 22% of the excess over $50,400. 5,800 + 22% × (73,925 − 50,400) = 5,800 + 5,175.50 =
+ * 10,975.50, which rounds to $10,976. Line 25a is 3,000 + 8,500 = 11,500. The refund is 11,500 − 10,976 = 524.
+ *
+ * PA-40. Oval (P). 72 P.S. §7302(a) taxes income at 3.07 percent. 72 P.S. §7303(a)(1) is the compensation class.
+ * PA-40 IN (2025) p. 6 (part-year), p. 10 (line 1a, box 16), and p. 21 (lines 11, 12, and 13).
+ * TODO: re-cite once the 2026 PA booklet posts. The 2025 booklet is the interim cite.
+ * Line 1a is the FL allocation $5,000 plus the PA W-2's box 16 $60,000 = $65,000. Lines 9 and 11 are $65,000.
+ * Line 12 is 65,000 × 307/10000 = $1,995.50. Lines 13 and 24 are box 17, $1,842. Tax due is 1,995.50 − 1,842 =
+ * $153.50. Florida levies no tax on the income of a natural person (Fla. Const. art. VII §5(a)), so there is no
+ * PA-40 resident credit for the Florida period.
+ */
+const wynn: Person = { first: `Wynn`, last: `Example`, ssn: [`444`, `00`, `2033`], dob: `1990-08-19` };
+export const profileAFFlW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003501`,
+  employer: `Example Bayside Payroll LLC`,
+  ein: [`00`, `0003501`],
+  box1: 30000,
+  box2: 3000,
+  box3: 30000,
+  // 6.2% × 30,000 = 1,860. 26 U.S.C. 3101(a). Under the wage base.
+  box4: 1860,
+  box5: 30000,
+  // 1.45% × 30,000 = 435. 26 U.S.C. 3101(b)(1). No 0.9% (this employer paid under $200,000).
+  box6: 435,
+  paPartYearState: `fl`,
+  residentPeriodWages: 5000,
+};
+export const profileAFPaW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003502`,
+  employer: `Example Keystone Payroll LLC`,
+  ein: [`00`, `0003502`],
+  box1: 60000,
+  box2: 8500,
+  box3: 60000,
+  // 6.2% × 60,000 = 3,720. 26 U.S.C. 3101(a). Under the wage base.
+  box4: 3720,
+  box5: 60000,
+  // 1.45% × 60,000 = 870. 26 U.S.C. 3101(b)(1). No 0.9% (this employer paid under $200,000).
+  box6: 870,
+  box16: 60000,
+  box17: 1842,
+  paPartYearState: `pa`,
+};
+export const profileAFFlToPaWages = {
+  ...single(wynn, { street: `123 Example St`, city: `Harrisburg`, zip: `17101`, state: `PA` }),
+  '/filerResidenceAndIncomeState': createEnumWrapper(`moreThanOne`, `/scopedStateOptions`),
+  '/paPartYearMove': createEnumWrapper(`flToPa`, `/paPartYearMoveOptions`),
+  '/paPartYearMoveDate': createDayWrapper(`2026-04-01`),
+  '/paPartYearHasNonresidentPaSourcePay': createBooleanWrapper(false),
+  '/paSchoolDistrictCode': createStringWrapper(`22275`),
+  ...w2s(wynn.ssn, profileAFFlW2, profileAFPaW2),
+};
+
+/**
+ * Profile AG (Golden AG, #135): full-year Florida resident, single, under 65, not blind, no dependents. Itemizes.
+ * One W-2 and one Form 1099-INT. Florida has no personal income tax (Fla. Const. art. VII §5(a)) and there is no
+ * state return.
+ *
+ * W-2, Example Palmetto Payroll LLC: boxes 1, 3, and 5 $100,000; box 2 $13,000. Box 4 is 6.2% × 100,000 = 6,200.
+ * 26 U.S.C. 3101(a). The wage is under the OASDI wage base. Box 6 is 1.45% × 100,000 = 1,450. 26 U.S.C. 3101(b)(1).
+ * No 0.9% (this employer paid under $200,000, 26 U.S.C. 3102(f)(1)). Boxes 15, 16, and 17 are empty. The
+ * nonstandard/corrected answer is `neither` on /w2NonstandardCorrectedOptions.
+ *
+ * Form 1099-INT, Example Palmetto Bond: box 1 $0, box 8 $40,000, box 9 $40,000. Box 9 is included in box 8. Box 8 is
+ * Form 1040 line 2a and is not gross income. 26 U.S.C. 103(a). Box 9 is specified private activity bond interest,
+ * Form 6251 line 2g. 26 U.S.C. 57(a)(5). /hasAmtPreferenceItems is no.
+ *
+ * Schedule A (2026 draft) line 5b real estate taxes $40,400. Lines 5a and 5c are $0, so line 5d is $40,400. Line 5e
+ * is the smaller of line 5d and $40,400. IRC §164(b)(6)–(7). No mortgage interest and no gifts, so line 18 is
+ * $40,400. That is more than the single standard deduction $16,100, so the filer itemizes. Rev. Proc. 2025-32
+ * §4.14(1).
+ *
+ * SSN is 444-00-2034, group 00, the next serial after Golden AF. Group 00 is never assigned by SSA. The next fixed
+ * ids in the 13500000-0000-4000-8000-0000000035xx block: 3503 (W-2) and 3504 (1099-INT). Address 123 Example St,
+ * Miami, FL 33101.
+ *
+ * Federal, Rev. Proc. 2025-32. Line 1a, line 9, and line 11 are $100,000. Line 2a is $40,000. Line 2b is $0.
+ * Line 12 is Schedule A line 18, $40,400. Line 15 is 100,000 − 40,400 = 59,600. Taxable income is under $100,000,
+ * so line 16 uses the Tax Table. 2025 Instructions for Form 1040 p. 36. Row $59,600–$59,650, midpoint $59,625.
+ * §4.01 Table 3: $5,800 plus 22% of the excess over $50,400. 5,800 + 22% × (59,625 − 50,400) = 5,800 + 2,029.50 =
+ * 7,829.50, which rounds to $7,830.
+ *
+ * Form 6251 (2026 draft) and its instructions: line 2a p. 3, line 2g p. 5, Exemption Worksheet p. 10. Line 1a is the
+ * $40,400 itemized deduction. Line 1b is 100,000 − 40,400 = 59,600. Line 2a is Schedule A line 5e, $40,400.
+ * IRC §56(b)(1)(A)(ii) (no deduction for the taxes in §164(a)). Line 2g is box 9, $40,000. IRC §57(a)(5). Line 4
+ * AMTI is 59,600 + 40,400 + 40,000 = 140,000. AMTI is under the $500,000 phaseout threshold, so the reduction is $0
+ * and line 5 is the unmarried exemption $90,100. IRC §55(d). Rev. Proc. 2025-32 §4.10. The 28% breakpoint is
+ * $244,500. Line 6 is 140,000 − 90,100 = 49,900, which is not over $244,500, so line 7 is 26% × 49,900 = 12,974.
+ * IRC §55(b)(1)(A). Line 9 is $12,974. Line 10 is the regular tax $7,830. Line 11 is 12,974 − 7,830 = 5,144, which
+ * is Schedule 2 line 2.
+ *
+ * Form 1040 line 24 is 7,830 + 5,144 = 12,974. Line 25a is $13,000. The refund is 13,000 − 12,974 = 26.
+ *
+ * The same W-2 and Form 1099-INT with the standard deduction instead of Schedule A: line 15 is 100,000 − 16,100 =
+ * 83,900. Tax Table row $83,900–$83,950, midpoint $83,925. 5,800 + 22% × (83,925 − 50,400) = 5,800 + 7,375.50 =
+ * 13,175.50, which rounds to $13,176. Form 6251 line 2a is then the standard deduction $16,100 (instructions: if not
+ * filing Schedule A, enter Form 1040 line 12e). Line 4 is 83,900 + 16,100 + 40,000 = 140,000. Line 7 is again
+ * 26% × 49,900 = 12,974. That does not exceed $13,176, so line 11 is $0.
+ */
+const vale: Person = { first: `Vale`, last: `Example`, ssn: [`444`, `00`, `2034`], dob: `1988-12-02` };
+export const profileAGInterestId = `13500000-0000-4000-8000-000000003504`;
+export const profileAGW2: W2 = {
+  id: `13500000-0000-4000-8000-000000003503`,
+  employer: `Example Palmetto Payroll LLC`,
+  ein: [`00`, `0003503`],
+  box1: 100000,
+  box2: 13000,
+  box3: 100000,
+  // 6.2% × 100,000 = 6,200. 26 U.S.C. 3101(a). The wage base is above this wage.
+  box4: 6200,
+  box5: 100000,
+  // 1.45% × 100,000 = 1,450. 26 U.S.C. 3101(b)(1). No 0.9% (this employer paid under $200,000).
+  box6: 1450,
+};
+export const profileAGFlSingleItemizerAmt = {
+  ...single(vale, { street: `123 Example St`, city: `Miami`, zip: `33101`, state: `FL` }),
+  '/filerResidenceAndIncomeState': createEnumWrapper(`fl`, `/scopedStateOptions`),
+  ...w2s(vale.ssn, profileAGW2),
+  ...taxExemptInterest(profileAGInterestId, `Example Palmetto Bond`, 40000, 40000),
+  '/scheduleAWantsToItemize': createBooleanWrapper(true),
+  '/scheduleAWritableMedical': createDollarWrapper(`0`),
+  '/scheduleAWritableStateLocalIncomeOrSalesTax': createDollarWrapper(`0`),
+  '/scheduleAWritableRealEstateTaxes': createDollarWrapper(`40400`),
+  '/scheduleAWritablePersonalPropertyTaxes': createDollarWrapper(`0`),
+  '/scheduleAWritableMortgageInterest': createDollarWrapper(`0`),
+  '/scheduleAWritableCashGifts': createDollarWrapper(`0`),
+  '/scheduleAWritableElectsToItemize': createBooleanWrapper(false),
+  '/scheduleAHasUnsupportedItems': createBooleanWrapper(false),
+};
+
 export const goldenProfiles = {
   profileADividendsNiit,
   profileADividendsNiitMfj,
@@ -2655,4 +2814,6 @@ export const goldenProfiles = {
   profileACPaMfjAmtPartIii,
   profileADFlSingleAmtNiit,
   profileAEFlSingleK1Amt,
+  profileAFFlToPaWages,
+  profileAGFlSingleItemizerAmt,
 };
