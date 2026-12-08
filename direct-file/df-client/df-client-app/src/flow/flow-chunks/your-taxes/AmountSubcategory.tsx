@@ -1693,6 +1693,12 @@ export const AmountSubcategory = (
         <DFAlert i18nKey='/info/knockout/ca-part-year' headingLevel='h3' type='warning' />
         <KnockoutButton i18nKey='button.knockout' />
       </Screen>
+      <Screen route='ca-filing-status' condition='/stateReturnIsCa'>
+        <Heading i18nKey='/heading/your-taxes/amount/ca-filing-status' />
+        <InfoDisplay i18nKey='/info/your-taxes/amount/ca-filing-status' />
+        <Boolean path='/caFilingStatusDiffersFromFederal' />
+        <SaveAndOrContinueButton />
+      </Screen>
       <Screen route='ca-filing-status-knockout' condition='/flowKnockoutCaFilingStatus' isKnockout={true}>
         <IconDisplay name='ErrorOutline' size={9} isCentered />
         <Heading i18nKey='/heading/knockout/ca-filing-status' />
@@ -1774,7 +1780,7 @@ export const AmountSubcategory = (
       <Screen route='ca-renters' condition='/stateReturnIsCa'>
         <Heading i18nKey='/heading/your-taxes/amount/ca-renters' />
         <InfoDisplay i18nKey='/info/your-taxes/amount/ca-renters' />
-        <Boolean path='/caClaimsRentersCredit' />
+        <Boolean path='/caRentedPrincipalResidence' />
         <SaveAndOrContinueButton />
       </Screen>
       <Screen route='ca-renters-knockout' condition='/flowKnockoutCaRentersCredit' isKnockout={true}>

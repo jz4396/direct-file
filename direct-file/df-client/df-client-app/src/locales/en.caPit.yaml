@@ -7,7 +7,8 @@ dataviews:
     /caResidencyStatus: Where you lived for your California return
     /caHasScheduleCaAdjustments: California Schedule CA adjustment
     /caItemizes: California itemized deductions
-    /caClaimsRentersCredit: California renter's credit
+    /caRentedPrincipalResidence: California principal residence rented for at least half the year
+    /caFilingStatusDiffersFromFederal: California filing status differs from federal
     /caHasUseTax: California use tax
     /caFullYearHealthCoverage: Full-year health coverage
     enums:
@@ -24,7 +25,8 @@ headings:
   /heading/your-taxes/amount/ca-residency: Which of these describes your California return?
   /heading/your-taxes/amount/ca-adjustments: Do you have a California addition or subtraction?
   /heading/your-taxes/amount/ca-itemize: Will you itemize deductions on your California return?
-  /heading/your-taxes/amount/ca-renters: Will you claim the California renter's credit?
+  /heading/your-taxes/amount/ca-filing-status: Is your California filing status different from your federal filing status?
+  /heading/your-taxes/amount/ca-renters: Did you pay rent for at least half the year on a California principal residence?
   /heading/your-taxes/amount/ca-use-tax: Do you owe California use tax?
   /heading/your-taxes/amount/ca-health: Did you have full-year health coverage?
   /heading/knockout/ca-part-year: This tool doesn’t yet support this California residency
@@ -49,13 +51,16 @@ info:
       A full year means you, and your spouse if you file jointly, lived in California all year. Part-year residents and nonresidents use Form 540NR.
   /info/your-taxes/amount/ca-adjustments:
     body:
-      Answer yes for Social Security, U.S. obligation interest, an HSA adjustment, or any other amount on Schedule CA. Answer no if lines 14 and 16 are zero.
+      Answer yes for Social Security, U.S. obligation interest, or any other Schedule CA amount that is not already on your W-2. An employer health savings account contribution, and California wages that differ from federal wages, stop on their own. Answer no if lines 14 and 16 are zero.
   /info/your-taxes/amount/ca-itemize:
     body:
       Answer yes if you will itemize on your California return, even if your federal return used the standard deduction.
+  /info/your-taxes/amount/ca-filing-status:
+    body:
+      Answer yes if the filing status on your California return is not the filing status on your federal return. Registered domestic partners who file single for federal must file married filing jointly or married filing separately for California.
   /info/your-taxes/amount/ca-renters:
     body:
-      Answer yes if you will claim the nonrefundable renter's credit. Answer no if you will not claim it.
+      Answer yes if you paid rent, for at least half the year, on property in California that was your principal residence. That yes answer stops when your California adjusted gross income is $55,830 or less if you are single, or $111,660 or less if you are married filing jointly.
   /info/your-taxes/amount/ca-use-tax:
     body:
       Answer yes if you owe use tax. Answer no if no use tax is owed. No is entered as zero.
@@ -69,11 +74,11 @@ info:
   /info/knockout/ca-filing-status:
     alertText: This filing status is not supported on this California return
     body:
-      This tool files Form 540 for single and married filing jointly only.
+      This tool files Form 540 for single and married filing jointly only, and only when that status is the same as your federal filing status.
   /info/knockout/ca-w2:
     alertText: This W-2 is not supported on a California return
     body:
-      Each W-2 needs a California state and California wages.
+      Each W-2 needs California wages equal to federal wages, and no employer contribution to a health savings account.
   /info/knockout/ca-other-income:
     alertText: Income other than W-2 wages is not supported
     body:
@@ -113,7 +118,7 @@ info:
   /info/knockout/ca-renters:
     alertText: The renter's credit is not supported
     body:
-      The nonrefundable renter's credit is not calculated here.
+      The nonrefundable renter's credit is not calculated here. Paying rent for at least half the year, with California adjusted gross income at or under the limit, qualifies for the credit.
   /info/knockout/ca-use-tax:
     alertText: California use tax is not supported
     body:

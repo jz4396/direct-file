@@ -15,6 +15,10 @@
       not below zero, because the other tax and the credit lines on a supported return are zero.
       Line 71 is California withholding from W-2 box 17. Line 92 is the full-year coverage box, and the penalty is zero.
       Single, W-2 wages $85,000: line 19 is $79,100, line 31 is $3,674, line 32 is $158, and lines 33, 35, 48, and 64 are $3,516.
+      Line 7 is one exemption for single and two for joint. Line 7's amount and line 11 equal line 32.
+      A W-2 stops when box 12 code W is more than zero or box 16 is not box 1.
+      The renter's credit stops when line 17 is at or under the limit and the filer paid rent for at least half the year.
+      A California filing status that differs from the federal status stops.
       R&TC section 17041(a) and (h), section 17073.5, and section 17043(a).
       The 2026 booklet is not posted. Exemption-credit phaseout uses the 2025 thresholds. The mental health
       services tax threshold stays $1,000,000 because section 17043(c)(2) says the section 17041 recomputation
@@ -111,6 +115,24 @@
       <Export downstreamFacts="true" />
       <Derived>
         <Rational>90/100</Rational>
+      </Derived>
+    </Fact>
+    <Fact path="/caRentersCreditAgiSingle">
+      <Name>California renter's credit AGI limit, single</Name>
+      <Description>Form 540 line 17 of $55,830 or less. FTB Tax News, October 2026, 2026 Indexing, https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html: renter's credit is available for single filers with adjusted gross incomes of $55,830 or less. 2025 Form 540 booklet, page 25, question 2, used $53,994.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>55830</Dollar>
+      </Derived>
+    </Fact>
+    <Fact path="/caRentersCreditAgiJoint">
+      <Name>California renter's credit AGI limit, married filing jointly</Name>
+      <Description>Form 540 line 17 of $111,660 or less. FTB Tax News, October 2026, 2026 Indexing: renter's credit is available for joint filers with adjusted gross incomes of $111,660 or less. 2025 Form 540 booklet, page 25, question 2, used $107,988 for married filing jointly, head of household, and qualifying surviving spouse. Head of household and qualifying surviving spouse already stop.</Description>
+      <TaxYear>2026</TaxYear>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Dollar>111660</Dollar>
       </Derived>
     </Fact>
     <Fact path="/caOneDollar">
@@ -816,9 +838,17 @@
         <Boolean />
       </Writable>
     </Fact>
-    <Fact path="/caClaimsRentersCredit">
-      <Name>California nonrefundable renter's credit</Name>
-      <Description>Yes to claim the nonrefundable renter's credit on line 46. That credit is not calculated. A filer who does not claim it is not stopped because of the AGI limit.</Description>
+    <Fact path="/caRentedPrincipalResidence">
+      <Name>Paid rent on a California principal residence for at least half the year</Name>
+      <Description>Yes when the filer paid rent, for at least half the year, on property in California that was the principal residence. 2025 Form 540 booklet, page 25, Nonrefundable Renter's Credit Qualification Record, question 3. A mobile home the filer owned on rented land is included in that question.</Description>
+      <Export downstreamFacts="true" />
+      <Writable>
+        <Boolean />
+      </Writable>
+    </Fact>
+    <Fact path="/caFilingStatusDiffersFromFederal">
+      <Name>California filing status differs from federal</Name>
+      <Description>Yes when the California filing status is not the federal filing status. 2025 Form 540, filing status: if your California filing status is different from your federal filing status, check the box. 2025 Form 540 booklet, page 11: registered domestic partners who file single for federal must file married filing jointly or married filing separately for California.</Description>
       <Export downstreamFacts="true" />
       <Writable>
         <Boolean />
@@ -1111,9 +1141,38 @@
         <Round><Dependency path="/caTaxBeforeRound" /></Round>
       </Derived>
     </Fact>
+    <Fact path="/caLine7Count">
+      <Name>Form 540 line 7 exemption count</Name>
+      <Description>One when the filing status is single. Two when the filing status is married filing jointly. 2025 Form 540, line 7. Lines 8, 9, and 10 stay blank because age 65, blindness, and dependents stop.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+        <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Int>2</Int></Then></Case>
+        <Case><When><True /></When><Then><Int>1</Int></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caLine7">
+      <Name>Form 540 line 7 exemption amount</Name>
+      <Description>The line 7 count times the 2026 exemption credit, which is line 32: $158 single and $316 joint. The 2025 form says to multiply by the preprinted $153. The amount entered is the 2026 credit so line 7, line 11, and line 32 match. FTB Tax News, October 2026, https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caLine32" />
+      </Derived>
+    </Fact>
+    <Fact path="/caLine11">
+      <Name>Form 540 line 11 exemption amount</Name>
+      <Description>Add line 7 through line 10. Lines 8, 9, and 10 are blank, so line 11 equals line 7. 2025 Form 540, line 11: transfer this amount to line 32.</Description>
+      <Export downstreamFacts="true" />
+      <ExportZero />
+      <Derived>
+        <Dependency path="/caLine32" />
+      </Derived>
+    </Fact>
     <Fact path="/caLine32">
       <Name>Form 540 line 32 exemption credits</Name>
-      <Description>$316 on a joint return and $158 otherwise. A dependent, age 65, or blindness stops, so those credits are not added.</Description>
+      <Description>Enter the amount from line 11. $316 on a joint return and $158 otherwise. A dependent, age 65, or blindness stops, so those credits are not added. 2025 Form 540, line 32.</Description>
       <Export downstreamFacts="true" />
       <ExportZero />
       <Derived>
@@ -1556,7 +1615,7 @@
     </Fact>
     <Fact path="/formW2s/*/caBox15Stops">
       <Name>This W-2 is outside the California wages this return calculates</Name>
-      <Description>Box 15 is blank or is not California, or box 1 is more than zero and box 16 is blank.</Description>
+      <Description>Box 15 is blank or is not California, box 1 is more than zero and box 16 is blank, box 16 is not equal to box 1, or box 12 code W is more than zero. California does not conform to the federal exclusion for an employer health savings account contribution. 2025 Instructions for Schedule CA (540), page 59: enter the employer HSA contribution from Form W-2, box 12, code W, on line 1h, column C. Box 16 that differs from box 1 is a wage adjustment from the federal box 1 amount on Schedule CA line 1a.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
@@ -1579,13 +1638,31 @@
         </When>
         <Then><True /></Then>
         </Case>
+        <Case>
+        <When>
+        <GreaterThan>
+        <Left><Dependency path="../employerHsaContributionsRounded" /></Left>
+        <Right><Dollar>0</Dollar></Right>
+        </GreaterThan>
+        </When>
+        <Then><True /></Then>
+        </Case>
+        <Case>
+        <When>
+        <NotEqual>
+        <Left><Dependency path="../wages" /></Left>
+        <Right><Dependency path="../stateWages" /></Right>
+        </NotEqual>
+        </When>
+        <Then><True /></Then>
+        </Case>
         <Case><When><True /></When><Then><False /></Then></Case>
         </Switch>
       </Derived>
     </Fact>
     <Fact path="/caAnyW2Stops">
       <Name>Any W-2 is outside the California wages this return calculates</Name>
-      <Description>A W-2 whose box 15 is blank or is not California, or whose box 1 is more than zero while box 16 is blank.</Description>
+      <Description>A W-2 whose box 15 is blank or is not California, whose box 1 is more than zero while box 16 is blank, whose box 16 is not equal to box 1, or whose box 12 code W is more than zero.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <GreaterThan>
@@ -1678,15 +1755,47 @@
         </Any>
       </Derived>
     </Fact>
-    <Fact path="/caFilingStatusStops">
-      <Name>Filing status other than single or joint</Name>
-      <Description>Married filing separately, head of household, or qualified surviving spouse. The form tells married filing separately to stop at the standard deduction.</Description>
+    <Fact path="/caRentersCreditAgiLimit">
+      <Name>California renter's credit AGI limit for this filing status</Name>
+      <Description>The joint limit on a joint return. The single limit otherwise. FTB Tax News, October 2026. 2025 Form 540 booklet, page 25, question 2.</Description>
       <Export downstreamFacts="true" />
       <Derived>
+        <Switch>
+        <Case><When><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></When><Then><Dependency path="/caRentersCreditAgiJoint" /></Then></Case>
+        <Case><When><True /></When><Then><Dependency path="/caRentersCreditAgiSingle" /></Then></Case>
+        </Switch>
+      </Derived>
+    </Fact>
+    <Fact path="/caRentersAgiAtOrUnderLimit">
+      <Name>California AGI is at or under the renter's credit limit</Name>
+      <Description>Line 17 is less than or equal to the limit. Line 17 is California AGI. 2025 Form 540 booklet, page 25, question 2.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <LessThanOrEqual>
+        <Left><Dependency path="/caLine17" /></Left>
+        <Right><Dependency path="/caRentersCreditAgiLimit" /></Right>
+        </LessThanOrEqual>
+      </Derived>
+    </Fact>
+    <Fact path="/caFilingStatusStops">
+      <Name>Filing status other than single or joint, or different from federal</Name>
+      <Description>Married filing separately, head of household, or qualified surviving spouse, or a California filing status that differs from the federal filing status. 2025 Form 540 booklet, page 11. The form tells married filing separately to stop at the standard deduction.</Description>
+      <Export downstreamFacts="true" />
+      <Derived>
+        <Switch>
+        <Case><When><Not><IsComplete><Dependency path="/caFilingStatusDiffersFromFederal" /></IsComplete></Not></When><Then><Dependency path="/caFilingStatusDiffersFromFederal" /></Then></Case>
+        <Case><When><Dependency path="/caFilingStatusDiffersFromFederal" /></When><Then><True /></Then></Case>
+        <Case>
+        <When>
         <All>
         <Not><Dependency module="filingStatus" path="/isFilingStatusSingle" /></Not>
         <Not><Dependency module="filingStatus" path="/isFilingStatusMFJ" /></Not>
         </All>
+        </When>
+        <Then><True /></Then>
+        </Case>
+        <Case><When><True /></When><Then><False /></Then></Case>
+        </Switch>
       </Derived>
     </Fact>
     <Fact path="/caItemizedStops">
@@ -1802,7 +1911,7 @@
     </Fact>
     <Fact path="/flowKnockoutCaW2NotCalifornia">
       <Name>Flow knockout: a W-2 is not California wages</Name>
-      <Description>Box 15 is blank or is not California, or box 16 is blank while box 1 is more than zero. Complete false when this is not a California return.</Description>
+      <Description>Box 15 is blank or is not California, box 16 is blank while box 1 is more than zero, box 16 is not equal to box 1, or box 12 code W is more than zero. Complete false when this is not a California return.</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
       <Derived>
@@ -1886,7 +1995,7 @@
     </Fact>
     <Fact path="/flowKnockoutCaFilingStatus">
       <Name>Flow knockout: filing status</Name>
-      <Description>Not single and not married filing jointly. Complete false when this is not a California return.</Description>
+      <Description>Not single and not married filing jointly, or the California filing status differs from the federal filing status. Complete false when this is not a California return.</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
       <Derived>
@@ -1956,14 +2065,16 @@
     </Fact>
     <Fact path="/flowKnockoutCaRentersCredit">
       <Name>Flow knockout: renter's credit</Name>
-      <Description>The nonrefundable renter's credit. Line 46 is not calculated. Complete false when this is not a California return.</Description>
+      <Description>The filer paid rent for at least half the year on a California principal residence and line 17 is at or under the renter's credit limit. Line 46 is not calculated. Question 1 of the 2025 booklet record is the full-year residency stop. Complete false when this is not a California return, when the filer did not pay that rent, or when line 17 is over the limit.</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
       <Derived>
         <Switch>
         <Case><When><Not><Dependency module="stateReturn" path="/stateReturnIsCa" /></Not></When><Then><False /></Then></Case>
-        <Case><When><Not><IsComplete><Dependency path="/caClaimsRentersCredit" /></IsComplete></Not></When><Then><Dependency path="/caClaimsRentersCredit" /></Then></Case>
-        <Case><When><Dependency path="/caClaimsRentersCredit" /></When><Then><True /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caRentedPrincipalResidence" /></IsComplete></Not></When><Then><Dependency path="/caRentedPrincipalResidence" /></Then></Case>
+        <Case><When><Not><Dependency path="/caRentedPrincipalResidence" /></Not></When><Then><False /></Then></Case>
+        <Case><When><Not><IsComplete><Dependency path="/caRentersAgiAtOrUnderLimit" /></IsComplete></Not></When><Then><Dependency path="/caRentersAgiAtOrUnderLimit" /></Then></Case>
+        <Case><When><Dependency path="/caRentersAgiAtOrUnderLimit" /></When><Then><True /></Then></Case>
         <Case><When><True /></When><Then><False /></Then></Case>
         </Switch>
       </Derived>

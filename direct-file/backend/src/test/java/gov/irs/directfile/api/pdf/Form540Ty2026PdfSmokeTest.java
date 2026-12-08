@@ -45,7 +45,8 @@ class Form540Ty2026PdfSmokeTest {
         m.put("/caResidencyStatus", enumValue("fullYear", "/caResidencyOptions"));
         m.put("/caHasScheduleCaAdjustments", bool(false));
         m.put("/caItemizes", bool(false));
-        m.put("/caClaimsRentersCredit", bool(false));
+        m.put("/caRentedPrincipalResidence", bool(false));
+        m.put("/caFilingStatusDiffersFromFederal", bool(false));
         m.put("/caHasUseTax", bool(false));
         m.put("/caFullYearHealthCoverage", bool(true));
         m.put("/eitcQcOfAnother", bool(false));
@@ -82,6 +83,9 @@ class Form540Ty2026PdfSmokeTest {
             assertEquals("Yes", form.getField("540_form_2026 CB").getValueAsString());
             assertNotEquals("Yes", form.getField("540_form_2027 CB").getValueAsString());
             assertEquals("3674", form.getField("540_form_2030").getValueAsString());
+            assertEquals("1", form.getField("540_form_1041").getValueAsString());
+            assertEquals("158", form.getField("540_form_1042").getValueAsString());
+            assertEquals("158", form.getField("540_form_2017").getValueAsString());
             assertEquals("158", form.getField("540_form_2031").getValueAsString());
             assertEquals("3516", form.getField("540_form_2032").getValueAsString());
             assertEquals("3516", form.getField("540_form_2036").getValueAsString());

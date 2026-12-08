@@ -55,7 +55,8 @@ const screeners = {
   '/caResidencyStatus': createEnumWrapper(`fullYear`, `/caResidencyOptions`),
   '/caHasScheduleCaAdjustments': createBooleanWrapper(false),
   '/caItemizes': createBooleanWrapper(false),
-  '/caClaimsRentersCredit': createBooleanWrapper(false),
+  '/caRentedPrincipalResidence': createBooleanWrapper(false),
+  '/caFilingStatusDiffersFromFederal': createBooleanWrapper(false),
   '/caHasUseTax': createBooleanWrapper(false),
   '/caFullYearHealthCoverage': createBooleanWrapper(true),
   '/eitcQcOfAnother': createBooleanWrapper(false),
@@ -143,6 +144,9 @@ describe(`Form 540 full-year resident, W-2 wages only (#93 slice 16)`, () => {
     expect(val(g, `/caLine19`)).toBe(`79100.00`);
     expect(val(g, `/caScheduleIncome`)).toBe(`79100.00`);
     expect(val(g, `/caLine31`)).toBe(`3674.00`);
+    expect(val(g, `/caLine7Count`)).toBe(`1`);
+    expect(val(g, `/caLine7`)).toBe(`158.00`);
+    expect(val(g, `/caLine11`)).toBe(`158.00`);
     expect(val(g, `/caLine32`)).toBe(`158.00`);
     expect(val(g, `/caLine33`)).toBe(`3516.00`);
     expect(val(g, `/caLine35`)).toBe(`3516.00`);
@@ -181,6 +185,9 @@ describe(`Form 540 full-year resident, W-2 wages only (#93 slice 16)`, () => {
     expect(val(g, `/caLine18`)).toBe(`11800.00`);
     expect(val(g, `/caLine19`)).toBe(`138200.00`);
     expect(val(g, `/caLine31`)).toBe(`5646.00`);
+    expect(val(g, `/caLine7Count`)).toBe(`2`);
+    expect(val(g, `/caLine7`)).toBe(`316.00`);
+    expect(val(g, `/caLine11`)).toBe(`316.00`);
     expect(val(g, `/caLine32`)).toBe(`316.00`);
     expect(val(g, `/caLine33`)).toBe(`5330.00`);
     expect(val(g, `/caLine64`)).toBe(`5330.00`);
@@ -275,12 +282,69 @@ describe(`Form 540 full-year resident, W-2 wages only (#93 slice 16)`, () => {
     expect(get(itemized, `/flowKnockoutCaItemizedDeductions`).get).toBe(true);
     const caItemized = build(singleFilerData, { '/caItemizes': createBooleanWrapper(true) });
     expect(get(caItemized, `/flowKnockoutCaItemizedDeductions`).get).toBe(true);
-    const renters = build(singleFilerData, { '/caClaimsRentersCredit': createBooleanWrapper(true) });
+    const renters = build(singleFilerData, {
+      ...w2(55830, 0, `sameState`),
+      '/caRentedPrincipalResidence': createBooleanWrapper(true),
+    });
+    expect(val(renters, `/caLine17`)).toBe(`55830.00`);
     expect(get(renters, `/flowKnockoutCaRentersCredit`).get).toBe(true);
+    const differs = build(singleFilerData, { '/caFilingStatusDiffersFromFederal': createBooleanWrapper(true) });
+    expect(get(differs, `/flowKnockoutCaFilingStatus`).get).toBe(true);
+    const sameStatus = build(statusOf(`headOfHousehold`), { '/caFilingStatusDiffersFromFederal': createBooleanWrapper(false) });
+    expect(get(sameStatus, `/flowKnockoutCaFilingStatus`).get).toBe(true);
+
     const useTax = build(singleFilerData, { '/caHasUseTax': createBooleanWrapper(true) });
     expect(get(useTax, `/flowKnockoutCaUseTax`).get).toBe(true);
     const health = build(singleFilerData, { '/caFullYearHealthCoverage': createBooleanWrapper(false) });
     expect(get(health, `/flowKnockoutCaHealthCoverage`).get).toBe(true);
+  });
+
+  it(`stops a W-2 with box 12 code W or California wages that differ from box 1`, () => {
+    const hsa = build(singleFilerData, {
+      ...w2(85000, 4000, `sameState`),
+      [`/formW2s/#${w2Id}/employerHsaContributions`]: createDollarWrapper(`1.00`),
+      '/caHasScheduleCaAdjustments': createBooleanWrapper(false),
+    });
+    expect(get(hsa, `/flowKnockoutCaW2NotCalifornia`).get).toBe(true);
+    expect(get(hsa, `/flowKnockoutCaScheduleCaAdjustments`).get).toBe(false);
+
+    const spouseHsa = build(mfjFilerData, {
+      ...w2(40000, 1000, `sameState`, w2Id, primaryFilerId),
+      ...w2(45000, 1000, `sameState`, w2Id2, spouseId),
+      '/formW2s': createCollectionWrapper([w2Id, w2Id2]),
+      [`/formW2s/#${w2Id2}/employerHsaContributions`]: createDollarWrapper(`500.00`),
+    });
+    expect(get(spouseHsa, `/flowKnockoutCaW2NotCalifornia`).get).toBe(true);
+
+    const differ = { ...w2(85000, 4000, `sameState`) };
+    differ[`/formW2s/#${w2Id}/writableStateWages`] = createDollarWrapper(`80000.00`);
+    expect(get(build(singleFilerData, differ), `/flowKnockoutCaW2NotCalifornia`).get).toBe(true);
+  });
+
+  it(`stops a half-year renter at the AGI limit and not one dollar over`, () => {
+    const over = build(singleFilerData, {
+      ...w2(55831, 0, `sameState`),
+      '/caRentedPrincipalResidence': createBooleanWrapper(true),
+    });
+    expect(val(over, `/caLine17`)).toBe(`55831.00`);
+    expect(get(over, `/flowKnockoutCaRentersCredit`).get).toBe(false);
+
+    const notRented = build(singleFilerData, {
+      ...w2(20000, 0, `sameState`),
+      '/caRentedPrincipalResidence': createBooleanWrapper(false),
+    });
+    expect(get(notRented, `/flowKnockoutCaRentersCredit`).get).toBe(false);
+
+    const jointAt = build(mfjFilerData, {
+      ...w2(111660, 0, `sameState`),
+      '/caRentedPrincipalResidence': createBooleanWrapper(true),
+    });
+    expect(get(jointAt, `/flowKnockoutCaRentersCredit`).get).toBe(true);
+    const jointOver = build(mfjFilerData, {
+      ...w2(111661, 0, `sameState`),
+      '/caRentedPrincipalResidence': createBooleanWrapper(true),
+    });
+    expect(get(jointOver, `/flowKnockoutCaRentersCredit`).get).toBe(false);
   });
 
   it(`leaves the California stops false for a filer who does not live in California`, () => {

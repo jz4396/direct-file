@@ -2,7 +2,9 @@
 # The 2026 Form 540 is not posted. This 2025 Form 540 stands in. It is already fillable, so the committed file is
 # the untouched download (3be81dcc5d2be3d303596f6fa528e8fdb7cda6644afac6ccf869fc5ebeb7bf1c).
 # Preprinted text that still says 2025, and the preprinted exemption and standard-deduction dollars, are left as
-# printed. The amounts entered on lines 18, 31, and 32 are the 2026 figures.
+# printed. The amounts entered on lines 7, 11, 18, 31, and 32 are the 2026 figures.
+# Line 7 is the exemption count and the 2026 exemption amount. Line 11 equals line 32.
+# The 2025 form says to transfer line 11 to line 32.
 # Source: https://www.ftb.ca.gov/forms/2025/2025-540.pdf
 # Included when /stateReturnIsCa. Stops in caPit refuse the package, so the zero lines below are the supported entry.
 # Whole dollars, no commas, no decimals. Zero prints 0. Line 19 of $100,000 or less checks the tax table.
@@ -23,7 +25,11 @@ otherRequiredFacts:
   - /secondaryFiler/lastName
   - /secondaryFiler/tin
   - /caResidencyStatus
+  - /caFilingStatusDiffersFromFederal
+  - /caRentedPrincipalResidence
   - /caFullYearHealthCoverage
+  - /caLine7Count
+  - /caLine11
   - /caLine19
   - /caLine64
   - /caLine115
@@ -42,8 +48,11 @@ form:
   540_form_1019: ~ca540State
   540_form_1020: ~ca540Zip
   '540_form_1036 RB': ~ca540Status
+  540_form_1041: /caLine7Count
+  540_form_1042: /caLine7
   540_form_2001: ~ca540Name
   540_form_2002: /primaryFiler/tin
+  540_form_2017: /caLine11
   540_form_2018: /caLine12
   540_form_2019: /caLine13
   540_form_2020: /caLine14

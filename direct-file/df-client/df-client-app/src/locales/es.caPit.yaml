@@ -7,7 +7,8 @@ dataviews:
     /caResidencyStatus: Dónde vivió para su declaración de California
     /caHasScheduleCaAdjustments: Ajuste del Anexo CA de California
     /caItemizes: Deducciones detalladas de California
-    /caClaimsRentersCredit: Crédito para inquilinos de California
+    /caRentedPrincipalResidence: Residencia principal de California alquilada durante al menos la mitad del año
+    /caFilingStatusDiffersFromFederal: El estado civil de California difiere del federal
     /caHasUseTax: Impuesto de uso de California
     /caFullYearHealthCoverage: Cobertura de salud durante todo el año
     enums:
@@ -24,7 +25,8 @@ headings:
   /heading/your-taxes/amount/ca-residency: ¿Cuál de estas opciones describe su declaración de California?
   /heading/your-taxes/amount/ca-adjustments: ¿Tiene una suma o una resta de California?
   /heading/your-taxes/amount/ca-itemize: ¿Detallará las deducciones en su declaración de California?
-  /heading/your-taxes/amount/ca-renters: ¿Reclamará el crédito para inquilinos de California?
+  /heading/your-taxes/amount/ca-filing-status: ¿Su estado civil de California es distinto de su estado civil federal?
+  /heading/your-taxes/amount/ca-renters: ¿Pagó alquiler durante al menos la mitad del año por una residencia principal en California?
   /heading/your-taxes/amount/ca-use-tax: ¿Debe el impuesto de uso de California?
   /heading/your-taxes/amount/ca-health: ¿Tuvo cobertura de salud durante todo el año?
   /heading/knockout/ca-part-year: Esta herramienta todavía no admite esta residencia de California
@@ -49,13 +51,16 @@ info:
       Un año completo significa que usted, y su cónyuge si presenta una declaración conjunta, vivió en California todo el año. Los residentes de parte del año y los no residentes usan el Formulario 540NR.
   /info/your-taxes/amount/ca-adjustments:
     body:
-      Responda sí por el Seguro Social, intereses de obligaciones de los Estados Unidos, un ajuste de una HSA o cualquier otro monto del Anexo CA. Responda no si las líneas 14 y 16 son cero.
+      Responda sí por el Seguro Social, intereses de obligaciones de los Estados Unidos o cualquier otro monto del Anexo CA que no esté ya en su W-2. Una contribución del empleador a una cuenta de ahorros para la salud, y salarios de California distintos de los salarios federales, detienen la declaración por sí solos. Responda no si las líneas 14 y 16 son cero.
   /info/your-taxes/amount/ca-itemize:
     body:
       Responda sí si detallará las deducciones en su declaración de California, aunque su declaración federal haya usado la deducción estándar.
+  /info/your-taxes/amount/ca-filing-status:
+    body:
+      Responda sí si el estado civil de su declaración de California no es el estado civil de su declaración federal. Las parejas de hecho registradas que presentan como solteras en la declaración federal deben presentar como casadas en declaración conjunta o como casadas en declaración separada en California.
   /info/your-taxes/amount/ca-renters:
     body:
-      Responda sí si reclamará el crédito no reembolsable para inquilinos. Responda no si no lo reclamará.
+      Responda sí si pagó alquiler, durante al menos la mitad del año, por una propiedad en California que era su residencia principal. Ese sí detiene la declaración cuando su ingreso bruto ajustado de California es de $55,830 o menos si es soltero, o de $111,660 o menos si está casado y presenta una declaración conjunta.
   /info/your-taxes/amount/ca-use-tax:
     body:
       Responda sí si debe el impuesto de uso. Responda no si no debe impuesto de uso. No se anota como cero.
@@ -69,11 +74,11 @@ info:
   /info/knockout/ca-filing-status:
     alertText: Este estado civil no está admitido en esta declaración de California
     body:
-      Esta herramienta presenta el Formulario 540 solo para solteros y para casados que presentan una declaración conjunta.
+      Esta herramienta presenta el Formulario 540 solo para solteros y para casados que presentan una declaración conjunta, y solo cuando ese estado civil es el mismo de su declaración federal.
   /info/knockout/ca-w2:
     alertText: Este W-2 no está admitido en una declaración de California
     body:
-      Cada W-2 necesita un estado de California y salarios de California.
+      Cada W-2 necesita salarios de California iguales a los salarios federales, y ninguna contribución del empleador a una cuenta de ahorros para la salud.
   /info/knockout/ca-other-income:
     alertText: Los ingresos que no sean salarios del W-2 no están admitidos
     body:
@@ -113,7 +118,7 @@ info:
   /info/knockout/ca-renters:
     alertText: El crédito para inquilinos no está admitido
     body:
-      El crédito no reembolsable para inquilinos no se calcula aquí.
+      El crédito no reembolsable para inquilinos no se calcula aquí. Pagar alquiler durante al menos la mitad del año, con un ingreso bruto ajustado de California igual o inferior al límite, da derecho al crédito.
   /info/knockout/ca-use-tax:
     alertText: El impuesto de uso de California no está admitido
     body:
