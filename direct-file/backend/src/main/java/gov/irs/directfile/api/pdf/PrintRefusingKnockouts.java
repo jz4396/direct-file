@@ -535,9 +535,9 @@ public final class PrintRefusingKnockouts {
             // "Exempt—Notary" is stamped on the dotted line. A notary-only return, a notary amount on a loss,
             // and a notary amount above Schedule C line 31 still refuse the print through this fact. The primary
             // filer's lines 5a and 5b (church
-            // employee income; 26 U.S.C. 3121(w), 1402(a)(12), 1402(a)(14), 1402(j)) are computed and do not refuse
-            // the print. The secondary filer's church employee income is not entered on line 5a. A yes on a joint
-            // return refuses the print. Complete false when there is no Schedule C self-employment income and no
+            // employee income; 26 U.S.C. 3121(w)(1), 1402(a)(12), 1402(a)(14), 1402(j)(2)(B)) are computed and do not
+            // refuse the print. The secondary filer's church employee income is that spouse's own lines 5a and 5b
+            // and does not refuse the print. Complete false when there is no Schedule C self-employment income and no
             // nonzero Form 1065 box 14 code A, or when every stopping question is answered no. An unanswered
             // question while either applies refuses the print. On a return that is not married filing jointly the
             // spouse question is not asked. 26 U.S.C. 1402(a), 1402(b). The nonfarm optional method is the next path.

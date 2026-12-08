@@ -119,6 +119,40 @@ class ScheduleSETy2026PdfSmokeTest {
     }
 
     /**
+     * Joint return from {@link #spouseOwnedScheduleC()} with the spouse's Schedule C reduced to $300 and a spouse
+     * church W-2 of $20,000. Box 3 is {@code oasdi}. The church amount is the spouse's Schedule SE line 5a.
+     */
+    static Map<String, String> spouseChurchEmployee(String church, String oasdi) {
+        String spouse = "859c03d1-af4a-447f-96aa-d19397048a48";
+        String churchW2 = "859c03d1-af4a-447f-96aa-d19397048a49";
+        Map<String, String> m = spouseOwnedScheduleC();
+        m.put("/scheduleCBusinesses/#" + BIZ + "/writableGrossReceipts", dollar("300.00"));
+        m.put("/hadSecondaryFilerChurchEmployeeIncome", bool(true));
+        m.put("/secondaryFilerChurchEmployeeIncome", dollar(church));
+        m.put("/formW2s", collection(W2, churchW2));
+        String p = "/formW2s/#" + churchW2 + "/";
+        m.put(p + "filer", collectionItem(spouse));
+        m.put(p + "writableWages", dollar("20000.00"));
+        m.put(p + "writableFederalWithholding", dollar("0.00"));
+        m.put(p + "writableOasdiWages", dollar(oasdi));
+        m.put(p + "writableOasdiWithholding", dollar("0.00"));
+        m.put(p + "writableMedicareWages", dollar("0.00"));
+        m.put(p + "writableMedicareWithholding", dollar("0.00"));
+        m.put(p + "writableCombatPay", dollar("0.00"));
+        m.put(p + "writableDependentCareBenefits", dollar("0.00"));
+        m.put(p + "employerName", string("Synthetic Church"));
+        m.put(p + "ein", ScheduleCTy2026PdfSmokeTest.ein("00", "1234567"));
+        m.put(p + "employerAddress", ScheduleCTy2026PdfSmokeTest.address("1 Chapel St", "", "Miami", "FL", "33101"));
+        m.put(p + "addressMatchesReturn", bool(true));
+        m.put(p + "tin", PaPit40ScheduleSpTy2026PdfSmokeTest.tin("900", "00", "0002"));
+        m.put(
+                p + "nonstandardOrCorrectedChoice",
+                PaPit40ScheduleSpTy2026PdfSmokeTest.enumValue("neither", "/form1099RsNonstandardCorrectedOptions"));
+        m.put(p + "hasSeenLastAvailableScreen", bool(true));
+        return m;
+    }
+
+    /**
      * The Form 8995 questions for one Schedule C business: the filer materially participates, has no prior-year
      * qualified business loss carryforward and is not a cooperative patron (26 U.S.C. 199A(c)(2), 199A(g)). Also the
      * Schedule SE questions answered no (26 U.S.C. 1402(a), 1402(c)(1), 1402(e), 1402(g), 1402(j), 1402(l)), so lines
@@ -394,6 +428,70 @@ class ScheduleSETy2026PdfSmokeTest {
             amount(se, "Page1[0].f1_20[0]", 3, "11 = 100 x 2.9%");
             amount(se, "Page1[0].f1_21[0]", 15, "12");
             amount(se, "Page1[0].f1_22[0]", 8, "13");
+        }
+    }
+
+    /**
+     * Spouse Schedule C $300 and a spouse church W-2. 2026 Schedule SE, PDF p. 1, lines 4a, 4c, 5a, 5b, and 6.
+     * Line 4a is round($300 × 0.9235) = $277, so line 4c is -0-. 26 U.S.C. 1402(b)(2), 1402(j)(2)(A). Line 5b is
+     * $20,000 × 92.35% = $18,470. 26 U.S.C. 1402(a)(12), 1402(j)(2)(B), 3121(w)(1).
+     */
+    @Test
+    void spouseChurchEmployeeIncomePrintsOnTheSpousesScheduleSE() throws Exception {
+        byte[] bytes = generate(spouseChurchEmployee("20000.00", "0.00"));
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> se = fieldsOnPages(doc, SE_FOOTER);
+            assertTrue(value(se, "Page1[0].f1_1[0]").toUpperCase().contains("BLAIR"), "spouse Schedule SE");
+            amount(se, "Page1[0].f1_7[0]", 277, "4a");
+            blank(se, "Page1[0].f1_9[0]", "4c under $400");
+            amount(se, "Page1[0].f1_10[0]", 20000, "5a");
+            amount(se, "Page1[0].f1_11[0]", 18470, "5b");
+            amount(se, "Page1[0].f1_12[0]", 18470, "6");
+            blank(se, "Page1[0].f1_14[0]", "8a box 3 is 0");
+            amount(se, "Page1[0].f1_18[0]", 184500, "9");
+            amount(se, "Page1[0].f1_19[0]", 2290, "10");
+            amount(se, "Page1[0].f1_20[0]", 536, "11");
+            amount(se, "Page1[0].f1_21[0]", 2826, "12");
+            amount(se, "Page1[0].f1_22[0]", 1413, "13");
+        }
+    }
+
+    /** Same return with spouse W-2 box 3 of $184,000. Line 9 is $500. Line 10 is $62. Line 12 is $598. Line 13 is $299. */
+    @Test
+    void spouseChurchEmployeeIncomeUsesTheSpousesWageBase() throws Exception {
+        byte[] bytes = generate(spouseChurchEmployee("20000.00", "184000.00"));
+        try (PDDocument doc = Loader.loadPDF(bytes)) {
+            Map<String, String> se = fieldsOnPages(doc, SE_FOOTER);
+            amount(se, "Page1[0].f1_14[0]", 184000, "8a");
+            amount(se, "Page1[0].f1_18[0]", 500, "9");
+            amount(se, "Page1[0].f1_19[0]", 62, "10");
+            amount(se, "Page1[0].f1_20[0]", 536, "11");
+            amount(se, "Page1[0].f1_21[0]", 598, "12");
+            amount(se, "Page1[0].f1_22[0]", 299, "13");
+        }
+    }
+
+    /**
+     * Round line 5b to cents before the under-$100 test. $108.28 × 0.9235 = $99.9966, which rounds to $100.00,
+     * so line 5b prints $100. $108.27 × 0.9235 = $99.987, which rounds to $99.99, so line 5b is 0. With line 4c
+     * under $400, that return has no spouse Schedule SE. 2026 Instructions for Schedule SE, PDF p. 1.
+     */
+    @Test
+    void spouseChurchEmployeeIncomeAtAndUnderThe100Floor() throws Exception {
+        byte[] at = generate(spouseChurchEmployee("108.28", "0.00"));
+        try (PDDocument doc = Loader.loadPDF(at)) {
+            Map<String, String> se = fieldsOnPages(doc, SE_FOOTER);
+            assertEquals(10828, cents(value(se, "Page1[0].f1_10[0]")), "5a");
+            amount(se, "Page1[0].f1_11[0]", 100, "5b");
+            amount(se, "Page1[0].f1_19[0]", 12, "10");
+            amount(se, "Page1[0].f1_20[0]", 3, "11");
+            amount(se, "Page1[0].f1_21[0]", 15, "12");
+            amount(se, "Page1[0].f1_22[0]", 8, "13");
+        }
+        byte[] under = generate(spouseChurchEmployee("108.27", "0.00"));
+        try (PDDocument doc = Loader.loadPDF(under)) {
+            String text = new PDFTextStripper().getText(doc);
+            assertFalse(text.contains(SE_FOOTER), "no spouse Schedule SE when line 5b is under $100");
         }
     }
 

@@ -108,6 +108,12 @@ export const ScheduleCIncomeSubcategory = (
         <Boolean path='/hadSecondaryFilerChurchEmployeeIncome' />
         <SaveAndOrContinueButton />
       </Screen>
+      <Screen route='schedule-c-spouse-church-employee-amount' condition='/hadSecondaryFilerChurchEmployeeIncome'>
+        <Heading i18nKey='/heading/income/schedule-c/spouse-church-employee-amount' />
+        <InfoDisplay i18nKey='/info/income/schedule-c/spouse-church-employee-amount' />
+        <Dollar path='/secondaryFilerChurchEmployeeIncome' />
+        <SaveAndOrContinueButton />
+      </Screen>
       <Screen route='schedule-c-optional-method' condition='/scheduleSEOutOfScopeQuestionsApply'>
         <Heading i18nKey='/heading/income/schedule-c/optional-method' />
         <InfoDisplay i18nKey='/info/income/schedule-c/optional-method' />
