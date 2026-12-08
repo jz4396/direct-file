@@ -23,7 +23,8 @@
 # fillable, so the committed files are the untouched downloads. The 2026 Form 1040ME is not posted, so
 # the 2025 fillable stands in and the file keeps 2025 in its name. The committed file is the untouched download.
 # The 2026 Form OR-40 is not posted, so the 2025 fillable stands in and the file keeps 2025 in its name.
-# The committed file is the untouched download.
+# The committed file is the untouched download. The 2026 Form 540 is not posted, so the 2025 fillable
+# stands in and the file keeps 2025 in its name. The committed file is the untouched download.
 # Format: <sha256>  <path relative to pdf/2026>  <source URL>. Rechecked against the
 # committed files by StateInterimPdfHashManifestTest. When the 2026 form is published (#124), download it, hash it,
 # re-verify the field map in that template's configuration.yml, and replace the row.
@@ -50,3 +51,5 @@ cfe63039ffa4374f5fff67b7d2b37c5bdb802211fac55c69386e8f15c20d3e08  NYIT201/en/202
 eaa5ca450083c7717e46846ce69d1b71ea64bcc58ae48d7f9c25ed9c8e9a56e6  OR40/en/2025_or-40.pdf  https://www.oregon.gov/dor/forms/FormsPubs/form-or-40_101-040_2025.pdf
 # #93 slice 15: 2025 IT-540-WEB-BC until the 2026 form is posted. Line 8 still prints $12,500 and $25,000.
 e6b029c3a113b55f308c4b58fc1d67b5f4eb26079b2247290483fa9673a0cd09  IT540/en/2025_it-540.pdf  https://dam.ldr.la.gov/taxforms/IT540WEB-BC-2025-F.pdf
+# #93 slice 16: 2025 Form 540 until the 2026 form is posted. The preprinted exemption and standard deduction stay 2025.
+3be81dcc5d2be3d303596f6fa528e8fdb7cda6644afac6ccf869fc5ebeb7bf1c  CA540/en/2025_540.pdf  https://www.ftb.ca.gov/forms/2025/2025-540.pdf

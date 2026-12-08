@@ -238,6 +238,42 @@ const EXCEPTIONS: Record<string, Exception> = {
     kind: `structural`,
     reason: `half-up guard for IT-540 line 16. Refs #93.`,
   },
+  '/caTableFirstBandTop': {
+    kind: `structural`,
+    reason: `Form 540 tax table first band ends at $50. Refs #93.`,
+  },
+  '/caTableFirstMidpoint': {
+    kind: `structural`,
+    reason: `integer midpoint of the $1 through $50 tax-table band. Refs #93.`,
+  },
+  '/caTableBandOrigin': {
+    kind: `structural`,
+    reason: `$100 tax-table bands start at $51. Refs #93.`,
+  },
+  '/caTableBandSpan': {
+    kind: `structural`,
+    reason: `a tax-table band runs 99 dollars past its floor. Refs #93.`,
+  },
+  '/caTableHalf': {
+    kind: `structural`,
+    reason: `1/2 integer division for the tax-table midpoint. Refs #93.`,
+  },
+  '/caMillRoundAddend': {
+    kind: `structural`,
+    reason: `adds 5 mills so integer division by 10 rounds half up to the cent. Refs #93.`,
+  },
+  '/caMillsPerTen': {
+    kind: `structural`,
+    reason: `divides a mill count by 10 after the half-up addend. Refs #93.`,
+  },
+  '/caCentsPerDollar': {
+    kind: `structural`,
+    reason: `divides a cent count by 100. Not a tax rate. Refs #93.`,
+  },
+  '/caEitcAgiStop': {
+    kind: `remaining`,
+    reason: `CalEITC stop under federal AGI of $35,000 until the 2026 booklet posts. The 2025 FTB 3514 limit is federal AGI less than $32,901. Refs #93.`,
+  },
 };
 for (const field of [
   `writablePtcAnnualPremium`,

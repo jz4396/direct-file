@@ -90,9 +90,9 @@ class PdfKnockoutRefusalTest {
         for (var e : m.entrySet()) {
             facts.put(e.getKey(), MAPPER.readValue(e.getValue(), FactTypeWithItem.class));
         }
-        // hoh-cdcc.json lives in New York. These checks are the federal return, filed from California so the
-        // unanswered IT-201 stops do not refuse it. California has an income tax and no computed return.
-        return Ty2026PdfPackageTest.filedFromCalifornia(facts);
+        // hoh-cdcc.json lives in New York. These checks are the federal return, filed from Connecticut so the
+        // unanswered Form 540 stops do not refuse it. Connecticut has an income tax and no computed return.
+        return Ty2026PdfPackageTest.filedFromConnecticut(facts);
     }
 
     static TaxReturn taxReturn(Map<String, FactTypeWithItem> facts) {
@@ -271,7 +271,7 @@ class PdfKnockoutRefusalTest {
     @Test
     void familyWithoutEicStillBuilds() throws Exception {
         // The scenario's own 9xx TINs: an ITIN filer gets no EIC (26 U.S.C. 32(c)(1)(E), (m)).
-        Map<String, FactTypeWithItem> facts = Ty2026PdfPackageTest.filedFromCalifornia(
+        Map<String, FactTypeWithItem> facts = Ty2026PdfPackageTest.filedFromConnecticut(
                 CreditFormsTy2026PdfSmokeTest.scenarioFacts(FAMILY));
         assertKnockout(facts, false);
         assertBuilds(facts);
@@ -285,8 +285,8 @@ class PdfKnockoutRefusalTest {
     @Test
     void form2210PartIIYesIsRefusedByThePrintPath() throws Exception {
         // The scenario lives in New York and has interest and unemployment, which IT-201 does not compute.
-        // This print check is that return filed from California.
-        Map<String, FactTypeWithItem> facts = Ty2026PdfPackageTest.filedFromCalifornia(
+        // This print check is that return filed from Connecticut.
+        Map<String, FactTypeWithItem> facts = Ty2026PdfPackageTest.filedFromConnecticut(
                 CreditFormsTy2026PdfSmokeTest.scenarioFacts(PrintRefusingKnockoutsTest.FORM_2210_SCENARIO));
         assertBuilds(facts);
         facts.put(

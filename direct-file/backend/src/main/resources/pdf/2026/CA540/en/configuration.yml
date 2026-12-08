@@ -1,0 +1,108 @@
+# #93 slice 16: California Form 540. YEAR-BASED MAPPING: 2025 FORM AS THE INTERIM TAX YEAR 2026 TEMPLATE.
+# The 2026 Form 540 is not posted. This 2025 Form 540 stands in. It is already fillable, so the committed file is
+# the untouched download (3be81dcc5d2be3d303596f6fa528e8fdb7cda6644afac6ccf869fc5ebeb7bf1c).
+# Preprinted text that still says 2025, and the preprinted exemption and standard-deduction dollars, are left as
+# printed. The amounts entered on lines 7, 11, 18, 31, and 32 are the 2026 figures.
+# Line 7 is the exemption count and the 2026 exemption amount. Line 11 equals line 32.
+# The 2025 form says to transfer line 11 to line 32.
+# Source: https://www.ftb.ca.gov/forms/2025/2025-540.pdf
+# Included when /stateReturnIsCa. Stops in caPit refuse the package, so the zero lines below are the supported entry.
+# Whole dollars, no commas, no decimals. Zero prints 0. Line 19 of $100,000 or less checks the tax table.
+# More than $100,000 checks the tax rate schedule. Line 91 is zero and the choice is "No use tax is owed."
+# Full-year coverage checks line 92. Lines 112 and 113 are zero, so line 114 equals line 111.
+# Lines 94 and 96 are zero. Form540PdfForm fills the ~ca540* pseudo-facts.
+includeWhen: /stateReturnIsCa
+otherRequiredFacts:
+  - /filingStatus
+  - /address
+  - /phone
+  - /primaryFiler/firstName
+  - /primaryFiler/writableMiddleInitial
+  - /primaryFiler/lastName
+  - /primaryFiler/tin
+  - /secondaryFiler/firstName
+  - /secondaryFiler/writableMiddleInitial
+  - /secondaryFiler/lastName
+  - /secondaryFiler/tin
+  - /caResidencyStatus
+  - /caFilingStatusDiffersFromFederal
+  - /caRentedPrincipalResidence
+  - /caFullYearHealthCoverage
+  - /caLine7Count
+  - /caLine11
+  - /caLine19
+  - /caLine64
+  - /caLine115
+form:
+  540_form_1003: ~ca540First
+  540_form_1004: ~ca540Middle
+  540_form_1005: ~ca540Last
+  540_form_1007: /primaryFiler/tin
+  540_form_1008: ~ca540SpouseFirst
+  540_form_1009: ~ca540SpouseMiddle
+  540_form_1010: ~ca540SpouseLast
+  540_form_1012: ~ca540SpouseSsn
+  540_form_1015: ~ca540Street
+  540_form_1016: ~ca540Apt
+  540_form_1018: ~ca540City
+  540_form_1019: ~ca540State
+  540_form_1020: ~ca540Zip
+  '540_form_1036 RB': ~ca540Status
+  540_form_1041: /caLine7Count
+  540_form_1042: /caLine7
+  540_form_2001: ~ca540Name
+  540_form_2002: /primaryFiler/tin
+  540_form_2017: /caLine11
+  540_form_2018: /caLine12
+  540_form_2019: /caLine13
+  540_form_2020: /caLine14
+  540_form_2021: /caLine15
+  540_form_2022: /caLine16
+  540_form_2023: /caLine17
+  540_form_2024: /caLine18
+  540_form_2025: /caLine19
+  '540_form_2026 CB': ~ca540TaxTable
+  '540_form_2027 CB': ~ca540TaxSchedule
+  540_form_2030: /caLine31
+  540_form_2031: /caLine32
+  540_form_2032: /caLine33
+  540_form_2035: /caLine34
+  540_form_2036: /caLine35
+  540_form_2037: /caLine40
+  540_form_2040: /caLine43
+  540_form_2043: /caLine44
+  540_form_3003: /caLine45
+  540_form_3004: /caLine46
+  540_form_3005: /caLine47
+  540_form_3006: /caLine48
+  540_form_3007: /caLine61
+  540_form_3008: /caLine62
+  540_form_3009: /caLine63
+  540_form_3010: /caLine64
+  540_form_3011: /caLine71
+  540_form_3012: /caLine72
+  540_form_3013: /caLine73
+  540_form_3014: /caLine74
+  540_form_3015: /caLine75
+  540_form_3016: /caLine76
+  540_form_3017: /caLine77
+  540_form_3018: /caLine78
+  540_form_3019: /caLine91
+  '540_form_3020 RB': ~ca540NoUseTax
+  '540_form_3021 CB': ~ca540Health
+  540_form_3022: /caLine92
+  540_form_3023: /caLine93
+  540_form_3024: /caZero
+  540_form_3025: /caLine95
+  540_form_3026: /caZero
+  540_form_3027: /caLine97
+  540_form_4003: /caLine98
+  540_form_4004: /caLine99
+  540_form_4005: /caLine100
+  540_form_4024: /caLine110
+  540_form_5002: /caLine111
+  540_form_5003: /caLine112
+  540_form_5005: /caLine113
+  540_form_5006: /caLine111
+  540_form_5007: /caLine115
+  540_form_6003: ~ca540Phone

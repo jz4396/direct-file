@@ -396,6 +396,22 @@ class PrintRefusingKnockoutsTest {
                 "/flowKnockoutLaEstimatedOrExtension",
                 "/flowKnockoutLaW2NotLouisiana",
                 "/flowKnockoutLaNotRequiredToFile",
+                "/flowKnockoutCaPartYearOrNonresident",
+                "/flowKnockoutCaW2NotCalifornia",
+                "/flowKnockoutCaOtherFederalIncome",
+                "/flowKnockoutCaScheduleCaAdjustments",
+                "/flowKnockoutCaDependents",
+                "/flowKnockoutCaAgeOrBlind",
+                "/flowKnockoutCaClaimedAsDependent",
+                "/flowKnockoutCaFilingStatus",
+                "/flowKnockoutCaItemizedDeductions",
+                "/flowKnockoutCaExemptionCreditPhaseout",
+                "/flowKnockoutCaBehavioralHealthServicesTax",
+                "/flowKnockoutCaEarnedIncomeCredit",
+                "/flowKnockoutCaRentersCredit",
+                "/flowKnockoutCaUseTax",
+                "/flowKnockoutCaHealthCoverage",
+                "/flowKnockoutCaUnderpayment",
                 FORM_2210_KNOCKOUT)); // Form 2210 Part II box B, C, D, A or E
         expected.addAll(PTC_KNOCKOUTS); // Form 8962 unresolved, or a case the draft does not compute
         expected.addAll(List.of(
@@ -476,8 +492,13 @@ class PrintRefusingKnockoutsTest {
         // Savings bond interest adds no path. 225 plus 0 is 225.
         // #93 slice 15 adds the eleven Louisiana stops. 225 plus 11 is 236.
         // Form 8962 with every month an income-based special enrollment period adds no path. 236 plus 0 is 236.
+        // #93 slice 16 adds the sixteen California stops. 236 plus 16 is 252.
+        // Employer HSA contributions, box 16 different from box 1, renter's credit eligibility,
+        // and a California filing status that differs from federal stay on those sixteen stops.
+        // 252 plus 0 is 252.
+        // Two later slices each add one path before this merges. A merge of main, not a rebase, makes the count 254.
         // PA Schedule C print-refuse: PA-40 ∧ Sch C (IN p. 17; no PA Sch C PDF in this slice).
-        assertEquals(236, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
+        assertEquals(252, PrintRefusingKnockouts.FACT_PATHS.size(), "FACT_PATHS entries");
         assertEquals(PrintRefusingKnockouts.FACT_PATHS.size() - TEMPLATE_PENDING.size(), FIELD_MAP_CHECKS.size());
         assertThrows(UnsupportedOperationException.class, () -> PrintRefusingKnockouts.FACT_PATHS.add("/x"));
         assertEquals(
@@ -585,12 +606,12 @@ class PrintRefusingKnockoutsTest {
         FactGraphService fgs = CreditFormsTy2026PdfSmokeTest.factGraphService();
         Map<String, FactTypeWithItem> facts = CreditFormsTy2026PdfSmokeTest.scenarioFacts(FORM_2210_SCENARIO);
         // The scenario lives in New York and has interest and unemployment, which Form IT-201 does not compute.
-        // California has an income tax and no computed return, so this check is that same return filed from California.
+        // Connecticut has an income tax and no computed return, so this check is that same return filed from Connecticut.
         ObjectMapper mapper = new ObjectMapper();
         facts.put(
                 "/filerResidenceAndIncomeState",
                 mapper.readValue(
-                        PaPit40ScheduleSpTy2026PdfSmokeTest.enumValue("ca", "/scopedStateOptions"),
+                        PaPit40ScheduleSpTy2026PdfSmokeTest.enumValue("ct", "/scopedStateOptions"),
                         FactTypeWithItem.class));
         Graph allNo = fgs.getGraph(facts);
         assertEquals(Boolean.TRUE, allNo.get("/form2210AskPartII").get(), "Part II is asked");
@@ -1163,6 +1184,19 @@ class PrintRefusingKnockoutsTest {
                     }
                 }
             }
+            // #93 slice 16: a California resident return refuses while a California stop is unanswered or true.
+            Result<Object> caReturn = graph.get("/stateReturnIsCa");
+            if (caReturn.complete() && Boolean.TRUE.equals(caReturn.get())) {
+                for (String path : PrintRefusingKnockouts.FACT_PATHS) {
+                    if (!path.startsWith("/flowKnockoutCa")) {
+                        continue;
+                    }
+                    Result<Object> knock = graph.get(path);
+                    if (!(knock.complete() && Boolean.FALSE.equals(knock.get()))) {
+                        expected.add(path);
+                    }
+                }
+            }
             // refusingPaths follows FACT_PATHS. Arizona stops sit ahead of the Form 8962 stops, so an Arizona
             // scenario that also refuses on a premium tax credit is listed with the Arizona paths first.
             List<String> ordered = new ArrayList<>();
@@ -1186,6 +1220,14 @@ class PrintRefusingKnockoutsTest {
         // Schedule EIC also refuse while Arizona residency is unanswered.
         assertEquals(
                 Set.of(
+                        "cdcc-mfj-carryover-equal-income.json [/flowKnockoutCaPartYearOrNonresident, /flowKnockoutCaW2NotCalifornia, /flowKnockoutCaOtherFederalIncome, /flowKnockoutCaScheduleCaAdjustments, /flowKnockoutCaDependents, /flowKnockoutCaFilingStatus, /flowKnockoutCaItemizedDeductions, /flowKnockoutCaRentersCredit, /flowKnockoutCaUseTax, /flowKnockoutCaHealthCoverage]",
+                        "cdcc-mfj-filer-qp-multiple-qps.json [/flowKnockoutCaPartYearOrNonresident, /flowKnockoutCaW2NotCalifornia, /flowKnockoutCaOtherFederalIncome, /flowKnockoutCaScheduleCaAdjustments, /flowKnockoutCaDependents, /flowKnockoutCaAgeOrBlind, /flowKnockoutCaFilingStatus, /flowKnockoutCaItemizedDeductions, /flowKnockoutCaRentersCredit, /flowKnockoutCaUseTax, /flowKnockoutCaHealthCoverage]",
+                        "hoh-40k-2.json [/flowKnockoutCaPartYearOrNonresident, /flowKnockoutCaW2NotCalifornia, /flowKnockoutCaOtherFederalIncome, /flowKnockoutCaScheduleCaAdjustments, /flowKnockoutCaDependents, /flowKnockoutCaFilingStatus, /flowKnockoutCaItemizedDeductions, /flowKnockoutCaRentersCredit, /flowKnockoutCaUseTax, /flowKnockoutCaHealthCoverage, /flowKnockoutCaUnderpayment]",
+                        "hoh-40k.json [/flowKnockoutCaPartYearOrNonresident, /flowKnockoutCaW2NotCalifornia, /flowKnockoutCaOtherFederalIncome, /flowKnockoutCaScheduleCaAdjustments, /flowKnockoutCaDependents, /flowKnockoutCaFilingStatus, /flowKnockoutCaItemizedDeductions, /flowKnockoutCaRentersCredit, /flowKnockoutCaUseTax, /flowKnockoutCaHealthCoverage, /flowKnockoutCaUnderpayment]",
+                        "hoh-cdcc-combat-pay.json [/flowKnockoutCaPartYearOrNonresident, /flowKnockoutCaW2NotCalifornia, /flowKnockoutCaOtherFederalIncome, /flowKnockoutCaScheduleCaAdjustments, /flowKnockoutCaDependents, /flowKnockoutCaFilingStatus, /flowKnockoutCaItemizedDeductions, /flowKnockoutCaRentersCredit, /flowKnockoutCaUseTax, /flowKnockoutCaHealthCoverage, /flowKnockoutCaUnderpayment]",
+                        "hoh-cdcc-multiple-careproviders.json [/flowKnockoutCaPartYearOrNonresident, /flowKnockoutCaW2NotCalifornia, /flowKnockoutCaOtherFederalIncome, /flowKnockoutCaScheduleCaAdjustments, /flowKnockoutCaDependents, /flowKnockoutCaFilingStatus, /flowKnockoutCaItemizedDeductions, /flowKnockoutCaRentersCredit, /flowKnockoutCaUseTax, /flowKnockoutCaHealthCoverage, /flowKnockoutCaUnderpayment]",
+                        "mfj-30k-eitc-ctc-actc.json [/flowKnockoutCaPartYearOrNonresident, /flowKnockoutCaOtherFederalIncome, /flowKnockoutCaScheduleCaAdjustments, /flowKnockoutCaDependents, /flowKnockoutCaAgeOrBlind, /flowKnockoutCaClaimedAsDependent, /flowKnockoutCaFilingStatus, /flowKnockoutCaItemizedDeductions, /flowKnockoutCaEarnedIncomeCredit, /flowKnockoutCaRentersCredit, /flowKnockoutCaUseTax, /flowKnockoutCaHealthCoverage]",
+                        "ticket-6256.json [/flowKnockoutCaPartYearOrNonresident, /flowKnockoutCaW2NotCalifornia, /flowKnockoutCaOtherFederalIncome, /flowKnockoutCaScheduleCaAdjustments, /flowKnockoutCaDependents, /flowKnockoutCaFilingStatus, /flowKnockoutCaItemizedDeductions, /flowKnockoutCaRentersCredit, /flowKnockoutCaUseTax, /flowKnockoutCaHealthCoverage, /flowKnockoutCaUnderpayment]",
                         "cfa-npe-01-26.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions]",
                         "cfa-xml-error-1.json [/flowKnockoutNyPartYearOrNonresident, /flowKnockoutNyNycResident, /flowKnockoutNyYonkers, /flowKnockoutNyOtherStateOrLocal, /flowKnockoutNyBox14, /flowKnockoutNyOtherFederalIncome, /flowKnockoutNyDependents, /flowKnockoutNyItemizedDeductions, /flowKnockoutNyModifications, /flowKnockoutNyEarnedIncomeCredit, /flowKnockoutNyCreditsAndPayments, /flowKnockoutNyUseTax, /flowKnockoutNyUnderpayment]",
                         "cfa-xml-error-2.json [/flowKnockoutAzPartYearOrNonresident, /flowKnockoutAzOtherFederalIncome, /flowKnockoutAzDependentsOrQualifyingPerson, /flowKnockoutAzItemizedDeductions, /flowKnockoutAzCharitableContributions]",
@@ -1240,7 +1282,9 @@ class PrintRefusingKnockoutsTest {
         // answer those questions still print.
         // #93 slice 14: ticket-11416.json is an Oregon resident. Its Oregon stops are unanswered, so it refuses.
         // 85 minus 1 is 84.
-        assertEquals(84, printed, "scenarios that print");
+        // #93 slice 16: 22 California resident scenarios now refuse while a Form 540 stop is unanswered.
+        // 84 minus 22 is 62.
+        assertEquals(62, printed, "scenarios that print");
     }
 
     /**
@@ -1285,8 +1329,8 @@ class PrintRefusingKnockoutsTest {
                 Ty2026PdfPackageTest.FAMILY, Ty2026PdfPackageTest.CTC_FILER_SSN, true);
         Ty2026PdfPackageTest.noEitc(facts);
         // hoh-cdcc.json lives in New York. Dependents and care benefits are outside IT-201, so the federal
-        // Schedule 3-A check is that return filed from California.
-        return Ty2026PdfPackageTest.filedFromCalifornia(facts);
+        // Schedule 3-A check is that return filed from Connecticut.
+        return Ty2026PdfPackageTest.filedFromConnecticut(facts);
     }
 
     /**
@@ -1714,15 +1758,16 @@ class PrintRefusingKnockoutsTest {
         assertEquals(
                 List.of(DIVIDEND_UNSUPPORTED_BOXES_KNOCKOUT), PrintRefusingKnockouts.refusingPaths(box14Graph));
 
-        // California single. Box 14 $100 and box 15 the resident state. California has an income tax and no
-        // computed return, so the print is not refused. Federal lines match the same return without box 14.
+        // Connecticut single. Box 14 $100 and box 15 the resident state. Connecticut has an income tax and no
+        // computed return, so the print is not refused. California now computes Form 540, so an unanswered Form 540
+        // would refuse this print. Federal lines match the same return without box 14.
         // The amount is not Schedule A line 5a.
         Map<String, FactTypeWithItem> nyWithout = commonDividendReturn(mapper);
         putJson(
                 nyWithout,
                 mapper,
                 "/filerResidenceAndIncomeState",
-                "{\"$type\":\"gov.irs.factgraph.persisters.EnumWrapper\",\"item\":{\"value\":[\"ca\"],\"enumOptionsPath\":\"/scopedStateOptions\"}}");
+                "{\"$type\":\"gov.irs.factgraph.persisters.EnumWrapper\",\"item\":{\"value\":[\"ct\"],\"enumOptionsPath\":\"/scopedStateOptions\"}}");
         Map<String, FactTypeWithItem> nyWith = new HashMap<>(nyWithout);
         putJson(nyWith, mapper, div + "/writableStateTaxWithheld", ScheduleATy2026PdfSmokeTest.dollar("100.00"));
         putJson(
@@ -1736,7 +1781,7 @@ class PrintRefusingKnockoutsTest {
         assertEquals(Boolean.FALSE, nyWithGraph.get("/stateReturnComputed").get());
         assertEquals(Boolean.FALSE, nyWithGraph.get("/dividendResidentStateHasNoIncomeTax").get());
         assertEquals(Boolean.FALSE, nyWithGraph.get(DIVIDEND_UNSUPPORTED_BOXES_KNOCKOUT).get());
-        assertEquals(List.of(), PrintRefusingKnockouts.refusingPaths(nyWithGraph), "CA box 14 prints");
+        assertEquals(List.of(), PrintRefusingKnockouts.refusingPaths(nyWithGraph), "CT box 14 prints");
         // The same box 14 on a New York return now computes Form IT-201. Dividends are outside that slice, and box 14
         // is allowed only while the state return is not computed, so both stops refuse the print.
         Map<String, FactTypeWithItem> nyResident = new HashMap<>(nyWith);

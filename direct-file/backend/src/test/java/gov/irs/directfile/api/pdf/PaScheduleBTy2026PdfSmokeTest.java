@@ -266,8 +266,8 @@ class PaScheduleBTy2026PdfSmokeTest {
     @Test
     void nonPennsylvaniaBox2aDoesNotPrintScheduleB() throws Exception {
         Map<String, String> facts = new java.util.HashMap<>();
-        // California has no computed return. New York now does (#93 slice 12), so an unanswered IT-201 would refuse.
-        facts.put("/filerResidenceAndIncomeState", enumValue("ca", "/scopedStateOptions"));
+        // Connecticut has no computed return. California now does (#93 slice 16), so an unanswered Form 540 would refuse.
+        facts.put("/filerResidenceAndIncomeState", enumValue("ct", "/scopedStateOptions"));
         facts.put("/paHasExemptObligationDividends", bool(false));
         facts.put("/form8949Transactions", EMPTY_COLLECTION);
         dividend(facts, DIV, "100.00", "50.00");

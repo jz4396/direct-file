@@ -161,7 +161,9 @@ abstract class PdfTemplate {
             // #93 slice 14: Form OR-40. No local return. 2025 Form OR-40 is the interim template.
             new Or40PdfForm("OR40"),
             // #93 slice 15: Form IT-540. No local return. 2025 Form IT-540 is the interim template.
-            new It540PdfForm("IT540"));
+            new It540PdfForm("IT540"),
+            // #93 slice 16: Form 540. 2025 Form 540 is the interim template.
+            new Form540PdfForm("CA540"));
 
     protected PdfTemplate(
             final String templateName, final boolean shouldRemoveTinDashes, final boolean shouldRoundCurrency) {
