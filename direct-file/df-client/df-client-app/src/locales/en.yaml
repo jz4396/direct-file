@@ -9634,8 +9634,10 @@ info:
   /info/credits-and-deductions/credits/ptc-multiple-forms-ko:
     body:
       - p:
-          You said you have multiple Forms 1095-A to add to your {{/taxYear}} federal tax return. Direct File doesn’t
-          support this tax situation yet.
+          Direct File can figure Form 8962 when you have more than one Form 1095-A from the same state and the forms do
+          not cover the same month. It can’t figure this return. Two forms cover the same month, the forms are from
+          different states, the second lowest cost Silver plan premium is different for the same month, or this return
+          needs an allocation of policy amounts or the alternative calculation for the year of marriage.
   /info/credits-and-deductions/credits/ptc-intro1-with-state-marketplace:
     body:
       - p:
@@ -9962,12 +9964,14 @@ info:
         Marketplace health plan.
   /info/credits-and-deductions/credits/ptc-has-extra-1095-a:
     alertText:
-      heading: Direct File doesn’t yet support adding multiple Forms 1095-A
+      heading: Direct File can’t figure Form 8962 for these Forms 1095-A
       urls:
         LinkOtherWaysToFile: $t(commonUrls.otherWaysToFile)
       body:
-        If you have more than one Form 1095-A to add to your {{/taxYear}} federal tax return, then you’ll need to
-        <LinkOtherWaysToFile>find another way to file your taxes.</LinkOtherWaysToFile>
+        Direct File can figure a mid-year switch to another plan in the same state when the forms do not cover the
+        same month. It can’t figure forms that cover the same month, forms from different states, a different second
+        lowest cost Silver plan premium for the same month, or a shared policy or year-of-marriage calculation. You’ll
+        need to <LinkOtherWaysToFile>find another way to file your taxes.</LinkOtherWaysToFile>
   /info/credits-and-deductions/credits/ptc-fix-1095-a-dates:
     alertText:
       heading: You need to update your policy start and end dates

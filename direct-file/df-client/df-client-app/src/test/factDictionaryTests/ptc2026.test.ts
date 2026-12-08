@@ -90,6 +90,7 @@ const knockouts = [
   `/flowKnockoutPtcForm8814`,
   `/flowKnockoutPtcHouseholdIncomeBelow100PercentFpl`,
   `/flowKnockoutPtcIncomeBasedSpecialEnrollmentPeriod`,
+  `/flowKnockoutPtcMultiple1095AsUnsupported`,
 ];
 const expectNoPtcKnockout = (g: ReturnType<typeof fg>) => {
   for (const k of knockouts) expect(val(g, k), k).toBe(`false`);
@@ -962,7 +963,243 @@ describe(`Form 8962 (2026) knockouts`, () => {
     expect(val(partV, `/flowKnockoutPtcAlternativeCalculationForYearOfMarriage`)).toBe(`true`);
     expect(val(partV, `/flowIsKnockedOut`)).toBe(`true`);
   });
+
+  /**
+   * Two Forms 1095-A, same state, no shared month. 2026 draft Instructions for Form 8962, PDF p. 15, line 10: fewer
+   * than 12 months uses lines 12 through 23. PDF p. 17: add column (a) and column (f); column (b) is one SLCSP, not
+   * the sum. PDF p. 2: the full excess advance payment is repaid. Form 8962 (2026) draft, line 27, goes to Schedule 2
+   * line 1a. Rev. Proc. 2025-25 sec. 3.01, PDF p. 3: 200% of the poverty line uses 6.60%. 90 FR 5917: $15,650.
+   */
+  it(`same-state mid-year switch: line 24 3,336, line 25 3,720, line 27 384, uncapped`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/monthlyPtcPremiumForJan`,
+      `/monthlyPtcSlcspPremiumForJan`,
+      `/monthlyPtcMaxPremiumAssitanceForJan`,
+      `/monthlyPtcAllowedForJan`,
+      `/monthlyAptcPremiumForJan`,
+      `/totalPtcAmountAllowed`,
+      `/totalAptcAmountTaken`,
+      `/netPtcAmountWhenNegative`,
+      `/schedule2Line1z`,
+      `/flowKnockoutPtcMultiple1095AsUnsupported`,
+    ];
+    const g = fg(twoFormReturn());
+    expect(val(g, `/federalPovertyLevelThreshold`)).toBe(`15650.00`);
+    expect(val(g, `/householdIncomeAsPercent`)).toBe(`200`);
+    expect(val(g, `/formattedApplicableFigure`)).toBe(`0.0660`);
+    expect(val(g, `/ptcAnnualContributionAmount`)).toBe(`2066.00`);
+    expect(val(g, `/ptcMontlyContributionAmount`)).toBe(`172.00`);
+    expect(val(g, `/selfReportedHasMultiple1095As`)).toBe(`true`);
+    expect(val(g, `/ptcCanReportAnnualTotals`)).toBe(`false`);
+    expect(val(g, `/needsToFileForm8962Monthly`)).toBe(`true`);
+    expect(raw(g, `/annualPtcAllowed`).complete).toBe(false);
+    for (const [, cap] of MONTHS) {
+      const half = [`Jan`, `Feb`, `Mar`, `Apr`, `May`, `Jun`].includes(cap);
+      expect(val(g, `/monthlyPtcPremiumFor${cap}`), `column a ${cap}`).toBe(half ? `500.00` : `520.00`);
+      expect(val(g, `/monthlyPtcSlcspPremiumFor${cap}`), `column b ${cap}`).toBe(`450.00`);
+      expect(val(g, `/monthlyPtcContributionAmountFor${cap}`), `column c ${cap}`).toBe(`172.00`);
+      expect(val(g, `/monthlyPtcMaxPremiumAssitanceFor${cap}`), `column d ${cap}`).toBe(`278.00`);
+      expect(val(g, `/monthlyPtcAllowedFor${cap}`), `column e ${cap}`).toBe(`278.00`);
+      expect(val(g, `/monthlyAptcPremiumFor${cap}`), `column f ${cap}`).toBe(half ? `300.00` : `320.00`);
+    }
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`3336.00`); // line 24: 12 x 278
+    expect(val(g, `/totalAptcAmountTaken`)).toBe(`3720.00`); // line 25: 6 x 300 + 6 x 320
+    expect(val(g, `/netPtcAmountWhenNegative`)).toBe(`384.00`); // line 27: 3,720 - 3,336
+    expect(val(g, `/lesserOfNetPtcAmountAndRepaymentLimitation`)).toBe(`384.00`);
+    expect(val(g, `/schedule2Line1z`)).toBe(`384.00`);
+    expect(val(g, `/isRepaymentLimitationIsActive`)).toBe(`false`);
+    expect(val(g, `/flowKnockoutPtcMultiple1095AsUnsupported`)).toBe(`false`);
+    expect(val(g, `/tpNeedsToDelete1095A`)).toBe(`false`);
+    expectNoPtcKnockout(g);
+    expect(knockedOut(g)).toBe(false);
+  });
+
+  it(`saying there is more than one Form 1095-A does not stop a return with one form`, ({ task }) => {
+    task.meta.testedFactPaths = [`/selfReportedHasMultiple1095As`, `/flowKnockoutPtcMultiple1095AsUnsupported`];
+    const g = fg(
+      ptcReturn(31300, 5000, 6000, 4500, {
+        '/writableSelfReportedHasMultiple1095As': createBooleanWrapper(true),
+      })
+    );
+    expect(val(g, `/selfReportedHasMultiple1095As`)).toBe(`true`);
+    expect(val(g, `/flowKnockoutPtcMultiple1095AsUnsupported`)).toBe(`false`);
+    expect(val(g, `/totalPtcAmountAllowed`)).toBe(`3934.00`);
+    expect(knockedOut(g)).toBe(false);
+  });
+
+  it(`two forms covering the same month stop the return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/ptcMultiple1095AsShareAMonth`, `/flowKnockoutPtcMultiple1095AsUnsupported`];
+    const g = fg(
+      twoFormReturn({
+        ...form1095(policyB, `va`, `2026-06-01`, `2026-12-31`, [`jun`, ...secondHalf], 520, 450, 320),
+      })
+    );
+    expect(val(g, `/ptcMultiple1095AsShareAMonth`)).toBe(`true`);
+    expect(val(g, `/ptcMultiple1095AsDifferentStates`)).toBe(`false`);
+    expect(val(g, `/ptcMultiple1095AsDifferentColumnB`)).toBe(`false`);
+    expect(val(g, `/flowKnockoutPtcMultiple1095AsUnsupported`)).toBe(`true`);
+    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+  });
+
+  it(`Forms 1095-A from different states stop the return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/ptcMultiple1095AsDifferentStates`, `/flowKnockoutPtcMultiple1095AsUnsupported`];
+    const g = fg(
+      twoFormReturn({
+        ...form1095(policyB, `md`, `2026-07-01`, `2026-12-31`, secondHalf, 520, 450, 320),
+      })
+    );
+    expect(val(g, `/ptcMultiple1095AsShareAMonth`)).toBe(`false`);
+    expect(val(g, `/ptcMultiple1095AsDifferentStates`)).toBe(`true`);
+    expect(val(g, `/ptcMultiple1095AsDifferentColumnB`)).toBe(`false`);
+    expect(val(g, `/flowKnockoutPtcMultiple1095AsUnsupported`)).toBe(`true`);
+    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+  });
+
+  it(`a different column (b) for the same month stops the return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/ptcMultiple1095AsDifferentColumnB`, `/flowKnockoutPtcMultiple1095AsUnsupported`];
+    const g = fg(
+      twoFormReturn({
+        ...form1095(policyB, `va`, `2026-06-01`, `2026-12-31`, [`jun`, ...secondHalf], 520, 500, 320),
+      })
+    );
+    expect(val(g, `/ptcMultiple1095AsDifferentColumnB`)).toBe(`true`);
+    expect(val(g, `/flowKnockoutPtcMultiple1095AsUnsupported`)).toBe(`true`);
+    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+  });
+
+  it(`allocation with two Forms 1095-A stops on the multiple-form stop`, ({ task }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutPtcAllocationOfPolicyAmounts`,
+      `/flowKnockoutPtcMultiple1095AsUnsupported`,
+    ];
+    const g = fg(
+      twoFormReturn({
+        '/writableIsEnrolledWithOtherFamily': createBooleanWrapper(true),
+      })
+    );
+    expect(val(g, `/ptcMultiple1095AsShareAMonth`)).toBe(`false`);
+    expect(val(g, `/needsAllocations`)).toBe(`true`);
+    expect(val(g, `/flowKnockoutPtcAllocationOfPolicyAmounts`)).toBe(`true`);
+    expect(val(g, `/flowKnockoutPtcMultiple1095AsUnsupported`)).toBe(`true`);
+    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+  });
+
+  it(`the year-of-marriage alternative calculation with two Forms 1095-A stops on the multiple-form stop`, ({
+    task,
+  }) => {
+    task.meta.testedFactPaths = [
+      `/flowKnockoutPtcAlternativeCalculationForYearOfMarriage`,
+      `/flowKnockoutPtcMultiple1095AsUnsupported`,
+    ];
+    const g = fg(
+      twoFormReturn(
+        {
+          ...mfjFilerData,
+          [`/filers/#${spouseId}/canBeClaimed`]: createBooleanWrapper(false),
+          '/writableWantsToUseAltCalculations': createBooleanWrapper(true),
+        },
+        { aptcA: 1000, aptcB: 1000 }
+      )
+    );
+    expect(val(g, `/ptcMultiple1095AsShareAMonth`)).toBe(`false`);
+    expect(val(g, `/wantsToUseAltCalculations`)).toBe(`true`);
+    expect(val(g, `/flowKnockoutPtcAlternativeCalculationForYearOfMarriage`)).toBe(`true`);
+    expect(val(g, `/flowKnockoutPtcMultiple1095AsUnsupported`)).toBe(`true`);
+    expect(val(g, `/flowIsKnockedOut`)).toBe(`true`);
+  });
 });
+
+const MONTHS: [string, string][] = [
+  [`jan`, `Jan`],
+  [`feb`, `Feb`],
+  [`mar`, `Mar`],
+  [`apr`, `Apr`],
+  [`may`, `May`],
+  [`jun`, `Jun`],
+  [`jul`, `Jul`],
+  [`aug`, `Aug`],
+  [`sep`, `Sep`],
+  [`oct`, `Oct`],
+  [`nov`, `Nov`],
+  [`dec`, `Dec`],
+];
+const policyA = `88a00000-0000-4000-8000-0000000000a1`;
+const policyB = `88a00000-0000-4000-8000-0000000000b2`;
+const firstHalf = [`jan`, `feb`, `mar`, `apr`, `may`, `jun`];
+const secondHalf = [`jul`, `aug`, `sep`, `oct`, `nov`, `dec`];
+
+function form1095(
+  id: string,
+  state: string,
+  start: string,
+  end: string,
+  coverage: string[],
+  premium: number,
+  slcsp: number,
+  aptc: number
+) {
+  const item = `/1095As/#${id}`;
+  const facts: Record<string, unknown> = {
+    [`${item}/marketplaceState`]: createEnumWrapper(state, `/statesAndDistrictsOptions`),
+    [`${item}/policyNumber`]: createStringWrapper(`POL${id.slice(-4)}`),
+    [`${item}/writablePolicyStartDate`]: createDayWrapper(start),
+    [`${item}/writablePolicyEndDate`]: createDayWrapper(end),
+    [`${item}/hasCoverageMonths`]: createBooleanWrapper(true),
+    [`${item}/coverageMonths`]: createMultEnumWrapper(coverage, `/1095As/*/monthOptions`),
+    [`${item}/hasChangeInCircumstance`]: createBooleanWrapper(false),
+    [`${item}/hasSeenLastAvailableScreen`]: createBooleanWrapper(true),
+  };
+  for (const [key, cap] of MONTHS) {
+    if (!coverage.includes(key)) continue;
+    facts[`${item}/writablePtcMonthlyPremium${cap}`] = createDollarWrapper(String(premium));
+    facts[`${item}/writablePtcMonthlySlcspPremium${cap}`] = createDollarWrapper(String(slcsp));
+    facts[`${item}/writablePtcMonthlyAptcPremium${cap}`] = createDollarWrapper(String(aptc));
+  }
+  return facts;
+}
+
+function twoFormReturn(
+  extra: Record<string, unknown> = {},
+  amounts: {
+    premiumA?: number;
+    slcspA?: number;
+    aptcA?: number;
+    premiumB?: number;
+    slcspB?: number;
+    aptcB?: number;
+  } = {}
+) {
+  const base = ptcReturn(31300, 5000, 6000, 4500);
+  const stripped = Object.fromEntries(Object.entries(base).filter(([k]) => !k.startsWith(`/1095As`)));
+  return {
+    ...stripped,
+    '/writableSelfReportedHasMultiple1095As': createBooleanWrapper(true),
+    '/writableHasAdvancedPtc': createBooleanWrapper(true),
+    '/1095As': createCollectionWrapper([policyA, policyB]),
+    '/1095AsIsDone': createBooleanWrapper(true),
+    ...form1095(
+      policyA,
+      `va`,
+      `2026-01-01`,
+      `2026-06-30`,
+      firstHalf,
+      amounts.premiumA ?? 500,
+      amounts.slcspA ?? 450,
+      amounts.aptcA ?? 300
+    ),
+    ...form1095(
+      policyB,
+      `va`,
+      `2026-07-01`,
+      `2026-12-31`,
+      secondHalf,
+      amounts.premiumB ?? 520,
+      amounts.slcspB ?? 450,
+      amounts.aptcB ?? 320
+    ),
+    ...extra,
+  };
+}
 
 /**
  * Form 8962 line 2b. 26 U.S.C. 36B(d)(2)(A)(ii) (https://www.law.cornell.edu/uscode/text/26/36B): household income

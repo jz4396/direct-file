@@ -139,7 +139,10 @@
           <Dependency module="ptc" path="/hasEmployerSponsoredPlan" />
           <!-- 26 U.S.C. 36B(d)(2)(A)(ii): a dependent required to file is Form 8962 line 2b
                (/form8962Line2b, Worksheet 1-2), not a stop. -->
-          <Dependency module="ptc" path="/selfReportedHasMultiple1095As" />
+          <!-- #88: replaces the flow-only /selfReportedHasMultiple1095As stop. A same-state mid-year switch
+               with no shared month is computed. Overlap, different states, a different column (b), allocation,
+               and the year-of-marriage alternative calculation stop. -->
+          <Dependency module="ptc" path="/flowKnockoutPtcMultiple1095AsUnsupported" />
           <Dependency module="ptc" path="/hasImmigrationStatusNotEligibleForMarketplace" />
           <Dependency module="ptc" path="/wantsToUseAltCalculations" />
           <Dependency module="ptc" path="/flowKnockoutForm8962NeededOrUnresolved" />

@@ -11526,8 +11526,11 @@ info:
   /info/credits-and-deductions/credits/ptc-multiple-forms-ko:
     body:
       - p: >-
-          Dijiste que tienes que agregar varios Formularios 1095-A a tu declaración del impuesto federal del
-          {{/taxYear}}. Direct File aún no acepta esta situación tributaria.
+          Direct File puede calcular el Formulario 8962 cuando tienes más de un Formulario 1095-A del mismo estado y
+          los formularios no cubren el mismo mes. No puede calcular esta declaración. Dos formularios cubren el mismo
+          mes, los formularios son de estados distintos, la prima del segundo plan Plata de menor costo es distinta
+          para el mismo mes, o esta declaración necesita un reparto de los montos de la póliza o el cálculo alternativo
+          para el año del matrimonio.
   /info/credits-and-deductions/credits/ptc-multiple-form-check-shared:
     body:
       - p: "Podrías tener más de un Formulario 1095-A si, por ejemplo:"
@@ -14112,11 +14115,14 @@ info:
         del Mercado calificado
   /info/credits-and-deductions/credits/ptc-has-extra-1095-a:
     alertText:
-      heading: Direct File aún no permite agregar múltiples Formularios 1095-A
+      heading: Direct File no puede calcular el Formulario 8962 para estos Formularios 1095-A
       urls:
         LinkOtherWaysToFile: $t(commonUrls.otherWaysToFile)
       body: >-
-        Si tienes más de un formulario 1095-A que agregar a tu declaración federal del {{/taxYear}}, tendrás que
+        Direct File puede calcular un cambio de plan a mitad de año en el mismo estado cuando los formularios no cubren
+        el mismo mes. No puede calcular formularios que cubren el mismo mes, formularios de estados distintos, una prima
+        distinta del segundo plan Plata de menor costo para el mismo mes, o una póliza compartida o el cálculo
+        alternativo para el año del matrimonio. Tendrás que
         <LinkOtherWaysToFile>encontrar otra manera de presentar tu declaración.</LinkOtherWaysToFile>
   /info/credits-and-deductions/credits/ptc-fix-1095-a-dates:
     alertText:
