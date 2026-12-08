@@ -336,6 +336,9 @@ describe(`Schedule SE line 2 from Form 1065 box 14 code A (#84)`, () => {
     expect(screens.screensByRoute.get(`/flow/income/schedule-c/schedule-c-spouse-church-employee`)?.conditions).toEqual(
       [`/askSecondaryFilerChurchEmployeeIncome`]
     );
+    expect(
+      screens.screensByRoute.get(`/flow/income/schedule-c/schedule-c-spouse-church-employee-amount`)?.conditions
+    ).toEqual([`/hadSecondaryFilerChurchEmployeeIncome`]);
     for (const path of seQuestions.filter((q) => q !== `/usesSeOptionalMethod` && q !== `/hadChurchEmployeeIncome`)) {
       const g = fg({
         ...rows,
@@ -374,14 +377,16 @@ describe(`Schedule SE line 2 from Form 1065 box 14 code A (#84)`, () => {
     expect(get(zero, `/flowKnockoutScheduleSEOutOfScope`).get).toBe(false);
   });
 
-  it(`spouse church employee income on a joint return is not line 5a`, ({ task }) => {
+  it(`spouse church employee income on a joint return is the spouse's line 5a`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/flowKnockoutScheduleSEOutOfScope`,
       `/primaryFilerSeLine5a`,
+      `/secondaryFilerSeLine5a`,
+      `/secondaryFilerSeLine5b`,
       `/askSecondaryFilerChurchEmployeeIncome`,
     ];
-    // 26 U.S.C. 3121(w), 1402(b), and 1402(j). The spouse's church wages are not added to line 5a.
-    // 2026 draft Instructions for Schedule SE, PDF p. 3.
+    // 26 U.S.C. 3121(w)(1) and 1402(j)(2)(B). The spouse's church wages are not added to the primary line 5a.
+    // 2026 Instructions for Schedule SE, PDF p. 2.
     const rows = partII([partnershipId], k1(partnershipId, `8000`));
     const base = {
       ...rows,
@@ -393,11 +398,19 @@ describe(`Schedule SE line 2 from Form 1065 box 14 code A (#84)`, () => {
     expect(get(open, `/flowKnockoutScheduleSEOutOfScope`).complete).toBe(false);
     const answeredNo = fg({ ...base, '/hadSecondaryFilerChurchEmployeeIncome': createBooleanWrapper(false) });
     expect(get(answeredNo, `/primaryFilerSeLine5a`).get.toString()).toBe(`0.00`);
+    expect(get(answeredNo, `/secondaryFilerSeLine5a`).get.toString()).toBe(`0.00`);
     expect(get(answeredNo, `/flowKnockoutScheduleSEOutOfScope`).get).toBe(false);
-    const spouse = fg({ ...base, '/hadSecondaryFilerChurchEmployeeIncome': createBooleanWrapper(true) });
+    const spouse = fg({
+      ...base,
+      '/hadSecondaryFilerChurchEmployeeIncome': createBooleanWrapper(true),
+      '/secondaryFilerChurchEmployeeIncome': createDollarWrapper(`1000.00`),
+    });
+    // The K-1 is not assigned to the spouse, so the spouse's line 4c is $0 and line 6 is line 5b.
+    // $1,000 × 0.9235 = $923.50, so line 5b is $924.
     expect(get(spouse, `/primaryFilerSeLine5a`).get.toString()).toBe(`0.00`);
-    expect(get(spouse, `/flowKnockoutScheduleSEOutOfScope`).get).toBe(true);
-    expect(get(spouse, `/flowIsKnockedOut`).get).toBe(true);
+    expect(get(spouse, `/secondaryFilerSeLine5a`).get.toString()).toBe(`1000.00`);
+    expect(get(spouse, `/secondaryFilerSeLine5b`).get.toString()).toBe(`924.00`);
+    expect(get(spouse, `/flowKnockoutScheduleSEOutOfScope`).get).toBe(false);
     const primary = fg({
       ...base,
       [`/scheduleEK1s/#${partnershipId}/owner`]: createEnumWrapper(`primary`, `/scheduleEK1OwnerOptions`),

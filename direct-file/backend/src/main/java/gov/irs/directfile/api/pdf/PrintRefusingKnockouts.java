@@ -372,6 +372,11 @@ public final class PrintRefusingKnockouts {
             // A dependent's section 911 exclusion (26 U.S.C. 36B(d)(2)(B)(i); Form 2555, lines 45 and 50) is
             // Worksheet 1-2, line 3, and is added on Form 8962 line 2b. It is not a print refusal.
             "/flowKnockoutPtcForm8814",
+            // More than one Form 1095-A is computed only for a same-state mid-year switch with no shared month.
+            // 2026 draft Instructions for Form 8962, PDF p. 17: add column (a) and use one column (b). Two forms
+            // in the same month, different states, a different column (b), allocation, or the year-of-marriage
+            // alternative calculation are not computed. Replaces the flow-only /selfReportedHasMultiple1095As stop.
+            "/flowKnockoutPtcMultiple1095AsUnsupported",
             // Schedule B line 1 prints each payer in full, then a subtotal, then one subtraction. A supported nominee
             // amount prints as "Nominee Distribution". A supported accrued interest amount paid to the seller prints
             // as "Accrued Interest" (2026 draft Instructions for Schedule B, PDF p. 3 / printed p. 2, Part I Line 1).
@@ -534,9 +539,9 @@ public final class PrintRefusingKnockouts {
             // "Exempt—Notary" is stamped on the dotted line. A notary-only return, a notary amount on a loss,
             // and a notary amount above Schedule C line 31 still refuse the print through this fact. The primary
             // filer's lines 5a and 5b (church
-            // employee income; 26 U.S.C. 3121(w), 1402(a)(12), 1402(a)(14), 1402(j)) are computed and do not refuse
-            // the print. The secondary filer's church employee income is not entered on line 5a. A yes on a joint
-            // return refuses the print. Complete false when there is no Schedule C self-employment income and no
+            // employee income; 26 U.S.C. 3121(w)(1), 1402(a)(12), 1402(a)(14), 1402(j)(2)(B)) are computed and do not
+            // refuse the print. The secondary filer's church employee income is that spouse's own lines 5a and 5b
+            // and does not refuse the print. Complete false when there is no Schedule C self-employment income and no
             // nonzero Form 1065 box 14 code A, or when every stopping question is answered no. An unanswered
             // question while either applies refuses the print. On a return that is not married filing jointly the
             // spouse question is not asked. 26 U.S.C. 1402(a), 1402(b). The nonfarm optional method is the next path.
