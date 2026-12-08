@@ -22,7 +22,7 @@ import {
  * 1402(a)(14), 1402(b)(2), 1402(c)(1), 1402(c)(4), 1402(e), 1402(g), 1402(j), 1402(l), 3121(w), and 164(f)(1)
  * (https://www.law.cornell.edu/uscode/text/26/1402). Supported path: net profit floored at 0, times 92.35%,
  * OASDI 12.4% and Medicare 2.9%, half on Schedule 1 line 15. The primary filer's church employee income is
- * lines 5a and 5b. The spouse's church employee income stops a joint return and is not line 5a.
+ * lines 5a and 5b. The spouse's church employee income is that spouse's own lines 5a and 5b.
  */
 const KO = `/flowKnockoutScheduleSEOutOfScope`;
 const NONFARM_KO = `/flowKnockoutScheduleSENonfarmOptionalMethod`;
@@ -498,17 +498,19 @@ describe(`Schedule SE out-of-scope lines`, () => {
     expect(read(g, `/scheduleCSectionIsComplete`).get).toBe(false);
   });
 
-  it(`a joint return stops when the spouse has church employee income, and that income is not line 5a`, ({ task }) => {
+  it(`a joint return puts the spouse's church employee income on the spouse's Schedule SE`, ({ task }) => {
     task.meta.testedFactPaths = [
       KO,
       `/askSecondaryFilerChurchEmployeeIncome`,
       `/hadSecondaryFilerChurchEmployeeIncome`,
+      `/secondaryFilerChurchEmployeeIncome`,
+      `/secondaryFilerSeLine5a`,
+      `/secondaryFilerSeLine5b`,
       `/primaryFilerSeLine5a`,
       `/primaryFilerSeLine5b`,
-      `/primaryFilerSeLine4c`,
-      `/primaryFilerSeIncome`,
+      `/secondaryFilerSeIncome`,
     ];
-    // 26 U.S.C. 3121(w), 1402(b), and 1402(j). 2026 draft Instructions for Schedule SE, PDF p. 3: each spouse
+    // 26 U.S.C. 3121(w)(1) and 1402(j)(2)(B). 2026 Instructions for Schedule SE, PDF p. 2: each spouse
     // files a separate Schedule SE. The spouse's wages are not /churchEmployeeIncome.
     const mfj = { '/filingStatus': createEnumWrapper(`marriedFilingJointly`, `/filingStatusOptions`) };
     const open = fg({ ...noW2, ...mfj, ...scheduleC() });
@@ -522,9 +524,9 @@ describe(`Schedule SE out-of-scope lines`, () => {
     });
     expect(read(spouse, `/primaryFilerSeLine5a`).get.toString()).toBe(`0.00`);
     expect(read(spouse, `/primaryFilerSeLine5b`).get.toString()).toBe(`0.00`);
+    expect(read(spouse, `/secondaryFilerSeLine5a`).complete).toBe(false);
     expect(read(spouse, KO).complete).toBe(true);
-    expect(read(spouse, KO).get).toBe(true);
-    expect(read(spouse, `/flowIsKnockedOut`).get).toBe(true);
+    expect(read(spouse, KO).get).toBe(false);
     expect(read(spouse, `/scheduleCSectionIsComplete`).get).toBe(false);
 
     const both = fg({
@@ -534,11 +536,17 @@ describe(`Schedule SE out-of-scope lines`, () => {
         '/hadChurchEmployeeIncome': createBooleanWrapper(true),
         '/churchEmployeeIncome': createDollarWrapper(`1000.00`),
         '/hadSecondaryFilerChurchEmployeeIncome': createBooleanWrapper(true),
+        '/secondaryFilerChurchEmployeeIncome': createDollarWrapper(`2000.00`),
       }),
     });
+    // Primary Schedule C is $8,000. Spouse has no Schedule C, so spouse line 4c is $0.
+    // Spouse line 5b = round(2,000 × 0.9235) = 1,847. 26 U.S.C. 1402(a)(12), 1402(j)(3).
     expect(read(both, `/primaryFilerSeLine5a`).get.toString()).toBe(`1000.00`);
     expect(read(both, `/primaryFilerSeLine5b`).get.toString()).toBe(`924.00`);
-    expect(read(both, KO).get).toBe(true);
+    expect(read(both, `/secondaryFilerSeLine5a`).get.toString()).toBe(`2000.00`);
+    expect(read(both, `/secondaryFilerSeLine5b`).get.toString()).toBe(`1847.00`);
+    expect(read(both, `/secondaryFilerSeIncome`).get.toString()).toBe(`1847.00`);
+    expect(read(both, KO).get).toBe(false);
 
     const primaryOnly = fg({
       ...noW2,
@@ -552,6 +560,7 @@ describe(`Schedule SE out-of-scope lines`, () => {
     expect(read(primaryOnly, `/primaryFilerSeLine5a`).get.toString()).toBe(`1000.00`);
     expect(read(primaryOnly, `/primaryFilerSeLine4c`).get.toString()).toBe(`7388.00`);
     expect(read(primaryOnly, `/primaryFilerSeIncome`).get.toString()).toBe(`8312.00`);
+    expect(read(primaryOnly, `/secondaryFilerSeLine5a`).get.toString()).toBe(`0.00`);
     expect(read(primaryOnly, KO).complete).toBe(true);
     expect(read(primaryOnly, KO).get).toBe(false);
   });

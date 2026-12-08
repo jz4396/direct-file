@@ -1293,7 +1293,7 @@ class PrintRefusingKnockoutsTest {
      * Schedule SE lines 1a, 1b, 4b, Part II, checkbox A, and 8c. 26 U.S.C. 1402(a), 1402(a)(1), 1402(a)(8),
      * 1402(c)(1), 1402(c)(4), 1402(e), 1402(g), and 1402(l). The primary filer's lines 5a and 5b are church
      * employee income (26 U.S.C. 3121(w), 1402(a)(12), 1402(a)(14), 1402(j)) and do not refuse the print. The
-     * secondary filer's church employee income is not line 5a and does refuse the print on a joint return. A return
+     * secondary filer's church employee income is that spouse's own lines 5a and 5b and does not refuse the print. A return
      * with no self-employment income is complete false. An unanswered question while self-employment income is yes
      * refuses the print. Every stopping answer no does not. A yes on a line this tool does not compute refuses the
      * print.
@@ -1352,9 +1352,9 @@ class PrintRefusingKnockoutsTest {
         Map<String, String> spouseFacts =
                 new HashMap<>(ScheduleSETy2026PdfSmokeTest.selfEmployed("170000.00", "170000.00", "30000.00"));
         // selfEmployed() answers this "no" for a single filer. On a joint return it is the spouse's
-        // question (26 U.S.C. 1402(j); 26 U.S.C. 3121(w)). 2026 draft Instructions for Schedule SE, p. 3:
-        // if both spouses have self-employment income, each files a separate Schedule SE. The spouse's
-        // church employee income is not the primary filer's line 5a, so it has to be unanswered here.
+        // question (26 U.S.C. 1402(j)(2)(B); 26 U.S.C. 3121(w)(1)). 2026 Instructions for Schedule SE,
+        // PDF p. 2: if both spouses have self-employment income, each files a separate Schedule SE. The
+        // spouse's church employee income is not the primary filer's line 5a.
         spouseFacts.remove("/hadSecondaryFilerChurchEmployeeIncome");
         spouseFacts.put(
                 "/filingStatus",
@@ -1364,10 +1364,13 @@ class PrintRefusingKnockoutsTest {
         assertTrue(PrintRefusingKnockouts.refusingPaths(spouseOpen).contains(ko));
 
         spouseFacts.put("/hadSecondaryFilerChurchEmployeeIncome", ScheduleATy2026PdfSmokeTest.bool(true));
+        spouseFacts.put("/secondaryFilerChurchEmployeeIncome", ScheduleATy2026PdfSmokeTest.dollar("1000.00"));
         Graph spouse = fgs.getGraph(smoke(spouseFacts));
-        assertEquals(Boolean.TRUE, spouse.get(ko).get(), "spouse church employee income is not line 5a");
-        assertTrue(PrintRefusingKnockouts.refusingPaths(spouse).contains(ko));
+        assertEquals(Boolean.FALSE, spouse.get(ko).get(), "spouse lines 5a and 5b do not stop the return");
+        assertFalse(PrintRefusingKnockouts.refusingPaths(spouse).contains(ko));
         assertEquals("0.00", spouse.get("/primaryFilerSeLine5a").get().toString());
+        assertEquals("1000.00", spouse.get("/secondaryFilerSeLine5a").get().toString());
+        assertEquals("924.00", spouse.get("/secondaryFilerSeLine5b").get().toString());
 
         spouseFacts.put("/hadSecondaryFilerChurchEmployeeIncome", ScheduleATy2026PdfSmokeTest.bool(false));
         spouseFacts.put("/hadChurchEmployeeIncome", ScheduleATy2026PdfSmokeTest.bool(true));
