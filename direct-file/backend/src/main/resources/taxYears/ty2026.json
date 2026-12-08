@@ -9155,6 +9155,34 @@
     ]
   },
   {
+    "fact": "/caRentersCreditAgiSingle",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:55830"
+    ],
+    "cite": [
+      {
+        "source": "ca-indexing-2026",
+        "quote": "Renter's Credit is available for single filers with adjusted gross incomes of $53,994 or less $55,830 or less",
+        "section": "2026 Indexing"
+      }
+    ]
+  },
+  {
+    "fact": "/caRentersCreditAgiJoint",
+    "file": "caPit.xml",
+    "values": [
+      "Dollar:111660"
+    ],
+    "cite": [
+      {
+        "source": "ca-indexing-2026",
+        "quote": "Renter's Credit is available for joint filers with adjusted gross incomes of $107,988 or less $111,660 or less",
+        "section": "2026 Indexing"
+      }
+    ]
+  },
+  {
     "fact": "/caTaxTableLimit",
     "file": "caPit.xml",
     "values": [
