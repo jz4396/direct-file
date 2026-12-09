@@ -57,7 +57,6 @@ type ManifestRow = {
 /** Goldens the public print refuses. They stay in the manifest and are not field-compared. */
 const REFUSED: Record<string, string> = {
   profileFPaAmtScheduleC: `/flowKnockoutPaScheduleC`,
-  profileOFlQdcgK1: `/flowKnockoutScheduleEPartII`,
 };
 
 type Built = { json: PersistedFacts; residence: Residence | null };

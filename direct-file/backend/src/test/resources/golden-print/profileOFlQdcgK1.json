@@ -665,6 +665,14 @@
     "/scheduleEEstates/#13500000-0000-4000-8000-000000001803/box12CodeA": {
       "$type": "gov.irs.factgraph.persisters.DollarWrapper",
       "item": "0.00"
+    },
+    "/scheduleEEstates/#13500000-0000-4000-8000-000000001803/hasBox14CodeI": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/scheduleEEstates/#13500000-0000-4000-8000-000000001803/hasPriorYearUnallowedPassiveLoss": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
     }
   }
 }

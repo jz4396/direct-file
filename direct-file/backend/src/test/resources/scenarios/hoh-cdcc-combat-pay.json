@@ -214,6 +214,14 @@
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true
     },
+    "/cdccClaimedCreditForPriorYearExpenses": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/cdccClaimedMaxCreditForPriorTaxYear": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/cdccCombatPayElection": {
       "$type": "gov.irs.factgraph.persisters.EnumWrapper",
       "item": {
@@ -871,6 +879,10 @@
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true
     },
+    "/hadSelfEmploymentIncome": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/hadStudentLoanInterestPayments": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
@@ -903,6 +915,10 @@
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
     },
+    "/hasHouseholdEmployeeScheduleH": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/hasSeenIncomeNotSupportedIntro": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true
@@ -916,6 +932,10 @@
       "item": false
     },
     "/hasSome1099rFormsBeforeSectionEnabled": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/hasUnreportedTips": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
     },
@@ -968,6 +988,10 @@
         ]
       }
     },
+    "/overtimeNotOnW2CodeTT": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/paidEstimatedTaxesOrFromLastYear": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
@@ -1019,6 +1043,10 @@
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
     },
+    "/scheduleAWantsToItemize": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/scheduleEHasPartIIIncome": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
@@ -1042,6 +1070,10 @@
     "/socialSecurityReportsIsDone": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true
+    },
+    "/soldCapitalAssets": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
     },
     "/someFilerHadNonW2HsaActivity": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",

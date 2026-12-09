@@ -130,10 +130,17 @@ Sometimes we need to set a fact when the tax payer (TP) reaches a screen, regard
 
 ### Does `npm run test` run all the frontend tests?
 
-Yes, `npm run test` runs all the frontend vite tests. There are two other tests that may be helpful:
+Yes, `npm run test` runs all the frontend vite tests. There are two other local suites:
 
-* `npm run test:ci` - which runs all tests from the CI/CD pipeline (ie, when a PR is opened or committed to) except the completenessTests and functionalFlowTests.
-* `npm run test:ci:2` - runs the completenessTests and functionalFlowTests
+* `npm run test:ci` runs the df-client vitest suite except `completenessTests`, `functionalFlowTests`, and `all-screens`. No workflow runs it. It is not a CI gate until #426 closes.
+* `npm run test:ci:2` runs the completenessTests and functionalFlowTests. No workflow runs it.
+
+The workflows that run vitest are:
+
+* `backend` (`.github/workflows/backend.yml`) runs `yearConfig.test.ts`, `ty2026AmtObbbaParams.test.ts`, `goldenProfiles.test.ts`, and `knockoutsCompleteFalse.test.ts`.
+* `browser` (`.github/workflows/no-retention.yml`) runs `npm run test:no-retention` with `vitest.e2e.config.mts`, which includes only `src/**/*.e2e.ts`.
+
+`check`, `gitleaks`, and `dependency-audit` do not run vitest.
 
 ### When do facts need to be sent "downstream" or sent to "mef"?
 

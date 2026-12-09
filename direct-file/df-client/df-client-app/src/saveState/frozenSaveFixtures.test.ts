@@ -105,11 +105,12 @@ function readDollar(g: InterceptingFactGraph, factPath: string): string {
 }
 
 /**
- * Dollar text of a headline line. Golden O's total tax, refund, and amount owed have the
- * golden amounts while `complete` is false: profileOFlQdcgK1 leaves
+ * Dollar text of a headline line. The frozen Golden O export's total tax, refund, and amount owed
+ * have the golden amounts while `complete` is false: that export leaves
  * `/scheduleEEstates/#13500000-0000-4000-8000-000000001803/hasPriorYearUnallowedPassiveLoss`
- * unanswered, so `/totalTax` stays incomplete. The import validator still accepts the file.
- * A missing dollar still fails. The #370 reader above is unchanged and still requires complete.
+ * unanswered, so `/totalTax` stays incomplete. The live profile answers that fact. The import
+ * validator still accepts the file. A missing dollar still fails. The #370 reader above is unchanged
+ * and still requires complete.
  */
 function readHeadlineDollar(g: InterceptingFactGraph, factPath: string): string {
   const result = g.get(factPath as ConcretePath);
@@ -201,9 +202,9 @@ describe(`frozen save files from main 8b8084f9`, () => {
  * Save files frozen at main 028b14c9 (2026-12-01), after Golden AA landed.
  * Golden O is encrypted with the test-only passphrase and production PBKDF2_ITERATIONS.
  * Golden L and Golden AA are plaintext. Headline dollars are the figures goldenProfiles.test.ts asserts.
- * Golden L and Golden AA are complete. Golden O's AGI is complete. Its total tax, refund, and amount owed
- * keep those dollar amounts while complete is false, because the profile leaves
- * the estate fact hasPriorYearUnallowedPassiveLoss unanswered.
+ * Golden L and Golden AA are complete. The frozen Golden O export's AGI is complete. Its total tax,
+ * refund, and amount owed keep those dollar amounts while complete is false, because that export leaves
+ * the estate fact hasPriorYearUnallowedPassiveLoss unanswered. The live profile answers it.
  * The rule is the same as the #370 files: a renamed or removed path fails this test, and the fix is a reviewed
  * migration. Do not edit the fixtures.
  */
