@@ -1253,9 +1253,11 @@ export const profileOFlQdcgK1 = {
   [`/scheduleEEstates/#${profileOEstateId}/hasBox12CodesBThroughI`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${profileOEstateId}/hasBox12CodeJ`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${profileOEstateId}/hasOtherK1Amount`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileOEstateId}/hasBox14CodeI`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${profileOEstateId}/basisLimitApplies`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${profileOEstateId}/anyAmountNotAtRisk`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${profileOEstateId}/passiveDeductionOrLoss`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${profileOEstateId}/hasPriorYearUnallowedPassiveLoss`]: createBooleanWrapper(false),
 };
 
 /**

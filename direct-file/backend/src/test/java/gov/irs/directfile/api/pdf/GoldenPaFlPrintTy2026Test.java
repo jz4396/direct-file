@@ -144,19 +144,11 @@ class GoldenPaFlPrintTy2026Test {
             } catch (RuntimeException e) {
                 knockoutResult = null;
             }
-            boolean completeFalse = knockoutResult != null
-                    && knockoutResult.complete()
-                    && Boolean.FALSE.equals(knockoutResult.get());
-            if ("profileOFlQdcgK1".equals(profile)) {
-                // Part II is yes and the K-1 list is empty, so this fact stays incomplete. Incomplete refuses too.
-                assertTrue(!completeFalse, profile + " " + knockout + " is complete false: " + knockoutResult);
-            } else {
-                assertTrue(
-                        knockoutResult != null
-                                && knockoutResult.complete()
-                                && Boolean.TRUE.equals(knockoutResult.get()),
-                        profile + " " + knockout + " is " + knockoutResult);
-            }
+            assertTrue(
+                    knockoutResult != null
+                            && knockoutResult.complete()
+                            && Boolean.TRUE.equals(knockoutResult.get()),
+                    profile + " " + knockout + " is " + knockoutResult);
             fieldCounts.add(profile + " refused=" + knockout);
             return;
         }

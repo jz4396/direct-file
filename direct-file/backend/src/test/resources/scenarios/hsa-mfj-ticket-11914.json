@@ -745,6 +745,39 @@
         ]
       }
     },
+    "/ncClaimsChildDeduction": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/ncHasD400TcCredit": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/ncHasOtherPayments": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/ncHasScheduleS": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/ncHasUseTax": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/ncItemizes": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/ncResidencyStatus": {
+      "$type": "gov.irs.factgraph.persisters.EnumWrapper",
+      "item": {
+        "enumOptionsPath": "/ncResidencyOptions",
+        "value": [
+          "fullYear"
+        ]
+      }
+    },
     "/overtimeNotOnW2CodeTT": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false

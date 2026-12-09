@@ -55,6 +55,10 @@ jobs:
           npm run apply-year-config -- --check
           npx vitest --run src/test/factDictionaryTests/yearConfig.test.ts src/test/factDictionaryTests/ty2026AmtObbbaParams.test.ts
 
+      - name: Golden profiles and knockout completeness
+        working-directory: direct-file/df-client/df-client-app
+        run: npx vitest --run src/test/scenarioTests/goldenProfiles.test.ts src/test/factDictionaryTests/knockoutsCompleteFalse.test.ts
+
       - name: Backend JUnit suite
         working-directory: direct-file/backend
         run: ./mvnw -B test

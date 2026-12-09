@@ -1,6 +1,9 @@
 /**
  * #186: knockouts and top-level submission-blocking facts are complete when they don't apply.
  *
+ * This file runs in the backend CI job, with the golden profiles. It is the guard that catches a new required
+ * question left unanswered on a clean return.
+ *
  * fact-graph-scala `Any` is Complete(false) only when every operand is complete false, so one incomplete knockout leaves
  * /flowIsKnockedOut incomplete on a clean return. The server and client gates (FactGraphService.submissionBlockingFactPaths
  * and Condition.ts submissionBlockingFactPaths) accept a top-level blocking fact only on a complete false, so every

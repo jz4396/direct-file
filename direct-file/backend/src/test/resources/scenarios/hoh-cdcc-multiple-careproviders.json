@@ -233,6 +233,14 @@
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true
     },
+    "/cdccClaimedCreditForPriorYearExpenses": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/cdccClaimedMaxCreditForPriorTaxYear": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/cdccHasCreditForPriorYearExpenses": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
@@ -577,6 +585,15 @@
         ]
       }
     },
+    "/familyAndHousehold/#89387295-5488-432f-874f-ba6f2353d6a3/nightsWithTpVsOtherParent": {
+      "$type": "gov.irs.factgraph.persisters.EnumWrapper",
+      "item": {
+        "enumOptionsPath": "/moreLessEqualOptions",
+        "value": [
+          "less"
+        ]
+      }
+    },
     "/familyAndHousehold/#89387295-5488-432f-874f-ba6f2353d6a3/nonParentalSomeParentNotClaiming": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true
@@ -648,6 +665,15 @@
     "/familyAndHousehold/#89387295-5488-432f-874f-ba6f2353d6a3/unableToCareForSelf": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
+    },
+    "/familyAndHousehold/#89387295-5488-432f-874f-ba6f2353d6a3/whichParentNotClaiming": {
+      "$type": "gov.irs.factgraph.persisters.EnumWrapper",
+      "item": {
+        "enumOptionsPath": "/writtenDeclarationOptions",
+        "value": [
+          "nobodyDid"
+        ]
+      }
     },
     "/familyAndHousehold/#89387295-5488-432f-874f-ba6f2353d6a3/writableCdccQualifyingExpenseAmount": {
       "$type": "gov.irs.factgraph.persisters.DollarWrapper",
@@ -1173,6 +1199,10 @@
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true
     },
+    "/hadSelfEmploymentIncome": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/hadStudentLoanInterestPayments": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
@@ -1205,6 +1235,10 @@
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
     },
+    "/hasHouseholdEmployeeScheduleH": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/hasSeenIncomeNotSupportedIntro": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true
@@ -1218,6 +1252,10 @@
       "item": false
     },
     "/hasSome1099rFormsBeforeSectionEnabled": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
+    "/hasUnreportedTips": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
     },
@@ -1270,6 +1308,10 @@
         ]
       }
     },
+    "/overtimeNotOnW2CodeTT": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/paidEstimatedTaxesOrFromLastYear": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
@@ -1321,6 +1363,10 @@
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
     },
+    "/scheduleAWantsToItemize": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
+    },
     "/scheduleEHasPartIIIncome": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": false
@@ -1344,6 +1390,10 @@
     "/socialSecurityReportsIsDone": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
       "item": true
+    },
+    "/soldCapitalAssets": {
+      "$type": "gov.irs.factgraph.persisters.BooleanWrapper",
+      "item": false
     },
     "/someFilerHadNonW2HsaActivity": {
       "$type": "gov.irs.factgraph.persisters.BooleanWrapper",

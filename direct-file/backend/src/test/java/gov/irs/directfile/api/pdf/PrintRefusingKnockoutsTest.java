@@ -1227,8 +1227,8 @@ class PrintRefusingKnockoutsTest {
         // Of the 50 Schedule EIC scenarios, qss still refuses for a shared qualifying child and
         // npe-form-2441-without-cdcc still refuses for the special enrollment period, so 106 + 48.
         // #93 slice 3: 8862-ctc-no-letter-for-improper-claims.json is an Illinois resident return, so the unanswered
-        // Illinois screeners refuse it. #93 slice 4: hsa-mfj-ticket-11914.json is a North Carolina resident return,
-        // so the unanswered North Carolina screeners refuse it. #93 slice 5: an Arizona resident return refuses while
+        // Illinois screeners refuse it. #93 slice 4: hsa-mfj-ticket-11914.json is a North Carolina resident return.
+        // Its North Carolina screeners were unanswered until #439. #93 slice 5: an Arizona resident return refuses while
         // Arizona residency is unanswered. These thirteen otherwise printed: cfa-npe-01-26, cfa-xml-error-2,
         // HOH-35K-dep-credits, mfj-11k, mfj-15k, mfj-20k, mfj-50k-ctc-odc, mfj-deceased-spouse, ny-rejected-0126,
         // qss-12k, ticket-6192-ctc, ticket-6192-odc, and ticket-6196. qss_35K_1 dependent-signed and ptc-high-income
@@ -1242,8 +1242,9 @@ class PrintRefusingKnockoutsTest {
         // true or an IT-201 question is unanswered. 110 minus 25 is 85. The in-scope full-year W-2 scenarios that
         // answer those questions still print.
         // #93 slice 14: ticket-11416.json is an Oregon resident. Its Oregon stops are unanswered, so it refuses.
-        // 85 minus 1 is 84.
-        assertEquals(84, printed, "scenarios that print");
+        // 85 minus 1 is 84. #439: hsa-mfj-ticket-11914.json answers the North Carolina screeners, so those stops are
+        // complete false and the return prints. 84 plus 1 is 85.
+        assertEquals(85, printed, "scenarios that print");
     }
 
     /**
