@@ -814,18 +814,6 @@
         </Switch>
       </Derived>
     </Fact>
-    <Fact path="/paScheduleJFederalTotal">
-      <Name>Federal Schedule K-1 (Form 1041) boxes 1 and 2a, all estates and trusts</Name>
-      <Description>
-        Unrounded sum of box 1 plus box 2a. Does not depend on /scheduleEEstates/*/isComplete, so an unanswered
-        RK-1 question does not make this zero. 2025 PA-40 J, PDF p. 3, column (c).
-      </Description>
-      <Derived>
-        <CollectionSum>
-          <Dependency module="scheduleE" path="/scheduleEEstates/*/paScheduleJFederalBoxes" />
-        </CollectionSum>
-      </Derived>
-    </Fact>
     <Fact path="/paScheduleJLine3">
       <Name>PA Schedule J line 3</Name>
       <Description>
@@ -833,8 +821,9 @@
         (https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40j.pdf),
         PDF p. 3, line 3: add column (c) of lines 1 and 2 and enter the result on PA-40 line 7. Line 2 (partnership
         and PA S corporation estate or trust income) is not this path, so the total is column (c) of the estate and
-        trust rows. Each row is already whole dollars, half-up, and positive. Incomplete while a row that is asked
-        has not answered the RK-1 question. $0 when no row is asked.
+        trust rows. Each row is already whole dollars, half-up, and not negative. Trusts are not netted. Incomplete
+        while a row that is asked has not answered the RK-1 question. $0 when no row is asked, including a net loss
+        that floors to zero. TODO: re-cite when the 2026 PA-40 J is posted. The 2026 URL returned 404 on Dec. 9, 2026.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
@@ -844,15 +833,18 @@
       </Derived>
     </Fact>
     <Fact path="/paScheduleJInScope">
-      <Name>Full-year PA-40 uses PA Schedule J for Schedule K-1 (Form 1041) boxes 1 and 2a</Name>
+      <Name>Full-year PA-40 uses PA Schedule J for Schedule K-1 (Form 1041) estate or trust income</Name>
       <Description>
-        True only for a full-year PA-40 that is not a joint return, has estate or trust income, has no partnership
-        or S corporation K-1, has no estate or trust with a nonzero box 3, 4a, 5, 6, 7, or 8, has box 1 plus box 2a
-        greater than zero, and has a complete column (c) total. 2025 PA-40 J, PDF p. 3, column (c) and line 3.
-        PA-40 IN (2025) p. 19, LINE 7. 72 P.S. §7303(a)(8). Complete false when any of those conditions fails,
-        including a part-year return, a joint return, a partnership or S corporation K-1, and an all-zero estate.
-        Incomplete while an asked RK-1 question is unanswered, so /flowKnockoutPaUnsupportedIncome stays incomplete
-        and the print is refused. NRK-1 withholding (PA-40 line 17) is not this fact.
+        True for a full-year PA-40 that is not a joint return, has at least one estate or trust, has no partnership
+        or S corporation K-1, is not a revocable or grantor trust, and has a complete column (c) total. Column (c)
+        includes boxes 1, 2a, 3, 4a, and 5 through 8, or RK-1 line 1 when that schedule was received. A total of $0
+        is still in scope: the schedule is not printed and line 7 is $0, and the return is not stopped. 2025 PA-40
+        J, PDF p. 3, column (c) and line 3. PA-40 IN (2025) p. 19, LINE 7, and Revocable Trusts / Grantor Trust.
+        72 P.S. §7303(a)(8). Complete false for a part-year return, a joint return, a partnership or S corporation
+        K-1, a revocable or grantor trust, and a return with no estate or trust. Incomplete while an asked
+        revocable-trust or RK-1 question is unanswered, so /flowKnockoutPaUnsupportedIncome stays incomplete and
+        the print is refused. NRK-1 withholding (PA-40 line 17) is not this fact.
+        TODO: re-cite when the 2026 PA-40 and PA-40 J are posted. The 2026 URLs returned 404 on Dec. 9, 2026.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>
@@ -940,16 +932,18 @@
           </Case>
           <Case>
             <When>
-              <GreaterThan>
-                <Left>
-                  <Count>
-                    <Dependency module="scheduleE" path="/scheduleEEstates/*/paScheduleJBlocked" />
-                  </Count>
-                </Left>
-                <Right>
-                  <Int>0</Int>
-                </Right>
-              </GreaterThan>
+              <Not>
+                <GreaterThan>
+                  <Left>
+                    <CollectionSize>
+                      <Dependency module="scheduleE" path="/scheduleEEstates" />
+                    </CollectionSize>
+                  </Left>
+                  <Right>
+                    <Int>0</Int>
+                  </Right>
+                </GreaterThan>
+              </Not>
             </When>
             <Then>
               <False />
@@ -957,16 +951,16 @@
           </Case>
           <Case>
             <When>
-              <Not>
-                <GreaterThan>
-                  <Left>
-                    <Dependency path="/paScheduleJFederalTotal" />
-                  </Left>
-                  <Right>
-                    <Dollar>0</Dollar>
-                  </Right>
-                </GreaterThan>
-              </Not>
+              <GreaterThan>
+                <Left>
+                  <Count>
+                    <Dependency module="scheduleE" path="/scheduleEEstates/*/paRevocableOrGrantorTrust" />
+                  </Count>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
             </When>
             <Then>
               <False />
@@ -1013,11 +1007,13 @@
         https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40.pdf
         line 7, "Estate or Trust income." PA-40 IN (2025) p. 19, LINE 7: report the PA-taxable income an estate or
         trust must distribute, pay, or credit on PA Schedule J. 2025 PA-40 J, PDF p. 3, line 3 is this line. The
-        amount is Schedule K-1 (Form 1041) box 1 plus box 2a when no PA-41 Schedule RK-1 was received, and RK-1
-        line 1 when one was. It is not PA-40 line 2 and not line 3. 72 P.S. §7303(a)
-        (https://codes.findlaw.com/pa/title-72-ps-taxation-and-fiscal-affairs/pa-st-sect-72-7303/)(8). Boxes 3, 4a,
-        5, 6, 7, and 8 still stop, and this line stays $0 for them. A part-year return stays $0. Incomplete while
-        the Schedule J path is incomplete, so the print is not filed with this line blank.</Description>
+        amount is PA Schedule J column (c): box 1 plus box 2a plus the net positive groups of boxes 3 and 4a, box 5,
+        box 6, and boxes 7 and 8, when no PA-41 Schedule RK-1 was received, and RK-1 line 1 when one was. It is not
+        PA-40 line 2, line 3, line 5, or line 6. 72 P.S. §7303(a)
+        (https://codes.findlaw.com/pa/title-72-ps-taxation-and-fiscal-affairs/pa-st-sect-72-7303/)(8). A part-year
+        return, a joint return, a partnership or S corporation K-1, and a revocable or grantor trust stay $0.
+        Incomplete while the Schedule J path is incomplete, so the print is not filed with this line blank.
+        TODO: re-cite when the 2026 PA-40 is posted. The 2026 URL returned 404 on Dec. 9, 2026.</Description>
       <Export downstreamFacts="true" />
       <Derived>
         <Switch>
@@ -1534,9 +1530,9 @@
         (MSA/HSA/529/ABLE/Schedule O deductions), line 14 (credit from last year’s PA return), line 16 (extension
         payment), Form REV-459B (consent to transfer, adjust, or correct a PA estimated account), line 17
         (nonresident withholding from a PA Schedule NRK-1), line 22 (Schedule G-L credit for taxes paid to another
-        state), line 23 (Schedules OC/DC credits), line 25 (use tax). Line 7 for Schedule K-1 (Form 1041) boxes 1
-        and 2a is /paLine7 (PA Schedule J), not this question. Line 15 estimated installment payments are /paLine15,
-        not this question. A nonzero box 5 still stops through /flowKnockoutPaUnsupportedItems.</Description>
+        state), line 23 (Schedules OC/DC credits), line 25 (use tax). Line 7 for Schedule K-1 (Form 1041) is
+        /paLine7 (PA Schedule J), not this question. Line 15 estimated installment payments are /paLine15, not this
+        question. A nonzero box 5 stops here only when the return is not in PA Schedule J scope.</Description>
       <Writable>
         <Boolean />
       </Writable>
@@ -1545,9 +1541,10 @@
       <Name>Flow knockout: unsupported PA-40 items</Name>
       <Description>#78: yes to /paHasUnsupportedItems. An unanswered question on a PA-40 stays incomplete, so
         PrintRefusingKnockouts refuses the PDF instead of printing lines 8, 10, 14, 16, 17, 22, 23 and 25 blank, or
-        filling the Form REV-459B oval. Line 7 for Schedule K-1 (Form 1041) boxes 1 and 2a is /paLine7. A nonzero
-        box 5 is still this stop: that amount is not entered on line 7. 2026 draft Schedule K-1 (Form 1041), page 2.
-        PA-40 IN (2025) p. 19, LINE 7, ESTATE OR TRUST INCOME. 72 P.S. §7303(a)(8)
+        filling the Form REV-459B oval. Line 7 for an in-scope Schedule K-1 (Form 1041) is /paLine7. A nonzero
+        box 5 stops here only when /paScheduleJInScope is not true (a part-year return, a joint return, a
+        partnership or S corporation K-1, or a revocable or grantor trust). 2026 draft Schedule K-1 (Form 1041),
+        page 2. PA-40 IN (2025) p. 19, LINE 7, ESTATE OR TRUST INCOME. 72 P.S. §7303(a)(8)
         (https://codes.findlaw.com/pa/title-72-ps-taxation-and-fiscal-affairs/pa-st-sect-72-7303/). Line 17 NRK-1
         withholding stays on the question. Line 15 is computed (/paLine15). An unanswered line 15 question keeps this
         fact incomplete so the PDF is not printed with line 15 blank. A non-PA return is complete and false.</Description>
@@ -1599,7 +1596,12 @@
           </Case>
           <Case>
             <When>
-              <Dependency module="scheduleE" path="/scheduleEEstateK1Box5Nonzero" />
+              <All>
+                <Dependency module="scheduleE" path="/scheduleEEstateK1Box5Nonzero" />
+                <Not>
+                  <Dependency path="/paScheduleJInScope" />
+                </Not>
+              </All>
             </When>
             <Then>
               <True />
@@ -1716,8 +1718,9 @@
         shelters"; farm/Schedule F and federal Schedule C out-of-scope lines stay stopped elsewhere; a
         single-expense-total Schedule C, or Schedule C on a return that is not full-year, still stops —
         /flowKnockoutPaScheduleC), p. 18 (LINE 6: full-year federal Schedule E Part I is
-        /paLine6; a K-1 still stops except a full-year Schedule K-1 (Form 1041) limited to boxes 1 and 2a, which is
-        PA Schedule J, and a PA/FL part-year resident with Schedule E Part I still stops), pp. 13-14 (1099-R: PA
+        /paLine6; a K-1 still stops except a full-year Schedule K-1 (Form 1041) that is on PA Schedule J, and a
+        PA/FL part-year resident with Schedule E Part I still stops; a revocable or grantor trust stays stopped),
+        pp. 13-14 (1099-R: PA
         taxability depends on plan/age/code), 1099-MISC (must be classified), Form 1040 line 2a tax-exempt interest from 1099-INT box 8 and
         1099-DIV box 12 exempt-interest dividends (PA taxes other states' obligations, exempts PA ones: p. 14), W-2 with wages but no box 16 PA wages, and joint returns with
         property sales (p. 7, not modeled). PA-only: gated on stateReturn /stateReturnPaFiled (full-year or PA/FL
@@ -1773,11 +1776,12 @@
             <!-- K-1 income is not classified on line 6. PA-40 IN (2025) p. 18: "You must separately show your share of
                  any rental or royalty gain (loss) that you realize as a partner, a shareholder of a PA S corporation,
                  or other entity." Partnership and S corporation income stay on this gate. A full-year, not-joint
-                 Schedule K-1 (Form 1041) limited to boxes 1 and 2a is PA Schedule J (/paScheduleJInScope) and is not
-                 this stop. 2025 PA-40 J, PDF p. 3, column (c) and line 3. PA-40 IN (2025) p. 19, LINE 7.
-                 72 P.S. §7303(a)(8). Boxes 3, 4a, 5, 6, 7, and 8, a part-year return, and NRK-1 withholding stay
-                 stopped. An unanswered RK-1 question leaves /paScheduleJInScope incomplete, so this clause stays
-                 incomplete and the print is refused. -->
+                 Schedule K-1 (Form 1041) that is not a revocable or grantor trust is PA Schedule J
+                 (/paScheduleJInScope) and is not this stop. 2025 PA-40 J, PDF p. 3, column (c) and line 3. PA-40 IN
+                 (2025) p. 19, LINE 7, and Revocable Trusts / Grantor Trust. 72 P.S. §7303(a)(8). A part-year return,
+                 a joint return, a partnership or S corporation K-1, a revocable or grantor trust, and NRK-1
+                 withholding stay stopped. An unanswered revocable-trust or RK-1 question leaves /paScheduleJInScope
+                 incomplete, so this clause stays incomplete and the print is refused. -->
             <All>
               <Dependency module="scheduleE" path="/scheduleEHasPartIIIncome" />
               <Not>
@@ -2027,25 +2031,20 @@
       </Derived>
     </Fact>
     <Fact path="/flowKnockoutPaK11041CapitalGain">
-      <Name>Flow knockout: PA-40 with Schedule K-1 (Form 1041) box 3 or 4a</Name>
-      <Description>A nonzero Schedule K-1 (Form 1041) box 3 or box 4a on a PA-40. 2026 draft Schedule K-1
-        (Form 1041), PDF p. 3, reports box 3 on federal Schedule D line 5 and box 4a on line 12. PA-40 IN
-        (2025)
+      <Name>Flow knockout: PA-40 with Schedule K-1 (Form 1041) box 3 or 4a outside Schedule J</Name>
+      <Description>A nonzero Schedule K-1 (Form 1041) box 3 or box 4a on a PA-40 that is not in PA Schedule J
+        scope. 2026 draft Schedule K-1 (Form 1041), PDF p. 3, reports box 3 on federal Schedule D line 5 and
+        box 4a on line 12. Those federal lines are not PA-40 line 5. On a full-year return that is not joint,
+        has no partnership or S corporation K-1, and is not a revocable or grantor trust, the net positive
+        amount is PA Schedule J column (c) and this fact is false. A part-year return, a joint return, a
+        partnership or S corporation K-1, or a revocable or grantor trust still stops, so line 7 is not left
+        blank. PA-40 IN (2025)
         https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf
-        p. 17, LINE 5, is the sale, exchange, or disposition of property (PA Schedule D). p. 19, LINE 7.
-        ESTATE OR TRUST INCOME: "As a beneficiary of an estate or trust, you report the total PA-taxable
-        income that the estate or trust must distribute, pay, or credit to you on PA Schedule J." "You cannot
-        report a loss as a beneficiary for PA purposes." "If you received a federal Schedule K-1, you must
-        report only the total income, not taking into account any losses, shown on the federal Schedule K-1.
-        Add the total of income reported on federal Schedule K-1 as interest, dividends, long-term and
-        short-term gains..." "If you included any of these amounts on a PA schedule, other than PA Schedule J,
-        adjust your PA schedule(s) accordingly." The beneficiary should receive a PA-41 Schedule RK-1. PA
-        Schedule J is produced only for boxes 1 and 2a. A nonzero federal box 3 or 4a is not on that schedule:
-        /paScheduleJInScope is false and /paLine7 stays $0, so the amount is not left blank and is not mistaken
-        for line 5. A loss is nonzero and stops too. Complete false when the
-        return is not a PA-40, when Part III has not started, and when both totals are zero. An unanswered
-        box 3 or 4a on a PA-40 stays incomplete and refuses the print. 72 P.S. §7303(a)(3) and §7303(a)(8)
-        (https://codes.findlaw.com/pa/title-72-ps-taxation-and-fiscal-affairs/pa-st-sect-72-7303/).</Description>
+        p. 17, LINE 5, and p. 19, LINE 7. Complete false when the return is not a PA-40, when both totals are
+        zero, and when /paScheduleJInScope is true. Incomplete when box 3 or 4a is unanswered, and when the
+        boxes are nonzero and Schedule J scope is incomplete. 72 P.S. §7303(a)(3) and §7303(a)(8)
+        (https://codes.findlaw.com/pa/title-72-ps-taxation-and-fiscal-affairs/pa-st-sect-72-7303/).
+        TODO: re-cite when the 2026 PA-40 is posted. The 2026 URL returned 404 on Dec. 9, 2026.</Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
       <Derived>
@@ -2074,18 +2073,30 @@
           </Case>
           <Case>
             <When>
-              <Dependency module="scheduleE" path="/scheduleEEstateK1CapitalGainNonzero" />
+              <Not>
+                <Dependency module="scheduleE" path="/scheduleEEstateK1CapitalGainNonzero" />
+              </Not>
             </When>
             <Then>
-              <True />
+              <False />
             </Then>
           </Case>
           <Case>
             <When>
-              <True />
+              <Dependency path="/paScheduleJInScope" />
             </When>
             <Then>
               <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/paScheduleJInScope" />
+              </Not>
+            </When>
+            <Then>
+              <True />
             </Then>
           </Case>
         </Switch>
@@ -2208,21 +2219,21 @@
       </Derived>
     </Fact>
     <Fact path="/flowKnockoutPaK11041Box7">
-      <Name>Flow knockout: PA-40 with Schedule K-1 (Form 1041) box 7</Name>
+      <Name>Flow knockout: PA-40 with Schedule K-1 (Form 1041) box 7 outside Schedule J</Name>
       <Description>
-        A nonzero Schedule K-1 (Form 1041) box 7 on any PA-40 (full-year or PA/FL part-year). Schedule K-1
-        (Form 1041) (2025) page 2 reports box 7 on federal Schedule E line 33, column (d) or (f). 26 U.S.C.
-        469(c)(2) puts a nonnegative amount in column (d). PA-40 IN (2025)
+        A nonzero Schedule K-1 (Form 1041) box 7 on a PA-40 that is not in PA Schedule J scope. Schedule K-1
+        (Form 1041) (2025) page 2 reports box 7 on federal Schedule E line 33, column (d) or (f). That federal
+        column is not PA-40 line 6. On a full-year return that is not joint, has no partnership or S corporation
+        K-1, and is not a revocable or grantor trust, a positive box 7 is PA Schedule J column (c) and this fact
+        is false. A negative box 7 still stops on the federal path (/flowKnockoutScheduleEPartIIIBox7). A
+        part-year return, a joint return, a partnership or S corporation K-1, or a revocable or grantor trust
+        still stops here. PA-40 IN (2025)
         https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf
-        p. 19, LINE 7, ESTATE OR TRUST INCOME: "As a beneficiary of an estate or trust, you report the total
-        PA-taxable income that the estate or trust must distribute, pay, or credit to you on PA Schedule J."
-        "You cannot report a loss as a beneficiary for PA purposes." The beneficiary should receive a PA-41
-        Schedule RK-1. PA Schedule J is produced only for boxes 1 and 2a. A nonzero federal box 7 is not on that
-        schedule: /paScheduleJInScope is false and /paLine7 stays $0. A loss is nonzero and stops too. Same treatment as
-        /flowKnockoutPaK11041CapitalGain. Complete false when the return is not a PA-40, when Part III has
-        not started, and when box 7 is zero. An unanswered box 7 on a PA-40 stays incomplete and refuses the
-        print. 72 P.S. §7303(a)(8)
+        p. 19, LINE 7. Same treatment as /flowKnockoutPaK11041CapitalGain. Complete false when the return is
+        not a PA-40, when box 7 is zero, and when /paScheduleJInScope is true. Incomplete when box 7 is
+        unanswered, and when box 7 is nonzero and Schedule J scope is incomplete. 72 P.S. §7303(a)(8)
         (https://codes.findlaw.com/pa/title-72-ps-taxation-and-fiscal-affairs/pa-st-sect-72-7303/).
+        TODO: re-cite when the 2026 PA-40 is posted. The 2026 URL returned 404 on Dec. 9, 2026.
       </Description>
       <Export downstreamFacts="true" />
       <BlockSubmissionOnTrue />
@@ -2252,18 +2263,30 @@
           </Case>
           <Case>
             <When>
-              <Dependency module="scheduleE" path="/scheduleEEstateK1Box7Nonzero" />
+              <Not>
+                <Dependency module="scheduleE" path="/scheduleEEstateK1Box7Nonzero" />
+              </Not>
             </When>
             <Then>
-              <True />
+              <False />
             </Then>
           </Case>
           <Case>
             <When>
-              <True />
+              <Dependency path="/paScheduleJInScope" />
             </When>
             <Then>
               <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <Not>
+                <Dependency path="/paScheduleJInScope" />
+              </Not>
+            </When>
+            <Then>
+              <True />
             </Then>
           </Case>
         </Switch>

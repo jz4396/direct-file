@@ -1192,53 +1192,68 @@ describe(`Schedule E Part III estates and trusts (#85)`, () => {
     expect(get(g, `/scheduleEEstates/#${estateId}/isSupported`).get).toBe(false);
   });
 
-  it(`stops a PA-40 with nonzero box 5 and leaves PA-40 line 7 at zero`, ({ task }) => {
+  it(`reports a full-year PA-40 box 5 on line 7 and still stops a part-year return`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/scheduleEEstateK1Box5Nonzero`,
       `/flowKnockoutPaUnsupportedItems`,
       `/paLine7`,
-      `/flowKnockoutStateReturn`,
-      `/flowIsKnockedOut`,
       `/scheduleEPartIIILine33AColumnF`,
     ];
-    // PA-40 IN (2025) p. 19, LINE 7, ESTATE OR TRUST INCOME, is PA Schedule J. 72 P.S. §7303(a)(8).
-    // /paLine7 stays $0. The stop is /flowKnockoutPaUnsupportedItems, including when the filer answered no.
+    // 2025 PA-40 J, PDF p. 3, column (c). A positive box 5 is line 7 when the return is in Schedule J scope.
+    // A part-year return still stops. 72 P.S. §7303(a)(8).
     const paNo = {
       '/paHasUnsupportedItems': createBooleanWrapper(false),
       '/paHasEstimatedInstallmentPayments': createBooleanWrapper(false),
     };
     const fullYear = fg({
-      ...oneEstate(`0`, { [`/scheduleEEstates/#${estateId}/box5`]: createDollarWrapper(`1000`) }),
+      ...oneEstate(`0`, {
+        [`/scheduleEEstates/#${estateId}/box5`]: createDollarWrapper(`1000`),
+        ...paScheduleJNo(),
+      }),
       ...residence(`pa`),
       ...paNo,
     });
     expect(get(fullYear, `/scheduleEEstateK1Box5Nonzero`).get).toBe(true);
-    expect(get(fullYear, `/paLine7`).get.toString()).toBe(`0.00`);
-    expect(get(fullYear, `/flowKnockoutPaUnsupportedItems`).get).toBe(true);
-    expect(get(fullYear, `/flowKnockoutStateReturn`).get).toBe(true);
-    expect(get(fullYear, `/flowIsKnockedOut`).get).toBe(true);
+    expect(get(fullYear, `/paLine7`).get.toString()).toBe(`1000.00`);
+    expect(get(fullYear, `/flowKnockoutPaUnsupportedItems`).get).toBe(false);
     expect(get(fullYear, `/scheduleEPartIIILine33AColumnF`).get.toString()).toBe(`1000.00`);
     const cents = fg({
-      ...oneEstate(`0`, { [`/scheduleEEstates/#${estateId}/box5`]: createDollarWrapper(`0.40`) }),
+      ...oneEstate(`0`, {
+        [`/scheduleEEstates/#${estateId}/box5`]: createDollarWrapper(`0.40`),
+        ...paScheduleJNo(),
+      }),
       ...residence(`pa`),
       ...paNo,
     });
     expect(get(cents, `/scheduleEPartIIILine33AColumnF`).get.toString()).toBe(`0.00`);
     expect(get(cents, `/scheduleEEstateK1Box5Nonzero`).get).toBe(true);
     expect(get(cents, `/paLine7`).get.toString()).toBe(`0.00`);
-    expect(get(cents, `/flowKnockoutPaUnsupportedItems`).get).toBe(true);
+    expect(get(cents, `/flowKnockoutPaUnsupportedItems`).get).toBe(false);
     const loss = fg({
-      ...oneEstate(`0`, { [`/scheduleEEstates/#${estateId}/box5`]: createDollarWrapper(`-1`) }),
+      ...oneEstate(`0`, {
+        [`/scheduleEEstates/#${estateId}/box5`]: createDollarWrapper(`-1`),
+        ...paScheduleJNo(),
+      }),
       ...residence(`pa`),
       ...paNo,
     });
-    expect(get(loss, `/flowKnockoutPaUnsupportedItems`).get).toBe(true);
+    expect(get(loss, `/flowKnockoutScheduleEPartIIIBox5`).get).toBe(true);
+    expect(get(loss, `/flowKnockoutPaUnsupportedItems`).get).toBe(false);
     expect(get(loss, `/paLine7`).get.toString()).toBe(`0.00`);
-    const zero = fg({ ...oneEstate(`0`), ...residence(`pa`), ...paNo });
+    const zero = fg({ ...oneEstate(`0`, paScheduleJNo()), ...residence(`pa`), ...paNo });
     expect(get(zero, `/scheduleEEstateK1Box5Nonzero`).get).toBe(false);
     expect(get(zero, `/flowKnockoutPaUnsupportedItems`).get).toBe(false);
+    expect(get(zero, `/paScheduleJInScope`).get).toBe(true);
     expect(get(zero, `/paLine7`).get.toString()).toBe(`0.00`);
-    expect(get(zero, `/flowKnockoutPaUnsupportedIncome`).get).toBe(true);
+    const partYear = fg({
+      ...oneEstate(`0`, { [`/scheduleEEstates/#${estateId}/box5`]: createDollarWrapper(`1000`) }),
+      '/filerResidenceAndIncomeState': createEnumWrapper(`moreThanOne`, `/scopedStateOptions`),
+      '/paPartYearMove': createEnumWrapper(`flToPa`, `/paPartYearMoveOptions`),
+      '/paPartYearMoveDate': createDayWrapper(`2026-04-01`),
+      ...paNo,
+    });
+    expect(get(partYear, `/flowKnockoutPaUnsupportedItems`).get).toBe(true);
+    expect(get(partYear, `/paLine7`).get.toString()).toBe(`0.00`);
     const florida = fg({
       ...oneEstate(`0`, { [`/scheduleEEstates/#${estateId}/box5`]: createDollarWrapper(`1000`) }),
       ...residence(`fl`),
@@ -1533,34 +1548,39 @@ describe(`Schedule E Part III estates and trusts (#85)`, () => {
     expect(get(g, `/scheduleEEstates/#${estateId}/isSupported`).get).toBe(false);
   });
 
-  it(`stops any PA-40 with a nonzero box 7, including cents that round to zero`, ({ task }) => {
-    task.meta.testedFactPaths = [
-      `/flowKnockoutPaK11041Box7`,
-      `/flowKnockoutStateReturn`,
-      `/flowIsKnockedOut`,
-      `/scheduleEPartIIILine34aColumnD`,
-    ];
-    // PA-40 IN (2025) p. 19, LINE 7, ESTATE OR TRUST INCOME, reports the amount on PA Schedule J. A
-    // beneficiary cannot report a loss. 72 P.S. §7303(a)(8).
+  it(`reports a full-year PA-40 box 7 on line 7 and still stops a part-year return`, ({ task }) => {
+    task.meta.testedFactPaths = [`/flowKnockoutPaK11041Box7`, `/paLine7`, `/scheduleEPartIIILine34aColumnD`];
+    // 2025 PA-40 J, PDF p. 3, column (c). A positive box 7 is line 7 when the return is in Schedule J scope.
+    // A part-year return still stops. A negative box 7 stops on the federal path. 72 P.S. §7303(a)(8).
     const fullYear = fg({
-      ...oneEstate(`0`, { [`/scheduleEEstates/#${estateId}/box7`]: createDollarWrapper(`4000`) }),
+      ...oneEstate(`0`, {
+        [`/scheduleEEstates/#${estateId}/box7`]: createDollarWrapper(`4000`),
+        ...paScheduleJNo(),
+      }),
       ...residence(`pa`),
     });
-    expect(get(fullYear, `/flowKnockoutPaK11041Box7`).get).toBe(true);
-    expect(get(fullYear, `/flowKnockoutStateReturn`).get).toBe(true);
-    expect(get(fullYear, `/flowIsKnockedOut`).get).toBe(true);
+    expect(get(fullYear, `/flowKnockoutPaK11041Box7`).get).toBe(false);
+    expect(get(fullYear, `/paLine7`).get.toString()).toBe(`4000.00`);
     expect(get(fullYear, `/scheduleEPartIIILine34aColumnD`).get.toString()).toBe(`4000.00`);
     const loss = fg({
-      ...oneEstate(`0`, { [`/scheduleEEstates/#${estateId}/box7`]: createDollarWrapper(`-1`) }),
+      ...oneEstate(`0`, {
+        [`/scheduleEEstates/#${estateId}/box7`]: createDollarWrapper(`-1`),
+        ...paScheduleJNo(),
+      }),
       ...residence(`pa`),
     });
-    expect(get(loss, `/flowKnockoutPaK11041Box7`).get).toBe(true);
+    expect(get(loss, `/flowKnockoutScheduleEPartIIIBox7`).get).toBe(true);
+    expect(get(loss, `/flowKnockoutPaK11041Box7`).get).toBe(false);
     const cents = fg({
-      ...oneEstate(`0`, { [`/scheduleEEstates/#${estateId}/box7`]: createDollarWrapper(`0.40`) }),
+      ...oneEstate(`0`, {
+        [`/scheduleEEstates/#${estateId}/box7`]: createDollarWrapper(`0.40`),
+        ...paScheduleJNo(),
+      }),
       ...residence(`pa`),
     });
     expect(get(cents, `/scheduleEPartIIILine34aColumnD`).get.toString()).toBe(`0.00`);
-    expect(get(cents, `/flowKnockoutPaK11041Box7`).get).toBe(true);
+    expect(get(cents, `/paLine7`).get.toString()).toBe(`0.00`);
+    expect(get(cents, `/flowKnockoutPaK11041Box7`).get).toBe(false);
     const partYear = fg({
       ...oneEstate(`0`, { [`/scheduleEEstates/#${estateId}/box7`]: createDollarWrapper(`4000`) }),
       '/filerResidenceAndIncomeState': createEnumWrapper(`moreThanOne`, `/scopedStateOptions`),
@@ -2182,6 +2202,10 @@ describe(`Schedule K-1 (Form 1065 and Form 1120-S) interest and dividends`, () =
   });
 });
 
+const paScheduleJNo = () => ({
+  [`/scheduleEEstates/#${estateId}/paRevocableOrGrantorTrust`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/paReceivedRk1`]: createBooleanWrapper(false),
+});
 const residence = (state: `pa` | `fl`) => ({
   '/filerResidenceAndIncomeState': createEnumWrapper(state, `/scopedStateOptions`),
 });
@@ -2356,28 +2380,41 @@ describe(`Schedule K-1 (Form 1041) boxes 3 and 4a on Schedule D lines 5 and 12`,
     expect(get(g, `/scheduleEEstates/#${estateId}/isSupported`).get).toBe(false);
   });
 
-  it(`stops a full-year Pennsylvania return with a nonzero box 3 or box 4a`, ({ task }) => {
+  it(`reports a full-year Pennsylvania box 3 or box 4a on line 7 and still stops a part-year return`, ({ task }) => {
     task.meta.testedFactPaths = [
       `/flowKnockoutPaK11041CapitalGain`,
       `/flowKnockoutPaUnsupportedIncome`,
-      `/flowKnockoutStateReturn`,
-      `/flowIsKnockedOut`,
+      `/paLine7`,
+      `/scheduleDLine5`,
+      `/scheduleDLine12`,
     ];
-    // PA-40 IN (2025) p. 19, LINE 7, reports estate or trust income on PA Schedule J. p. 17, LINE 5, is a sale.
-    // A beneficiary cannot report a loss. 72 P.S. §7303(a)(3) and §7303(a)(8).
-    const box3 = fg({ ...capitalGain(`1200`, `0`), ...residence(`pa`) });
-    expect(get(box3, `/flowKnockoutPaK11041CapitalGain`).get).toBe(true);
-    expect(get(box3, `/flowKnockoutPaUnsupportedIncome`).get).toBe(true);
-    expect(get(box3, `/flowIsKnockedOut`).get).toBe(true);
-    const box4a = fg({ ...capitalGain(`0`, `-400`), ...residence(`pa`) });
-    expect(get(box4a, `/flowKnockoutPaK11041CapitalGain`).get).toBe(true);
+    // 2025 PA-40 J, PDF p. 3, column (c). Federal Schedule D lines 5 and 12 are unchanged and are not PA-40 line 5.
+    // A part-year return still stops. 72 P.S. §7303(a)(3) and §7303(a)(8).
+    const box3 = fg({ ...capitalGain(`1200`, `0`, paScheduleJNo()), ...residence(`pa`) });
+    expect(get(box3, `/flowKnockoutPaK11041CapitalGain`).get).toBe(false);
+    expect(get(box3, `/paScheduleJInScope`).get).toBe(true);
+    expect(get(box3, `/paLine7`).get.toString()).toBe(`1200.00`);
+    expect(get(box3, `/scheduleDLine5`).get.toString()).toBe(`1200.00`);
+    expect(get(box3, `/paLine5`).get.toString()).toBe(`0.00`);
+    const box4a = fg({ ...capitalGain(`0`, `-400`, paScheduleJNo()), ...residence(`pa`) });
+    expect(get(box4a, `/flowKnockoutPaK11041CapitalGain`).get).toBe(false);
+    expect(get(box4a, `/paLine7`).get.toString()).toBe(`0.00`);
     expect(get(box4a, `/scheduleDLine12`).get.toString()).toBe(`-400.00`);
-    const cents = fg({ ...capitalGain(`0.40`, `0`), ...residence(`pa`) });
+    const cents = fg({ ...capitalGain(`0.40`, `0`, paScheduleJNo()), ...residence(`pa`) });
     expect(get(cents, `/scheduleDLine5`).get.toString()).toBe(`0.00`);
-    expect(get(cents, `/flowKnockoutPaK11041CapitalGain`).get).toBe(true);
-    const zero = fg({ ...capitalGain(`0`, `0`), ...residence(`pa`) });
+    expect(get(cents, `/paLine7`).get.toString()).toBe(`0.00`);
+    expect(get(cents, `/flowKnockoutPaK11041CapitalGain`).get).toBe(false);
+    const zero = fg({ ...capitalGain(`0`, `0`, paScheduleJNo()), ...residence(`pa`) });
     expect(get(zero, `/flowKnockoutPaK11041CapitalGain`).get).toBe(false);
-    expect(get(zero, `/flowKnockoutPaUnsupportedIncome`).get).toBe(true);
+    expect(get(zero, `/paScheduleJInScope`).get).toBe(true);
+    const partYear = fg({
+      ...capitalGain(`1200`, `0`),
+      '/filerResidenceAndIncomeState': createEnumWrapper(`moreThanOne`, `/scopedStateOptions`),
+      '/paPartYearMove': createEnumWrapper(`flToPa`, `/paPartYearMoveOptions`),
+      '/paPartYearMoveDate': createDayWrapper(`2026-04-01`),
+    });
+    expect(get(partYear, `/flowKnockoutPaK11041CapitalGain`).get).toBe(true);
+    expect(get(partYear, `/paLine7`).get.toString()).toBe(`0.00`);
   });
 
   it(`lets a Florida filer report box 3 and box 4a`, ({ task }) => {

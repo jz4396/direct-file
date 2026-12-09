@@ -1197,8 +1197,9 @@ export const profileNPaSingleAmt8959 = {
  * box 1b $5,000, box 2a $3,000, box 2f $1,000 (section 897, informational), box 6 $200 (no deduction under
  * 26 U.S.C. 67(g)). One domestic Schedule K-1 (Form 1041): box 3 −$2,000, box 4a $10,000, every other box $0.
  * Part III is asked only after the Schedule K-1 question is yes, and a trust-only return finishes that list with
- * no partnership or S corporation. Florida because a Pennsylvania return stops on these capital gains
- * (/flowKnockoutPaK11041CapitalGain). Fixed ids in the 13500000-0000-4000-8000-0000000018xx range.
+ * no partnership or S corporation. This profile stays a Florida return. The same boxes on a full-year Pennsylvania
+ * return that is in Schedule J scope are PA Schedule J column (c). Fixed ids in the
+ * 13500000-0000-4000-8000-0000000018xx range.
  */
 const emery: Person = { first: `Emery`, last: `Example`, ssn: [`900`, `35`, `1016`], dob: `1990-06-18` };
 export const profileODividendId = `13500000-0000-4000-8000-000000001802`;

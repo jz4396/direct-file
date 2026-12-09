@@ -7647,7 +7647,16 @@
             <Dependency path="../hasPriorYearUnallowedPassiveLoss" />
           </IsComplete>
           <!-- Asked only on the full-year PA Schedule J path. A return that is not that path does not need an answer,
-               or this fact would stay incomplete for every estate. -->
+               or this fact would stay incomplete for every estate. A yes to the revocable or grantor question is the
+               existing income knockout, so the RK-1 question is not asked. -->
+          <Any>
+            <Not>
+              <Dependency path="../paAskRevocableOrGrantorTrust" />
+            </Not>
+            <IsComplete>
+              <Dependency path="../paRevocableOrGrantorTrust" />
+            </IsComplete>
+          </Any>
           <Any>
             <Not>
               <Dependency path="../paAskRk1" />
@@ -7670,91 +7679,29 @@
       </Derived>
     </Fact>
 
-    <Fact path="/scheduleEEstates/*/paScheduleJBlocked">
-      <Name>This estate or trust cannot use PA Schedule J</Name>
+    <Fact path="/scheduleEEstates/*/paRevocableOrGrantorTrust">
+      <Name>This estate or trust is revocable or a grantor trust</Name>
       <Description>
-        True when box 3, box 4a, box 5, box 6, box 7, or box 8 is not zero, including a loss. 2025 PA-40 J
-        (https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40j.pdf),
-        PDF p. 3, column (c), also adds net positive boxes 3 and 4a, positive box 5 and/or 6, and net positive
-        boxes 7 and 8. This path does not. Those boxes keep the existing stops. Complete false when every one of
-        those boxes is zero. Incomplete while one is unanswered and none of the answered boxes is nonzero.
+        Yes when this is a revocable trust or a grantor trust. PA-40 IN (2025) p. 19, Revocable Trusts / Grantor
+        Trust: that income is not reported on PA Schedule J. A yes is /flowKnockoutPaUnsupportedIncome. Asked only
+        when /paAskRevocableOrGrantorTrust is true.
+        TODO: re-cite when the 2026 PA-40 instructions are posted. The 2026 URL returned 404 on Dec. 9, 2026.
+        https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf
       </Description>
-      <Derived>
-        <Any>
-          <Not>
-            <Equal>
-              <Left>
-                <Dependency path="../box3" />
-              </Left>
-              <Right>
-                <Dollar>0</Dollar>
-              </Right>
-            </Equal>
-          </Not>
-          <Not>
-            <Equal>
-              <Left>
-                <Dependency path="../box4a" />
-              </Left>
-              <Right>
-                <Dollar>0</Dollar>
-              </Right>
-            </Equal>
-          </Not>
-          <Not>
-            <Equal>
-              <Left>
-                <Dependency path="../box5" />
-              </Left>
-              <Right>
-                <Dollar>0</Dollar>
-              </Right>
-            </Equal>
-          </Not>
-          <Not>
-            <Equal>
-              <Left>
-                <Dependency path="../box6" />
-              </Left>
-              <Right>
-                <Dollar>0</Dollar>
-              </Right>
-            </Equal>
-          </Not>
-          <Not>
-            <Equal>
-              <Left>
-                <Dependency path="../box7" />
-              </Left>
-              <Right>
-                <Dollar>0</Dollar>
-              </Right>
-            </Equal>
-          </Not>
-          <Not>
-            <Equal>
-              <Left>
-                <Dependency path="../box8" />
-              </Left>
-              <Right>
-                <Dollar>0</Dollar>
-              </Right>
-            </Equal>
-          </Not>
-        </Any>
-      </Derived>
+      <Writable>
+        <Boolean />
+      </Writable>
     </Fact>
 
-    <Fact path="/scheduleEEstates/*/paAskRk1">
-      <Name>Ask for a PA-41 Schedule RK-1 for this estate or trust</Name>
+    <Fact path="/scheduleEEstates/*/paAskRevocableOrGrantorTrust">
+      <Name>Ask whether this estate or trust is revocable or a grantor trust</Name>
       <Description>
-        Full-year PA-40 only, and not a joint return. True when box 1 plus box 2a is greater than zero and boxes
-        3, 4a, 5, 6, 7, and 8 are all zero. 2025 PA-40 J, PDF p. 3, column (c): if a PA-41 Schedule RK-1 or NRK-1
-        was received, use line 1 of that schedule; if a federal Schedule K-1 was received instead, add lines 1 and
-        2a. PA-40 IN (2025) p. 19, LINE 7. 72 P.S. §7303(a)(8). Complete false when the return is not a full-year
-        PA-40, when filing status is not known, when the return is joint, when a blocked box is nonzero, and when
-        box 1 plus box 2a is not greater than zero. NRK-1 withholding is PA-40 line 17 and stays on
-        /paHasUnsupportedItems. A part-year return stays on /flowKnockoutPaUnsupportedIncome.
+        True for a full-year PA-40 that is not a joint return, has this estate or trust, and has no partnership or
+        S corporation K-1. PA-40 IN (2025) p. 19, Revocable Trusts / Grantor Trust. Complete false when the return
+        is not a full-year PA-40, when filing status is not known, when the return is joint, when Part III is no,
+        and when a partnership or S corporation K-1 is listed. A part-year return is not asked.
+        TODO: re-cite when the 2026 PA-40 instructions are posted. The 2026 URL returned 404 on Dec. 9, 2026.
+        https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf
       </Description>
       <Derived>
         <Switch>
@@ -7802,7 +7749,11 @@
           </Case>
           <Case>
             <When>
-              <Dependency path="../paScheduleJBlocked" />
+              <Not>
+                <IsComplete>
+                  <Dependency path="/scheduleEHasPartIIIIncome" />
+                </IsComplete>
+              </Not>
             </When>
             <Then>
               <False />
@@ -7811,18 +7762,25 @@
           <Case>
             <When>
               <Not>
-                <GreaterThan>
-                  <Left>
-                    <Add>
-                      <Dependency path="../box1" />
-                      <Dependency path="../box2a" />
-                    </Add>
-                  </Left>
-                  <Right>
-                    <Dollar>0</Dollar>
-                  </Right>
-                </GreaterThan>
+                <Dependency path="/scheduleEHasPartIIIIncome" />
               </Not>
+            </When>
+            <Then>
+              <False />
+            </Then>
+          </Case>
+          <Case>
+            <When>
+              <GreaterThan>
+                <Left>
+                  <CollectionSize>
+                    <Dependency path="/scheduleEK1s" />
+                  </CollectionSize>
+                </Left>
+                <Right>
+                  <Int>0</Int>
+                </Right>
+              </GreaterThan>
             </When>
             <Then>
               <False />
@@ -7837,6 +7795,28 @@
             </Then>
           </Case>
         </Switch>
+      </Derived>
+    </Fact>
+
+    <Fact path="/scheduleEEstates/*/paAskRk1">
+      <Name>Ask for a PA-41 Schedule RK-1 for this estate or trust</Name>
+      <Description>
+        True for every estate or trust on the full-year PA Schedule J path that is not a revocable or grantor
+        trust, including a row whose only income is boxes 3 through 8 and a row that is all zeros. 2025 PA-40 J,
+        PDF p. 3, column (c): if a PA-41 Schedule RK-1 was received, use line 1 of that schedule. PA-40 IN (2025)
+        p. 19, LINE 7. 72 P.S. §7303(a)(8). Complete false when /paAskRevocableOrGrantorTrust is false and when the
+        revocable or grantor answer is yes. Incomplete while that answer is unanswered. NRK-1 withholding is PA-40
+        line 17 and stays on /paHasUnsupportedItems.
+        TODO: re-cite when the 2026 PA-40 J is posted. The 2026 URL returned 404 on Dec. 9, 2026.
+        https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40j.pdf
+      </Description>
+      <Derived>
+        <All>
+          <Dependency path="../paAskRevocableOrGrantorTrust" />
+          <Not>
+            <Dependency path="../paRevocableOrGrantorTrust" />
+          </Not>
+        </All>
       </Derived>
     </Fact>
 
@@ -7879,16 +7859,42 @@
     </Fact>
 
     <Fact path="/scheduleEEstates/*/paScheduleJFederalBoxes">
-      <Name>Federal Schedule K-1 (Form 1041) boxes 1 and 2a</Name>
+      <Name>Federal Schedule K-1 amounts for PA Schedule J column (c)</Name>
       <Description>
-        Unrounded box 1 plus box 2a. Used only to decide whether PA Schedule J applies. Federal Form 1040 line 2b
-        and line 3b still use /scheduleEEstateK1Interest and /scheduleEEstateK1OrdinaryDividends. 2025 PA-40 J,
-        PDF p. 3, column (c).
+        Unrounded box 1 plus box 2a, plus the greater of zero and box 3 plus box 4a, plus the greater of zero and
+        box 5, plus the greater of zero and box 6, plus the greater of zero and box 7 plus box 8. Each group is
+        floored before the sum. The sum is rounded once, on column (c). Boxes 4b and 4c are not added. A loss in
+        one group does not reduce another group or another estate. Federal Form 1040 still uses the federal lines.
+        2025 PA-40 J, PDF p. 3, column (c). PA-40 IN (2025) p. 19, LINE 7. 72 P.S. §7303(a)(8).
+        TODO: re-cite when the 2026 PA-40 J is posted. The 2026 URL returned 404 on Dec. 9, 2026.
+        https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40j.pdf
       </Description>
       <Derived>
         <Add>
           <Dependency path="../box1" />
           <Dependency path="../box2a" />
+          <GreaterOf>
+            <Dollar>0</Dollar>
+            <Add>
+              <Dependency path="../box3" />
+              <Dependency path="../box4a" />
+            </Add>
+          </GreaterOf>
+          <GreaterOf>
+            <Dollar>0</Dollar>
+            <Dependency path="../box5" />
+          </GreaterOf>
+          <GreaterOf>
+            <Dollar>0</Dollar>
+            <Dependency path="../box6" />
+          </GreaterOf>
+          <GreaterOf>
+            <Dollar>0</Dollar>
+            <Add>
+              <Dependency path="../box7" />
+              <Dependency path="../box8" />
+            </Add>
+          </GreaterOf>
         </Add>
       </Derived>
     </Fact>
@@ -7896,11 +7902,14 @@
     <Fact path="/scheduleEEstates/*/paScheduleJColumnC">
       <Name>PA Schedule J column (c) for this estate or trust</Name>
       <Description>
-        2025 PA-40 J, PDF p. 3, column (c). When an RK-1 was received, line 1 of that schedule, whole dollars
-        half-up. When it was not, box 1 plus box 2a, whole dollars half-up. Positive amounts only. $0 when this
-        estate or trust is not asked (/paAskRk1 is false), so the amount stays off PA-40 lines 2 and 3 and off
-        PA Schedule B. Incomplete while the RK-1 question, or line 1 after a yes, is unanswered. PA-40 IN (2025)
-        p. 4 (whole dollars) and p. 19, LINE 7. 72 P.S. §7303(a)(8).
+        2025 PA-40 J, PDF p. 3, column (c). When an RK-1 was received, line 1 of that schedule replaces boxes 1,
+        2a, and 3 through 8 for Pennsylvania, whole dollars half-up, then floored at zero. When it was not, one
+        half-up rounding of /paScheduleJFederalBoxes, then floored at zero. $0 when this estate or trust is not
+        asked (/paAskRk1 is false), so the amount stays off PA-40 lines 2, 3, 5, and 6 and off PA Schedules B and
+        D. Incomplete while the RK-1 question, or line 1 after a yes, is unanswered. A negative RK-1 line 1 is
+        rejected by the minimum of zero on /paRk1Line1. PA-40 IN (2025) p. 4 (whole dollars) and p. 19, LINE 7.
+        72 P.S. §7303(a)(8).
+        TODO: re-cite when the 2026 PA-40 J is posted. The 2026 URL returned 404 on Dec. 9, 2026.
       </Description>
       <Export downstreamFacts="true" />
       <Derived>

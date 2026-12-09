@@ -3655,8 +3655,8 @@ describe(`golden end-to-end scenario (synthetic data): profile O, Golden O, Flor
   // Schedule K-1 (Form 1041), one domestic estate (Example Estate): box 3 −$2,000, box 4a $10,000, every other box
   //   $0. 2026 draft Schedule K-1 (Form 1041) reports box 3 on Schedule D line 5 and box 4a on Schedule D line 12
   //   [SD]. They are not Schedule E line 33. Part III is asked only after the Schedule K-1 question is yes, and a
-  //   trust-only return finishes that list with no partnership or S corporation. Florida because a Pennsylvania
-  //   return stops on these capital gains (/flowKnockoutPaK11041CapitalGain).
+  //   trust-only return finishes that list with no partnership or S corporation. This profile stays a Florida
+  //   return. The same boxes on a full-year Pennsylvania return that is in Schedule J scope are column (c).
   // Schedule D [SD]: line 5 −2,000; line 7 −2,000 (lines 1a through 4 and the line 6 carryover are $0); line 12
   //   10,000; line 13 3,000 (box 2a; box 2f is not added); line 15 13,000; line 16 11,000. Lines 15 and 16 are both
   //   gains, so the QDCG worksheet applies and the Schedule D Tax Worksheet does not (lines 18 and 19 are $0).

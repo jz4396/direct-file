@@ -160,10 +160,10 @@ info:
       body:
         - p:
             This includes business income while you were a part-year Pennsylvania resident, tax-shelter transactions on
-            a Schedule C, a business loss on a joint return, rental or royalty income from a Schedule K-1, rental or
-            royalty income while you were a part-year Pennsylvania resident, retirement distributions, Form 1099-MISC
-            income, tax-exempt interest, a Form W-2 without Pennsylvania wages in box 16, or sales of property on a
-            joint return.
+            a Schedule C, a business loss on a joint return, rental or royalty income from a partnership or S
+            corporation Schedule K-1, a revocable or grantor trust, rental or royalty income while you were a part-year
+            Pennsylvania resident, retirement distributions, Form 1099-MISC income, tax-exempt interest, a Form W-2
+            without Pennsylvania wages in box 16, or sales of property on a joint return.
         - p: <Link1>Find other ways to file your Pennsylvania return.</Link1>
       urls:
         Link1: https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide.html
@@ -322,9 +322,11 @@ info:
     alertText:
       body:
         - p:
-            Schedule K-1 (Form 1041) box 3 or box 4a is estate or trust income. On a PA-40 that amount is reported on
-            line 7, Estate or Trust Income, using PA Schedule J and the PA-41 Schedule RK-1. It is not PA-40 line 5. A
-            beneficiary cannot report a loss. This tool doesn’t fill out PA Schedule J yet.
+            Schedule K-1 (Form 1041) box 3 or box 4a is estate or trust income. On a full-year Pennsylvania return that
+            is not a joint return, has no partnership or S corporation K-1, and is not a revocable or grantor trust,
+            that amount goes on PA Schedule J, column (c), and PA-40 line 7. It is not PA-40 line 5. This return is not
+            that case. A part-year return, a joint return, a partnership or S corporation K-1, or a revocable or grantor
+            trust still stops.
         - p: You can still file your federal return here.
         - p: <Link1>Find other ways to file your Pennsylvania return.</Link1>
       urls:
@@ -333,9 +335,11 @@ info:
     alertText:
       body:
         - p:
-            Schedule K-1 (Form 1041) box 7 is net rental real estate income from an estate or trust. On a PA-40 that
-            amount is reported on line 7, Estate or Trust Income, using PA Schedule J and the PA-41 Schedule RK-1. A
-            beneficiary cannot report a loss. This tool doesn’t fill out PA Schedule J yet.
+            Schedule K-1 (Form 1041) box 7 is net rental real estate income from an estate or trust. On a full-year
+            Pennsylvania return that is not a joint return, has no partnership or S corporation K-1, and is not a
+            revocable or grantor trust, that amount goes on PA Schedule J, column (c), and PA-40 line 7. It is not
+            PA-40 line 6. This return is not that case. A part-year return, a joint return, a partnership or S
+            corporation K-1, or a revocable or grantor trust still stops.
         - p: You can still file your federal return here.
         - p: <Link1>Find other ways to file your Pennsylvania return.</Link1>
       urls:

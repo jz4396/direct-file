@@ -11,18 +11,22 @@
 # pseudo-facts (upper case, SSN without dashes, one row per estate or trust). Amounts: whole dollars rounded half-up
 # (PA-40 IN (2025) p. 4), written as the form shows them (1,234.00); $0 prints blank.
 #
-# Included only when /paScheduleJSupported is true: a full-year PA resident who is not filing jointly, whose only
-# Schedule K-1 (Form 1041) amounts are boxes 1 and 2a, with no partnership or S corporation K-1, and with PA Schedule J
-# line 3 greater than $0. Column (c) is PA-41 Schedule RK-1 line 1 when that schedule was received, and box 1 plus
-# box 2a when it was not. Anything else leaves the fact false or incomplete. Boxes 3, 4a, 5, 6, 7, and 8, a part-year
-# return, a joint return, and NRK-1 withholding (PA-40 line 17) stay stopped.
+# Included only when /paScheduleJSupported is true: a full-year PA resident who is not filing jointly, has no
+# partnership or S corporation K-1, is not a revocable or grantor trust, and has PA Schedule J line 3 greater than $0.
+# Column (c) is PA-41 Schedule RK-1 line 1 when that schedule was received. When it was not, column (c) is box 1 plus
+# box 2a, plus the greater of zero and box 3 plus box 4a, plus the greater of zero and box 5, plus the greater of zero
+# and box 6, plus the greater of zero and box 7 plus box 8, rounded once. A part-year return, a joint return, a
+# partnership or S corporation K-1, a revocable or grantor trust, and NRK-1 withholding (PA-40 line 17) stay stopped.
+# TODO: re-cite when the 2026 PA-40 J is posted. The 2026 URL returned 404 on Dec. 9, 2026.
 # computePseudoFacts returns false unless that fact is true, the filer is not joint, and line 3 is present and
 # positive, so a missing amount does not print as $0.
 #
-# Cites: 72 P.S. §7303(a)(8). PA-40 IN (2025) p. 19, LINE 7. 2025 PA-40 J, PDF p. 3, column (c): if an RK-1 or NRK-1
-# was received, enter line 1 of that schedule; if a federal Schedule K-1 was received instead, add lines 1 and 2a
-# (this path stops before the other boxes that column adds). PDF p. 3, line 3: add column (c) and enter the result on
-# PA-40 line 7. Positive amounts only. An estate or trust cannot distribute a loss.
+# Cites: 72 P.S. §7303(a)(8). PA-40 IN (2025) p. 19, LINE 7, and Revocable Trusts / Grantor Trust. 2025 PA-40 J, PDF
+# p. 3, column (c): if an RK-1 was received, enter line 1 of that schedule; if a federal Schedule K-1 was received
+# instead, add the income amounts and do not subtract losses. PDF p. 3, line 3: add column (c) and enter the result on
+# PA-40 line 7. Positive amounts only. An estate or trust cannot distribute a loss. The printed package does not attach
+# the federal Schedule K-1; the filer includes a copy with the PA-40 when that K-1 is used.
+# TODO: re-cite when the 2026 PA-40 J is posted. The 2026 URL returned 404 on Dec. 9, 2026.
 #
 # Mapped:
 #   Name and SSN of the filer shown first on the PA-40.

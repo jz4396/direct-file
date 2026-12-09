@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ConcretePath } from '@irs/js-factgraph-scala';
+import { ConcretePath, DollarFactory } from '@irs/js-factgraph-scala';
 import {
   createBooleanWrapper,
   createCollectionItemWrapper,
@@ -1216,6 +1216,7 @@ const k11041 = (extra: Record<string, unknown> = {}) => ({
   [`/scheduleEEstates/#${estateId}/anyAmountNotAtRisk`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${estateId}/passiveDeductionOrLoss`]: createBooleanWrapper(false),
   [`/scheduleEEstates/#${estateId}/hasPriorYearUnallowedPassiveLoss`]: createBooleanWrapper(false),
+  [`/scheduleEEstates/#${estateId}/paRevocableOrGrantorTrust`]: createBooleanWrapper(false),
   ...extra,
 });
 
@@ -1281,5 +1282,246 @@ describe(`PA-40 Schedule J for Schedule K-1 (Form 1041) boxes 1 and 2a (#419)`, 
     expect(get(g, `/paScheduleJInScope`).complete).toBe(false);
     expect(get(g, `/paLine7`).complete).toBe(false);
     expect(get(g, `/flowKnockoutPaUnsupportedIncome`).complete).toBe(false);
+  });
+});
+
+const estate2Id = `c8f2d3b1-2222-4333-8444-555566667778`;
+/** One estate row with the boxes named in amounts. Every other box is zero. Not a revocable or grantor trust. */
+const estateRow = (id: string, amounts: Record<string, string> = {}) => {
+  const box = (name: string) => createDollarWrapper(amounts[name] ?? `0`);
+  return {
+    [`/scheduleEEstates/#${id}/entityName`]: createStringWrapper(id === estateId ? `Harbor Trust` : `Cedar Trust`),
+    [`/scheduleEEstates/#${id}/isForeignBeneficiary`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/isForeignTrust`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/inconsistentTreatment`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/box1`]: box(`box1`),
+    [`/scheduleEEstates/#${id}/box2a`]: box(`box2a`),
+    [`/scheduleEEstates/#${id}/box2b`]: createDollarWrapper(`0`),
+    [`/scheduleEEstates/#${id}/box3`]: box(`box3`),
+    [`/scheduleEEstates/#${id}/box4a`]: box(`box4a`),
+    [`/scheduleEEstates/#${id}/box5`]: box(`box5`),
+    [`/scheduleEEstates/#${id}/box6`]: box(`box6`),
+    [`/scheduleEEstates/#${id}/box7`]: box(`box7`),
+    [`/scheduleEEstates/#${id}/box8`]: box(`box8`),
+    [`/scheduleEEstates/#${id}/materiallyParticipates`]: createBooleanWrapper(true),
+    [`/scheduleEEstates/#${id}/box12CodeA`]: createDollarWrapper(`0`),
+    [`/scheduleEEstates/#${id}/hasBox12CodesBThroughI`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/hasBox12CodeJ`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/hasOtherK1Amount`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/hasBox14CodeI`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/basisLimitApplies`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/anyAmountNotAtRisk`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/passiveDeductionOrLoss`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/hasPriorYearUnallowedPassiveLoss`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/paRevocableOrGrantorTrust`]: createBooleanWrapper(false),
+    [`/scheduleEEstates/#${id}/paReceivedRk1`]: createBooleanWrapper(false),
+  };
+};
+const noRk1 = (amounts: Record<string, string>) =>
+  k11041({
+    ...estateRow(estateId, amounts),
+    [`/scheduleEEstates/#${estateId}/paReceivedRk1`]: createBooleanWrapper(false),
+  });
+
+describe(`PA-40 Schedule J column (c) for Schedule K-1 (Form 1041) boxes 3, 4a, and 5-8 (#427)`, () => {
+  // 2025 PA-40 J, PDF p. 3, column (c). PA-40 IN (2025) p. 19, LINE 7. 72 P.S. §7303(a)(8).
+  // TODO: re-cite when the 2026 PA-40 J is posted. The 2026 URL returned 404 on Dec. 9, 2026.
+  // W-2 box 1 and box 16 are $50,000. Line 9 is 50,000 plus line 7. Tax is line 9 × 3.07%.
+  const resident = (amounts: Record<string, string>, extra: Record<string, unknown> = {}) =>
+    build(singleFilerData, { ...w2(50000, 50000, 0), ...noRk1(amounts), ...extra });
+  const expectLine7 = (g: Fg, columnC: string, line9: string, tax: string) => {
+    expect(val(g, `/scheduleEEstates/#${estateId}/paScheduleJColumnC`)).toBe(columnC);
+    expect(val(g, `/paScheduleJLine3`)).toBe(columnC);
+    expect(val(g, `/paLine7`)).toBe(columnC);
+    expect(val(g, `/paLine9`)).toBe(line9);
+    expect(val(g, `/paLine12`)).toBe(tax);
+    expect(val(g, `/paLine1a`)).toBe(`50000.00`);
+    expect(val(g, `/paLine2`)).toBe(`0.00`);
+    expect(val(g, `/paLine3`)).toBe(`0.00`);
+    expect(val(g, `/paLine5`)).toBe(`0.00`);
+    expect(val(g, `/paLine6`)).toBe(`0.00`);
+    expect(get(g, `/paScheduleBSupported`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaUnsupportedIncome`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaK11041CapitalGain`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaK11041Box7`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaUnsupportedItems`).get).toBe(false);
+  };
+
+  it(`boxes 3 and 4a are column (c), and federal Schedule D is unchanged`, ({ task }) => {
+    task.meta.testedFactPaths = [`/paLine7`, `/paLine5`, `/paLine9`, `/paLine12`, `/scheduleDLine5`, `/scheduleDLine12`];
+    const g = resident({ box3: `3000`, box4a: `7000` });
+    expectLine7(g, `10000.00`, `60000.00`, `1842.00`);
+    expect(get(g, `/paScheduleJSupported`).get).toBe(true);
+    expect(val(g, `/scheduleDLine5`)).toBe(`3000.00`);
+    expect(val(g, `/scheduleDLine12`)).toBe(`7000.00`);
+  });
+
+  it(`a loss in box 3 reduces box 4a, and the net stays in column (c)`, () => {
+    const g = resident({ box3: `-2000`, box4a: `7000` });
+    expectLine7(g, `5000.00`, `55000.00`, `1688.50`);
+  });
+
+  it(`a net loss in boxes 3 and 4a does not reduce box 1`, () => {
+    const g = resident({ box1: `1200`, box3: `4000`, box4a: `-9000` });
+    expectLine7(g, `1200.00`, `51200.00`, `1571.84`);
+    expect(val(g, `/interestIncome`)).toBe(`1200.00`);
+  });
+
+  it(`a loss-only trust is column (c) of zero, with no schedule and no stop`, () => {
+    const g = resident({ box4a: `-6000` });
+    expectLine7(g, `0.00`, `50000.00`, `1535.00`);
+    expect(get(g, `/paScheduleJInScope`).get).toBe(true);
+    expect(get(g, `/paScheduleJSupported`).get).toBe(false);
+    expect(val(g, `/scheduleDLine12`)).toBe(`-6000.00`);
+  });
+
+  it(`positive boxes 5, 6, 7, and 8 are column (c), and the federal columns stay`, () => {
+    const g = resident({ box5: `600`, box6: `1500`, box7: `2000`, box8: `500` });
+    expectLine7(g, `4600.00`, `54600.00`, `1676.22`);
+    expect(val(g, `/scheduleEEstates/#${estateId}/box5ColumnF`)).toBe(`600.00`);
+    expect(val(g, `/scheduleEEstates/#${estateId}/box6ColumnF`)).toBe(`1500.00`);
+    expect(val(g, `/scheduleEPartIIIBox7ColumnD`)).toBe(`2000.00`);
+    expect(val(g, `/scheduleEPartIIIBox8ColumnD`)).toBe(`500.00`);
+  });
+
+  it(`an RK-1 line 1 replaces boxes 3 through 8 for Pennsylvania only`, () => {
+    const g = build(singleFilerData, {
+      ...w2(50000, 50000, 0),
+      ...k11041({
+        [`/scheduleEEstates/#${estateId}/box1`]: createDollarWrapper(`0`),
+        [`/scheduleEEstates/#${estateId}/box2a`]: createDollarWrapper(`0`),
+        [`/scheduleEEstates/#${estateId}/box4a`]: createDollarWrapper(`9000`),
+        [`/scheduleEEstates/#${estateId}/paReceivedRk1`]: createBooleanWrapper(true),
+        [`/scheduleEEstates/#${estateId}/paRk1Line1`]: createDollarWrapper(`4000`),
+      }),
+    });
+    expectLine7(g, `4000.00`, `54000.00`, `1657.80`);
+    expect(val(g, `/scheduleDLine12`)).toBe(`9000.00`);
+  });
+
+  it(`rounds the sum of box 3 and box 4a once`, () => {
+    // 100.40 + 200.30 = 300.70, which rounds half-up to 301. Rounding each box first would be 300.
+    const g = resident({ box3: `100.40`, box4a: `200.30` });
+    expect(val(g, `/scheduleEEstates/#${estateId}/paScheduleJFederalBoxes`)).toBe(`300.70`);
+    expect(val(g, `/paLine7`)).toBe(`301.00`);
+    expect(val(g, `/paLine9`)).toBe(`50301.00`);
+    // 50,301 × 0.0307 = 1,544.2407, which is 1,544.24 at whole cents.
+    expect(val(g, `/paLine12`)).toBe(`1544.24`);
+    expect(val(g, `/paLine2`)).toBe(`0.00`);
+    expect(val(g, `/paLine5`)).toBe(`0.00`);
+    expect(val(g, `/scheduleDLine5`)).toBe(`100.00`);
+  });
+
+  it(`does not net a gain in one trust against a loss in another`, () => {
+    const g = build(singleFilerData, {
+      ...w2(50000, 50000, 0),
+      ...k11041({
+        '/scheduleEEstates': createCollectionWrapper([estateId, estate2Id]),
+        ...estateRow(estateId, { box4a: `2000` }),
+        ...estateRow(estate2Id, { box4a: `-6000` }),
+      }),
+    });
+    expect(val(g, `/scheduleEEstates/#${estateId}/paScheduleJColumnC`)).toBe(`2000.00`);
+    expect(val(g, `/scheduleEEstates/#${estate2Id}/paScheduleJColumnC`)).toBe(`0.00`);
+    expect(val(g, `/paLine7`)).toBe(`2000.00`);
+    expect(val(g, `/paLine9`)).toBe(`52000.00`);
+    expect(val(g, `/paLine12`)).toBe(`1596.40`);
+    expect(val(g, `/paLine5`)).toBe(`0.00`);
+    expect(get(g, `/flowKnockoutPaK11041CapitalGain`).get).toBe(false);
+  });
+
+  it(`uses the net of box 3 and box 4a from one synthetic return`, () => {
+    const g = resident({ box3: `-2000`, box4a: `10000` });
+    expectLine7(g, `8000.00`, `58000.00`, `1780.60`);
+    expect(val(g, `/scheduleDLine5`)).toBe(`-2000.00`);
+    expect(val(g, `/scheduleDLine12`)).toBe(`10000.00`);
+  });
+
+  it(`stops a Florida-to-Pennsylvania part-year return with box 4a`, () => {
+    const g = build(singleFilerData, {
+      ...w2(50000, 50000, 0),
+      '/filerResidenceAndIncomeState': createEnumWrapper(`moreThanOne`, `/scopedStateOptions`),
+      '/paPartYearMove': createEnumWrapper(`flToPa`, `/paPartYearMoveOptions`),
+      '/paPartYearMoveDate': createDayWrapper(`2026-04-01`),
+      [`/formW2s/#${w2Id}/paPartYearW2State`]: createEnumWrapper(`pa`, `/paPartYearW2StateOptions`),
+      ...k11041({ [`/scheduleEEstates/#${estateId}/box4a`]: createDollarWrapper(`5000`) }),
+    });
+    expect(get(g, `/paScheduleJInScope`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaK11041CapitalGain`).get).toBe(true);
+    expect(val(g, `/paLine7`)).toBe(`0.00`);
+  });
+
+  it(`stops a joint return with box 4a`, () => {
+    const g = build(mfjFilerData, {
+      ...w2(50000, 50000, 0),
+      ...k11041({ [`/scheduleEEstates/#${estateId}/box4a`]: createDollarWrapper(`5000`) }),
+    });
+    expect(get(g, `/paScheduleJInScope`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaUnsupportedIncome`).get).toBe(true);
+    expect(get(g, `/flowKnockoutPaK11041CapitalGain`).get).toBe(true);
+    expect(val(g, `/paLine7`)).toBe(`0.00`);
+  });
+
+  it(`stops a partnership K-1 plus an estate box 4a`, () => {
+    const g = build(singleFilerData, {
+      ...w2(50000, 50000, 0),
+      ...k11041({ [`/scheduleEEstates/#${estateId}/box4a`]: createDollarWrapper(`5000`) }),
+      ...supportedK1,
+      '/scheduleEHasPartIIIIncome': createBooleanWrapper(true),
+      '/scheduleEEstatesIsDone': createBooleanWrapper(true),
+      '/scheduleEEstates': createCollectionWrapper([estateId]),
+    });
+    expect(get(g, `/paScheduleJInScope`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaK11041CapitalGain`).get).toBe(true);
+    expect(val(g, `/paLine7`)).toBe(`0.00`);
+  });
+
+  it(`keeps the federal stop for a negative box 7 and does not stop the in-scope PA path`, () => {
+    const g = resident({ box7: `-500` });
+    expect(get(g, `/flowKnockoutScheduleEPartIIIBox7`).get).toBe(true);
+    expect(get(g, `/flowKnockoutScheduleEPartII`).get).toBe(true);
+    expect(get(g, `/flowKnockoutPaK11041Box7`).get).toBe(false);
+    expect(get(g, `/paScheduleJInScope`).get).toBe(true);
+    expect(val(g, `/paLine7`)).toBe(`0.00`);
+  });
+
+  it(`leaves line 7 incomplete when an RK-1 was received and line 1 is blank`, () => {
+    const g = build(singleFilerData, {
+      ...w2(50000, 50000, 0),
+      ...k11041({ [`/scheduleEEstates/#${estateId}/paReceivedRk1`]: createBooleanWrapper(true) }),
+    });
+    expect(get(g, `/paScheduleJInScope`).complete).toBe(false);
+    expect(get(g, `/paLine7`).complete).toBe(false);
+    expect(get(g, `/flowKnockoutPaUnsupportedIncome`).complete).toBe(false);
+  });
+
+  it(`rejects a negative RK-1 line 1 instead of clamping it to zero`, () => {
+    const g = build(singleFilerData, {
+      ...w2(50000, 50000, 0),
+      ...k11041({ [`/scheduleEEstates/#${estateId}/paReceivedRk1`]: createBooleanWrapper(true) }),
+    });
+    const line1 = `/scheduleEEstates/#${estateId}/paRk1Line1` as ConcretePath;
+    g.set(line1, DollarFactory(`-300`).right);
+    // eslint-disable-next-line df-rules/no-factgraph-save
+    const saved = g.save();
+    expect(saved.limitViolations.filter((v) => String(v.factPath).includes(`paRk1Line1`)).length).toBe(1);
+    expect(g.get(line1).complete).toBe(false);
+    expect(get(g, `/scheduleEEstates/#${estateId}/paScheduleJColumnC`).complete).toBe(false);
+  });
+
+  it(`stops a revocable or grantor trust, including one with only box 1`, () => {
+    const g = build(singleFilerData, {
+      ...w2(50000, 50000, 0),
+      ...k11041({
+        [`/scheduleEEstates/#${estateId}/box2a`]: createDollarWrapper(`0`),
+        [`/scheduleEEstates/#${estateId}/paRevocableOrGrantorTrust`]: createBooleanWrapper(true),
+      }),
+    });
+    expect(get(g, `/scheduleEEstates/#${estateId}/paAskRk1`).get).toBe(false);
+    expect(get(g, `/paScheduleJInScope`).get).toBe(false);
+    expect(get(g, `/flowKnockoutPaUnsupportedIncome`).get).toBe(true);
+    expect(get(g, `/flowKnockoutPaK11041CapitalGain`).get).toBe(false);
+    expect(val(g, `/paLine7`)).toBe(`0.00`);
+    expect(val(g, `/interestIncome`)).toBe(`1200.00`);
   });
 });

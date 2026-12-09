@@ -34,6 +34,7 @@ headings:
   /heading/income/schedule-e/estate-capital-gains:
     Anote la ganancia o pérdida de capital del Anexo K-1 (Formulario 1041)
   /heading/income/schedule-e/estate-boxes: Anote el ingreso del Anexo K-1 (Formulario 1041)
+  /heading/income/schedule-e/estate-pa-grantor: ¿Es un fideicomiso revocable o un fideicomiso de otorgante?
   /heading/income/schedule-e/estate-pa-rk1:
     ¿Recibió un Anexo RK-1 del PA-41 para este caudal hereditario o fideicomiso?
   /heading/income/schedule-e/estate-pa-rk1-line1: Anote la línea 1 del Anexo RK-1 del PA-41
@@ -155,15 +156,27 @@ info:
       importante. La casilla 7 es el ingreso neto de alquiler de bienes raíces. Una cantidad mayor que cero va en la
       columna (d). Una pérdida detiene esta declaración. La casilla 8 es otro ingreso de alquiler. Una cantidad mayor
       que cero va en la columna (d). Una pérdida detiene esta declaración.
+  /info/income/schedule-e/estate-pa-grantor:
+    body: >-
+      Un fideicomiso revocable lo declara la persona que lo creó, en las clases ordinarias de ingreso de Pensilvania, no
+      en el Anexo J de PA. Un fideicomiso de otorgante se grava al otorgante. Conteste que sí si este es un fideicomiso
+      revocable o de otorgante. Esta herramienta no puede presentar esa declaración de Pensilvania. Conteste que no si
+      no lo es.
   /info/income/schedule-e/estate-pa-rk1:
     body: >-
-      Pensilvania declara este ingreso en el Anexo J de PA, no como intereses ni dividendos. Conteste que sí si recibió
-      un Anexo RK-1 del PA-41 para este caudal hereditario o fideicomiso. Conteste que no si recibió solo el Anexo K-1
-      federal (Formulario 1041). Un anexo de no residente de Pensilvania (NRK-1) no es esta pregunta.
+      Pensilvania declara este ingreso en una sola clase, ingreso de caudal hereditario o fideicomiso, en la columna
+      (c) del Anexo J de PA. No va en el Anexo B de PA, el Anexo D de PA ni la línea 6 del PA-40. Conteste que sí si
+      recibió un Anexo RK-1 del PA-41. La columna (c) es la línea 1 de ese anexo. Las casillas federales permanecen en
+      su declaración federal. Conteste que no si recibió solo el Anexo K-1 federal (Formulario 1041). La columna (c) es
+      la casilla 1 más la casilla 2a, más cualquier cantidad neta positiva de las casillas 3 y 4a juntas, más cualquier
+      cantidad positiva de la casilla 5, más cualquier cantidad positiva de la casilla 6, más cualquier cantidad neta
+      positiva de las casillas 7 y 8 juntas. Una pérdida no reduce otra cantidad. La cantidad federal puede no coincidir
+      con la de Pensilvania. Pregunte al fiduciario. Si usa el Anexo K-1 federal, incluya una copia con su PA-40. Este
+      paquete impreso no adjunta ese K-1. Un NRK-1 de Pensilvania no es esta pregunta.
   /info/income/schedule-e/estate-pa-rk1-line1:
     body: >-
-      Anote la línea 1 del Anexo RK-1 del PA-41. Esa cantidad es la columna (c) del Anexo J de PA. Anote 0 si la línea 1
-      está en blanco. No anote una pérdida.
+      Anote la línea 1 del Anexo RK-1 del PA-41. Esa cantidad reemplaza las casillas federales para Pensilvania y es la
+      columna (c) del Anexo J de PA. Anote 0 si la línea 1 está en blanco. No anote una pérdida.
   /info/income/schedule-e/estate-box12:
     body: >-
       El código A es el ajuste para fines del impuesto mínimo. Va en la línea 2j del Formulario 6251. Anote 0 si el
@@ -638,6 +651,10 @@ fields:
     boolean:
       "yes": Sí, la casilla 14 incluye el código I
       "no": No, el código I está en blanco
+  /scheduleEEstates/*/paRevocableOrGrantorTrust:
+    boolean:
+      "yes": Sí, es un fideicomiso revocable o de otorgante
+      "no": "No"
   /scheduleEEstates/*/paReceivedRk1:
     boolean:
       "yes": Sí, recibí un Anexo RK-1 del PA-41
@@ -947,6 +964,7 @@ dataviews:
       ¿Alguna casilla distinta de las casillas 1, 2a, 2b, 3, 4a, 5, 6, 7, 8, los códigos A a J de la casilla 12 y el
       código I de la casilla 14 tiene una cantidad?
     /scheduleEEstates/*/hasBox14CodeI: ¿La casilla 14 incluye el código I, información de la sección 199A?
+    /scheduleEEstates/*/paRevocableOrGrantorTrust: ¿Es un fideicomiso revocable o un fideicomiso de otorgante?
     /scheduleEEstates/*/paReceivedRk1:
       ¿Recibió un Anexo RK-1 del PA-41 para este caudal hereditario o fideicomiso?
     /scheduleEEstates/*/paRk1Line1: Anexo RK-1 del PA-41, línea 1

@@ -571,8 +571,9 @@ class ScheduleDForm8949PdfSmokeTest {
     }
 
     /**
-     * A full-year PA-40 with box 3 or box 4a stops. PA-40 IN (2025) p. 19, LINE 7, and PA Schedule J. A Florida
-     * filer with the same amounts prints (the both-boxes test).
+     * A full-year PA-40 that has not answered the Schedule J questions leaves
+     * /flowKnockoutPaK11041CapitalGain incomplete, so the print is refused. An in-scope return reports the boxes
+     * on Schedule J. PaScheduleJTy2026PdfSmokeTest covers that path. A Florida filer prints (the both-boxes test).
      */
     @Test
     void pennsylvaniaFullYearResidentWithBox3Or4aRefusesThePrint() throws Exception {

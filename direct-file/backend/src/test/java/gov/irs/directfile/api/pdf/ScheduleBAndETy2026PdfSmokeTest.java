@@ -890,7 +890,8 @@ class ScheduleBAndETy2026PdfSmokeTest {
      * Florida single filer, no Schedule E Part I. Schedule K-1 (Form 1041) box 7 of $4,000 is line 33 column (d),
      * line 37, Schedule 1 line 5, and Form 8960 line 4a. Wages are $210,000, so MAGI is over the $200,000 single
      * threshold. 26 U.S.C. 469(c)(2); 26 U.S.C. 1411(b); 26 U.S.C. 1411(c)(1)(A)(i). A zero box 7 prints column (d)
-     * blank. A PA-40 with the same box 7 refuses the print. PA-40 IN (2025) p. 19, LINE 7. 72 P.S. §7303(a)(8).
+     * blank. A PA-40 that has not answered the Schedule J questions leaves /flowKnockoutPaK11041Box7 incomplete, so
+     * the print is refused. An in-scope return reports box 7 on Schedule J. PA-40 IN (2025) p. 19, LINE 7.
      */
     @Test
     void scheduleEPartIIIBox7PrintsColumnDAndForm8960Line4a() throws Exception {

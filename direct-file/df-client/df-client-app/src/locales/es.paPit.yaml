@@ -178,10 +178,11 @@ info:
       body:
         - p:
             Esto incluye ingresos de negocio como residente parte del año, transacciones de refugios fiscales en un
-            Anexo C, una pérdida de negocio en una declaración conjunta, ingresos de alquiler o regalías de un Anexo
-            K-1, ingresos de alquiler o regalías como residente parte del año, distribuciones de jubilación, ingresos
-            del Formulario 1099-MISC, intereses exentos de impuestos, un Formulario W-2 sin salarios de Pensilvania en
-            el encasillado 16 o ventas de bienes en una declaración conjunta.
+            Anexo C, una pérdida de negocio en una declaración conjunta, ingresos de alquiler o regalías de un Anexo K-1
+            de una sociedad colectiva o sociedad anónima de tipo S, un fideicomiso revocable o de otorgante, ingresos de
+            alquiler o regalías como residente parte del año, distribuciones de jubilación, ingresos del Formulario
+            1099-MISC, intereses exentos de impuestos, un Formulario W-2 sin salarios de Pensilvania en el encasillado 16
+            o ventas de bienes en una declaración conjunta.
         - p: <Link1>Encuentre otras maneras de presentar su declaración de Pensilvania.</Link1>
       urls:
         Link1: https://www.pa.gov/agencies/revenue/forms-and-publications/pa-personal-income-tax-guide.html
@@ -349,9 +350,12 @@ info:
       body:
         - p:
             La casilla 3 o la casilla 4a del Anexo K-1 (Formulario 1041) es ingreso de un caudal hereditario o
-            fideicomiso. En el PA-40 esa cantidad se declara en la línea 7, Ingreso de caudal hereditario o fideicomiso,
-            con el Anexo J de PA y el Anexo RK-1 del PA-41. No es la línea 5 del PA-40. Un beneficiario no puede
-            declarar una pérdida. Esta herramienta aún no completa el Anexo J de PA.
+            fideicomiso. En una declaración de residente de Pensilvania de todo el año que no es conjunta, que no tiene
+            un Anexo K-1 de una sociedad colectiva o sociedad anónima de tipo S, y que no es un fideicomiso revocable o
+            de otorgante, esa cantidad va en la columna (c) del Anexo J de PA y en la línea 7 del PA-40. No es la línea
+            5 del PA-40. Esta declaración no es ese caso. Una declaración de parte del año, una declaración conjunta, un
+            Anexo K-1 de una sociedad colectiva o sociedad anónima de tipo S, o un fideicomiso revocable o de otorgante
+            aún detiene esta herramienta.
         - p: Aún puede presentar su declaración federal aquí.
         - p: <Link1>Encuentre otras maneras de presentar su declaración de Pensilvania.</Link1>
       urls:
@@ -361,9 +365,12 @@ info:
       body:
         - p:
             La casilla 7 del Anexo K-1 (Formulario 1041) es el ingreso neto de alquiler de bienes raíces de un caudal
-            hereditario o fideicomiso. En el PA-40 esa cantidad se declara en la línea 7, Ingreso de caudal hereditario
-            o fideicomiso, con el Anexo J de PA y el Anexo RK-1 del PA-41. Un beneficiario no puede declarar una
-            pérdida. Esta herramienta aún no completa el Anexo J de PA.
+            hereditario o fideicomiso. En una declaración de residente de Pensilvania de todo el año que no es conjunta,
+            que no tiene un Anexo K-1 de una sociedad colectiva o sociedad anónima de tipo S, y que no es un fideicomiso
+            revocable o de otorgante, esa cantidad va en la columna (c) del Anexo J de PA y en la línea 7 del PA-40. No
+            es la línea 6 del PA-40. Esta declaración no es ese caso. Una declaración de parte del año, una declaración
+            conjunta, un Anexo K-1 de una sociedad colectiva o sociedad anónima de tipo S, o un fideicomiso revocable o
+            de otorgante aún detiene esta herramienta.
         - p: Aún puede presentar su declaración federal aquí.
         - p: <Link1>Encuentre otras maneras de presentar su declaración de Pensilvania.</Link1>
       urls:
